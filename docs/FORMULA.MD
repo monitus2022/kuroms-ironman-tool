@@ -66,21 +66,6 @@ damage_avg = (damage_max + damage_min) / 2
 
 From the formula, a minimum and maximum value of base damage can be calculated for a character based on its stat. The average value of damage can be used in further steps to calculate actual damage dealt using other muliplier.
 
-## Increase in power relative to attribute and attack
-
-KuroMS has a very easy path for gear upgrade: `Superior Chaos Scroll (SCS)`.
-
-Each scroll is randomly generated with 2 values:
-- 1 chosen attribute between +10 to +20
-- 1 chosen attack between +5 to +10
-All ranges of value has equal chance of being generated.
-(This range is subject to future update)
-
-For example, as a warrior, they will try to generate SCS as close as Str+20/Att+10 as possible.
-
-From the damage formula, we can know that there is a mathematical relationship, regarding the increase in power relative to attribute vs increase in attack.
-
-As player wants to get as perfect stat as possible, during progression resources are limited. Each scroll generation is expensive and requires long time of farming. Therefore, people want to optimize how much gain is from an SCS with a certain combination (e.g. 20/9 vs 18/10)
 
 ## Factors contributing to actual damage dealt per skill cast
 
