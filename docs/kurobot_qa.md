@@ -94,6 +94,8 @@ A: Almost — small nuance on **(1)** and exact on **(2)**:
   • *(Ironman note: Empress's Prayer only applies to an Ironman if the Dawn Warrior is in your party.)*
 - **(2) Monkey Warrior (+25% at Lv. 50):** **Correct** — it scales strictly off your **base AP stats** only; stats from gear, set bonuses, passives, and buffs are not multiplied by it.
 
+Note from author: the line about "Ironman note" is in fact incorrect. Ironman player receieves buff from Empress' Prayer regardless of job.
+
 ---
 
 Q: Follow up to the previous question:
@@ -120,7 +122,7 @@ Q: So ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​let's say I wa
 
 A: Yes — for individual worn equipment pieces:
 - **Gear stat (e.g. LUK on an equip):** flat addition (not multiplied by Monkey Warrior). *(Only completed gear **set bonuses** sit in the folded stat-window field.)*
-- **Gear Weapon ATT:** multiplied by **Empress's Prayer (+4%, when a Dawn Warrior is in your party)** and **Call of the Wild (+10%)** (~**×1.144** combined).
+- **Gear Weapon ATT:** multiplied by **Empress's Prayer (+4%)** and **Call of the Wild (+10%)** (~**×1.144** combined).
 - In the damage formula both total stat and total WATK scale damage linearly (`stat × WATK`), so `+1%` total stat equals `+1%` total WATK — gear WATK simply gets multiplied further by those `% WATK` buffs.
 
 ---

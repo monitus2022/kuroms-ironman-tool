@@ -14,7 +14,7 @@ Maplestory has 5 main classes, with each of them having different main attribute
 - Pirate(Melee): Str main, Dex secondary
 - Pirate(Ranged): Dex main, Str secondary
 
-Therefore, damage formula for any job is based on its main attribute and secondary attribute. The other stats are not used in calculation.
+Therefore, damage formula for any job is based on its main attribute and secondary attribute(s). The other stats are not used in calculation. For Thieves, both STR and DEX are secondary attributes and both contribute to damage output.
 
 Note that, this document only covers classes with weapon damage, since KuroMS has a customized formula for magician which we do not know.
 
@@ -29,18 +29,18 @@ Jobs in KuroMS is simplified and each one of them only has:
 The range for a character is calculated as follows:
 
 ```Text
+effective_mastery = mastery_percent * 0.9
 
-damage_max = (main_att * weapon_multiplier + sum(secondary_att)) / 100 * weapon_attack
+damage_max = trunc((main_att * weapon_multiplier + sum(secondary_att)) * weapon_attack / 100)
 
-damage_min = (main_att * weapon_multiplier * mastery_percent + sum(secondary_att)) / 100 * weapon_attack
+damage_min = trunc((main_att * weapon_multiplier * effective_mastery + sum(secondary_att)) * weapon_attack / 100)
 
 damage_avg = (damage_max + damage_min) / 2
-
 ```
 
 - `main_att` is the main attribute of the character.
-- `secondary_att` is the sum of all secondary attributes of the character.
-- `weapon_multiplier` is the weapon multiplier of the character. Here is the list of wepaon multiplier:
+- `secondary_att` is the sum of all secondary attributes contributing to the damage range (for Thief: STR + DEX).
+- `weapon_multiplier` is the weapon multiplier of the character. Here is the list of weapon multipliers:
 | Weapon | Class | Multiplier |
 | :--- | :--- | ---: |
 | 1H Sword | Warrior | 4.2 |
@@ -61,7 +61,8 @@ damage_avg = (damage_max + damage_min) / 2
 | Knuckle | Pirate | 4.8 |
 | Gun | Pirate | 3.6 |
 | Hand Cannon | Pirate | 3.6 |
-- `mastery_percent` is the mastery percent of the character. Every job has a different value.
+- `mastery_percent` is the mastery percent of the character's job/mastery skill. It is calculated as `10 + 5 * mastery_node` (in percent), where `mastery_node` is the mastery skill's node value. For example, a Shadower's max Lv 20 Dagger Mastery has `mastery_node = 8`, giving 50% mastery.
+- `effective_mastery` is `mastery_percent * 0.9`. For 50% mastery it is 45%. This effective value only scales the main attribute term; secondary attributes are added without scaling, which is why minimum damage is not exactly `mastery_percent` of maximum damage.
 - `weapon_attack` is the total amount of weapon attack from a character. It can be obtained outside of weapon itself.
 
 From the formula, a minimum and maximum value of base damage can be calculated for a character based on its stat. The average value of damage can be used in further steps to calculate actual damage dealt using other muliplier.
@@ -73,12 +74,12 @@ There are a lot of factors contributing to actual damage dealt. The general buck
 - Final damage bonus (FD)
 - Damage against normal mobs, for farming (ND)
 - Damage against bosses (BD)
-- Hyper 3 extra lines (generating extra damage line at 20% of active skills)
+- Hyper 3 extra line (generates an extra damage line of 20% for all active skills except Hyper 3 FMA)
 - Other skills
 
 
 ```Text
-damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (1 + FD-hyper1 %) * (1 + ND% or BD%) * Other muliplicative factors * effective_critical_damage * extra_line %
+damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (1 + FD-hyper1 %) * (1 + ND% or BD%) * Other multiplicative factors * effective_critical_damage * extra_line_multiplier
 ```
 
 - `damage_avg`: obtained from damage formula listed above
@@ -88,24 +89,37 @@ damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (
   - Hyper Stat global, 10%
   - Event item like Hyperburn title, 20%
   - Guild skill, 2%
-  - They are additive together as a total muliplier
-- FD-hyper3: 10%. It does not apply to hyper 3's full map attack skill (Hyper 3 FMA).
-- FD-hyper1: Hyper 1 has a percent increase for ND and BD respectively, both are 20%. They only apply to the signiture multi-target skill and single-target skill for the job only. They do not apply to other trivial skill.
+  - They are additive together as a total multiplier
+- FD-hyper3: 10% final damage buff from Hyper 3. It applies to all active skills except Hyper 3's full map attack skill (Hyper 3 FMA) itself.
+- FD-hyper1: Hyper 1 has a percent increase for ND and BD respectively, both are 20%. They only apply to the signature multi-target skill and single-target skill for the job only. They do not apply to other trivial skill.
 - ND% / BD%: obtained from hyper stat or guild skill. They are never additive to each other as every mob in the game can either be normal mob or boss only, never both
-- Other muliplicative factors: FD% increase given by individual skills are multiplicative to each other, e.g.
+- Other multiplicative factors: FD% increase given by individual skills are multiplicative to each other, e.g.
   - skill damage increase (Combat Order)
   - Holy Shield
   - Job passive like Dagger Mastery
-- Effective critical damage: `crit_rate * (1 + crit_damage_rate) + (1 - crit_rate)`. At 95% crit rate and 85% crit damage, the effective crit damage multiplier = 0.95 * (1 + 0.85) + (1 - 0.95) ~ 1.81. This is constant across all skills unless any specified
-- Extra line from Hyper3: an additional damage line of 20% of original damage value is added. It doesn't add to Hyper 3 FMA.
+- Effective critical damage: applied at the end of the damage calculation for each line. Since every damage line can crit independently with probability `crit_rate`, the expected multiplier is `crit_rate * (1 + crit_damage_rate) + (1 - crit_rate)`. At 95% crit rate and 85% crit damage, the effective crit damage multiplier = 0.95 * (1 + 0.85) + (1 - 0.95) ~ 1.81. This is constant across all skills unless any skill specifies otherwise.
+- `extra_line_multiplier`: Hyper 3 generates an additional damage line of 20% of the original damage value for every active skill except Hyper 3 FMA, so it is `1.2` for those skills and `1.0` for Hyper 3 FMA.
 
 Therefore, there are following damage_per_skill resulted from the same formula:
-1. MT skill - affected by ND%
-2. ST skill - affected by BD%
-3. Hyper 3 FMA - unaffected by either ND%, BD% or FD-hyper3
-4. Other skill - depends on damaging mobs or bosses
+1. MT skill - affected by ND%, Hyper 1 Reinforce (MT), FD-hyper3, and the Hyper 3 extra line
+2. ST skill - affected by BD%, Hyper 1 Reinforce (ST), FD-hyper3, and the Hyper 3 extra line
+3. Hyper 3 FMA - affected by ND% or BD% depending on the target, but unaffected by FD-hyper3, Hyper 1 Reinforce, and the Hyper 3 extra line
+4. Other skill - depends on damaging mobs or bosses; active skills receive the Hyper 3 extra line, but not Hyper 1 Reinforce
+
+Note: mob defense, level penalty, and element charge are not used in KuroMS and are not part of this formula.
 
 Note: all values in this section is subject to change according to patches, but the concept/formula remains the same.
+
+## Stat and Weapon Attack buff scaling
+
+Some buffs do not add flat stats/attack; they scale existing stats or weapon attack. The order matters when calculating total stats and weapon attack for the damage formula.
+
+- **Maple Warrior and Monkey Warrior:** scale only base AP stats in principle. For Monkey Warrior (+25% all stat at Lv.50), due to server implementation, certain non-equipment stat bonuses are folded into the base-stat field and are also scaled in the stat window: gear set bonuses, Hyper Stats/passives, Legion blocks, Link Skills, Guild Skills, Citizenship, Princess No Effect, Couple buffs, and weekday Badge bonus. Regular worn gear, class passives, and active stat buffs (e.g. Maple Magic) are excluded.
+- **Empress's Prayer (+4% WATK):** applies first to gear, gear set bonuses, passives, Hyper/Legion/Link/Guild ATT, before active ATT buffs such as potions or Rage.
+- **Call of the Wild (+10% WATK):** applies after Empress's Prayer and active ATT buffs, so it scales gear, set bonuses, passives, the Empress's Prayer bonus, and active ATT buffs. Only Blessing of the Fairy and projectile ATT (stars/arrows/bullets) are added after it.
+- With both Empress's Prayer and Call of the Wild, equipment WATK is multiplied by approximately `1.04 * 1.10 = 1.144` (×1.144 combined).
+
+In the damage formula, total stat and total weapon attack are multiplied together (`stat * WATK`), so +1% total stat and +1% total WATK give the same relative increase in damage. However, gear WATK is scaled further by the % WATK buffs above, making WATK on gear worth more than its raw value.
 
 ## Damage Per Minute (DPM) calculation
 
@@ -156,12 +170,21 @@ Mobs also drops meso, but the exact amount of meso dropped per mob is unknown.
 An estimated value shown on character to demonstrate the "power level" of a character. It has no relationship with the actual damage a character can deal. The formula is:
 
 ```Text
-
-power = attack * 25 + main_att * 5 + sum(secondary_att)
-
+power = 25 * attack + 5 * primary_stat + secondary_stat
 ```
 
-For example, a warrior with 1000 weapon attack, 2000 str and 500 dex, will have power of 13000.
+`primary_stat` and `secondary_stat` are the class family's stat pair:
+
+| Class family | Primary stat | Secondary stat |
+| :--- | :--- | :--- |
+| Warrior / Brawler | STR | DEX |
+| Bowman / Gunslinger / Mechanic | DEX | STR |
+| Thief / Phantom / Xenon | LUK | DEX |
+| Mage | INT | LUK |
+
+For example, a warrior with 1000 weapon attack, 2000 STR and 500 DEX will have power of `25 * 1000 + 5 * 2000 + 500 = 35,500`.
+
+For Thieves, Power uses LUK and DEX only, while the damage range formula uses LUK as main stat and STR + DEX as secondary stats. STR still affects a Thief's damage output even though it is not included in the displayed Power.
 
 The value used is after accounting for all buffs / potions you used.
 
