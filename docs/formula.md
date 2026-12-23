@@ -74,7 +74,7 @@ There are a lot of factors contributing to actual damage dealt. The general buck
 - Final damage bonus (FD)
 - Damage against normal mobs, for farming (ND)
 - Damage against bosses (BD)
-- Hyper 3 extra line (generates an extra damage line of 20% for all active skills except Hyper 3 FMA)
+- Hyper 3 extra line (generates an extra damage line of up to 20% at Lv 10 for all active skills except Hyper 3 FMA)
 - Other skills
 
 
@@ -84,26 +84,26 @@ damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (
 
 - `damage_avg`: obtained from damage formula listed above
 - skill_damage: the actual skill damage percent, obtained skill description. For example: shadower's `Cruel Stab` has skill damage of 441%, hit 4 times on each enemies, and hit 8 targets. It has a total of `441 * 4 * 8 = 14112%`. In KuroMS, you can assume every skill hits the maximum amount of target since maps are saturated with mobs.
-- FD%: include but not exclusive of: 
-  - Hyper 2 global FD, 20%
-  - Hyper Stat global, 10%
-  - Event item like Hyperburn title, 20%
-  - Guild skill, 2%
+- FD%: include but not exclusive of:
+  - Hyper 2 global FD: scales linearly with level, `2%` per level, max `20%` at level 10
+  - Hyper Stat global FD: scales linearly with level, `1%` per level, max `10%` at level 10
+  - Event item like Hyperburn title, `20%` default `0%` (editable)
+  - Guild skill, `2%`
   - They are additive together as a total multiplier
-- FD-hyper3: 10% final damage buff from Hyper 3. It applies to all active skills except Hyper 3's full map attack skill (Hyper 3 FMA) itself.
-- FD-hyper1: Hyper 1 has a percent increase for ND and BD respectively, both are 20%. They only apply to the signature multi-target skill and single-target skill for the job only. They do not apply to other trivial skill.
-- ND% / BD%: obtained from hyper stat or guild skill. They are never additive to each other as every mob in the game can either be normal mob or boss only, never both
+- FD-hyper3: final damage buff from Hyper 3. It scales linearly with level, `1%` per level, max `10%` at level 10. It applies to all active skills except Hyper 3's full map attack skill (Hyper 3 FMA) itself.
+- FD-hyper1: Hyper 1 has a percent increase for Normal Damage and Boss Damage respectively. It scales linearly with level, `2%` per level, max `20%` at level 10 for both. They only apply to the signature multi-target skill (MT) and single-target skill (ST) for the job only. They do not apply to other trivial skills.
+- Normal Damage (ND%) / Boss Damage (BD%): the Hyper Stat version scales linearly with level, `1%` per level, max `10%` at level 10. Guild skill versions are flat additive values. Gear examples include Hyperburn title for Normal Damage and Go West pocket item for Boss Damage, each default `0%` (editable). Boss Damage also has a Hyper 2 Boss Damage skill: it scales linearly with level, `2%` per level, max `20%` at level 10. Normal Damage and Boss Damage are never additive to each other as every mob in the game can either be a normal mob or a boss only, never both.
 - Other multiplicative factors: FD% increase given by individual skills are multiplicative to each other, e.g.
   - skill damage increase (Combat Order)
   - Holy Shield
   - Job passive like Dagger Mastery
 - Effective critical damage: applied at the end of the damage calculation for each line. Since every damage line can crit independently with probability `crit_rate`, the expected multiplier is `crit_rate * (1 + crit_damage_rate) + (1 - crit_rate)`. At 95% crit rate and 85% crit damage, the effective crit damage multiplier = 0.95 * (1 + 0.85) + (1 - 0.95) ~ 1.81. This is constant across all skills unless any skill specifies otherwise.
-- `extra_line_multiplier`: Hyper 3 generates an additional damage line of 20% of the original damage value for every active skill except Hyper 3 FMA, so it is `1.2` for those skills and `1.0` for Hyper 3 FMA.
+- `extra_line_multiplier`: Hyper 3 generates an additional damage line for every active skill except Hyper 3 FMA. It scales linearly with Hyper 3 Extra Lines level, from `0%` at Lv 0 to `20%` at Lv 10, so at Lv 10 it is equivalent to `1.2` for those skills and `1.0` for Hyper 3 FMA.
 
 Therefore, there are following damage_per_skill resulted from the same formula:
-1. MT skill - affected by ND%, Hyper 1 Reinforce (MT), FD-hyper3, and the Hyper 3 extra line
-2. ST skill - affected by BD%, Hyper 1 Reinforce (ST), FD-hyper3, and the Hyper 3 extra line
-3. Hyper 3 FMA - affected by ND% or BD% depending on the target, but unaffected by FD-hyper3, Hyper 1 Reinforce, and the Hyper 3 extra line
+1. MT skill - affected by Normal Damage %, Hyper 1 Reinforce (MT), FD-hyper3, and the Hyper 3 extra line
+2. ST skill - affected by Boss Damage %, Hyper 1 Reinforce (ST), FD-hyper3, and the Hyper 3 extra line
+3. Hyper 3 FMA - affected by Normal Damage % or Boss Damage % depending on the target, but unaffected by FD-hyper3, Hyper 1 Reinforce, and the Hyper 3 extra line
 4. Other skill - depends on damaging mobs or bosses; active skills receive the Hyper 3 extra line, but not Hyper 1 Reinforce
 
 Note: mob defense, level penalty, and element charge are not used in KuroMS and are not part of this formula.
@@ -135,7 +135,20 @@ For cooldown-based skill like Hyper 3 FMA and some other skills, it is easy to f
 
 To find out the value, we don't need to rely on manually counting. Instead, toggle on ingame damage rank widget (F12 key), press "Switch" to show skill/casts. The widget shows the amount of your MT/ST skill used as well as hyper 3. Since Hyper 3 has a static cooldown time of 10 seconds (subject to change), you can easily count the cast per minute of your signature skill using the formula: `mt_cast_count / FMA_cast_count * (60 / 10)`
 
+The app defaults to meter counts: enter the two counts and the app computes `signature_casts / fma_casts × 6` (for example, `3942 / 284 * 60 / 10` ≈ `83.28`). You can also switch to direct casts/min entry and calculate it yourself using the same formula.
+
 By adding DPM from MT signature skill, Hyper 3 FMA and other job specific skill (if applicable), we can result in a final DPM for mob farming. The same rule can apply to ST scenario as well.
+
+### DPM distribution simulation
+
+Expected DPM uses the average range and the expected crit multiplier. Because actual damage is random, the webapp also shows a Monte Carlo simulation of total DPM:
+
+- Each damage line rolls uniformly between `damage_min` and `damage_max`.
+- Each line crits independently using `crit_rate`; a crit line is multiplied by `1 + crit_damage_rate`, otherwise by `1`.
+- Hyper 3 extra lines are simulated as separate lines at the current Extra Lines percent (20% at Lv 10, except Hyper 3 FMA).
+- Fractional casts per minute are rounded up with probability equal to the fractional part, so the simulated average still matches the expected casts per minute.
+
+The chart shows the simulated distribution, mean, median, P5-P95 interval, min, max, and standard deviation over one-minute rotations. The webapp only runs the simulation when you click the **Run simulation** button, so editing inputs does not cause simulation lag.
 
 ## Farming efficiency calculation - MT
 
@@ -149,13 +162,16 @@ mob_pp = mob_hp / 10^8 = 45
 ```
 Note: Minimum unit of PP is 1. If mob_pp <1, it becomes chance to obtain 1 PP, which is equivalent by counting as decimal value of PP.
 
+Special rule: mobs in Lionheart Castle never drop PP (`mob_pp = 0` for those mobs only).
+
 So, for a mob with 4,500,000,000 HP, it will yield 300,000,000 EXP and 45 PP (a currency).
 Also, there is a regional item for upgrading character / gear (ETC) dropped by mob, at a fixed rate like 10%. It varies in different region.
 
 EXP, PP and ETC drops can be affected by item consumerable or events to increase their gaining rate.
 
 Based on the above, we can use DPM to estimate the profits from farming an hour: `kill_per_minute (KPM) = DPM / mob_hp`
-Then we can calculate farming rate like:
+
+Kills per minute have a soft cap of `999` because the server cannot spawn mobs fast enough for players to kill. Use `KPM = min(DPM / mob_hp, 999)` for all farming rates:
 ```text
 exp_per_hour = KPM * mob_exp * exp_rate
 pp_per_hour = KPM * mob_pp * pp_rate
@@ -188,5 +204,31 @@ For Thieves, Power uses LUK and DEX only, while the damage range formula uses LU
 
 The value used is after accounting for all buffs / potions you used.
 
-Note: Either weapon/magic attack works for `attack` value. Off-hand ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​Shields and Kataras are excluded from the calculation.
+Note: Either weapon/magic attack works for `attack` value. Off-hand ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
 
+## Extra info: hyper skills and hyper stats
+
+The following skills apply to all jobs. All hyper skill and hyper stats have maximum 10 levels (unless specified) and scale linearly.
+All info are subject to update:
+
+Hyper 1:
+- MT Reinforce: MT signature skill FD +20%
+- Spread: max level 2, each level makes MT signature skill +1 target (6 -> 8)
+- ST Reinforce: ST signature skill BD +20%
+- Other unrelated skills
+
+Hyper 2:
+- Reinforce: FD +20%
+- Bossrush: BD +20%
+- Other unrelated skills
+
+Hyper 3:
+- FMA skill
+- Extra lines: bonus lines, scaling linearly to 20% at Lv 10
+- Final damage: FD+10%
+
+Hyper Stat:
+- Final Damage +10%
+- Boss Damage +10%
+- Normal Damage +10%
+- Other unrelated stats

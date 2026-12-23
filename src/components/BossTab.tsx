@@ -1,0 +1,209 @@
+import type { Dispatch, SetStateAction } from 'react';
+import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
+import { calculateDpm, calculateMultipliers } from '../domain/calculator';
+import { estimateKillTimeSeconds } from '../domain/farming';
+import { calculateDamageRange, toNum } from '../domain/formula';
+import type { AppState } from '../domain/types';
+import {
+  formatDurationSeconds,
+  formatNumber,
+  formatShortNumber,
+  formatSharePercent,
+} from '../format';
+import { DpmDistributionCard } from './DpmDistributionCard';
+import { NumInput } from './NumInput';
+import { NumberWithShort } from './NumberWithShort';
+import { SkillEditor } from './SkillEditor';
+
+const BOSS_TIME_LIMIT_SECONDS = 20 * 60;
+
+interface BossTabProps {
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}
+
+export function BossTab({ state, setState }: BossTabProps) {
+  const { character, bonuses, boss } = state;
+  const classDef = getClassDef(character.classKey);
+  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const range = calculateDamageRange(
+    character.stats,
+    classDef,
+    weapon.multiplier,
+    toNum(character.weaponAttack),
+    toNum(character.masteryPercent),
+  );
+  const multipliers = calculateMultipliers(
+    bonuses,
+    'boss',
+    character.critRate,
+    character.critDamage,
+  );
+  const dpm = calculateDpm(range.avg, boss.skills, multipliers, 'boss');
+  const isManualDpm = boss.dpmMode === 'manual';
+  const effectiveDpm = isManualDpm ? toNum(boss.manualDpm) : dpm.totalDpm;
+  const killTime = estimateKillTimeSeconds(toNum(boss.bossHp), effectiveDpm);
+  const limitDeltaSeconds =
+    killTime === null ? null : killTime - BOSS_TIME_LIMIT_SECONDS;
+  const timeLimitClass =
+    limitDeltaSeconds === null
+      ? 'neutral'
+      : limitDeltaSeconds > 0.5
+        ? 'over'
+        : 'ok';
+  const timeLimitNote =
+    killTime === null || limitDeltaSeconds === null
+      ? 'Most KuroMS bosses have a 20m kill time limit.'
+      : Math.abs(limitDeltaSeconds) <= 0.5
+        ? 'At the 20m boss kill time limit'
+        : limitDeltaSeconds > 0
+          ? `Over 20m boss limit by ${formatDurationSeconds(limitDeltaSeconds)}`
+          : `Under 20m boss limit by ${formatDurationSeconds(-limitDeltaSeconds)}`;
+
+  const updateBoss = (patch: Partial<AppState['boss']>) => {
+    setState((prev) => ({ ...prev, boss: { ...prev.boss, ...patch } }));
+  };
+
+  return (
+    <div className="tab-content">
+      {!isManualDpm && (
+        <SkillEditor
+          mode="boss"
+          skills={boss.skills}
+          signatureTargets={multipliers.signatureTargets}
+          onChange={(skills) => updateBoss({ skills })}
+        />
+      )}
+
+      <section className="card">
+        <div className="card-header">
+          <h2>Boss</h2>
+        </div>
+        <div className="form-grid two-columns">
+          <label className="field">
+            <span>Boss name (optional)</span>
+            <input
+              type="text"
+              value={boss.bossName}
+              placeholder="Boss"
+              onChange={(event) => updateBoss({ bossName: event.target.value })}
+            />
+          </label>
+          <label className="field">
+            <span>Boss HP</span>
+            <NumInput
+              value={boss.bossHp}
+              min={0}
+              step="any"
+              placeholder="Enter boss HP"
+              onValueChange={(value) => updateBoss({ bossHp: value })}
+            />
+          </label>
+        </div>
+      </section>
+
+      <section className="card results-card">
+        <div className="card-header">
+          <h2>Boss Results</h2>
+          <div className="result-header-actions">
+            {isManualDpm && <span className="badge">Manual DPM</span>}
+            <span className="badge">Single target</span>
+          </div>
+        </div>
+
+        {isManualDpm && (
+          <div className="manual-dpm-panel">
+            <label className="field manual-dpm-field">
+              <span>Manual DPM (from game)</span>
+              <NumInput
+                value={boss.manualDpm}
+                min={0}
+                step="any"
+                placeholder="e.g. 202499258191"
+                onValueChange={(value) => updateBoss({ manualDpm: value })}
+              />
+            </label>
+            <p className="hint">
+              Use the total DPM shown in-game. Boss results and estimated kill time will use this
+              value.
+            </p>
+          </div>
+        )}
+
+        {!isManualDpm && (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Skill</th>
+                <th>Type</th>
+                <th className="num">Damage / cast</th>
+                <th className="num">Casts / min</th>
+                <th className="num">DPM</th>
+                <th className="num">Short DPM</th>
+                <th className="num">% of total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {dpm.rows.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.name}</td>
+                  <td>{row.kindLabel}</td>
+                  <td className="num">{formatNumber(row.damagePerCast, 0)}</td>
+                  <td className="num">{formatNumber(row.castsPerMinute, 2)}</td>
+                  <td className="num">{formatNumber(row.dpm, 0)}</td>
+                  <td className="num">{formatShortNumber(row.dpm)}</td>
+                  <td className="num">{formatSharePercent(row.dpm, dpm.totalDpm)}</td>
+                </tr>
+              ))}
+              <tr className="extra-row">
+                <td colSpan={4}>
+                  Hyper 3 extra line ({formatNumber(multipliers.hyper3ExtraLineRate * 100, 2)}% on
+                  non-FMA active skills)
+                </td>
+                <td className="num">{formatNumber(dpm.extraLineDpm, 0)}</td>
+                <td className="num">{formatShortNumber(dpm.extraLineDpm)}</td>
+                <td className="num">{formatSharePercent(dpm.extraLineDpm, dpm.totalDpm)}</td>
+              </tr>
+              <tr className="total-row">
+                <td colSpan={4}>Total boss DPM</td>
+                <td className="num">{formatNumber(dpm.totalDpm, 2)}</td>
+                <td className="num">{formatShortNumber(dpm.totalDpm)}</td>
+                <td className="num">{formatSharePercent(dpm.totalDpm, dpm.totalDpm)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        )}
+
+        <div className="result-grid">
+          <div className="stat-box accent wide">
+            <span>Total boss DPM{isManualDpm ? ' (manual)' : ''}</span>
+            <strong>
+              <NumberWithShort value={effectiveDpm} />
+            </strong>
+          </div>
+          <div className="stat-box wide">
+            <span>Estimated kill time{boss.bossName ? ` — ${boss.bossName}` : ''}</span>
+            <strong>{formatDurationSeconds(killTime)}</strong>
+            <small className={`time-limit-note ${timeLimitClass}`}>{timeLimitNote}</small>
+          </div>
+        </div>
+
+        {!isManualDpm && (
+          <DpmDistributionCard
+            label="Boss DPM"
+            rangeMin={range.min}
+            rangeMax={range.max}
+            skills={boss.skills}
+            breakdown={multipliers}
+            mode="boss"
+            expectedDpm={dpm.totalDpm}
+            critRate={character.critRate}
+            critDamage={character.critDamage}
+          />
+        )}
+      </section>
+    </div>
+  );
+}

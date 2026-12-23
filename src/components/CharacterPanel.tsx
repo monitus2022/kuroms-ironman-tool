@@ -1,0 +1,277 @@
+import type { Dispatch, SetStateAction } from 'react';
+import {
+  CLASSES,
+  STAT_LABELS,
+  allowsPowerOffHandExclusions,
+  getClassDef,
+  getWeaponWithMultiplier,
+} from '../data/classes';
+import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
+import { calculateDamageRange, calculatePower, toNum } from '../domain/formula';
+import { formatNumber, formatPercent } from '../format';
+import { HelpHint } from './HelpHint';
+import { NumInput } from './NumInput';
+
+interface CharacterPanelProps {
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}
+
+export function CharacterPanel({ state, setState }: CharacterPanelProps) {
+  const { character } = state;
+  const classDef = getClassDef(character.classKey);
+  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const showPowerExclusions = allowsPowerOffHandExclusions(
+    character.classKey,
+    weapon.id,
+  );
+
+  const range = calculateDamageRange(
+    character.stats,
+    classDef,
+    weapon.multiplier,
+    toNum(character.weaponAttack),
+    toNum(character.masteryPercent),
+  );
+  const excludedStatForPower = (stat: StatKey): number => {
+    if (!showPowerExclusions) return 0;
+    if (stat === 'str') return toNum(character.powerExStr);
+    if (stat === 'dex') return toNum(character.powerExDex);
+    if (stat === 'luk') return toNum(character.powerExLuk);
+    return 0;
+  };
+  const power = calculatePower(
+    character.stats,
+    classDef,
+    toNum(character.weaponAttack),
+    showPowerExclusions ? toNum(character.powerExAttack) : 0,
+    excludedStatForPower(classDef.powerPrimary),
+    excludedStatForPower(classDef.powerSecondary),
+  );
+
+  const updateCharacter = (patch: Partial<AppState['character']>) => {
+    setState((prev) => ({ ...prev, character: { ...prev.character, ...patch } }));
+  };
+
+  const updateStat = (key: StatKey, value: Num) => {
+    setState((prev) => ({
+      ...prev,
+      character: {
+        ...prev.character,
+        stats: { ...prev.character.stats, [key]: value },
+      },
+    }));
+  };
+
+  const handleClassChange = (classKey: ClassKey) => {
+    const nextClass = getClassDef(classKey);
+    updateCharacter({
+      classKey,
+      weaponId: nextClass.weapons[0].id,
+    });
+  };
+
+  const statOrder: StatKey[] = ['str', 'dex', 'int', 'luk'];
+  const usedStats = new Set<StatKey>([classDef.mainStat, ...classDef.secondaryStats]);
+  const isStatBlocked = (statKey: StatKey) =>
+    statKey === 'int' || !usedStats.has(statKey);
+  const statRoleLabel = (statKey: StatKey) => {
+    if (statKey === classDef.mainStat) return 'main';
+    if (classDef.secondaryStats.includes(statKey)) return 'secondary';
+    return 'not used';
+  };
+  const estimateHint =
+    'Estimated value: in-game display may differ slightly because of rounding/truncation differences in the formula.';
+
+  return (
+    <section className="card">
+      <div className="card-header">
+        <div className="card-title">
+          <h2>Character</h2>
+          <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry." />
+        </div>
+        <span className="badge">Step 1</span>
+      </div>
+
+      <div className="form-grid two-columns">
+        <label className="field">
+          <span>Base class</span>
+          <select
+            value={character.classKey}
+            onChange={(event) => handleClassChange(event.target.value as ClassKey)}
+          >
+            {CLASSES.map((item) => (
+              <option key={item.key} value={item.key}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
+          <span>Weapon</span>
+          <select
+            value={weapon.id}
+            onChange={(event) => updateCharacter({ weaponId: event.target.value })}
+          >
+            {classDef.weapons.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name} (×{item.multiplier})
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="character-columns">
+        <div className="character-column">
+          {statOrder.map((statKey) => {
+            const blocked = isStatBlocked(statKey);
+            return (
+              <label className="field" key={statKey}>
+                <span>
+                  {STAT_LABELS[statKey]} ({statRoleLabel(statKey)})
+                </span>
+                <NumInput
+                  value={character.stats[statKey]}
+                  min={0}
+                  step="any"
+                  placeholder={blocked ? 'Not used' : '0'}
+                  disabled={blocked}
+                  title={blocked ? 'Blocked for this class' : undefined}
+                  onValueChange={(value) => updateStat(statKey, value)}
+                />
+              </label>
+            );
+          })}
+        </div>
+
+        <div className="character-column">
+          <label className="field">
+            <span>Weapon attack</span>
+            <NumInput
+              value={character.weaponAttack}
+              min={0}
+              step="any"
+              placeholder="0"
+              onValueChange={(value) => updateCharacter({ weaponAttack: value })}
+            />
+          </label>
+
+          <label className="field">
+            <span className="field-label">
+              Mastery %
+              <HelpHint text="Enter the mastery % shown in game. Effective mastery (×0.9) is applied automatically." />
+            </span>
+            <NumInput
+              value={character.masteryPercent}
+              min={0}
+              max={100}
+              step="any"
+              placeholder="e.g. 50"
+              onValueChange={(value) => updateCharacter({ masteryPercent: value })}
+            />
+            <small className="field-note">
+              Effective mastery: {formatPercent(range.effectiveMasteryPercent)}
+            </small>
+          </label>
+
+          <label className="field">
+            <span>Crit rate %</span>
+            <NumInput
+              value={character.critRate}
+              min={0}
+              max={100}
+              step="any"
+              placeholder="e.g. 95"
+              onValueChange={(value) => updateCharacter({ critRate: value })}
+            />
+          </label>
+
+          <label className="field">
+            <span>Crit damage %</span>
+            <NumInput
+              value={character.critDamage}
+              min={0}
+              step="any"
+              placeholder="e.g. 85"
+              onValueChange={(value) => updateCharacter({ critDamage: value })}
+            />
+          </label>
+        </div>
+
+        <div className="character-column character-summary">
+          <div className="summary-row">
+            <span className="summary-label">
+              Range (estimated)
+              <HelpHint text={estimateHint} />
+            </span>
+            <strong>
+              {formatNumber(range.min, 0)} - {formatNumber(range.max, 0)}
+            </strong>
+          </div>
+          <div className="summary-row">
+            <span className="summary-label">
+              Power (estimated)
+              <HelpHint text={estimateHint} />
+            </span>
+            <strong>{formatNumber(power, 0)}</strong>
+          </div>
+        </div>
+      </div>
+
+      {showPowerExclusions && (
+        <div className="power-exclusions">
+          <div className="power-exclusions-title">
+            <span className="field-label">
+              Power calculation: off-hand &amp; its set bonus exclusions (optional)
+              <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded values if your input stats/attack include them. Only the stat pair used in your class's Power formula affects the result." />
+            </span>
+          </div>
+          <div className="form-grid four-columns">
+            <label className="field">
+              <span>Excluded STR</span>
+              <NumInput
+                value={character.powerExStr}
+                min={0}
+                step="any"
+                placeholder="0"
+                onValueChange={(value) => updateCharacter({ powerExStr: value })}
+              />
+            </label>
+            <label className="field">
+              <span>Excluded DEX</span>
+              <NumInput
+                value={character.powerExDex}
+                min={0}
+                step="any"
+                placeholder="0"
+                onValueChange={(value) => updateCharacter({ powerExDex: value })}
+              />
+            </label>
+            <label className="field">
+              <span>Excluded LUK</span>
+              <NumInput
+                value={character.powerExLuk}
+                min={0}
+                step="any"
+                placeholder="0"
+                onValueChange={(value) => updateCharacter({ powerExLuk: value })}
+              />
+            </label>
+            <label className="field">
+              <span>Excluded weapon attack</span>
+              <NumInput
+                value={character.powerExAttack}
+                min={0}
+                step="any"
+                placeholder="0"
+                onValueChange={(value) => updateCharacter({ powerExAttack: value })}
+              />
+            </label>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

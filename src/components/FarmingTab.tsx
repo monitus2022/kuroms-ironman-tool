@@ -1,0 +1,436 @@
+import type { Dispatch, SetStateAction } from 'react';
+import { MOBS } from '../data/mobs';
+import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
+import { calculateMultipliers, calculateDpm } from '../domain/calculator';
+import { calculateFarming, estimateHours } from '../domain/farming';
+import { calculateDamageRange, toNum } from '../domain/formula';
+import type { AppState, TargetMetric } from '../domain/types';
+import {
+  formatNumber,
+  formatPercent,
+  formatHours,
+  formatShortNumber,
+  formatSharePercent,
+} from '../format';
+import { DpmDistributionCard } from './DpmDistributionCard';
+import { HelpHint } from './HelpHint';
+import { NumInput } from './NumInput';
+import { NumberWithShort } from './NumberWithShort';
+import { SkillEditor } from './SkillEditor';
+
+interface FarmingTabProps {
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}
+
+export function FarmingTab({ state, setState }: FarmingTabProps) {
+  const { character, bonuses, farming } = state;
+  const classDef = getClassDef(character.classKey);
+  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const range = calculateDamageRange(
+    character.stats,
+    classDef,
+    weapon.multiplier,
+    toNum(character.weaponAttack),
+    toNum(character.masteryPercent),
+  );
+  const multipliers = calculateMultipliers(
+    bonuses,
+    'farming',
+    character.critRate,
+    character.critDamage,
+  );
+  const dpm = calculateDpm(range.avg, farming.skills, multipliers, 'farming');
+  const isQuickFarming = farming.dpmMode === 'manual';
+  const effectiveDpm = isQuickFarming ? toNum(farming.manualDpm) : dpm.totalDpm;
+
+  const selectedMob = MOBS.find((mob) => mob.id === farming.mobId) ?? null;
+  const isCustom = farming.mobId === 'custom' || !selectedMob;
+  const customDropRate = toNum(farming.customEtcRate);
+  const customDrops =
+    farming.customEtcName.trim() || customDropRate > 0
+      ? [
+          {
+            etcName: farming.customEtcName.trim() || 'Custom ETC',
+            dropRate: customDropRate,
+          },
+        ]
+      : [];
+
+  const mobHp = isCustom ? toNum(farming.customMobHp) : selectedMob.hp;
+  const drops = isCustom ? customDrops : selectedMob.drops;
+  const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
+  const farm = calculateFarming(
+    effectiveDpm,
+    mobHp,
+    toNum(farming.expRate),
+    toNum(farming.ppRate),
+    toNum(farming.etcRate),
+    drops,
+    { noPp },
+  );
+
+  const updateFarming = (patch: Partial<AppState['farming']>) => {
+    setState((prev) => ({ ...prev, farming: { ...prev.farming, ...patch } }));
+  };
+
+  const safeDropIndex = Math.min(
+    Math.max(farming.targetDropIndex, 0),
+    Math.max(drops.length - 1, 0),
+  );
+  const targetRate =
+    farming.targetMetric === 'exp'
+      ? farm.expPerHour
+      : farming.targetMetric === 'pp'
+        ? farm.ppPerHour
+        : (farm.etcPerHour[safeDropIndex]?.perHour ?? 0);
+  const targetHours = estimateHours(toNum(farming.targetAmount), targetRate);
+
+  return (
+    <div className="tab-content">
+      {!isQuickFarming && (
+        <SkillEditor
+          mode="farming"
+          skills={farming.skills}
+          signatureTargets={multipliers.signatureTargets}
+          onChange={(skills) => updateFarming({ skills })}
+        />
+      )}
+
+      <section className="card farming-location-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Farming Location</h2>
+            <HelpHint text="Rates default to 1. The math is decided by KuroMS: EXP = HP / 15, PP = HP / 100,000,000, and the ETC drop rates listed for each mob. Mobs in Lionheart Castle never drop PP. Kills per minute are soft-capped at 999." />
+          </div>
+          <span className="badge">Mob &amp; rates</span>
+        </div>
+
+        <label className="field">
+          <span>Mob</span>
+          <select
+            value={isCustom ? 'custom' : farming.mobId}
+            onChange={(event) => {
+              const value = event.target.value;
+              updateFarming({ mobId: value, targetDropIndex: 0 });
+            }}
+          >
+            {MOBS.map((mob) => (
+              <option key={mob.id} value={mob.id}>
+                {mob.location} — {mob.name}
+              </option>
+            ))}
+            <option value="custom">Custom mob</option>
+          </select>
+        </label>
+
+        {isCustom ? (
+          <>
+            <div className="form-grid two-columns">
+              <label className="field">
+                <span>Mob name (optional)</span>
+                <input
+                  type="text"
+                  value={farming.customMobName}
+                  placeholder="Custom mob"
+                  onChange={(event) => updateFarming({ customMobName: event.target.value })}
+                />
+              </label>
+              <label className="field">
+                <span>Mob HP</span>
+                <NumInput
+                  value={farming.customMobHp}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 3500000000"
+                  onValueChange={(value) => updateFarming({ customMobHp: value })}
+                />
+              </label>
+            </div>
+            <div className="form-grid two-columns">
+              <label className="field">
+                <span>ETC name (optional)</span>
+                <input
+                  type="text"
+                  value={farming.customEtcName}
+                  placeholder="Custom ETC"
+                  onChange={(event) => updateFarming({ customEtcName: event.target.value })}
+                />
+              </label>
+              <label className="field">
+                <span>ETC drop rate (0–1)</span>
+                <NumInput
+                  value={farming.customEtcRate}
+                  min={0}
+                  max={1}
+                  step="any"
+                  placeholder="e.g. 0.1"
+                  onValueChange={(value) => updateFarming({ customEtcRate: value })}
+                />
+              </label>
+            </div>
+          </>
+        ) : (
+          <div className="mob-details">
+            <div className="stat-stack">
+              <div className="stat-box">
+                <span>Mob HP</span>
+                <strong>{formatNumber(selectedMob.hp, 0)}</strong>
+              </div>
+              <div className="stat-box">
+                <span>EXP / kill</span>
+                <strong>{formatNumber(selectedMob.hp / 15, 0)}</strong>
+              </div>
+              <div className="stat-box">
+                <span>PP / kill</span>
+                <strong>{noPp ? '0 (no drop)' : formatNumber(selectedMob.hp / 1e8, 2)}</strong>
+              </div>
+            </div>
+            {noPp && (
+              <p className="special-rule">Lionheart Castle rule: mobs here never drop PP.</p>
+            )}
+            <div className="drop-list">
+              {selectedMob.drops.map((drop, index) => (
+                <div className="drop-row" key={`${selectedMob.id}-${drop.etcName}-${index}`}>
+                  <span>{drop.etcName}</span>
+                  <span className="badge">{formatPercent(drop.dropRate * 100)} base drop</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="form-grid three-columns">
+          <label className="field">
+            <span>EXP rate multiplier</span>
+            <NumInput
+              value={farming.expRate}
+              min={0}
+              step="any"
+              placeholder="1"
+              title="Default 1. Enter the total multiplier for EXP gain, e.g. 2 for a 2x event."
+              onValueChange={(value) => updateFarming({ expRate: value })}
+            />
+          </label>
+          <label className="field">
+            <span>PP rate multiplier</span>
+            <NumInput
+              value={farming.ppRate}
+              min={0}
+              step="any"
+              placeholder="1"
+              title="Default 1. Enter the total multiplier for PP gain."
+              onValueChange={(value) => updateFarming({ ppRate: value })}
+            />
+          </label>
+          <label className="field">
+            <span>ETC rate multiplier</span>
+            <NumInput
+              value={farming.etcRate}
+              min={0}
+              step="any"
+              placeholder="1"
+              title="Default 1. Multiplies all ETC drop rates for this mob."
+              onValueChange={(value) => updateFarming({ etcRate: value })}
+            />
+          </label>
+        </div>
+        <p className="hint rate-hint">
+          You can use <code>@rates</code> in-game to show the effective rate multiplier.
+        </p>
+      </section>
+
+      <section className="card results-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Farming Results</h2>
+            <HelpHint text="Kills per minute are soft-capped at 999 because the server cannot spawn mobs fast enough for faster kill rates. Hourly EXP, PP, and ETC yields use the capped kill rate." />
+          </div>
+          <div className="result-header-actions">
+            {isQuickFarming && <span className="badge">Manual DPM</span>}
+            <span className="badge">Per hour</span>
+          </div>
+        </div>
+
+        {isQuickFarming && (
+          <div className="manual-dpm-panel">
+            <label className="field manual-dpm-field">
+              <span>Manual DPM (from game)</span>
+              <NumInput
+                value={farming.manualDpm}
+                min={0}
+                step="any"
+                placeholder="e.g. 202499258191"
+                onValueChange={(value) => updateFarming({ manualDpm: value })}
+              />
+            </label>
+            <p className="hint">
+              Use the total DPM shown in-game. You can use <code>@dpm 1</code> in a mobbing area
+              to find out the value. Farming results and target estimates will use this value.
+            </p>
+          </div>
+        )}
+
+        {!isQuickFarming && (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Skill</th>
+                  <th>Type</th>
+                  <th className="num">Damage / cast</th>
+                  <th className="num">Casts / min</th>
+                  <th className="num">DPM</th>
+                  <th className="num">Short DPM</th>
+                  <th className="num">% of total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {dpm.rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.name}</td>
+                    <td>{row.kindLabel}</td>
+                    <td className="num">{formatNumber(row.damagePerCast, 0)}</td>
+                    <td className="num">{formatNumber(row.castsPerMinute, 2)}</td>
+                    <td className="num">{formatNumber(row.dpm, 0)}</td>
+                    <td className="num">{formatShortNumber(row.dpm)}</td>
+                    <td className="num">{formatSharePercent(row.dpm, dpm.totalDpm)}</td>
+                  </tr>
+                ))}
+                <tr className="extra-row">
+                  <td colSpan={4}>
+                    Hyper 3 extra line ({formatNumber(multipliers.hyper3ExtraLineRate * 100, 2)}% on
+                    non-FMA active skills)
+                  </td>
+                  <td className="num">{formatNumber(dpm.extraLineDpm, 0)}</td>
+                  <td className="num">{formatShortNumber(dpm.extraLineDpm)}</td>
+                  <td className="num">{formatSharePercent(dpm.extraLineDpm, dpm.totalDpm)}</td>
+                </tr>
+                <tr className="total-row">
+                  <td colSpan={4}>Total DPM</td>
+                  <td className="num">{formatNumber(dpm.totalDpm, 2)}</td>
+                  <td className="num">{formatShortNumber(dpm.totalDpm)}</td>
+                  <td className="num">{formatSharePercent(dpm.totalDpm, dpm.totalDpm)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="stat-stack">
+          <div className="stat-box accent">
+            <span>Total DPM{isQuickFarming ? ' (manual)' : ''}</span>
+            <strong>
+              <NumberWithShort value={effectiveDpm} />
+            </strong>
+          </div>
+          <div className="stat-box">
+            <span>Kills / min (soft cap 999)</span>
+            <strong>{formatNumber(farm.kpm, 2)}</strong>
+          </div>
+          <div className="stat-box">
+            <span>Kills / hour</span>
+            <strong>{formatNumber(farm.killsPerHour, 0)}</strong>
+          </div>
+          <div className="stat-box">
+            <span>EXP / hour</span>
+            <strong>{formatNumber(farm.expPerHour, 0)}</strong>
+          </div>
+          <div className="stat-box">
+            <span>PP / hour</span>
+            <strong>{formatNumber(farm.ppPerHour, 2)}</strong>
+          </div>
+        </div>
+
+        {farm.etcPerHour.length > 0 && (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ETC drop</th>
+                  <th className="num">Base drop rate</th>
+                  <th className="num">Drops / hour</th>
+                </tr>
+              </thead>
+              <tbody>
+                {farm.etcPerHour.map((drop, index) => (
+                  <tr key={`${drop.etcName}-${index}`}>
+                    <td>{drop.etcName}</td>
+                    <td className="num">{formatPercent(drop.dropRate * 100)}</td>
+                    <td className="num">{formatNumber(drop.perHour, 2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="target-panel">
+          <h3>Target estimator</h3>
+          <div className="form-grid three-columns">
+            <label className="field">
+              <span>Target metric</span>
+              <select
+                value={farming.targetMetric}
+                onChange={(event) =>
+                  updateFarming({ targetMetric: event.target.value as TargetMetric })
+                }
+              >
+                <option value="exp">EXP</option>
+                <option value="pp">PP</option>
+                {drops.length > 0 && <option value="etc">ETC drop</option>}
+              </select>
+            </label>
+            {farming.targetMetric === 'etc' && drops.length > 0 && (
+              <label className="field">
+                <span>ETC item</span>
+                <select
+                  value={safeDropIndex}
+                  onChange={(event) =>
+                    updateFarming({ targetDropIndex: Number(event.target.value) })
+                  }
+                >
+                  {drops.map((drop, index) => (
+                    <option key={`${drop.etcName}-${index}`} value={index}>
+                      {drop.etcName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="field">
+              <span>Target amount</span>
+              <NumInput
+                value={farming.targetAmount}
+                min={0}
+                step="any"
+                placeholder="e.g. 660000"
+                onValueChange={(value) => updateFarming({ targetAmount: value })}
+              />
+            </label>
+          </div>
+          <div className="target-result">
+            <span>Estimated time</span>
+            <strong>{formatHours(targetHours)}</strong>
+          </div>
+        </div>
+      </section>
+
+      {!isQuickFarming && (
+          <section className="card sim-card">
+            <DpmDistributionCard
+              label="Total DPM"
+              rangeMin={range.min}
+              rangeMax={range.max}
+              skills={farming.skills}
+              breakdown={multipliers}
+              mode="farming"
+              expectedDpm={dpm.totalDpm}
+              critRate={character.critRate}
+              critDamage={character.critDamage}
+            />
+          </section>
+      )}
+    </div>
+  );
+}

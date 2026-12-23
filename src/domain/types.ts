@@ -1,0 +1,124 @@
+export type Num = number | '';
+
+export type StatKey = 'str' | 'dex' | 'int' | 'luk';
+
+export type Stats = Record<StatKey, Num>;
+
+export interface Bucket {
+  id: string;
+  name: string;
+  value: Num;
+}
+
+export type ClassKey = 'warrior' | 'bowman' | 'thief' | 'pirateMelee' | 'pirateRanged';
+
+export interface WeaponDef {
+  id: string;
+  name: string;
+  multiplier: number;
+}
+
+export interface ClassDef {
+  key: ClassKey;
+  name: string;
+  mainStat: StatKey;
+  secondaryStats: StatKey[];
+  powerPrimary: StatKey;
+  powerSecondary: StatKey;
+  weapons: WeaponDef[];
+}
+
+export interface Skill {
+  id: string;
+  name: string;
+  damagePercent: Num;
+  hits: Num;
+  targets: Num;
+  castsPerMinute: Num;
+}
+
+export type SignatureCastMode = 'manual' | 'meter';
+
+export interface SkillSet {
+  signature: Skill;
+  fma: Skill;
+  extras: Skill[];
+  signatureCastMode: SignatureCastMode;
+  meterSignatureCasts: Num;
+  meterFmaCasts: Num;
+}
+
+export type Mode = 'farming' | 'boss';
+
+export interface CharacterState {
+  classKey: ClassKey;
+  weaponId: string;
+  stats: Stats;
+  weaponAttack: Num;
+  masteryPercent: Num;
+  critRate: Num;
+  critDamage: Num;
+  powerExStr: Num;
+  powerExDex: Num;
+  powerExLuk: Num;
+  powerExAttack: Num;
+}
+
+export interface DamageBonuses {
+  hyper1MtReinforceLevel: Num;
+  hyper1StReinforceLevel: Num;
+  hyper1SpreadLevel: Num;
+  hyper2FinalDamageLevel: Num;
+  hyper2BossDamageLevel: Num;
+  hyper3ExtraLinesLevel: Num;
+  hyper3FinalDamageLevel: Num;
+  hyperStatFinalDamageLevel: Num;
+  hyperStatNormalDamageLevel: Num;
+  hyperStatBossDamageLevel: Num;
+  guildFinalDamage: Num;
+  guildNormalDamage: Num;
+  guildBossDamage: Num;
+  gearFinalDamage: Bucket[];
+  gearNormalDamage: Bucket[];
+  gearBossDamage: Bucket[];
+  jobSkills: Bucket[];
+}
+
+export type TargetMetric = 'exp' | 'pp' | 'etc';
+
+export type DpmMode = 'calculate' | 'manual';
+export type FarmingDpmMode = DpmMode;
+
+export interface FarmingTabState {
+  dpmMode: FarmingDpmMode;
+  manualDpm: Num;
+  skills: SkillSet;
+  mobId: string;
+  customMobName: string;
+  customMobHp: Num;
+  customEtcName: string;
+  customEtcRate: Num;
+  expRate: Num;
+  ppRate: Num;
+  etcRate: Num;
+  targetMetric: TargetMetric;
+  targetDropIndex: number;
+  targetAmount: Num;
+}
+
+export interface BossTabState {
+  dpmMode: DpmMode;
+  manualDpm: Num;
+  skills: SkillSet;
+  bossName: string;
+  bossHp: Num;
+}
+
+export interface AppState {
+  character: CharacterState;
+  bonuses: DamageBonuses;
+  farming: FarmingTabState;
+  boss: BossTabState;
+}
+
+export type TabKey = 'farming' | 'boss' | 'scs' | 'character';
