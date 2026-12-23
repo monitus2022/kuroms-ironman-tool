@@ -1,5 +1,8 @@
 # App Requirements
 
+> **Version:** v1.0.1  
+> **Status:** Released specification
+
 The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v12`, with automatic migration from older saved schemas).
 
 ## Navigation and pages
@@ -132,6 +135,8 @@ Numeric validation applies to all numeric inputs:
 ### Farming Results
 - Results appear as a card; DPM table columns: Skill, Type, Damage/cast, Casts/min, DPM, Short DPM, `% of total`.
 - Short DPM is in its own aligned column (e.g. `202b`, `202m`, `12k`); `% of total` shows each skill/extra line contribution and `100%`/`—` for total.
+- Show a disclaimer in Farming Results that calculations do not account for overkilling mobs, so actual in-game DPM/KPM may be lower than calculated values.
+- In Calculate DPM mode, show a disclaimer that stat-based DPM is a theoretical calculation that is still under testing and may differ from actual in-game results (also shown in Boss Calculate DPM results).
 - Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
 - Additional DPM displays show the short form next to the full number.
 - Display Total DPM, kills/min (soft cap 999), kills/hour, EXP/hour, PP/hour, ETC drops/hour table, and target estimator (metric/ETC item/target amount → estimated hours).
@@ -157,6 +162,10 @@ Numeric validation applies to all numeric inputs:
 ## SCS Optimizer
 
 Still a placeholder. Base probabilities hint: each attribute value from `+10` to `+20` and each attack value from `+5` to `+10` has equal chance, so a perfect `20/10` roll is `1/66` (`1.52%`). Do not reference internal docs/repository in public placeholder text.
+
+## Footer
+
+- Bottom of the webapp footer states: all game terms and related copyrights belong to Nexon, the creator of the original MapleStory.
 
 ## Persistence and visual style
 

@@ -252,6 +252,19 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           </div>
         </div>
 
+        <div className="result-disclaimers">
+          <p className="result-disclaimer">
+            Calculations do not account for overkilling mobs, so actual in-game DPM or KPM may be
+            lower than the calculated values.
+          </p>
+          {!isQuickFarming && (
+            <p className="result-disclaimer">
+              Stat-based DPM is a theoretical calculation and is still under testing. Actual in-game
+              results may differ.
+            </p>
+          )}
+        </div>
+
         {isQuickFarming && (
           <div className="manual-dpm-panel">
             <label className="field manual-dpm-field">

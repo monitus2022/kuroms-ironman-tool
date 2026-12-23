@@ -442,6 +442,38 @@ button {
   gap: 0.5rem;
 }
 
+.result-disclaimers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+
+.result-disclaimer {
+  margin: 0;
+  border-left: 3px solid #d9ad55;
+  border-radius: 0 6px 6px 0;
+  padding: 0.4rem 0.6rem;
+  background: var(--panel-alt);
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.app-footer {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.app-footer p {
+  margin: 0;
+}
+
 .card-title {
   display: flex;
   align-items: center;

@@ -1,6 +1,6 @@
-# Kurobot QA documentation
+# Kurobot Q&A Reference
 
-This is a record of my conversation with KuroMS's chatbot as I try to obtain the damage formula for KuroMS. This document is meant to be a reference for anyone who wants to understand the damage formula and how it works.
+Reference notes from questions asked to KuroMS's chatbot while investigating the damage formula. This document is intended for anyone who wants to understand the formula and how it works.
 
 ---
 
@@ -23,7 +23,7 @@ So across buckets: `(range × skill%) × GlobalFD × HyperReinforce × NormalOrB
 
 ---
 
-Q: What ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​are the dedicated class/buff FD effects apply as separate multiplicative steps on top, when calculating final damage output of a skill cast? For example, does Hyper 3 skill that gives 10% FD one of them?
+Q: What are the dedicated class/buff FD effects apply as separate multiplicative steps on top, when calculating final damage output of a skill cast? For example, does Hyper 3 skill that gives 10% FD one of them?
 
 A: **Yes** — the **Hyper III active buff** (+10% FD, e.g., Epic Adventure & class equivalents) **is a separate multiplicative step** on top of both your Global FD pool and Hyper I Reinforce (`GlobalFD × HyperReinforce × Hyper3Buff`).
 
@@ -60,7 +60,7 @@ A: Here is the full single-cast damage flow (per hit line, summed across all lin
 
 ---
 
-Q: How ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​does mastery % work, my shadower's mastery should be base 20% + passive 50% = 70%, but the minimum value of my damage range isn't exactly 70% of the maximum range
+Q: How does mastery % work, my shadower's mastery should be base 20% + passive 50% = 70%, but the minimum value of my damage range isn't exactly 70% of the maximum range
 
 A: Three things cause `Min / Max` not to equal `70%`:
 1. **Base mastery is 10%, not 20%:** the formula is `Mastery% = 10 + 5 × masteryNode`. For Shadower, max Lv 20 **Dagger Mastery** has `masteryNode = 8`, which gives **50% mastery** (`10 + 5 × 8`), not 70%.
@@ -72,13 +72,13 @@ A: Three things cause `Min / Max` not to equal `70%`:
 
 ---
 
-Q: For ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​skills that add stat like Maple Warrior and Monkey Warrior, do they add stats added by my equipment, or it only adds the base stat of my character?
+Q: For skills that add stat like Maple Warrior and Monkey Warrior, do they add stats added by my equipment, or it only adds the base stat of my character?
 
-A: They ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​only scale off your base stats (the AP invested into STR/DEX/INT/LUK), not stats added by equipment.
+A: They only scale off your base stats (the AP invested into STR/DEX/INT/LUK), not stats added by equipment.
 
 ---
 
-Q: What's ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​the relationship between Empress's Prayer, Echo of Hero and Call of the Wild (or similar skills)? Is it true that only 1 can exist at 1 time?
+Q: What's the relationship between Empress's Prayer, Echo of Hero and Call of the Wild (or similar skills)? Is it true that only 1 can exist at 1 time?
 
 A: • **Echo of Hero** (all job variants) and **Call of the Wild** share the same buff slot, so only **one** applies at a time — **strongest wins** (a weaker Echo won't overwrite a stronger Call of the Wild; the weaker one stays queued and activates if the stronger one ends).
 • **Empress's Prayer** (Dawn Warrior's map-wide buff) uses a **separate** buff slot and **stacks** with Echo of Hero / Call of the Wild.
@@ -100,7 +100,7 @@ A: Almost — small nuance on **(1)** and exact on **(2)**:
   • *(Ironman note: Empress's Prayer only applies to an Ironman if the Dawn Warrior is in your party.)*
 - **(2) Monkey Warrior (+25% at Lv. 50):** **Correct** — it scales strictly off your **base AP stats** only; stats from gear, set bonuses, passives, and buffs are not multiplied by it.
 
-Note from author: the line about "Ironman note" is in fact incorrect. Ironman player receieves buff from Empress' Prayer regardless of job.
+Note from author: the line about "Ironman note" is in fact incorrect. Ironman players receive the buff from Empress's Prayer regardless of job.
 
 ---
 
@@ -124,7 +124,7 @@ A: Great catch — thank you for testing and sharing exact numbers!
 
 --- 
 
-Q: So ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​let's say I want to find out the impact of main attribute (e.g. Luk) and weapon attack on my damage from my gear only, as an Ironman player. Every single point of attribute is a flat increase, while weapon attack is multiplied by skills like Call of the Wild?
+Q: So let's say I want to find out the impact of main attribute (e.g. Luk) and weapon attack on my damage from my gear only, as an Ironman player. Every single point of attribute is a flat increase, while weapon attack is multiplied by skills like Call of the Wild?
 
 A: Yes — for individual worn equipment pieces:
 - **Gear stat (e.g. LUK on an equip):** flat addition (not multiplied by Monkey Warrior). *(Only completed gear **set bonuses** sit in the folded stat-window field.)*
