@@ -1,0 +1,252 @@
+import type { Dispatch, SetStateAction } from 'react';
+import {
+  HYPER1_MAX_REINFORCE,
+  HYPER1_SPREAD_MAX_LEVEL,
+  HYPER2_BOSS_DAMAGE_MAX,
+  HYPER2_MAX_FD,
+  HYPER3_EXTRA_LINES_MAX,
+  HYPER3_MAX_FD,
+  HYPER_STAT_MAX_FD,
+  HYPER_STAT_MAX_TARGET_DAMAGE,
+  mtSignatureTargets,
+} from '../domain/calculator';
+import type { AppState } from '../domain/types';
+import { BucketList } from './BucketList';
+import { HelpHint } from './HelpHint';
+import { LevelBonusField } from './LevelBonusField';
+import { NumInput } from './NumInput';
+
+interface DamageBonusesPanelProps {
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}
+
+export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps) {
+  const { bonuses } = state;
+  const updateBonuses = (patch: Partial<AppState['bonuses']>) => {
+    setState((prev) => ({ ...prev, bonuses: { ...prev.bonuses, ...patch } }));
+  };
+
+  return (
+    <div className="bonus-columns">
+      <div className="bonus-column bonus-column-left">
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Hyper 1</h2>
+              <HelpHint text="MT Reinforce boosts the MT signature skill in Farming. Spread adds +1 MT target per level (base 6, max Lv 2 = 8). ST Reinforce boosts the ST signature skill in the Boss Calculator. They do not apply to other skills." />
+            </div>
+          </div>
+          <div className="level-bonus-list">
+            <LevelBonusField
+              label="MT Reinforce"
+              level={bonuses.hyper1MtReinforceLevel}
+              maxPercentAt10={HYPER1_MAX_REINFORCE}
+              onChange={(level) => updateBonuses({ hyper1MtReinforceLevel: level })}
+            />
+            <LevelBonusField
+              label="Spread"
+              level={bonuses.hyper1SpreadLevel}
+              maxLevel={HYPER1_SPREAD_MAX_LEVEL}
+              formatValue={(level) => `${mtSignatureTargets(level)} targets`}
+              onChange={(level) => updateBonuses({ hyper1SpreadLevel: level })}
+            />
+            <LevelBonusField
+              label="ST Reinforce"
+              level={bonuses.hyper1StReinforceLevel}
+              maxPercentAt10={HYPER1_MAX_REINFORCE}
+              onChange={(level) => updateBonuses({ hyper1StReinforceLevel: level })}
+            />
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Hyper 2</h2>
+              <HelpHint text="Reinforce boosts Final Damage for all skills. Bossrush boosts Boss Damage in the Boss Calculator only." />
+            </div>
+          </div>
+          <div className="level-bonus-list">
+            <LevelBonusField
+              label="Reinforce"
+              level={bonuses.hyper2FinalDamageLevel}
+              maxPercentAt10={HYPER2_MAX_FD}
+              onChange={(level) => updateBonuses({ hyper2FinalDamageLevel: level })}
+            />
+            <LevelBonusField
+              label="Bossrush"
+              level={bonuses.hyper2BossDamageLevel}
+              maxPercentAt10={HYPER2_BOSS_DAMAGE_MAX}
+              onChange={(level) => updateBonuses({ hyper2BossDamageLevel: level })}
+            />
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Hyper 3</h2>
+              <HelpHint text="Extra Lines adds separate damage lines to active skills except the Hyper 3 FMA itself, scaling to 20% at Lv 10. Final Damage applies to active skills except the FMA, scaling to 10% at Lv 10. Hyper 3 also provides the FMA skill." />
+            </div>
+          </div>
+          <div className="level-bonus-list">
+            <LevelBonusField
+              label="Extra Lines"
+              level={bonuses.hyper3ExtraLinesLevel}
+              maxPercentAt10={HYPER3_EXTRA_LINES_MAX}
+              onChange={(level) => updateBonuses({ hyper3ExtraLinesLevel: level })}
+            />
+            <LevelBonusField
+              label="Final Damage"
+              level={bonuses.hyper3FinalDamageLevel}
+              maxPercentAt10={HYPER3_MAX_FD}
+              onChange={(level) => updateBonuses({ hyper3FinalDamageLevel: level })}
+            />
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Hyper Stat</h2>
+              <HelpHint text="Final Damage applies to all skills. Normal Damage is used in Farming; Boss Damage is used in the Boss Calculator. Each scales linearly to 10% at Lv 10." />
+            </div>
+          </div>
+          <div className="level-bonus-list">
+            <LevelBonusField
+              label="Final Damage"
+              level={bonuses.hyperStatFinalDamageLevel}
+              maxPercentAt10={HYPER_STAT_MAX_FD}
+              onChange={(level) => updateBonuses({ hyperStatFinalDamageLevel: level })}
+            />
+            <LevelBonusField
+              label="Normal Damage"
+              level={bonuses.hyperStatNormalDamageLevel}
+              maxPercentAt10={HYPER_STAT_MAX_TARGET_DAMAGE}
+              onChange={(level) => updateBonuses({ hyperStatNormalDamageLevel: level })}
+            />
+            <LevelBonusField
+              label="Boss Damage"
+              level={bonuses.hyperStatBossDamageLevel}
+              maxPercentAt10={HYPER_STAT_MAX_TARGET_DAMAGE}
+              onChange={(level) => updateBonuses({ hyperStatBossDamageLevel: level })}
+            />
+          </div>
+        </section>
+      </div>
+
+      <div className="bonus-column bonus-column-right">
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Guild skill</h2>
+              <HelpHint text="Enter the guild skill bonuses you have for each damage type." />
+            </div>
+          </div>
+          <div className="guild-skill-list">
+            <label className="guild-skill-row">
+              <span>Final Damage</span>
+              <div className="input-with-suffix">
+                <NumInput
+                  value={bonuses.guildFinalDamage}
+                  min={0}
+                  step="any"
+                  aria-label="Guild skill final damage percent"
+                  onValueChange={(value) => updateBonuses({ guildFinalDamage: value })}
+                />
+                <span>%</span>
+              </div>
+            </label>
+            <label className="guild-skill-row">
+              <span>Normal Damage</span>
+              <div className="input-with-suffix">
+                <NumInput
+                  value={bonuses.guildNormalDamage}
+                  min={0}
+                  step="any"
+                  aria-label="Guild skill normal damage percent"
+                  onValueChange={(value) => updateBonuses({ guildNormalDamage: value })}
+                />
+                <span>%</span>
+              </div>
+            </label>
+            <label className="guild-skill-row">
+              <span>Boss Damage</span>
+              <div className="input-with-suffix">
+                <NumInput
+                  value={bonuses.guildBossDamage}
+                  min={0}
+                  step="any"
+                  aria-label="Guild skill boss damage percent"
+                  onValueChange={(value) => updateBonuses({ guildBossDamage: value })}
+                />
+                <span>%</span>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Job skills</h2>
+              <HelpHint text="Enter each job skill or passive bonus separately. Add class-specific skills such as Dagger Mastery yourself." />
+            </div>
+          </div>
+          <BucketList
+            buckets={bonuses.jobSkills}
+            onChange={(jobSkills) => updateBonuses({ jobSkills })}
+            addLabel="Add job skill"
+            newRowName="Job skill"
+            ariaLabelPrefix="Job skill"
+          />
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Gear</h2>
+              <HelpHint text="Add damage bonuses from your gear, set effects, titles, or event items." />
+            </div>
+          </div>
+          <div className="bucket-groups">
+            <div className="bucket-group">
+              <h3 className="bucket-group-title">Normal Damage</h3>
+              <p className="bucket-group-example">Example: Hyperburn title</p>
+              <BucketList
+                buckets={bonuses.gearNormalDamage}
+                onChange={(gearNormalDamage) => updateBonuses({ gearNormalDamage })}
+                addLabel="Add normal damage"
+                newRowName="Gear / source"
+                ariaLabelPrefix="Gear normal damage"
+              />
+            </div>
+            <div className="bucket-group">
+              <h3 className="bucket-group-title">Boss Damage</h3>
+              <p className="bucket-group-example">Example: Go West pocket item, Empress weapon</p>
+              <BucketList
+                buckets={bonuses.gearBossDamage}
+                onChange={(gearBossDamage) => updateBonuses({ gearBossDamage })}
+                addLabel="Add boss damage"
+                newRowName="Gear / source"
+                ariaLabelPrefix="Gear boss damage"
+              />
+            </div>
+            <div className="bucket-group">
+              <h3 className="bucket-group-title">Final Damage</h3>
+              <p className="bucket-group-example">Example: Hyperburn title, Empress weapon</p>
+              <BucketList
+                buckets={bonuses.gearFinalDamage}
+                onChange={(gearFinalDamage) => updateBonuses({ gearFinalDamage })}
+                addLabel="Add final damage"
+                newRowName="Gear / source"
+                ariaLabelPrefix="Gear final damage"
+              />
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

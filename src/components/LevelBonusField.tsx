@@ -1,0 +1,52 @@
+import type { Num } from '../domain/types';
+import { MAX_LEVEL, linearLevelPercent } from '../domain/calculator';
+import { formatNumber } from '../format';
+import { NumInput } from './NumInput';
+
+interface LevelBonusFieldProps {
+  label: string;
+  level: Num;
+  maxPercentAt10?: number;
+  maxLevel?: number;
+  formatValue?: (level: Num) => string;
+  onChange: (level: Num) => void;
+}
+
+export function LevelBonusField({
+  label,
+  level,
+  maxPercentAt10 = 0,
+  maxLevel = MAX_LEVEL,
+  formatValue,
+  onChange,
+}: LevelBonusFieldProps) {
+  const displayValue = formatValue
+    ? formatValue(level)
+    : `${formatNumber(linearLevelPercent(level, maxPercentAt10), 2)}%`;
+
+  return (
+    <div className="level-bonus-row">
+      <div className="level-bonus-label">
+        <strong>{label}</strong>
+      </div>
+      <label className="level-bonus-input">
+        <span>Lv</span>
+        <NumInput
+          value={level}
+          min={0}
+          max={maxLevel}
+          step={1}
+          aria-label={`${label} level`}
+          onValueChange={(value) => {
+            if (value === '') {
+              onChange('');
+              return;
+            }
+            onChange(Math.min(maxLevel, Math.max(0, value)));
+          }}
+        />
+      </label>
+      <output className="level-bonus-value">{displayValue}</output>
+    </div>
+  );
+}

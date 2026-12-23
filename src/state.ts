@@ -1,0 +1,599 @@
+import { getClassDef } from './data/classes';
+import { MOBS } from './data/mobs';
+import type {
+  AppState,
+  BossTabState,
+  Bucket,
+  CharacterState,
+  DamageBonuses,
+  FarmingTabState,
+  Num,
+  Skill,
+  SkillSet,
+} from './domain/types';
+
+const STORAGE_KEY = 'kuroms-ironman-tool-state-v12';
+const V11_STORAGE_KEY = 'kuroms-ironman-tool-state-v11';
+const V10_STORAGE_KEY = 'kuroms-ironman-tool-state-v10';
+const V9_STORAGE_KEY = 'kuroms-ironman-tool-state-v9';
+const V8_STORAGE_KEY = 'kuroms-ironman-tool-state-v8';
+const V7_STORAGE_KEY = 'kuroms-ironman-tool-state-v7';
+const V6_STORAGE_KEY = 'kuroms-ironman-tool-state-v6';
+const V5_STORAGE_KEY = 'kuroms-ironman-tool-state-v5';
+const V4_STORAGE_KEY = 'kuroms-ironman-tool-state-v4';
+const V3_STORAGE_KEY = 'kuroms-ironman-tool-state-v3';
+const V2_STORAGE_KEY = 'kuroms-ironman-tool-state-v2';
+const LEGACY_STORAGE_KEYS = [V3_STORAGE_KEY, V2_STORAGE_KEY];
+const DEFAULT_GUILD_BOSS_DAMAGE = 2;
+
+interface LegacyBucketInput {
+  id?: unknown;
+  name?: unknown;
+  value?: unknown;
+}
+
+type LegacyFarming = Partial<Omit<FarmingTabState, 'skills'>> & {
+  skills?: SkillSet;
+  hyperStatNormalLevel?: Num;
+  normalDamage?: LegacyBucketInput[];
+};
+
+type LegacyBoss = Partial<Omit<BossTabState, 'skills'>> & {
+  skills?: SkillSet;
+  hyper2BossDamageLevel?: Num;
+  hyperStatBossLevel?: Num;
+  bossDamage?: LegacyBucketInput[];
+};
+
+type StoredCharacter = Partial<CharacterState> & {
+  stats?: Partial<CharacterState['stats']>;
+  powerExPrimary?: Num;
+  powerExSecondary?: Num;
+};
+
+interface LegacyState {
+  character?: StoredCharacter;
+  bonuses?: {
+    hyper2Level?: Num;
+    hyperStatFdLevel?: Num;
+    fd?: LegacyBucketInput[];
+    hyper1ReinforceLevel?: Num;
+    hyper3FdLevel?: Num;
+    jobSkills?: LegacyBucketInput[];
+  };
+  farming?: LegacyFarming;
+  boss?: LegacyBoss;
+}
+
+interface LegacyV4Bonuses extends Partial<DamageBonuses> {
+  hyper1ReinforceLevel?: Num;
+}
+
+interface LegacyV4State extends Omit<Partial<AppState>, 'bonuses'> {
+  bonuses?: LegacyV4Bonuses;
+}
+
+interface StoredPartialState {
+  character?: StoredCharacter;
+  bonuses?: Partial<DamageBonuses>;
+  farming?: Partial<FarmingTabState>;
+  boss?: Partial<BossTabState>;
+}
+
+function newId(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function makeSkill(overrides: Partial<Skill>): Skill {
+  return {
+    id: newId('skill'),
+    name: '',
+    damagePercent: '',
+    hits: '',
+    targets: '',
+    castsPerMinute: '',
+    ...overrides,
+  };
+}
+
+function makeBucket(id: string, name: string, value: number): Bucket {
+  return { id, name, value };
+}
+
+function defaultFarmingSkills(): SkillSet {
+  return {
+    signature: makeSkill({
+      id: 'farming-signature',
+      name: 'MT skill',
+      targets: 8,
+    }),
+    fma: makeSkill({
+      id: 'farming-fma',
+      name: 'Hyper 3 FMA',
+      targets: 15,
+      castsPerMinute: 6,
+    }),
+    extras: [],
+    signatureCastMode: 'meter',
+    meterSignatureCasts: '',
+    meterFmaCasts: '',
+  };
+}
+
+function defaultBossSkills(): SkillSet {
+  return {
+    signature: makeSkill({
+      id: 'boss-signature',
+      name: 'ST skill',
+      targets: 1,
+    }),
+    fma: makeSkill({
+      id: 'boss-fma',
+      name: 'Hyper 3 FMA',
+      targets: 1,
+      castsPerMinute: 6,
+    }),
+    extras: [],
+    signatureCastMode: 'meter',
+    meterSignatureCasts: '',
+    meterFmaCasts: '',
+  };
+}
+
+export function createDefaultState(): AppState {
+  return {
+    character: {
+      classKey: 'thief',
+      weaponId: 'thief-dagger',
+      stats: { str: '', dex: '', int: '', luk: '' },
+      weaponAttack: '',
+      masteryPercent: '',
+      critRate: '',
+      critDamage: '',
+      powerExStr: '',
+      powerExDex: '',
+      powerExLuk: '',
+      powerExAttack: '',
+    },
+    bonuses: {
+      hyper1MtReinforceLevel: 10,
+      hyper1StReinforceLevel: 10,
+      hyper1SpreadLevel: 2,
+      hyper2FinalDamageLevel: 10,
+      hyper2BossDamageLevel: 10,
+      hyper3ExtraLinesLevel: 10,
+      hyper3FinalDamageLevel: 10,
+      hyperStatFinalDamageLevel: 10,
+      hyperStatNormalDamageLevel: 10,
+      hyperStatBossDamageLevel: 10,
+      guildFinalDamage: 2,
+      guildNormalDamage: 12,
+      guildBossDamage: DEFAULT_GUILD_BOSS_DAMAGE,
+      gearFinalDamage: [makeBucket('gear-event', 'Event item / others', 0)],
+      gearNormalDamage: [makeBucket('gear-normal', 'Gear / source', 0)],
+      gearBossDamage: [makeBucket('gear-boss', 'Gear / source', 0)],
+      jobSkills: [
+        makeBucket('job-combat-orders', 'Combat Orders', 5),
+        makeBucket('job-holy-shield', 'Holy Shield', 2),
+        makeBucket('job-other', 'Other job skill (e.g. Dagger Mastery)', 0),
+      ],
+    },
+    farming: {
+      dpmMode: 'calculate',
+      manualDpm: '',
+      skills: defaultFarmingSkills(),
+      mobId: MOBS[1]?.id ?? MOBS[0]?.id ?? 'custom',
+      customMobName: '',
+      customMobHp: '',
+      customEtcName: '',
+      customEtcRate: '',
+      expRate: 1,
+      ppRate: 1,
+      etcRate: 1,
+      targetMetric: 'pp',
+      targetDropIndex: 0,
+      targetAmount: '',
+    },
+    boss: {
+      dpmMode: 'calculate',
+      manualDpm: '',
+      skills: defaultBossSkills(),
+      bossName: '',
+      bossHp: '',
+    },
+  };
+}
+
+function mergeBuckets(fallback: Bucket[], incoming: unknown): Bucket[] {
+  if (!Array.isArray(incoming)) return fallback;
+  return incoming
+    .filter((item): item is LegacyBucketInput => Boolean(item) && typeof item === 'object')
+    .map((item) => ({
+      id: typeof item.id === 'string' ? item.id : newId('bucket'),
+      name: typeof item.name === 'string' ? item.name : '',
+      value: typeof item.value === 'number' || item.value === '' ? item.value : '',
+    }));
+}
+
+function splitGuildBucket(
+  buckets: Bucket[],
+  fallbackValue: Num,
+): { guild: Num; gear: Bucket[] } {
+  const guildIndex = buckets.findIndex((bucket) => {
+    const name = bucket.name.trim().toLowerCase();
+    return bucket.id.endsWith('-guild') || name === 'guild skill';
+  });
+  if (guildIndex === -1) {
+    return { guild: fallbackValue, gear: buckets };
+  }
+  return {
+    guild: buckets[guildIndex].value,
+    gear: buckets.filter((_, index) => index !== guildIndex),
+  };
+}
+
+function normalizeSkillSet(incoming: unknown, defaults: SkillSet): SkillSet {
+  if (!incoming || typeof incoming !== 'object') return defaults;
+  const parsed = incoming as Partial<SkillSet>;
+  return {
+    signature:
+      parsed.signature && typeof parsed.signature === 'object'
+        ? { ...defaults.signature, ...parsed.signature }
+        : defaults.signature,
+    fma:
+      parsed.fma && typeof parsed.fma === 'object'
+        ? { ...defaults.fma, ...parsed.fma }
+        : defaults.fma,
+    extras: Array.isArray(parsed.extras) ? parsed.extras : defaults.extras,
+    signatureCastMode: parsed.signatureCastMode === 'manual' ? 'manual' : 'meter',
+    meterSignatureCasts:
+      parsed.meterSignatureCasts === '' || typeof parsed.meterSignatureCasts === 'number'
+        ? parsed.meterSignatureCasts
+        : defaults.meterSignatureCasts,
+    meterFmaCasts:
+      parsed.meterFmaCasts === '' || typeof parsed.meterFmaCasts === 'number'
+        ? parsed.meterFmaCasts
+        : defaults.meterFmaCasts,
+  };
+}
+
+function hydrateCharacter(
+  parsed: StoredCharacter | undefined,
+  defaults: CharacterState,
+): CharacterState {
+  const {
+    stats: parsedStats,
+    powerExPrimary: legacyPrimary,
+    powerExSecondary: legacySecondary,
+    ...characterRest
+  } = parsed ?? {};
+  const classKey = characterRest.classKey ?? defaults.classKey;
+  const classDef = getClassDef(classKey);
+  const legacyExclusionFor = (stat: 'str' | 'dex' | 'luk'): Num => {
+    if (classDef.powerPrimary === stat) return legacyPrimary ?? '';
+    if (classDef.powerSecondary === stat) return legacySecondary ?? '';
+    return '';
+  };
+  const pickExclusion = (
+    value: Num | undefined,
+    legacyFallback: Num,
+  ): Num => (value !== undefined && value !== '' ? value : legacyFallback);
+
+  return {
+    ...defaults,
+    ...characterRest,
+    stats: {
+      ...defaults.stats,
+      ...(parsedStats ?? {}),
+    },
+    powerExStr: pickExclusion(characterRest.powerExStr, legacyExclusionFor('str')),
+    powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),
+    powerExLuk: pickExclusion(characterRest.powerExLuk, legacyExclusionFor('luk')),
+    powerExAttack: characterRest.powerExAttack ?? defaults.powerExAttack,
+  };
+}
+
+function hydrateCurrentState(parsed: StoredPartialState): AppState {
+  const defaults = createDefaultState();
+  return {
+    character: hydrateCharacter(parsed.character, defaults.character),
+    bonuses: {
+      ...defaults.bonuses,
+      ...(parsed.bonuses ?? {}),
+      gearFinalDamage: mergeBuckets(
+        defaults.bonuses.gearFinalDamage,
+        parsed.bonuses?.gearFinalDamage,
+      ),
+      gearNormalDamage: mergeBuckets(
+        defaults.bonuses.gearNormalDamage,
+        parsed.bonuses?.gearNormalDamage,
+      ),
+      gearBossDamage: mergeBuckets(
+        defaults.bonuses.gearBossDamage,
+        parsed.bonuses?.gearBossDamage,
+      ),
+      jobSkills: mergeBuckets(defaults.bonuses.jobSkills, parsed.bonuses?.jobSkills),
+    },
+    farming: {
+      ...defaults.farming,
+      ...(parsed.farming ?? {}),
+      dpmMode: parsed.farming?.dpmMode === 'manual' ? 'manual' : 'calculate',
+      manualDpm:
+        parsed.farming?.manualDpm === '' || typeof parsed.farming?.manualDpm === 'number'
+          ? parsed.farming.manualDpm
+          : defaults.farming.manualDpm,
+      skills: normalizeSkillSet(parsed.farming?.skills, defaults.farming.skills),
+    },
+    boss: {
+      ...defaults.boss,
+      ...(parsed.boss ?? {}),
+      dpmMode: parsed.boss?.dpmMode === 'manual' ? 'manual' : 'calculate',
+      manualDpm:
+        parsed.boss?.manualDpm === '' || typeof parsed.boss?.manualDpm === 'number'
+          ? parsed.boss.manualDpm
+          : defaults.boss.manualDpm,
+      skills: normalizeSkillSet(parsed.boss?.skills, defaults.boss.skills),
+    },
+  };
+}
+
+function upgradeLegacyGearDefaults(state: AppState): AppState {
+  const defaults = createDefaultState().bonuses;
+  const upgrade = (
+    buckets: Bucket[],
+    fallback: Bucket[],
+    oldDefaultNames: string[] = [],
+  ): Bucket[] => {
+    if (buckets.length === 0) return fallback;
+    if (
+      buckets.length === 1 &&
+      buckets[0].value === 0 &&
+      oldDefaultNames.includes(buckets[0].name.trim())
+    ) {
+      return fallback;
+    }
+    return buckets;
+  };
+  return {
+    ...state,
+    bonuses: {
+      ...state.bonuses,
+      gearFinalDamage: upgrade(
+        state.bonuses.gearFinalDamage,
+        defaults.gearFinalDamage,
+        ['Event item / others'],
+      ),
+      gearNormalDamage: upgrade(
+        state.bonuses.gearNormalDamage,
+        defaults.gearNormalDamage,
+      ),
+      gearBossDamage: upgrade(
+        state.bonuses.gearBossDamage,
+        defaults.gearBossDamage,
+      ),
+    },
+  };
+}
+
+function migrateV8State(parsed: StoredPartialState): AppState {
+  return upgradeLegacyGearDefaults(hydrateCurrentState(parsed));
+}
+
+function upgradeLegacyGuildBossDefault(
+  bonuses: LegacyV4Bonuses,
+): LegacyV4Bonuses {
+  const value = bonuses.guildBossDamage;
+  if (value === undefined || value === 0 || value === '') {
+    return { ...bonuses, guildBossDamage: DEFAULT_GUILD_BOSS_DAMAGE };
+  }
+  return bonuses;
+}
+
+function migrateV4State(legacy: LegacyV4State): AppState {
+  const { hyper1ReinforceLevel, ...bonusRest } = legacy.bonuses ?? {};
+  const upgraded = upgradeLegacyGuildBossDefault(bonusRest);
+  const bonuses =
+    hyper1ReinforceLevel !== undefined
+      ? {
+          ...upgraded,
+          hyper1MtReinforceLevel:
+            upgraded.hyper1MtReinforceLevel ?? hyper1ReinforceLevel,
+          hyper1StReinforceLevel:
+            upgraded.hyper1StReinforceLevel ?? hyper1ReinforceLevel,
+        }
+      : upgraded;
+  return upgradeLegacyGearDefaults(hydrateCurrentState({ ...legacy, bonuses }));
+}
+
+function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
+  const defaults = createDefaultState();
+  const legacyBonuses = legacy.bonuses ?? {};
+  const legacyFarming = legacy.farming ?? {};
+  const legacyBoss = legacy.boss ?? {};
+
+  const oldFd = Array.isArray(legacyBonuses.fd)
+    ? mergeBuckets([], legacyBonuses.fd)
+    : [
+        makeBucket('fd-guild', 'Guild skill', 2),
+        makeBucket('fd-event', 'Event item / others', 0),
+      ];
+  const oldNormalDamage = Array.isArray(legacyFarming.normalDamage)
+    ? mergeBuckets([], legacyFarming.normalDamage)
+    : [makeBucket('normal-guild', 'Guild skill', 12)];
+  const oldBossDamage = Array.isArray(legacyBoss.bossDamage)
+    ? mergeBuckets([], legacyBoss.bossDamage)
+    : [
+        makeBucket(
+          'boss-guild',
+          'Guild skill',
+          typeof defaults.bonuses.guildBossDamage === 'number'
+            ? defaults.bonuses.guildBossDamage
+            : 0,
+        ),
+      ];
+
+  const fd = splitGuildBucket(oldFd, defaults.bonuses.guildFinalDamage);
+  const normal = splitGuildBucket(oldNormalDamage, defaults.bonuses.guildNormalDamage);
+  const boss = splitGuildBucket(oldBossDamage, defaults.bonuses.guildBossDamage);
+  const legacyGuildBossDamage =
+    boss.guild === 0 || boss.guild === ''
+      ? DEFAULT_GUILD_BOSS_DAMAGE
+      : boss.guild;
+
+  const legacyHyper1 = legacyBonuses.hyper1ReinforceLevel;
+  const bonuses: DamageBonuses = {
+    hyper1MtReinforceLevel:
+      legacyHyper1 ?? defaults.bonuses.hyper1MtReinforceLevel,
+    hyper1StReinforceLevel:
+      legacyHyper1 ?? defaults.bonuses.hyper1StReinforceLevel,
+    hyper1SpreadLevel: defaults.bonuses.hyper1SpreadLevel,
+    hyper2FinalDamageLevel:
+      legacyBonuses.hyper2Level ?? defaults.bonuses.hyper2FinalDamageLevel,
+    hyper2BossDamageLevel:
+      legacyBoss.hyper2BossDamageLevel ?? defaults.bonuses.hyper2BossDamageLevel,
+    hyper3ExtraLinesLevel: defaults.bonuses.hyper3ExtraLinesLevel,
+    hyper3FinalDamageLevel:
+      legacyBonuses.hyper3FdLevel ?? defaults.bonuses.hyper3FinalDamageLevel,
+    hyperStatFinalDamageLevel:
+      legacyBonuses.hyperStatFdLevel ?? defaults.bonuses.hyperStatFinalDamageLevel,
+    hyperStatNormalDamageLevel:
+      legacyFarming.hyperStatNormalLevel ?? defaults.bonuses.hyperStatNormalDamageLevel,
+    hyperStatBossDamageLevel:
+      legacyBoss.hyperStatBossLevel ?? defaults.bonuses.hyperStatBossDamageLevel,
+    guildFinalDamage: fd.guild,
+    guildNormalDamage: normal.guild,
+    guildBossDamage: legacyGuildBossDamage,
+    gearFinalDamage: fd.gear,
+    gearNormalDamage: normal.gear,
+    gearBossDamage: boss.gear,
+    jobSkills: mergeBuckets(defaults.bonuses.jobSkills, legacyBonuses.jobSkills),
+  };
+
+  // The old default was the first mob; move it to the new second-item default
+  // when upgrading from v2 while preserving every other saved value.
+  const shouldMoveLegacyDefaultMob =
+    fromV2 &&
+    legacyFarming.mobId === MOBS[0]?.id &&
+    defaults.farming.mobId !== MOBS[0]?.id;
+
+  const {
+    hyperStatNormalLevel: legacyNormalLevel,
+    normalDamage: legacyNormalDamage,
+    ...farmingRest
+  } = legacyFarming;
+  const {
+    hyper2BossDamageLevel: legacyHyper2Boss,
+    hyperStatBossLevel: legacyStatBoss,
+    bossDamage: legacyBossDamage,
+    ...bossRest
+  } = legacyBoss;
+  void legacyNormalLevel;
+  void legacyNormalDamage;
+  void legacyHyper2Boss;
+  void legacyStatBoss;
+  void legacyBossDamage;
+
+  return upgradeLegacyGearDefaults({
+    character: hydrateCharacter(legacy.character, defaults.character),
+    bonuses,
+    farming: {
+      ...defaults.farming,
+      ...farmingRest,
+      dpmMode: farmingRest.dpmMode === 'manual' ? 'manual' : 'calculate',
+      manualDpm:
+        farmingRest.manualDpm === '' || typeof farmingRest.manualDpm === 'number'
+          ? farmingRest.manualDpm
+          : defaults.farming.manualDpm,
+      skills: normalizeSkillSet(legacyFarming.skills, defaults.farming.skills),
+      ...(shouldMoveLegacyDefaultMob ? { mobId: defaults.farming.mobId } : {}),
+    },
+    boss: {
+      ...defaults.boss,
+      ...bossRest,
+      dpmMode: bossRest.dpmMode === 'manual' ? 'manual' : 'calculate',
+      manualDpm:
+        bossRest.manualDpm === '' || typeof bossRest.manualDpm === 'number'
+          ? bossRest.manualDpm
+          : defaults.boss.manualDpm,
+      skills: normalizeSkillSet(legacyBoss.skills, defaults.boss.skills),
+    },
+  });
+}
+
+export function loadState(): AppState {
+  try {
+    const currentRaw = localStorage.getItem(STORAGE_KEY);
+    if (currentRaw) {
+      const parsed = JSON.parse(currentRaw) as StoredPartialState;
+      return hydrateCurrentState(parsed);
+    }
+
+    const v11Raw = localStorage.getItem(V11_STORAGE_KEY);
+    if (v11Raw) {
+      return hydrateCurrentState(JSON.parse(v11Raw) as StoredPartialState);
+    }
+
+    const v10Raw = localStorage.getItem(V10_STORAGE_KEY);
+    if (v10Raw) {
+      return hydrateCurrentState(JSON.parse(v10Raw) as StoredPartialState);
+    }
+
+    const v9Raw = localStorage.getItem(V9_STORAGE_KEY);
+    if (v9Raw) {
+      return hydrateCurrentState(JSON.parse(v9Raw) as StoredPartialState);
+    }
+
+    const v8Raw = localStorage.getItem(V8_STORAGE_KEY);
+    if (v8Raw) {
+      return migrateV8State(JSON.parse(v8Raw) as StoredPartialState);
+    }
+
+    const v7Raw = localStorage.getItem(V7_STORAGE_KEY);
+    if (v7Raw) {
+      return migrateV4State(JSON.parse(v7Raw) as LegacyV4State);
+    }
+
+    const v6Raw = localStorage.getItem(V6_STORAGE_KEY);
+    if (v6Raw) {
+      return migrateV4State(JSON.parse(v6Raw) as LegacyV4State);
+    }
+
+    const v5Raw = localStorage.getItem(V5_STORAGE_KEY);
+    if (v5Raw) {
+      return migrateV4State(JSON.parse(v5Raw) as LegacyV4State);
+    }
+
+    const v4Raw = localStorage.getItem(V4_STORAGE_KEY);
+    if (v4Raw) {
+      return migrateV4State(JSON.parse(v4Raw) as LegacyV4State);
+    }
+
+    const legacyKey = LEGACY_STORAGE_KEYS.find(
+      (key) => localStorage.getItem(key) !== null,
+    );
+    if (!legacyKey) return createDefaultState();
+    const legacyRaw = localStorage.getItem(legacyKey);
+    if (!legacyRaw) return createDefaultState();
+    const parsed = JSON.parse(legacyRaw) as LegacyState;
+    return migrateLegacyState(parsed, legacyKey === V2_STORAGE_KEY);
+  } catch {
+    return createDefaultState();
+  }
+}
+
+export function saveState(state: AppState): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage errors (private browsing, quota, etc.).
+  }
+}
+
+export function createExtraSkill(mode: 'farming' | 'boss'): Skill {
+  return makeSkill({
+    name: 'Extra skill',
+    targets: mode === 'farming' ? 8 : 1,
+  });
+}
+
+export { newId };

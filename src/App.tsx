@@ -1,0 +1,143 @@
+import { useEffect, useState } from 'react';
+import { BossTab } from './components/BossTab';
+import { CharacterPanel } from './components/CharacterPanel';
+import { CopySimulationInputButton } from './components/CopySimulationInputButton';
+import { CharacterSummaryBar } from './components/CharacterSummaryBar';
+import { DamageBonusesPanel } from './components/DamageBonusesPanel';
+import { DpmModeBar } from './components/DpmModeBar';
+import { FarmingTab } from './components/FarmingTab';
+import { MathDocsDialog } from './components/MathDocsDialog';
+import { ScsTab } from './components/ScsTab';
+import { getClassDef, getWeaponWithMultiplier } from './data/classes';
+import { calculateDamageRange, toNum } from './domain/formula';
+import { buildSimulationInputSnapshot } from './domain/snapshot';
+import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
+import { loadState, saveState } from './state';
+
+const TABS: Array<{ key: TabKey; label: string }> = [
+  { key: 'farming', label: 'Farming Calculator' },
+  { key: 'boss', label: 'Boss Calculator' },
+  { key: 'scs', label: 'SCS Optimizer' },
+  { key: 'character', label: 'My Character' },
+];
+
+export default function App() {
+  const [state, setState] = useState<AppState>(() => loadState());
+  const [tab, setTab] = useState<TabKey>('farming');
+  const [docsOpen, setDocsOpen] = useState(false);
+
+  const farmingDpmMode = state.farming.dpmMode;
+  const bossDpmMode = state.boss.dpmMode;
+  const calculatorMode: Mode | null =
+    tab === 'boss' ? 'boss' : tab === 'farming' ? 'farming' : null;
+  const simulationInput = (() => {
+    if (!calculatorMode) return null;
+    const { character } = state;
+    const classDef = getClassDef(character.classKey);
+    const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+    const range = calculateDamageRange(
+      character.stats,
+      classDef,
+      weapon.multiplier,
+      toNum(character.weaponAttack),
+      toNum(character.masteryPercent),
+    );
+    return buildSimulationInputSnapshot(state, calculatorMode, range);
+  })();
+
+  const setFarmingDpmMode = (dpmMode: DpmMode) => {
+    setState((prev) => ({
+      ...prev,
+      farming: { ...prev.farming, dpmMode },
+    }));
+  };
+
+  const setBossDpmMode = (dpmMode: DpmMode) => {
+    setState((prev) => ({
+      ...prev,
+      boss: { ...prev.boss, dpmMode },
+    }));
+  };
+
+  useEffect(() => {
+    saveState(state);
+  }, [state]);
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <div>
+          <h1>KuroMS Ironman Tool</h1>
+          <p>Damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
+        </div>
+        <div className="header-actions">
+          <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
+            How the math works
+          </button>
+          {simulationInput && <CopySimulationInputButton inputSnapshot={simulationInput} />}
+          <span className="badge">Saved locally in this browser</span>
+        </div>
+      </header>
+
+      <nav className="tabs" aria-label="Calculator sections">
+        {TABS.map((item) => (
+          <button
+            key={item.key}
+            type="button"
+            className={tab === item.key ? 'tab active' : 'tab'}
+            onClick={() => setTab(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="workspace">
+        {tab === 'character' && (
+          <>
+            <CharacterPanel state={state} setState={setState} />
+            <DamageBonusesPanel state={state} setState={setState} />
+          </>
+        )}
+
+        {tab === 'farming' && (
+          <>
+            <DpmModeBar
+              label="Farming mode"
+              mode={farmingDpmMode}
+              helpText={'Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input my DPM" hides character inputs and uses the DPM you enter manually from the game.'}
+              onChange={setFarmingDpmMode}
+            />
+            {farmingDpmMode === 'calculate' && (
+              <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+            )}
+          </>
+        )}
+
+        {tab === 'boss' && (
+          <>
+            <DpmModeBar
+              label="Boss mode"
+              mode={bossDpmMode}
+              helpText={'Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input my DPM" hides character inputs and Skills and uses the DPM you enter manually from the game.'}
+              onChange={setBossDpmMode}
+            />
+            {bossDpmMode === 'calculate' && (
+              <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+            )}
+          </>
+        )}
+
+        {tab !== 'character' && (
+          <div className="panel-grid">
+            {tab === 'farming' && <FarmingTab state={state} setState={setState} />}
+            {tab === 'boss' && <BossTab state={state} setState={setState} />}
+            {tab === 'scs' && <ScsTab />}
+          </div>
+        )}
+      </main>
+
+      <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
+    </div>
+  );
+}

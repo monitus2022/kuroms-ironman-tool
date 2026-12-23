@@ -1,0 +1,165 @@
+# App Requirements
+
+The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v12`, with automatic migration from older saved schemas).
+
+## Navigation and pages
+
+Top-level tabs:
+
+1. **Farming Calculator**
+2. **Boss Calculator**
+3. **SCS Optimizer**
+4. **My Character**
+
+Skills/rotations belong to the calculator tabs because farming and boss rotations are different. Stored Character data is shared by Farming (Calculate DPM mode) and Boss calculations.
+
+## My Character page
+
+### Character inputs
+1. Base class input: Warrior, Bowman, Thief, Pirate (Melee), Pirate (Ranged). Magician is excluded because its damage formula is customized/unknown.
+2. Weapon selector filtered by base class.
+3. Stat inputs are always visible in fixed order **STR, DEX, INT, LUK**:
+   - `INT` is always blocked for entry.
+   - Any stat not used by the selected class is also blocked for entry.
+   - Used stats show `(main)` or `(secondary)`; blocked stats show `(not used)`.
+4. Weapon attack, Mastery %, Crit rate %, Crit damage %.
+5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula.
+6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint.
+
+### Power off-hand exclusions
+- Optional off-hand exclusion inputs appear only when:
+  - Base class is Thief and weapon is Dagger (Thief), or
+  - Base class is Warrior and weapon is a 1H weapon (Sword/Axe/Blunt) or Dagger (non-Thief).
+- Inputs are ordered **STR, DEX, LUK, weapon attack**.
+- Values entered must include the off-hand's own stat/attack and the stat/attack from **that off-hand item's own set bonus** — not set bonuses from other equipment.
+- Only the stat pair used by the class's Power formula affects the result.
+- When the inputs are hidden, any previously saved exclusion values are ignored in the Power calculation.
+
+### Damage bonuses
+Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
+
+- Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat**
+- Right column: **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Job skills**, **Gear** (Normal Damage, Boss Damage, Final Damage)
+
+Defaults:
+- Hyper 1: MT Reinforce Lv 10, Spread Lv 2, ST Reinforce Lv 10
+- Hyper 2: Reinforce Lv 10, Bossrush Lv 10
+- Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
+- Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
+- Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
+- Gear: one `0%` item in each damage group
+- Job skills: Combat Orders `5%`, Holy Shield `2%`, Other job skill `0%`
+
+Hyper skill behavior:
+- All Hyper levels scale linearly from Lv 0 to their max.
+- Hyper 1 MT Reinforce / ST Reinforce: `2%` per Lv, `20%` max each. MT Reinforce applies only to the MT signature skill in Farming; ST Reinforce applies only to the ST signature skill in Boss.
+- Hyper 1 Spread: max Lv 2, `+1` MT target per level (`6 → 8`).
+- Hyper 2 Reinforce: Final Damage `2%` per Lv, `20%` max. Bossrush: Boss Damage `2%` per Lv, `20%` max, boss mode only.
+- Hyper 3 Extra Lines: adds an extra damage line to active skills except the Hyper 3 FMA itself, scaling linearly from `0%` to `20%` at Lv 10.
+- Hyper 3 Final Damage: `1%` per Lv, `10%` max; applies to active skills except the Hyper 3 FMA itself.
+- Hyper Stat Final/Normal/Boss Damage: `1%` per Lv, `10%` max each. Normal is used in Farming; Boss is used in the Boss Calculator.
+- Hyper 3 also provides the FMA skill.
+
+### Gear defaults and examples
+Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. Under each item heading show gear examples:
+- Normal Damage: `Hyperburn title`
+- Boss Damage: `Go West pocket item, Empress weapon`
+- Final Damage: `Hyperburn title, Empress weapon`
+
+### Help and documentation UI
+- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas.
+- Help hints (`?`) open on both hover and click; clicking pins them, clicking outside or pressing `Escape` closes them.
+- Hints with examples can show an image; the casts/min hint shows `assets/mt_count.png` as an example of the in-game damage statistic widget.
+- Public UI copy must not reference the repository or internal documentation files.
+
+## Farming Calculator
+
+### Saved character summary and JSON output
+- In Calculate DPM mode, show a compact **Using saved character** summary (class, weapon, estimated range) with an **Edit character** button linking to My Character.
+- In the top-right site header, show a **Copy input JSON** button on both **Farming Calculator** and **Boss Calculator** tabs, in either DPM mode, so it persists while switching between them. It copies formatted JSON containing current inputs (`schemaVersion`, `mode`, `dpmMode`, `manualDpm`, `character`, `bonuses`, active `skills`, `range`) and must not include simulation results.
+- Hide the JSON button on SCS and My Character. If clipboard access fails, fall back to legacy copy behavior and show a short copied/failed label.
+
+### Farming modes
+A farming mode selector appears at the top of the Farming tab with two modes:
+1. **Calculate DPM** (default): uses saved My Character stats/bonuses and the Skills input in the Farming tab.
+2. **Let me input my DPM**: hides character inputs and Skills, and uses a manually entered total DPM from the game.
+
+The mode help hint must refer to the second mode in quotation marks: `"Let me input my DPM"`.
+
+Page order:
+- **Calculate DPM:** Skills → Farming Location → Farming Results → Simulated Total DPM
+- **Let me input my DPM:** Farming Location → Farming Results (containing the manual DPM input)
+- In Let me input my DPM mode, hide the calculated skill breakdown table, simulation card, and JSON input button. Switching back preserves all previous inputs.
+- Manual DPM hint text: user can use the `@dpm 1` command in a mobbing area to find the value; farming results and target estimates use that value.
+
+### Skills / rotation input
+Every job defaults to one MT/ST signature skill and one Hyper 3 FMA skill; extra active skills can be added and removed.
+
+Fields:
+1. Skill name (optional; default `MT skill` in Farming, `ST skill` in Boss)
+2. Damage %, hits, targets
+   - In Farming, MT targets are derived from Hyper 1 Spread and shown read-only (`6 + Spread`, default 8 targets).
+   - Hyper 3 FMA defaults to 15 targets in Farming.
+   - In Boss mode, all target counts are forced to 1 and the Targets column is hidden.
+3. Casts/min (Hyper 3 FMA defaults to `6`, 10-second cooldown).
+   - For the signature skill, default input method is **Meter counts**: enter the two in-game damage meter counts (MT/ST casts and Hyper 3 FMA casts); app computes `signature_casts / fma_casts × 6`.
+   - User can switch to **Casts / min** and enter their own calculation.
+   - The cast hint explains both methods, renders the formula with stacked fractions (`MT/ST casts` over `FMA casts` × `60` over `10` = casts/min) plus the example `3942 / 284 × 60 / 10 ≈ 83.28`, and shows the `assets/mt_count.png` example image.
+
+Numeric validation applies to all numeric inputs:
+- Reject negative values and non-numeric characters (including scientific notation `e`).
+- Reject values outside defined bounds, e.g. mastery/crit rate `0–100`, ETC drop rate `0–1`, Hyper levels `0–max`.
+- Integer-only fields (e.g. Hyper levels) reject decimals.
+- Text fields (skill names, source names, boss/mob names) remain text inputs.
+
+### Skill damage calculations
+- Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
+- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Job skills, and Hyper 3 extra line.
+- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined.
+- Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
+- DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.
+
+### Farming Location
+- Select a mob from the bundled mob list or choose `custom` and enter mob name/HP/ETC/drop rate manually.
+- Mob dropdown does not show mob HP; selected mob data is shown as vertically stacked stats (Mob HP, EXP/kill, PP/kill) and drop rates.
+- Rates default to 1 and use EXP rate multiplier, PP rate multiplier, ETC rate multiplier.
+- Farming Location hint says the math is decided by KuroMS rather than mentioning CSV files: `EXP = HP / 15`, `PP = HP / 100,000,000`, ETC rates follow each mob.
+- Mobs in Lionheart Castle never drop PP (`PP/kill = 0`).
+- Below the multiplier inputs, show: user can use the `@rates` command in-game to show the effective rate multiplier.
+- Kills per minute are soft-capped at `999`; hourly EXP/PP/ETC yields and target estimates use the capped kill rate.
+- `KPM = DPM / mob HP`; hourly EXP/PP/ETC = kills/hour × per-kill yield × relevant multiplier.
+
+### Farming Results
+- Results appear as a card; DPM table columns: Skill, Type, Damage/cast, Casts/min, DPM, Short DPM, `% of total`.
+- Short DPM is in its own aligned column (e.g. `202b`, `202m`, `12k`); `% of total` shows each skill/extra line contribution and `100%`/`—` for total.
+- Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
+- Additional DPM displays show the short form next to the full number.
+- Display Total DPM, kills/min (soft cap 999), kills/hour, EXP/hour, PP/hour, ETC drops/hour table, and target estimator (metric/ETC item/target amount → estimated hours).
+- Short number format uses truncated integer units: `t`, `b`, `m`, `k` for trillions/billions/millions/thousands; values below 1000 remain unchanged.
+
+### DPM distribution simulation
+- Shown only in Calculate DPM mode, below Farming Results.
+- Must not run automatically while editing inputs. A **Run simulation** button is required; editing any input clears the previous result.
+- Simulation rolls each damage line uniformly between range min/max, rolls crits independently using crit rate/damage, uses Hyper 3 extra-line rate, and handles fractional casts/min probabilistically so the average matches expected DPM.
+- Shows expected DPM, simulated mean vs expected, median, 90% interval, min/max/std dev, trials, and SVG distribution curve.
+
+## Boss Calculator
+
+- In Calculate DPM mode, show the saved-character summary bar with **Edit character** link at top.
+- Boss mode selector at top: **Calculate DPM** (default) or **"Let me input my DPM"**.
+- **Calculate DPM:** page order **Skills** → **Boss input** (Boss name optional, Boss HP) → **Boss Results**.
+- **Let me input my DPM:** hides character summary and Skills; page order **Boss input** → **Boss Results**, with Manual DPM input inside Boss Results. Boss Results use manual DPM for total boss DPM, estimated kill time, and 20m limit comparison; skill breakdown table and simulation are hidden.
+- Boss Results includes DPM table (Skill, Type, Damage/cast, Casts/min, DPM, Short DPM, `% of total`), total boss DPM, estimated kill time, and DPM distribution simulation (same manual-run behavior and short DPM display).
+- All skill target counts are forced to 1; Boss Damage replaces Normal Damage.
+- Boss kill time = `(boss HP / total DPM) × 60` seconds; show `—` if invalid/zero.
+- Compare estimated kill time against the standard **20-minute boss time limit** (most KuroMS bosses): show Under/Over/At the 20m limit with the time difference, or a neutral 20m-limit note when kill time cannot be calculated.
+
+## SCS Optimizer
+
+Still a placeholder. Base probabilities hint: each attribute value from `+10` to `+20` and each attack value from `+5` to `+10` has equal chance, so a perfect `20/10` roll is `1/66` (`1.52%`). Do not reference internal docs/repository in public placeholder text.
+
+## Persistence and visual style
+
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, selected mob, cast mode, manual DPM/mode, and character/off-hand values.
+- Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
+- Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.
