@@ -1,3 +1,9 @@
+# Kurobot QA documentation
+
+This is a record of my conversation with KuroMS's chatbot as I try to obtain the damage formula for KuroMS. This document is meant to be a reference for anyone who wants to understand the damage formula and how it works.
+
+---
+
 Q: To calculate actual damage output for a single skill cast, how does each of the following contribute to the final number from our damage range (Non-magician jobs)
 1. Final damage from skill (Hyper 1 skill)
 2. Global final damage (Hyper 3 skill, hyper stat)
