@@ -122,13 +122,6 @@ export type ScsThresholdMode = 'value' | 'rank' | 'maxPercent';
 export type ScsBudgetMode = 'pp' | 'hours';
 export type ScsConfidenceTarget = 50 | 80 | 90 | 95;
 export type ScsAdvisorMode = 'recommend' | 'fixed';
-export type ScsImpactPolicySource =
-  | 'recommendation'
-  | 'thresholdA'
-  | 'thresholdB'
-  | 'activeRank'
-  | 'activeValue'
-  | 'activeMaxPercent';
 
 export interface ScsState {
   tier: ScsTier;
@@ -161,7 +154,6 @@ export interface ScsState {
   marketAttribute: number;
   marketAttack: number;
   marketPrice: Num;
-  impactPolicy: ScsImpactPolicySource;
 }
 
 export interface AppState {

@@ -493,7 +493,6 @@ describe('state storage', () => {
           advisorTargetRank: 3,
           advisorTargetMaxPercent: 87,
           simPolicy: 'maxPercent',
-          impactPolicy: 'thresholdB',
           compareAMode: 'rank',
           compareARank: 7,
           compareAMaxPercent: 96,
@@ -545,7 +544,6 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetRank).toBe(3);
     expect(state.scs.advisorTargetMaxPercent).toBe(87);
     expect(state.scs.simPolicy).toBe('maxPercent');
-    expect(state.scs.impactPolicy).toBe('thresholdB');
     expect(state.scs.compareAMode).toBe('rank');
     expect(state.scs.compareARank).toBe(7);
     expect(state.scs.compareAMaxPercent).toBe(96);
@@ -584,7 +582,6 @@ describe('state storage', () => {
     delete legacyScs.advisorTargetMinAttack;
     delete legacyScs.advisorTargetRank;
     delete legacyScs.advisorTargetMaxPercent;
-    delete legacyScs.impactPolicy;
     fakeStorage({
       [V15_KEY]: JSON.stringify({ ...defaults, scs: legacyScs }),
     });
@@ -605,7 +602,6 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMinAttack).toBe(10);
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
-    expect(state.scs.impactPolicy).toBe('recommendation');
   });
 
   it('uses Hyper 1 MT/ST Reinforce, Spread Lv 2, Hyper 3 Extra Lines Lv 10, and meter counts by default', () => {
@@ -654,7 +650,6 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMinAttack).toBe(10);
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
-    expect(state.scs.impactPolicy).toBe('recommendation');
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');
     expect(state.boss.dpmMode).toBe('calculate');

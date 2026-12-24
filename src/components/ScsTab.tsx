@@ -31,7 +31,6 @@ import {
 import type {
   AppState,
   Num,
-  ScsImpactPolicySource,
   ScsState,
   ScsThresholdMode,
   ScsTier,
@@ -404,60 +403,61 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const recommendationAvailable = Boolean(
     hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
   );
-  const recommendedLabel =
-    recommendedCandidate && recommendationAvailable
-      ? formatScsPolicyCandidate(recommendedCandidate).primary
-      : null;
-  const activeValueOutcomes = acceptedScsOutcomes(minAttribute, minAttack);
-  const activeRankOutcomes = rankedOutcomes.slice(0, rankCount);
-  const impactPolicies: Array<{
-    value: ScsImpactPolicySource;
-    label: string;
-    outcomes: typeof activeValueOutcomes;
-    available: boolean;
-  }> = [
-    {
-      value: 'recommendation',
-      label: recommendedLabel
-        ? `Advisor recommendation (${recommendedLabel})`
-        : 'Advisor recommendation',
+  const impactPolicyConfig = (() => {
+    if (scs.advisorMode === 'fixed') {
+      const targetAttribute = clampAttribute(scs.advisorTargetMinAttribute);
+      const targetAttack = clampAttack(scs.advisorTargetMinAttack);
+      const targetRank = clampRank(scs.advisorTargetRank);
+      const targetPercent = Math.min(
+        100,
+        Math.max(0, toNum(scs.advisorTargetMaxPercent)),
+      );
+      const outcomes = !hasRangeStats
+        ? []
+        : scs.advisorTargetMode === 'value'
+          ? rankedOutcomes.filter(
+              (outcome) =>
+                outcome.attribute >= targetAttribute &&
+                outcome.attack >= targetAttack,
+            )
+          : scs.advisorTargetMode === 'rank'
+            ? rankedOutcomes.slice(0, targetRank)
+            : selectOutcomesByPercentOfMax(targetPercent);
+      const label =
+        scs.advisorTargetMode === 'value'
+          ? `+${targetAttribute}/+${targetAttack} or better`
+          : scs.advisorTargetMode === 'rank'
+            ? `Top ${targetRank}`
+            : `≥ ${formatNumber(targetPercent, 2)}% of max`;
+      return {
+        label: `Advisor fixed target (${label})`,
+        detail: null,
+        outcomes,
+        available: outcomes.length > 0 && slots > 0,
+      };
+    }
+    const labelInfo =
+      recommendedCandidate && recommendationAvailable
+        ? formatScsPolicyCandidate(recommendedCandidate)
+        : null;
+    return {
+      label:
+        recommendationAvailable && labelInfo
+          ? `Advisor recommendation (${labelInfo.primary})`
+          : 'Advisor recommendation',
+      detail:
+        recommendationAvailable && labelInfo
+          ? labelInfo.detail
+          : 'Enter a valid budget, slots, and character stats, or switch the Advisor to Fixed target above.',
       outcomes:
-        recommendedCandidate && recommendationAvailable
+        recommendationAvailable && recommendedCandidate
           ? recommendedCandidate.acceptedOutcomes
           : [],
-      available: recommendationAvailable,
-    },
-    {
-      value: 'thresholdA',
-      label: `Threshold A (${compareLabel(compareA)})`,
-      outcomes: compareA.selectedOutcomes,
-      available: compareA.selectedOutcomes.length > 0,
-    },
-    {
-      value: 'thresholdB',
-      label: `Threshold B (${compareLabel(compareB)})`,
-      outcomes: compareB.selectedOutcomes,
-      available: compareB.selectedOutcomes.length > 0,
-    },
-    {
-      value: 'activeRank',
-      label: `Active rank (Top ${rankCount})`,
-      outcomes: activeRankOutcomes,
-      available: activeRankOutcomes.length > 0,
-    },
-    {
-      value: 'activeValue',
-      label: `Active value (+${minAttribute}/+${minAttack})`,
-      outcomes: activeValueOutcomes,
-      available: activeValueOutcomes.length > 0,
-    },
-    {
-      value: 'activeMaxPercent',
-      label: `Active % of max (≥ ${formatNumber(maxPercentThreshold, 2)}%)`,
-      outcomes: maxPercentOutcomes,
-      available: maxPercentOutcomes.length > 0,
-    },
-  ];
+      available: Boolean(
+        recommendationAvailable && recommendedCandidate && slots > 0,
+      ),
+    };
+  })();
 
   return (
     <div className="tab-content scs-tab">
@@ -668,10 +668,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         slots={slots}
         mainStatLabel={mainStatLabel}
         hasRangeStats={hasRangeStats}
-        policies={impactPolicies}
-        onPolicyChange={(impactPolicy: ScsImpactPolicySource) =>
-          updateScs({ impactPolicy })
-        }
+        policy={impactPolicyConfig}
       />
 
       <ScsMarketComparisonCard

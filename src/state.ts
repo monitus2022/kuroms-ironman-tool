@@ -17,7 +17,6 @@ import type {
   ScsAdvisorMode,
   ScsBudgetMode,
   ScsConfidenceTarget,
-  ScsImpactPolicySource,
   ScsState,
   ScsThresholdMode,
   ScsTier,
@@ -254,7 +253,6 @@ export function createDefaultState(): AppState {
       marketAttribute: 17,
       marketAttack: 10,
       marketPrice: '',
-      impactPolicy: 'recommendation',
     },
   };
 }
@@ -451,15 +449,6 @@ function normalizeScsState(
     value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
   const parseAdvisorMode = (value: unknown): ScsAdvisorMode =>
     value === 'recommend' ? 'recommend' : 'fixed';
-  const parseImpactPolicy = (value: unknown): ScsImpactPolicySource =>
-    value === 'recommendation' ||
-    value === 'thresholdA' ||
-    value === 'thresholdB' ||
-    value === 'activeRank' ||
-    value === 'activeValue' ||
-    value === 'activeMaxPercent'
-      ? value
-      : 'recommendation';
   const legacy = parsed as
     | (Partial<ScsState> & { compareAId?: string; compareBId?: string })
     | undefined;
@@ -556,7 +545,6 @@ function normalizeScsState(
       parsed?.marketPrice === '' || typeof parsed?.marketPrice === 'number'
         ? parsed.marketPrice
         : defaults.marketPrice,
-    impactPolicy: parseImpactPolicy(parsed?.impactPolicy),
   };
 }
 

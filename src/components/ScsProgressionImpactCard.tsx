@@ -3,7 +3,7 @@ import {
   calculateScsProgressionMetrics,
   type ScsProgressionUnavailableReason,
 } from '../domain/scsProgression';
-import type { AppState, ScsImpactPolicySource } from '../domain/types';
+import type { AppState } from '../domain/types';
 import {
   formatDurationSeconds,
   formatHours,
@@ -12,9 +12,9 @@ import {
 } from '../format';
 import { HelpHint } from './HelpHint';
 
-export interface ScsImpactPolicyOption {
-  value: ScsImpactPolicySource;
+export interface ScsImpactPolicyConfig {
   label: string;
+  detail: string | null;
   outcomes: ScsOutcome[];
   available: boolean;
 }
@@ -24,8 +24,7 @@ interface ScsProgressionImpactCardProps {
   slots: number;
   mainStatLabel: string;
   hasRangeStats: boolean;
-  policies: ScsImpactPolicyOption[];
-  onPolicyChange: (policy: ScsImpactPolicySource) => void;
+  policy: ScsImpactPolicyConfig;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -63,18 +62,12 @@ export function ScsProgressionImpactCard({
   slots,
   mainStatLabel,
   hasRangeStats,
-  policies,
-  onPolicyChange,
+  policy,
 }: ScsProgressionImpactCardProps) {
   const { scs } = state;
-  const selectedPolicy = policies.find(
-    (policy) => policy.value === scs.impactPolicy,
-  );
-  const selectedOutcomes =
-    selectedPolicy && selectedPolicy.available ? selectedPolicy.outcomes : [];
   const stats =
-    selectedOutcomes.length > 0
-      ? estimateScsOutcomeSet(scs.tier, selectedOutcomes, slots)
+    policy.available && policy.outcomes.length > 0
+      ? estimateScsOutcomeSet(scs.tier, policy.outcomes, slots)
       : null;
   const metrics =
     stats !== null
@@ -128,8 +121,7 @@ export function ScsProgressionImpactCard({
     boss.next.killTimeSeconds !== null
       ? boss.current.killTimeSeconds - boss.next.killTimeSeconds
       : null;
-  const hasProgression =
-    metrics !== null && hasRangeStats && selectedOutcomes.length > 0;
+  const hasProgression = metrics !== null && hasRangeStats && policy.available;
 
   const farmingHint = farming?.reason
     ? unavailableMessage(farming.reason, 'farming')
@@ -143,45 +135,25 @@ export function ScsProgressionImpactCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Progression Impact</h2>
-          <HelpHint text="Applies the selected policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Payback estimates how many farming hours the expected scroll PP cost takes to recover from the extra PP/hour gained." />
+          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above (fixed target or recommendation). Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Payback estimates how many farming hours the expected scroll PP cost takes to recover from the extra PP/hour gained." />
         </div>
       </div>
 
       <div className="scs-impact-controls">
-        <label className="field">
-          <span>Policy applied to all scroll slots</span>
-          <select
-            value={scs.impactPolicy}
-            onChange={(event) =>
-              onPolicyChange(event.target.value as ScsImpactPolicySource)
-            }
-          >
-            {policies.map((policy) => (
-              <option
-                key={policy.value}
-                value={policy.value}
-                disabled={!policy.available}
-              >
-                {policy.label}
-                {!policy.available ? ' (unavailable)' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        {stats && selectedPolicy && (
-          <div className="stat-box scs-impact-policy-box">
-            <span>Selected policy</span>
-            <strong>
-              {selectedPolicy.label}
-            </strong>
-            <small className="stat-sub">
-              {stats.acceptedCount}/66 accepted · Avg roll +
-              {formatNumber(stats.averageAttribute, 2)} {mainStatLabel} / +
-              {formatNumber(stats.averageAttack, 2)} WATK · Expected total{' '}
-              {formatPp(stats.expectedTotalPp)}
-            </small>
-          </div>
-        )}
+        <div className="stat-box scs-impact-policy-box">
+          <span>Policy from Budget &amp; Settle Advisor</span>
+          <strong>{policy.label}</strong>
+          <small className="stat-sub">
+            {policy.detail ? `${policy.detail} · ` : ''}
+            {stats
+              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} WATK · Expected total ${formatPp(stats.expectedTotalPp)}`
+              : 'Change the target or budget in Budget & Settle Advisor above.'}
+          </small>
+          <small className="stat-sub">
+            Follows the Budget &amp; Settle Advisor above; update the target or
+            budget there to change this impact.
+          </small>
+        </div>
       </div>
 
       {!hasRangeStats && (
@@ -191,11 +163,12 @@ export function ScsProgressionImpactCard({
         </p>
       )}
 
-      {!selectedPolicy || !selectedPolicy.available || !stats || slots <= 0 ? (
+      {!policy.available || !stats || slots <= 0 ? (
         <p className="scs-impact-placeholder">
-          {!selectedPolicy || !selectedPolicy.available
-            ? 'Choose an available policy above. For Advisor recommendation, enter a valid budget and character stats in the Advisor first.'
-            : 'Enter at least one scroll slot and choose a policy with at least one accepted outcome.'}
+          {!policy.available
+            ? policy.detail ??
+              'Configure a valid fixed target or recommendation in Budget & Settle Advisor above.'
+            : 'Enter at least one scroll slot to calculate progression impact.'}
         </p>
       ) : (
         hasProgression &&
