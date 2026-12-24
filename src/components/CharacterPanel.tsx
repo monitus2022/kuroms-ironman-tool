@@ -7,12 +7,15 @@ import {
   getWeaponWithMultiplier,
 } from '../data/classes';
 import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
-import { calculateDamageRange, calculatePower, toNum } from '../domain/formula';
+import {
+  calculateDamageRange,
+  calculatePower,
+  calculateWeaponAttackMultiplier,
+  toNum,
+} from '../domain/formula';
 import { formatNumber } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
-
-const DEFAULT_WEAPON_ATTACK_MULTIPLIER = 1.144;
 
 interface CharacterPanelProps {
   state: AppState;
@@ -27,6 +30,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
     character.classKey,
     weapon.id,
   );
+  const weaponAttackMultiplier = calculateWeaponAttackMultiplier(character);
 
   const range = calculateDamageRange(
     character.stats,
@@ -47,10 +51,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
     classDef,
     toNum(character.weaponAttack),
     showPowerExclusions
-      ? toNum(character.powerExAttack) *
-        (character.powerExAttackMultiplier === ''
-          ? DEFAULT_WEAPON_ATTACK_MULTIPLIER
-          : toNum(character.powerExAttackMultiplier))
+      ? toNum(character.powerExAttack) * weaponAttackMultiplier
       : 0,
     excludedStatForPower(classDef.powerPrimary),
     excludedStatForPower(classDef.powerSecondary),
@@ -95,7 +96,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
       <div className="card-header">
         <div className="card-title">
           <h2>Character</h2>
-          <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry." />
+          <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers." />
         </div>
         <span className="badge">Step 1</span>
       </div>
@@ -165,6 +166,48 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
             />
           </label>
 
+          <div className="field watk-buff-field">
+            <span className="field-label">
+              Weapon attack buffs
+              <HelpHint text="Select active multiplicative WATK buffs. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share a buff slot, so if both are selected only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. The resulting multiplier applies to all WATK, including off-hand WATK exclusions and SCS attack gains. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+            </span>
+            <div className="watk-buff-options">
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={character.hasEchoOfHero}
+                  onChange={(event) =>
+                    updateCharacter({ hasEchoOfHero: event.target.checked })
+                  }
+                />
+                <span>Echo of Hero (+4%, all jobs)</span>
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={character.hasCallOfTheWild}
+                  onChange={(event) =>
+                    updateCharacter({ hasCallOfTheWild: event.target.checked })
+                  }
+                />
+                <span>Call of the Wild (+10%, Wild Hunter &amp; Ironman)</span>
+              </label>
+              <label className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={character.hasEmpressPrayer}
+                  onChange={(event) =>
+                    updateCharacter({ hasEmpressPrayer: event.target.checked })
+                  }
+                />
+                <span>Empress&apos;s Prayer (+4%, Dawn Warrior &amp; Ironman)</span>
+              </label>
+            </div>
+            <small className="field-note">
+              Weapon attack multiplier: ×{formatNumber(weaponAttackMultiplier, 3)}
+            </small>
+          </div>
+
           <label className="field">
             <span className="field-label">
               Mastery %
@@ -232,7 +275,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded values if your input stats/attack include them. Only the stat pair used in your class's Power formula affects the result." />
             </span>
           </div>
-          <div className="form-grid five-columns">
+          <div className="form-grid four-columns">
             <label className="field">
               <span>Excluded STR</span>
               <NumInput
@@ -271,20 +314,6 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
                 step="any"
                 placeholder="0"
                 onValueChange={(value) => updateCharacter({ powerExAttack: value })}
-              />
-            </label>
-            <label className="field power-wa-multiplier-field">
-              <span className="field-label">
-                Weapon attack multiplier
-                <HelpHint text="Multiplier from multiplicative weapon attack buffs applied to the off-hand's weapon attack contribution before subtracting it from your buffed Weapon attack. Examples: Echo of Hero (all jobs), Call of the Wild (Wild Hunter and Ironman), and Empress's Prayer (Dawn Warrior and Ironman). All are multiplicative. Ironman default: 1.10 × 1.04 = 1.144." />
-              </span>
-              <NumInput
-                value={character.powerExAttackMultiplier}
-                min={0}
-                step="any"
-                placeholder="1.144"
-                title="Ironman default: 1.10 × 1.04 = 1.144"
-                onValueChange={(value) => updateCharacter({ powerExAttackMultiplier: value })}
               />
             </label>
           </div>

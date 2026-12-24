@@ -14,7 +14,7 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '2.0.0';
 const APP_UPDATED = '2026-12-24';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
@@ -131,11 +131,15 @@ export default function App() {
           </>
         )}
 
+        {tab === 'scs' && (
+          <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+        )}
+
         {tab !== 'character' && (
           <div className="panel-grid">
             {tab === 'farming' && <FarmingTab state={state} setState={setState} />}
             {tab === 'boss' && <BossTab state={state} setState={setState} />}
-            {tab === 'scs' && <ScsTab />}
+            {tab === 'scs' && <ScsTab state={state} setState={setState} />}
           </div>
         )}
       </main>

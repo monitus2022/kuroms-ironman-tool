@@ -117,9 +117,11 @@ Note: all values in this section are subject to change with patches, but the con
 Some buffs do not add flat stats/attack; they scale existing stats or weapon attack. The order matters when calculating total stats and weapon attack for the damage formula.
 
 - **Maple Warrior and Monkey Warrior:** scale only base AP stats in principle. For Monkey Warrior (+25% all stat at Lv.50), due to server implementation, certain non-equipment stat bonuses are folded into the base-stat field and are also scaled in the stat window: gear set bonuses, Hyper Stats/passives, Legion blocks, Link Skills, Guild Skills, Citizenship, Princess No Effect, Couple buffs, and weekday Badge bonus. Regular worn gear, class passives, and active stat buffs (e.g. Maple Magic) are excluded.
+- **Echo of Hero (+4% WATK, all jobs):** shares a buff slot with Call of the Wild; if both are active, only the stronger Call of the Wild applies.
 - **Empress's Prayer (+4% WATK):** applies first to gear, gear set bonuses, passives, Hyper/Legion/Link/Guild ATT, before active ATT buffs such as potions or Rage.
 - **Call of the Wild (+10% WATK, Wild Hunter and Ironman):** applies after Empress's Prayer and active ATT buffs, so it scales gear, set bonuses, passives, the Empress's Prayer bonus, and active ATT buffs. Only Blessing of the Fairy and projectile ATT (stars/arrows/bullets) are added after it.
 - With both Empress's Prayer and Call of the Wild, equipment WATK is multiplied by approximately `1.04 * 1.10 = 1.144` (×1.144 combined).
+- Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment WATK and receives these same WATK multipliers, following the scaling order above (with the same Blessing/projectile exceptions).
 
 In the damage formula, total stat and total weapon attack are multiplied together (`stat * WATK`), so +1% total stat and +1% total WATK give the same relative increase in damage. However, gear WATK is scaled further by the % WATK buffs above, making WATK on gear worth more than its raw value.
 

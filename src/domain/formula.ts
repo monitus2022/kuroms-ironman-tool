@@ -1,5 +1,34 @@
 import type { ClassDef, Num, Stats } from './types';
 
+export const ECHO_OF_HERO_WATK_MULTIPLIER = 1.04;
+export const CALL_OF_THE_WILD_WATK_MULTIPLIER = 1.1;
+export const EMPRESS_PRAYER_WATK_MULTIPLIER = 1.04;
+export const DEFAULT_WEAPON_ATTACK_MULTIPLIER =
+  CALL_OF_THE_WILD_WATK_MULTIPLIER * EMPRESS_PRAYER_WATK_MULTIPLIER;
+
+export interface WeaponAttackBuffFlags {
+  hasEchoOfHero: boolean;
+  hasCallOfTheWild: boolean;
+  hasEmpressPrayer: boolean;
+}
+
+export function calculateWeaponAttackMultiplier(
+  flags: Pick<
+    WeaponAttackBuffFlags,
+    'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer'
+  >,
+): number {
+  const primaryBuff = flags.hasCallOfTheWild
+    ? CALL_OF_THE_WILD_WATK_MULTIPLIER
+    : flags.hasEchoOfHero
+      ? ECHO_OF_HERO_WATK_MULTIPLIER
+      : 1;
+  const empressBuff = flags.hasEmpressPrayer
+    ? EMPRESS_PRAYER_WATK_MULTIPLIER
+    : 1;
+  return primaryBuff * empressBuff;
+}
+
 export function toNum(value: Num): number {
   if (value === '') return 0;
   return Number.isFinite(value) ? value : 0;

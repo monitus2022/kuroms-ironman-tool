@@ -62,7 +62,9 @@ export interface CharacterState {
   powerExDex: Num;
   powerExLuk: Num;
   powerExAttack: Num;
-  powerExAttackMultiplier: Num;
+  hasEchoOfHero: boolean;
+  hasCallOfTheWild: boolean;
+  hasEmpressPrayer: boolean;
 }
 
 export interface DamageBonuses {
@@ -115,11 +117,39 @@ export interface BossTabState {
   bossHp: Num;
 }
 
+export type ScsTier = 1 | 2 | 3 | 4 | 5 | 6;
+export type ScsThresholdMode = 'value' | 'rank' | 'maxPercent';
+
+export interface ScsState {
+  tier: ScsTier;
+  slots: Num;
+  minAttribute: number;
+  minAttack: number;
+  rankThreshold: Num;
+  maxPercentThreshold: Num;
+  budget: Num;
+  simPolicy: ScsThresholdMode;
+  compareAMode: ScsThresholdMode;
+  compareAMinAttribute: number;
+  compareAMinAttack: number;
+  compareARank: Num;
+  compareAMaxPercent: Num;
+  compareBMode: ScsThresholdMode;
+  compareBMinAttribute: number;
+  compareBMinAttack: number;
+  compareBRank: Num;
+  compareBMaxPercent: Num;
+  marketAttribute: number;
+  marketAttack: number;
+  marketPrice: Num;
+}
+
 export interface AppState {
   character: CharacterState;
   bonuses: DamageBonuses;
   farming: FarmingTabState;
   boss: BossTabState;
+  scs: ScsState;
 }
 
 export type TabKey = 'farming' | 'boss' | 'scs' | 'character';
