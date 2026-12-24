@@ -2,7 +2,7 @@
 
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and explore future Superior Chaos Scroll optimization.
 
-**Current version: `v1.1.0`**
+**Current version: `v1.1.1`**
 
 ## Features
 
@@ -60,7 +60,15 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
-This project uses [Semantic Versioning](https://semver.org/): major for large/breaking changes, minor for new medium-sized features, and patch for small fixes.
+### v1.1.1 — Power multiplier and UX fixes
+
+- Added Weapon attack multiplier to Power off-hand exclusions with Ironman default `1.144` and WATK buff examples
+- Placed all five off-hand exclusion fields in one row
+- Updated Casts/min hint to explain opening the meter with F12 and pressing SWITCH
+- Target estimator now shows minutes when estimated time is under 1 hour
+- Removed the Effective mastery helper line
+- Added footer version number and update date
+- Removed Semantic Versioning mention from README
 
 ### v1.1.0 — Overkill-adjusted farming estimate
 

@@ -12,7 +12,8 @@ import type {
   SkillSet,
 } from './domain/types';
 
-const STORAGE_KEY = 'kuroms-ironman-tool-state-v12';
+const STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
+const V12_STORAGE_KEY = 'kuroms-ironman-tool-state-v12';
 const V11_STORAGE_KEY = 'kuroms-ironman-tool-state-v11';
 const V10_STORAGE_KEY = 'kuroms-ironman-tool-state-v10';
 const V9_STORAGE_KEY = 'kuroms-ironman-tool-state-v9';
@@ -154,6 +155,7 @@ export function createDefaultState(): AppState {
       powerExDex: '',
       powerExLuk: '',
       powerExAttack: '',
+      powerExAttackMultiplier: 1.144,
     },
     bonuses: {
       hyper1MtReinforceLevel: 10,
@@ -290,6 +292,11 @@ function hydrateCharacter(
     powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),
     powerExLuk: pickExclusion(characterRest.powerExLuk, legacyExclusionFor('luk')),
     powerExAttack: characterRest.powerExAttack ?? defaults.powerExAttack,
+    powerExAttackMultiplier:
+      characterRest.powerExAttackMultiplier === undefined ||
+      characterRest.powerExAttackMultiplier === ''
+        ? defaults.powerExAttackMultiplier
+        : characterRest.powerExAttackMultiplier,
   };
 }
 
@@ -526,6 +533,11 @@ export function loadState(): AppState {
     if (currentRaw) {
       const parsed = JSON.parse(currentRaw) as StoredPartialState;
       return hydrateCurrentState(parsed);
+    }
+
+    const v12Raw = localStorage.getItem(V12_STORAGE_KEY);
+    if (v12Raw) {
+      return hydrateCurrentState(JSON.parse(v12Raw) as StoredPartialState);
     }
 
     const v11Raw = localStorage.getItem(V11_STORAGE_KEY);

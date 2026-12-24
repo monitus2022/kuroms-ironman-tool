@@ -480,6 +480,12 @@ button {
   margin: 0;
 }
 
+.app-footer .app-version {
+  margin-bottom: 0.25rem;
+  color: #5b2b16;
+  font-weight: 700;
+}
+
 .card-title {
   display: flex;
   align-items: center;
@@ -661,6 +667,10 @@ button {
 
 .four-columns {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.five-columns {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .field {
@@ -967,6 +977,10 @@ button {
   margin-top: 0.85rem;
   border-top: 1px solid var(--border);
   padding-top: 0.75rem;
+}
+
+.power-wa-multiplier-field .field-label {
+  flex-wrap: wrap;
 }
 
 .power-exclusions-title {
@@ -1575,6 +1589,7 @@ th.num {
   .two-columns,
   .three-columns,
   .four-columns,
+  .five-columns,
   .yield-grid {
     grid-template-columns: 1fr;
   }

@@ -1,9 +1,9 @@
 # App Requirements
 
-> **Version:** v1.1.0  
+> **Version:** v1.1.1  
 > **Status:** Released specification
 
-The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v12`, with automatic migration from older saved schemas).
+The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v13`, with automatic migration from older saved schemas).
 
 ## Navigation and pages
 
@@ -34,6 +34,7 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
   - Base class is Thief and weapon is Dagger (Thief), or
   - Base class is Warrior and weapon is a 1H weapon (Sword/Axe/Blunt) or Dagger (non-Thief).
 - Inputs are ordered **STR, DEX, LUK, weapon attack**.
+- Add a **Weapon attack multiplier** field (default `1.144 = 1.10 × 1.04` for Ironman: Call of the Wild × Empress's Prayer). Hint examples: Echo of Hero (all jobs), Call of the Wild (Wild Hunter and Ironman), Empress's Prayer (Dawn Warrior and Ironman); all are multiplicative. The multiplier scales the excluded weapon attack contribution before subtracting it from the buffed Weapon attack input.
 - Values entered must include the off-hand's own stat/attack and the stat/attack from **that off-hand item's own set bonus** — not set bonuses from other equipment.
 - Only the stat pair used by the class's Power formula affects the result.
 - When the inputs are hidden, any previously saved exclusion values are ignored in the Power calculation.
@@ -107,7 +108,7 @@ Fields:
 3. Casts/min (Hyper 3 FMA defaults to `6`, 10-second cooldown).
    - For the signature skill, default input method is **Meter counts**: enter the two in-game damage meter counts (MT/ST casts and Hyper 3 FMA casts); app computes `signature_casts / fma_casts × 6`.
    - User can switch to **Casts / min** and enter their own calculation.
-   - The cast hint explains both methods, renders the formula with stacked fractions (`MT/ST casts` over `FMA casts` × `60` over `10` = casts/min) plus the example `3942 / 284 × 60 / 10 ≈ 83.28`, and shows the `assets/mt_count.png` example image.
+   - The cast hint tells users to open the in-game damage rank widget with F12 and press "SWITCH" on the meter, explains both methods, renders the formula with stacked fractions (`MT/ST casts` over `FMA casts` × `60` over `10` = casts/min) plus the example `3942 / 284 × 60 / 10 ≈ 83.28`, and shows the `assets/mt_count.png` example image.
 
 Numeric validation applies to all numeric inputs:
 - Reject negative values and non-numeric characters (including scientific notation `e`).
@@ -139,7 +140,7 @@ Numeric validation applies to all numeric inputs:
 - Boss Calculate DPM results keep the note that stat-based DPM is a theoretical calculation still under testing.
 - Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
 - Additional DPM displays show the short form next to the full number.
-- Display Total DPM, kills/min (soft cap 999), kills/hour, EXP/hour, PP/hour, ETC drops/hour table, and target estimator (metric/ETC item/target amount → estimated hours).
+- Display Total DPM, kills/min (soft cap 999), kills/hour, EXP/hour, PP/hour, ETC drops/hour table, and target estimator (metric/ETC item/target amount → estimated time shown in minutes when under 1 hour, otherwise in hours).
 - In Calculate DPM mode, show an **Overkill-adjusted estimate** panel when mob HP is valid. It assumes every skill hits maximum targets and estimates overkill from each skill's per-target damage per cast: `castsToKill = ceil(mobHP / perTargetCastDamage)` and `efficiency = mobHP / (castsToKill × perTargetCastDamage)`. Show efficiency % and the adjusted values in the comparison table, with a help hint explaining the formula and assumptions. Manual DPM mode uses in-game DPM and does not show this estimate.
 - Short number format uses truncated integer units: `t`, `b`, `m`, `k` for trillions/billions/millions/thousands; values below 1000 remain unchanged.
 
@@ -166,6 +167,7 @@ Still a placeholder. Base probabilities hint: each attribute value from `+10` to
 
 ## Footer
 
+- Bottom of the webapp footer displays the latest version number and update date (currently `v1.1.1 · Updated 2026-12-24`).
 - Bottom of the webapp footer states: all game terms and related copyrights belong to Nexon, the creator of the original MapleStory.
 
 ## Persistence and visual style

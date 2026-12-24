@@ -25,7 +25,12 @@ export function formatPercent(value: number, maximumFractionDigits = 2): string 
 
 export function formatHours(hours: number | null): string {
   if (hours === null || !Number.isFinite(hours)) return '—';
-  return `${formatNumber(hours, 2)} hours`;
+  if (hours < 1) {
+    const minutes = hours * 60;
+    const formattedMinutes = formatNumber(minutes, 2);
+    return formattedMinutes === '1' ? '1 minute' : `${formattedMinutes} minutes`;
+  }
+  return hours === 1 ? '1 hour' : `${formatNumber(hours, 2)} hours`;
 }
 
 export function formatDurationSeconds(seconds: number | null): string {
