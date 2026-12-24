@@ -32,6 +32,7 @@ describe('SCS budget advisor domain', () => {
     expect(perfect?.valueThreshold).toEqual({ minAttribute: 20, minAttack: 10 });
     expect(perfect?.averageGainValue).toBeCloseTo(1200, 6);
     expect(perfect?.totalGainValue).toBeCloseTo(12_000, 6);
+    expect(perfect?.totalGainPercent).toBeCloseTo(120, 6);
 
     const all = candidates.find((candidate) => candidate.acceptedCount === 66);
     expect(all?.valueThreshold).toEqual({ minAttribute: 10, minAttack: 5 });

@@ -234,7 +234,7 @@ export function createDefaultState(): AppState {
       budgetMode: 'pp',
       budgetHours: '',
       advisorConfidence: 80,
-      advisorMode: 'recommend',
+      advisorMode: 'fixed',
       advisorTargetMode: 'value',
       advisorTargetMinAttribute: 20,
       advisorTargetMinAttack: 10,
@@ -461,7 +461,7 @@ function normalizeScsState(
   const parseConfidence = (value: unknown): ScsConfidenceTarget =>
     value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
   const parseAdvisorMode = (value: unknown): ScsAdvisorMode =>
-    value === 'fixed' ? 'fixed' : 'recommend';
+    value === 'recommend' ? 'recommend' : 'fixed';
   const parseImpactPolicy = (value: unknown): ScsImpactPolicySource =>
     value === 'recommendation' ||
     value === 'thresholdA' ||

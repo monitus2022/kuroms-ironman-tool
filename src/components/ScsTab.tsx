@@ -229,6 +229,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const updateScs = (patch: Partial<ScsState>) => {
     setState((prev) => ({ ...prev, scs: { ...prev.scs, ...patch } }));
   };
+  const updateCharacter = (patch: Partial<AppState['character']>) => {
+    setState((prev) => ({
+      ...prev,
+      character: { ...prev.character, ...patch },
+    }));
+  };
 
   const clampAttribute = (value: number) =>
     Math.min(
@@ -499,10 +505,54 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               onValueChange={(value) => updateScs({ budget: value })}
             />
           </label>
-          <div className="stat-box scs-readonly-box">
-            <span>Weapon attack multiplier</span>
-            <strong>{formatNumber(watkMultiplier, 3)}</strong>
-            <small className="stat-sub">from My Character</small>
+          <div className="field scs-watk-field">
+            <span className="field-label">
+              Weapon attack buffs
+              <HelpHint text="Same WATK buff checkboxes as My Character; edits here and on My Character stay in sync. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one buff slot, so if both are checked only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. The resulting multiplier applies to Power off-hand WATK exclusions and SCS attack gains. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+            </span>
+            <div className="scs-watk-body">
+              <div className="stat-box scs-readonly-box scs-watk-multiplier">
+                <span>Weapon attack multiplier</span>
+                <strong>×{formatNumber(watkMultiplier, 3)}</strong>
+                <small className="stat-sub">shared with My Character</small>
+              </div>
+              <div className="watk-buff-options">
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasEchoOfHero}
+                    onChange={(event) =>
+                      updateCharacter({ hasEchoOfHero: event.target.checked })
+                    }
+                  />
+                  <span>Echo of Hero (+4%, all jobs)</span>
+                </label>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasCallOfTheWild}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasCallOfTheWild: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>Call of the Wild (+10%, Wild Hunter &amp; Ironman)</span>
+                </label>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasEmpressPrayer}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasEmpressPrayer: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>Empress&apos;s Prayer (+4%, Dawn Warrior &amp; Ironman)</span>
+                </label>
+              </div>
+            </div>
           </div>
         </div>
 

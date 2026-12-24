@@ -63,9 +63,10 @@ The app is a static site suitable for Cloudflare Pages:
 
 ### v2.1.0 — Budget advisor, adaptive settle, and progression impact
 
-- Added **Budget & Settle Advisor** with Recommend and Fixed target modes (perfect `+20/+10` default), evaluating unique value/top-N policies to recommend the highest expected range gain meeting a 50/80/90/95% confidence target or checking a fixed target directly
+- Added **Budget & Settle Advisor** with Fixed target first/default (perfect `+20/+10`) and Recommend modes, evaluating unique value/top-N policies; expected total range gain shows both absolute and total percentage increase
 - Added PP budget / Farming hours toggle using saved Farming Calculator PP/hour as the effective budget across SCS budget checks
-- Added confidence PP and farming-time planner plus two-line-header recommendation table by confidence target and Use recommendation/Use target action
+- Added confidence PP and farming-time planner plus two-line-header recommendation table by confidence target and Use target/Use recommendation action
+- Added same shared WATK buff checkboxes to the SCS Optimizer first panel next to the Weapon attack multiplier, synchronized with My Character
 - Added **Adaptive Settle Simulator** comparing fixed strict (+20/+10), fixed fallback (+18/+8), and adaptive remaining-budget switch strategies with partial-progress stats, median/P90 PP, and distribution charts
 - Added **SCS Progression Impact** translating average accepted rolls into range, overkill-adjusted farming DPM/KPM/PP/EXP/ETC, theoretical boss DPM/kill time, and farming payback hours
 - Added policy selector for Advisor recommendation, Threshold A/B, and active rank/value/% of max thresholds

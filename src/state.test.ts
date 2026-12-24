@@ -632,7 +632,7 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('pp');
     expect(state.scs.budgetHours).toBe('');
     expect(state.scs.advisorConfidence).toBe(80);
-    expect(state.scs.advisorMode).toBe('recommend');
+    expect(state.scs.advisorMode).toBe('fixed');
     expect(state.scs.advisorTargetMode).toBe('value');
     expect(state.scs.advisorTargetMinAttribute).toBe(20);
     expect(state.scs.advisorTargetMinAttack).toBe(10);
@@ -690,7 +690,7 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('pp');
     expect(state.scs.budgetHours).toBe('');
     expect(state.scs.advisorConfidence).toBe(80);
-    expect(state.scs.advisorMode).toBe('recommend');
+    expect(state.scs.advisorMode).toBe('fixed');
     expect(state.scs.advisorTargetMode).toBe('value');
     expect(state.scs.advisorTargetMinAttribute).toBe(20);
     expect(state.scs.advisorTargetMinAttack).toBe(10);

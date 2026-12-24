@@ -263,7 +263,7 @@ export function ScsBudgetAdvisorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
-          <HelpHint text="Recommend mode evaluates all unique value and rank acceptance policies (rank and % of max produce equivalent top-N sets) and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Fixed target mode lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget and confidence PP/farming-time costs. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
+          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies (rank and % of max produce equivalent top-N sets) and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
         </div>
         <div className="result-header-actions">
           <button
@@ -378,18 +378,6 @@ export function ScsBudgetAdvisorCard({
             <button
               type="button"
               className={
-                scs.advisorMode === 'recommend'
-                  ? 'dpm-mode-button active'
-                  : 'dpm-mode-button'
-              }
-              aria-pressed={scs.advisorMode === 'recommend'}
-              onClick={() => onUpdate({ advisorMode: 'recommend' })}
-            >
-              Recommend threshold
-            </button>
-            <button
-              type="button"
-              className={
                 scs.advisorMode === 'fixed'
                   ? 'dpm-mode-button active'
                   : 'dpm-mode-button'
@@ -398,6 +386,18 @@ export function ScsBudgetAdvisorCard({
               onClick={() => onUpdate({ advisorMode: 'fixed' })}
             >
               Fixed target
+            </button>
+            <button
+              type="button"
+              className={
+                scs.advisorMode === 'recommend'
+                  ? 'dpm-mode-button active'
+                  : 'dpm-mode-button'
+              }
+              aria-pressed={scs.advisorMode === 'recommend'}
+              onClick={() => onUpdate({ advisorMode: 'recommend' })}
+            >
+              Recommend threshold
             </button>
           </div>
         </div>
@@ -539,7 +539,8 @@ export function ScsBudgetAdvisorCard({
           <div className="stat-box">
             <span>Expected total range gain</span>
             <strong>
-              +{formatNumber(recommendedCandidate.totalGainValue, 0)}
+              +{formatNumber(recommendedCandidate.totalGainValue, 0)} (+
+              {formatNumber(recommendedCandidate.totalGainPercent, 2)}%)
             </strong>
             <small className="stat-sub">
               Avg roll +{formatNumber(recommendedCandidate.estimate.averageAttribute, 2)}{' '}
@@ -587,7 +588,8 @@ export function ScsBudgetAdvisorCard({
           <div className="stat-box">
             <span>Expected total range gain</span>
             <strong>
-              +{formatNumber(fixedTargetAverageGainValue * slots, 0)}
+              +{formatNumber(fixedTargetAverageGainValue * slots, 0)} (+
+              {formatNumber(fixedTargetAverageGainPercent * slots, 2)}%)
             </strong>
             <small className="stat-sub">
               Avg roll {fixedTargetAvgRoll} ·{' '}
@@ -673,7 +675,11 @@ export function ScsBudgetAdvisorCard({
                         )}
                       </td>
                       <td className="num">
-                        +{formatNumber(recommendation.candidate.totalGainValue, 0)}
+                        +{formatNumber(recommendation.candidate.totalGainValue, 0)} (+
+                        {formatNumber(
+                          recommendation.candidate.totalGainPercent,
+                          2,
+                        )}%)
                       </td>
                     </tr>
                   );

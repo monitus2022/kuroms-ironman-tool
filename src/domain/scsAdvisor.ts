@@ -24,6 +24,7 @@ export interface ScsPolicyCandidate {
   averageGainValue: number;
   averageGainPercent: number;
   totalGainValue: number;
+  totalGainPercent: number;
   minPercentOfMax: number;
   valueThreshold: { minAttribute: number; minAttack: number } | null;
   rankThreshold: number | null;
@@ -96,6 +97,7 @@ export function buildScsPolicyCandidates(
       averageGainValue,
       averageGainPercent,
       totalGainValue: averageGainValue * safeSlots,
+      totalGainPercent: averageGainPercent * safeSlots,
       minPercentOfMax,
       valueThreshold: meta.valueThreshold ?? null,
       rankThreshold: meta.rankThreshold ?? null,

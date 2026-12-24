@@ -1633,7 +1633,7 @@ th.num {
 
 .scs-input-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 2.2fr);
   gap: 0.75rem;
   align-items: start;
   margin-top: 0.7rem;
@@ -1641,6 +1641,30 @@ th.num {
 
 .scs-readonly-box {
   background: var(--panel-alt);
+}
+
+.scs-watk-field {
+  min-width: 0;
+}
+
+.scs-watk-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.scs-watk-multiplier {
+  flex: 0 0 auto;
+  min-width: 150px;
+}
+
+.scs-watk-field .watk-buff-options {
+  flex: 1 1 230px;
+}
+
+.scs-watk-field .checkbox-label {
+  font-size: 0.75rem;
 }
 
 .scs-tier-costs {
@@ -2305,6 +2329,10 @@ th.num {
 
   .scs-input-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scs-watk-field {
+    grid-column: 1 / -1;
   }
 }
 
