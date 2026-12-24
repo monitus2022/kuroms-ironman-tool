@@ -37,7 +37,7 @@ Scrolling is permanent on an equipment item. The only way to reverse it is to us
 ## Optimizer calculations
 
 - Every one of the 66 outcomes (`11` attribute values × `6` attack values) has probability `1/66` on every roll.
-- Three threshold definitions can be active together: by value (minimum attribute/attack), by rank (top N of the 66 outcomes sorted descending by damage range increase), and by percentage of max (outcomes whose range gain is at least `X%` of the +20/10 maximum outcome's range gain; default 100%, selecting only +20/10; depends on saved character stats).
+- Three threshold definitions can be active together: by value (minimum attribute/attack), by rank (top N of the 66 outcomes sorted descending by damage range increase), and by percentage of max (outcomes whose range gain is at least `X%` of the +20/10 maximum outcome's range gain; default 100%, selecting only +20/10; depends on saved character stats). The UI color-codes these consistently: blue for rank, green for value, purple for percentage of max across Scroll Outcomes markers, Active Thresholds controls/counts, the ranked combinations table, and Compare Two Thresholds controls/columns.
 - For an acceptance threshold with probability `p`:
   - expected rolls `= 1/p`
   - expected rerolls `= (1/p) − 1`

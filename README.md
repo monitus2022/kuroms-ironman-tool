@@ -79,7 +79,8 @@ The app is a static site suitable for Cloudflare Pages:
 - Added the full **SCS Optimizer** tab using saved character stats and Weapon attack multiplier
 - Added Scroll Outcomes heatmap with Range increase, `%` increase, and `% of max (20/10)` views, value and rank threshold markers, and clickable legend toggles
 - Added Active Thresholds controls and ranked combinations table with `% of max (20/10)`, including threshold by percentage of max with purple markers and legend toggle
-- Added **By % of max** threshold type to Compare Two Thresholds and SCS Simulation policy selector
+- Added **By % of max** threshold type to Deep Dive Compare Two Thresholds and SCS Simulation policy selector
+- Color-coded threshold types consistently across Active Thresholds controls/table and Compare Two Thresholds controls/comparison columns (blue rank, green value, purple % of max)
 - Split Scroll Outcomes display-mode controls and threshold legend toggles into two rows and defaulted the percentage-of-max threshold to 100%
 - Added Compare Two Thresholds for comparing value and rank acceptance policies with PP costs, budget chance, range gain, gain per PP, and farming time
 - Added manual-run SCS Simulation with PP cost and final damage range gain distributions

@@ -17,6 +17,15 @@
   --shadow: 0 8px 28px rgba(110, 45, 15, 0.08);
   --chart-fill-top: #e9bf54;
   --chart-fill-bottom: #f3d994;
+  --scs-rank-accent: #2e5f95;
+  --scs-rank-bg: #eef4fc;
+  --scs-rank-border: #9bb7d9;
+  --scs-value-accent: #2f6b3a;
+  --scs-value-bg: #f1f8ef;
+  --scs-value-border: #9ac29b;
+  --scs-percent-accent: #6f458c;
+  --scs-percent-bg: #f7f1fa;
+  --scs-percent-border: #c8a8d9;
 }
 
 * {
@@ -1941,6 +1950,70 @@ th.num {
   min-width: 0;
 }
 
+.scs-active-counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.scs-count-rank {
+  color: var(--scs-rank-accent);
+  font-weight: 800;
+}
+
+.scs-count-value {
+  color: var(--scs-value-accent);
+  font-weight: 800;
+}
+
+.scs-count-percent {
+  color: var(--scs-percent-accent);
+  font-weight: 800;
+}
+
+.scs-threshold-group-rank,
+.scs-compare-threshold.scs-threshold-mode-rank {
+  --scs-mode-accent: var(--scs-rank-accent);
+  --scs-mode-border: var(--scs-rank-border);
+}
+
+.scs-threshold-group-value,
+.scs-compare-threshold.scs-threshold-mode-value {
+  --scs-mode-accent: var(--scs-value-accent);
+  --scs-mode-border: var(--scs-value-border);
+}
+
+.scs-threshold-group-maxpercent,
+.scs-compare-threshold.scs-threshold-mode-maxpercent {
+  --scs-mode-accent: var(--scs-percent-accent);
+  --scs-mode-border: var(--scs-percent-border);
+}
+
+.scs-threshold-group > .field-label,
+.scs-compare-threshold > .field-label {
+  color: var(--scs-mode-accent, inherit);
+  font-weight: 800;
+}
+
+.scs-threshold-group .field > span,
+.scs-compare-threshold .field > span {
+  color: var(--scs-mode-accent, inherit);
+}
+
+.scs-threshold-group select,
+.scs-threshold-group input,
+.scs-compare-threshold select,
+.scs-compare-threshold input {
+  border-color: var(--scs-mode-border, var(--border));
+}
+
+.scs-threshold-group input:focus,
+.scs-threshold-group select:focus,
+.scs-compare-threshold input:focus,
+.scs-compare-threshold select:focus {
+  border-color: var(--scs-mode-accent, var(--accent));
+}
+
 .scs-value-threshold-inputs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1970,6 +2043,18 @@ th.num {
   background: var(--panel);
 }
 
+.scs-rank-table th.scs-rank-header-rank {
+  color: var(--scs-rank-accent);
+}
+
+.scs-rank-table th.scs-rank-header-value {
+  color: var(--scs-value-accent);
+}
+
+.scs-rank-table th.scs-rank-header-percent {
+  color: var(--scs-percent-accent);
+}
+
 .scs-rank-table th,
 .scs-rank-table td {
   padding: 0.4rem 0.55rem;
@@ -1977,11 +2062,29 @@ th.num {
 }
 
 .scs-rank-table tr.scs-rank-selected td {
-  background: #eef4fc;
+  background: var(--scs-rank-bg);
 }
 
-.scs-rank-table tr.scs-rank-selected td:first-child {
-  color: #2e5f95;
+.scs-rank-table tr.scs-rank-value-selected td {
+  background: var(--scs-value-bg);
+}
+
+.scs-rank-table tr.scs-rank-percent-selected td {
+  background: var(--scs-percent-bg);
+}
+
+.scs-rank-table td.scs-rank-cell-rank.selected {
+  color: var(--scs-rank-accent);
+  font-weight: 800;
+}
+
+.scs-rank-table td.scs-rank-cell-value.selected {
+  color: var(--scs-value-accent);
+  font-weight: 700;
+}
+
+.scs-rank-table td.scs-rank-cell-percent.selected {
+  color: var(--scs-percent-accent);
   font-weight: 800;
 }
 
@@ -2053,6 +2156,42 @@ th.num {
 .scs-compare-scrolls-table td:nth-child(1),
 .scs-compare-scrolls-table td:nth-child(3) {
   font-weight: 700;
+}
+
+.scs-compare-table.scs-compare-a-rank th:first-child,
+.scs-compare-table.scs-compare-a-rank td:first-child {
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
+}
+
+.scs-compare-table.scs-compare-a-value th:first-child,
+.scs-compare-table.scs-compare-a-value td:first-child {
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.scs-compare-table.scs-compare-a-maxpercent th:first-child,
+.scs-compare-table.scs-compare-a-maxpercent td:first-child {
+  background: var(--scs-percent-bg);
+  color: var(--scs-percent-accent);
+}
+
+.scs-compare-table.scs-compare-b-rank th:last-child,
+.scs-compare-table.scs-compare-b-rank td:last-child {
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
+}
+
+.scs-compare-table.scs-compare-b-value th:last-child,
+.scs-compare-table.scs-compare-b-value td:last-child {
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.scs-compare-table.scs-compare-b-maxpercent th:last-child,
+.scs-compare-table.scs-compare-b-maxpercent td:last-child {
+  background: var(--scs-percent-bg);
+  color: var(--scs-percent-accent);
 }
 
 .scs-market-card {

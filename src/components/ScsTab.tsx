@@ -949,7 +949,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </div>
         </div>
         <div className="form-grid two-columns">
-          <div className="scs-compare-threshold">
+          <div
+            className={`scs-compare-threshold scs-threshold-mode-${scs.compareAMode.toLowerCase()}`}
+          >
             <span className="field-label">Threshold A</span>
             <label className="field">
               <span>Threshold type</span>
@@ -1028,7 +1030,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </div>
             )}
           </div>
-          <div className="scs-compare-threshold">
+          <div
+            className={`scs-compare-threshold scs-threshold-mode-${scs.compareBMode.toLowerCase()}`}
+          >
             <span className="field-label">Threshold B</span>
             <label className="field">
               <span>Threshold type</span>
@@ -1109,7 +1113,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </div>
         </div>
         <div className="table-wrap">
-          <table className="scs-compare-table scs-compare-scrolls-table">
+          <table
+            className={`scs-compare-table scs-compare-scrolls-table scs-compare-a-${compareA.mode.toLowerCase()} scs-compare-b-${compareB.mode.toLowerCase()}`}
+          >
             <thead>
               <tr>
                 <th>Threshold A ({compareLabel(compareA)})</th>
@@ -1266,14 +1272,20 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             <h2>Active Thresholds</h2>
             <HelpHint text="These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by damage range increase; threshold by value selects every roll with at least the chosen attribute and attack; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum range increase. Use Compare Two Thresholds below for detailed expected PP, budget chance, and range gain comparison." />
           </div>
-          <span className="badge">
-            {rankCount}/66 ranked · {threshold.acceptedCount}/66 value ·{' '}
-            {maxPercentAcceptedOutcomeIds.length}/66 % max
+          <span className="badge scs-active-counts">
+            <span className="scs-count-rank">{rankCount}/66 ranked</span> ·{' '}
+            <span className="scs-count-value">
+              {threshold.acceptedCount}/66 value
+            </span>{' '}
+            ·{' '}
+            <span className="scs-count-percent">
+              {maxPercentAcceptedOutcomeIds.length}/66 % max
+            </span>
           </span>
         </div>
 
         <div className="scs-threshold-controls">
-          <div className="scs-threshold-group">
+          <div className="scs-threshold-group scs-threshold-group-rank">
             <span className="field-label">Threshold by rank</span>
             <label className="field">
               <span>Top rolls out of 66</span>
@@ -1286,7 +1298,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               />
             </label>
           </div>
-          <div className="scs-threshold-group">
+          <div className="scs-threshold-group scs-threshold-group-value">
             <span className="field-label">Threshold by value</span>
             <div className="scs-value-threshold-inputs">
               <label className="field">
@@ -1321,7 +1333,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </label>
             </div>
           </div>
-          <div className="scs-threshold-group">
+          <div className="scs-threshold-group scs-threshold-group-maxpercent">
             <span className="field-label">Threshold by % of max</span>
             <label className="field">
               <span>Minimum % of max (20/10)</span>
@@ -1376,31 +1388,62 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             <table className="scs-rank-table">
               <thead>
                 <tr>
-                  <th>Rank</th>
-                  <th>Roll</th>
+                  <th className="scs-rank-header-rank">Rank</th>
+                  <th className="scs-rank-header-value">Roll</th>
                   <th className="num">Range increase</th>
                   <th className="num">% increase</th>
-                  <th className="num">% of max (20/10)</th>
+                  <th className="num scs-rank-header-percent">% of max (20/10)</th>
                 </tr>
               </thead>
               <tbody>
                 {rankedOutcomes.map((outcome, index) => {
                   const rank = index + 1;
-                  const selected = rank <= rankCount;
+                  const rankSelected = rank <= rankCount;
+                  const valueSelected =
+                    outcome.attribute >= minAttribute &&
+                    outcome.attack >= minAttack;
+                  const percentSelected = maxPercentAcceptedIdSet.has(outcome.id);
+                  const rowClassName = [
+                    rankSelected ? 'scs-rank-selected' : '',
+                    valueSelected ? 'scs-rank-value-selected' : '',
+                    percentSelected ? 'scs-rank-percent-selected' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
                   return (
                     <tr
                       key={outcome.id}
-                      className={selected ? 'scs-rank-selected' : undefined}
+                      className={rowClassName || undefined}
                     >
-                      <td>{rank}</td>
-                      <td>
+                      <td
+                        className={
+                          rankSelected
+                            ? 'scs-rank-cell-rank selected'
+                            : 'scs-rank-cell-rank'
+                        }
+                      >
+                        {rank}
+                      </td>
+                      <td
+                        className={
+                          valueSelected
+                            ? 'scs-rank-cell-value selected'
+                            : 'scs-rank-cell-value'
+                        }
+                      >
                         +{outcome.attribute} {mainStatLabel} / +{outcome.attack} WATK
                       </td>
                       <td className="num">+{formatNumber(outcome.rangeGain, 0)}</td>
                       <td className="num">
                         +{formatNumber(outcome.rangeGainPercent, 2)}%
                       </td>
-                      <td className="num">
+                      <td
+                        className={
+                          percentSelected
+                            ? 'num scs-rank-cell-percent selected'
+                            : 'num scs-rank-cell-percent'
+                        }
+                      >
                         {hasRangeStats && maxRangeGain > 0
                           ? `${formatNumber(relativeMaxById.get(outcome.id) ?? 0, 2)}%`
                           : '—'}
