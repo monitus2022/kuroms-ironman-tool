@@ -537,6 +537,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         farmingPpHour={farmingPpHour}
         hasRangeStats={hasRangeStats}
         mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
         candidates={policyCandidates}
         recommendations={advisorRecommendations}
         onUpdate={updateScs}

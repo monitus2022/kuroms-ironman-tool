@@ -486,6 +486,12 @@ describe('state storage', () => {
           budgetMode: 'hours',
           budgetHours: 2.5,
           advisorConfidence: 90,
+          advisorMode: 'fixed',
+          advisorTargetMode: 'maxPercent',
+          advisorTargetMinAttribute: 18,
+          advisorTargetMinAttack: 9,
+          advisorTargetRank: 3,
+          advisorTargetMaxPercent: 87,
           simPolicy: 'maxPercent',
           impactPolicy: 'thresholdB',
           settleStrictMode: 'rank',
@@ -543,6 +549,12 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('hours');
     expect(state.scs.budgetHours).toBe(2.5);
     expect(state.scs.advisorConfidence).toBe(90);
+    expect(state.scs.advisorMode).toBe('fixed');
+    expect(state.scs.advisorTargetMode).toBe('maxPercent');
+    expect(state.scs.advisorTargetMinAttribute).toBe(18);
+    expect(state.scs.advisorTargetMinAttack).toBe(9);
+    expect(state.scs.advisorTargetRank).toBe(3);
+    expect(state.scs.advisorTargetMaxPercent).toBe(87);
     expect(state.scs.simPolicy).toBe('maxPercent');
     expect(state.scs.impactPolicy).toBe('thresholdB');
     expect(state.scs.settleStrictMode).toBe('rank');
@@ -588,6 +600,12 @@ describe('state storage', () => {
     delete legacyScs.budgetMode;
     delete legacyScs.budgetHours;
     delete legacyScs.advisorConfidence;
+    delete legacyScs.advisorMode;
+    delete legacyScs.advisorTargetMode;
+    delete legacyScs.advisorTargetMinAttribute;
+    delete legacyScs.advisorTargetMinAttack;
+    delete legacyScs.advisorTargetRank;
+    delete legacyScs.advisorTargetMaxPercent;
     delete legacyScs.impactPolicy;
     delete legacyScs.settleStrictMode;
     delete legacyScs.settleStrictMinAttribute;
@@ -614,11 +632,21 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('pp');
     expect(state.scs.budgetHours).toBe('');
     expect(state.scs.advisorConfidence).toBe(80);
+    expect(state.scs.advisorMode).toBe('recommend');
+    expect(state.scs.advisorTargetMode).toBe('value');
+    expect(state.scs.advisorTargetMinAttribute).toBe(20);
+    expect(state.scs.advisorTargetMinAttack).toBe(10);
+    expect(state.scs.advisorTargetRank).toBe(1);
+    expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.scs.impactPolicy).toBe('recommendation');
-    expect(state.scs.settleStrictMode).toBe('maxPercent');
-    expect(state.scs.settleStrictMaxPercent).toBe(90);
-    expect(state.scs.settleFallbackMode).toBe('maxPercent');
-    expect(state.scs.settleFallbackMaxPercent).toBe(75);
+    expect(state.scs.settleStrictMode).toBe('value');
+    expect(state.scs.settleStrictMinAttribute).toBe(20);
+    expect(state.scs.settleStrictMinAttack).toBe(10);
+    expect(state.scs.settleStrictMaxPercent).toBe(100);
+    expect(state.scs.settleFallbackMode).toBe('value');
+    expect(state.scs.settleFallbackMinAttribute).toBe(18);
+    expect(state.scs.settleFallbackMinAttack).toBe(8);
+    expect(state.scs.settleFallbackMaxPercent).toBe(85);
     expect(state.scs.settleSwitchPercent).toBe(35);
   });
 
@@ -662,11 +690,21 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('pp');
     expect(state.scs.budgetHours).toBe('');
     expect(state.scs.advisorConfidence).toBe(80);
+    expect(state.scs.advisorMode).toBe('recommend');
+    expect(state.scs.advisorTargetMode).toBe('value');
+    expect(state.scs.advisorTargetMinAttribute).toBe(20);
+    expect(state.scs.advisorTargetMinAttack).toBe(10);
+    expect(state.scs.advisorTargetRank).toBe(1);
+    expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.scs.impactPolicy).toBe('recommendation');
-    expect(state.scs.settleStrictMode).toBe('maxPercent');
-    expect(state.scs.settleStrictMaxPercent).toBe(90);
-    expect(state.scs.settleFallbackMode).toBe('maxPercent');
-    expect(state.scs.settleFallbackMaxPercent).toBe(75);
+    expect(state.scs.settleStrictMode).toBe('value');
+    expect(state.scs.settleStrictMinAttribute).toBe(20);
+    expect(state.scs.settleStrictMinAttack).toBe(10);
+    expect(state.scs.settleStrictMaxPercent).toBe(100);
+    expect(state.scs.settleFallbackMode).toBe('value');
+    expect(state.scs.settleFallbackMinAttribute).toBe(18);
+    expect(state.scs.settleFallbackMinAttack).toBe(8);
+    expect(state.scs.settleFallbackMaxPercent).toBe(85);
     expect(state.scs.settleSwitchPercent).toBe(35);
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');

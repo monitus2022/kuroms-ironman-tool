@@ -2102,6 +2102,21 @@ th.num {
   min-height: 100%;
 }
 
+.scs-advisor-objective-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.7rem;
+}
+
+.scs-advisor-target-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+  align-items: start;
+}
+
 .scs-advisor-message {
   margin-top: 0.7rem;
 }
@@ -2112,17 +2127,31 @@ th.num {
 
 .scs-advisor-tables {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 0.75rem;
   margin-top: 0.8rem;
   align-items: start;
 }
 
+.scs-advisor-tables.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .scs-advisor-table th,
 .scs-advisor-table td {
-  padding: 0.42rem 0.55rem;
-  font-size: 0.78rem;
+  padding: 0.42rem 0.5rem;
+  font-size: 0.77rem;
   vertical-align: top;
+}
+
+.scs-advisor-table th {
+  white-space: normal;
+  line-height: 1.2;
+  vertical-align: bottom;
+}
+
+.scs-advisor-recommendations-table td:nth-child(2) {
+  min-width: 120px;
 }
 
 .scs-advisor-selected-row td {
@@ -2254,6 +2283,7 @@ th.num {
   }
 
   .scs-advisor-controls,
+  .scs-advisor-objective-row,
   .scs-settle-run-controls,
   .scs-impact-controls {
     grid-template-columns: 1fr;

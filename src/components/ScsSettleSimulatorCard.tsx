@@ -407,7 +407,7 @@ export function ScsSettleSimulatorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Adaptive Settle Simulator</h2>
-          <HelpHint text="Simulates filling all scroll slots with a strict threshold first, then switching to a looser fallback threshold once remaining PP falls below the chosen percentage of starting budget. Compares fixed strict, fixed fallback, and adaptive strategies with the same random seed. Requires a PP budget or farming-hours budget." />
+          <HelpHint text="Simulates filling all scroll slots with a strict threshold first, then switching to a looser fallback threshold once remaining PP falls below the chosen percentage of starting budget. Designed for choosing between two acceptable quality floors, for example chasing +20/+10 first and settling for +18/+8 or better when budget gets tight. If you only accept perfect rolls, use the fixed SCS Simulation instead. Compares fixed strict, fixed fallback, and adaptive strategies with the same random seed. Requires a PP budget or farming-hours budget." />
         </div>
         {results && <span className="badge">{results.trials} trials</span>}
       </div>

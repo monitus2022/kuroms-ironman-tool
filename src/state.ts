@@ -14,6 +14,7 @@ import type {
   DamageBonuses,
   FarmingTabState,
   Num,
+  ScsAdvisorMode,
   ScsBudgetMode,
   ScsConfidenceTarget,
   ScsImpactPolicySource,
@@ -233,6 +234,12 @@ export function createDefaultState(): AppState {
       budgetMode: 'pp',
       budgetHours: '',
       advisorConfidence: 80,
+      advisorMode: 'recommend',
+      advisorTargetMode: 'value',
+      advisorTargetMinAttribute: 20,
+      advisorTargetMinAttack: 10,
+      advisorTargetRank: 1,
+      advisorTargetMaxPercent: 100,
       simPolicy: 'rank',
       compareAMode: 'value',
       compareAMinAttribute: 17,
@@ -248,16 +255,16 @@ export function createDefaultState(): AppState {
       marketAttack: 10,
       marketPrice: '',
       impactPolicy: 'recommendation',
-      settleStrictMode: 'maxPercent',
-      settleStrictMinAttribute: 17,
+      settleStrictMode: 'value',
+      settleStrictMinAttribute: 20,
       settleStrictMinAttack: 10,
       settleStrictRank: 10,
-      settleStrictMaxPercent: 90,
-      settleFallbackMode: 'maxPercent',
-      settleFallbackMinAttribute: 15,
+      settleStrictMaxPercent: 100,
+      settleFallbackMode: 'value',
+      settleFallbackMinAttribute: 18,
       settleFallbackMinAttack: 8,
       settleFallbackRank: 30,
-      settleFallbackMaxPercent: 75,
+      settleFallbackMaxPercent: 85,
       settleSwitchPercent: 35,
     },
   };
@@ -453,6 +460,8 @@ function normalizeScsState(
     value === 'hours' ? 'hours' : 'pp';
   const parseConfidence = (value: unknown): ScsConfidenceTarget =>
     value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
+  const parseAdvisorMode = (value: unknown): ScsAdvisorMode =>
+    value === 'fixed' ? 'fixed' : 'recommend';
   const parseImpactPolicy = (value: unknown): ScsImpactPolicySource =>
     value === 'recommendation' ||
     value === 'thresholdA' ||
@@ -495,6 +504,25 @@ function normalizeScsState(
     budgetMode: parseBudgetMode(parsed?.budgetMode),
     budgetHours: numOrEmpty(parsed?.budgetHours, defaults.budgetHours),
     advisorConfidence: parseConfidence(parsed?.advisorConfidence),
+    advisorMode: parseAdvisorMode(parsed?.advisorMode),
+    advisorTargetMode: parseMode(parsed?.advisorTargetMode, 'value'),
+    advisorTargetMinAttribute: clampAttr(
+      parsed?.advisorTargetMinAttribute,
+      defaults.advisorTargetMinAttribute,
+    ),
+    advisorTargetMinAttack: clampAttack(
+      parsed?.advisorTargetMinAttack,
+      defaults.advisorTargetMinAttack,
+    ),
+    advisorTargetRank: numOrEmpty(
+      parsed?.advisorTargetRank,
+      defaults.advisorTargetRank,
+      1,
+    ),
+    advisorTargetMaxPercent: clampPercent(
+      parsed?.advisorTargetMaxPercent,
+      defaults.advisorTargetMaxPercent,
+    ),
     simPolicy: parseMode(parsed?.simPolicy, 'rank'),
     compareAMode: parseMode(parsed?.compareAMode, 'value'),
     compareAMinAttribute: clampAttr(
@@ -540,7 +568,10 @@ function normalizeScsState(
         ? parsed.marketPrice
         : defaults.marketPrice,
     impactPolicy: parseImpactPolicy(parsed?.impactPolicy),
-    settleStrictMode: parseMode(parsed?.settleStrictMode, 'maxPercent'),
+    settleStrictMode: parseMode(
+      parsed?.settleStrictMode,
+      defaults.settleStrictMode,
+    ),
     settleStrictMinAttribute: clampAttr(
       parsed?.settleStrictMinAttribute,
       defaults.settleStrictMinAttribute,
@@ -558,7 +589,10 @@ function normalizeScsState(
       parsed?.settleStrictMaxPercent,
       defaults.settleStrictMaxPercent,
     ),
-    settleFallbackMode: parseMode(parsed?.settleFallbackMode, 'maxPercent'),
+    settleFallbackMode: parseMode(
+      parsed?.settleFallbackMode,
+      defaults.settleFallbackMode,
+    ),
     settleFallbackMinAttribute: clampAttr(
       parsed?.settleFallbackMinAttribute,
       defaults.settleFallbackMinAttribute,
