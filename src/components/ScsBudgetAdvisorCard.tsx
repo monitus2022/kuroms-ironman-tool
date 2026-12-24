@@ -283,67 +283,19 @@ export function ScsBudgetAdvisorCard({
       </div>
 
       <div className="scs-advisor-controls">
-        <div className="field">
-          <span className="field-label">Budget source</span>
-          <div
-            className="dpm-mode-options"
-            role="group"
-            aria-label="Budget source mode"
-          >
-            <button
-              type="button"
-              className={
-                scs.budgetMode === 'pp'
-                  ? 'dpm-mode-button active'
-                  : 'dpm-mode-button'
-              }
-              aria-pressed={scs.budgetMode === 'pp'}
-              onClick={() => onUpdate({ budgetMode: 'pp' })}
-            >
-              PP budget
-            </button>
-            <button
-              type="button"
-              className={
-                scs.budgetMode === 'hours'
-                  ? 'dpm-mode-button active'
-                  : 'dpm-mode-button'
-              }
-              aria-pressed={scs.budgetMode === 'hours'}
-              onClick={() => onUpdate({ budgetMode: 'hours' })}
-            >
-              Farming hours
-            </button>
-          </div>
-        </div>
-
-        {hoursMode ? (
-          <label className="field">
-            <span>Available farming hours</span>
-            <NumInput
-              value={scs.budgetHours}
-              min={0}
-              step="any"
-              placeholder="e.g. 2"
-              onValueChange={(value) => onUpdate({ budgetHours: value })}
-            />
-            <small className="field-note">
-              {farmingPpHour > 0
-                ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(effectiveBudget)} effective budget`
-                : 'Saved Farming Calculator PP/hour is unavailable'}
-            </small>
-          </label>
-        ) : (
-          <div className="stat-box scs-advisor-budget-box">
-            <span>Effective PP budget (from Inputs)</span>
-            <strong>{hasBudget ? formatPp(effectiveBudget) : '—'}</strong>
-            <small className="stat-sub">
-              {hasBudget
+        <div className="stat-box scs-advisor-budget-box">
+          <span>Effective budget (from Inputs)</span>
+          <strong>{hasBudget ? formatPp(effectiveBudget) : '—'}</strong>
+          <small className="stat-sub">
+            {hoursMode
+              ? farmingPpHour > 0
+                ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h = ${formatPp(effectiveBudget)}`
+                : 'Saved Farming Calculator PP/hour is unavailable'
+              : hasBudget
                 ? `${slots} slot${slots === 1 ? '' : 's'} to fill`
-                : 'Enter a budget above or use Farming hours'}
-            </small>
-          </div>
-        )}
+                : 'Enter a PP budget or Farming hours in Inputs'}
+          </small>
+        </div>
 
         <label className="field">
           <span>Advisor confidence target</span>
@@ -364,9 +316,7 @@ export function ScsBudgetAdvisorCard({
             ))}
           </select>
           <small className="field-note">
-            {hoursMode
-              ? 'Farming hours convert using saved PP/hour and apply across SCS budget checks.'
-              : 'Used by Recommend mode; confidence planner always lists all levels.'}
+            Used by Recommend mode; confidence planner always lists all levels.
           </small>
         </label>
       </div>

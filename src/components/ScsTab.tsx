@@ -113,6 +113,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const [showRankMarkers, setShowRankMarkers] = useState(true);
   const [showValueMarkers, setShowValueMarkers] = useState(true);
   const [showPercentMarkers, setShowPercentMarkers] = useState(true);
+  const [scsSubTab, setScsSubTab] = useState<'results' | 'deepDive'>('results');
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const baselineRange = calculateDamageRange(
@@ -494,16 +495,68 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               onValueChange={(value) => updateScs({ slots: value })}
             />
           </label>
-          <label className="field">
-            <span>PP budget (optional)</span>
-            <NumInput
-              value={scs.budget}
-              min={0}
-              step="any"
-              placeholder="e.g. 1000000"
-              onValueChange={(value) => updateScs({ budget: value })}
-            />
-          </label>
+          <div className="field scs-budget-field">
+            <span className="field-label">Budget</span>
+            <div
+              className="dpm-mode-options"
+              role="group"
+              aria-label="Budget source mode"
+            >
+              <button
+                type="button"
+                className={
+                  scs.budgetMode === 'pp'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={scs.budgetMode === 'pp'}
+                onClick={() => updateScs({ budgetMode: 'pp' })}
+              >
+                PP budget
+              </button>
+              <button
+                type="button"
+                className={
+                  scs.budgetMode === 'hours'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={scs.budgetMode === 'hours'}
+                onClick={() => updateScs({ budgetMode: 'hours' })}
+              >
+                Farming hours
+              </button>
+            </div>
+            {scs.budgetMode === 'hours' ? (
+              <>
+                <NumInput
+                  value={scs.budgetHours}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 2"
+                  onValueChange={(value) => updateScs({ budgetHours: value })}
+                />
+                <small className="field-note">
+                  {farmingPpHour > 0
+                    ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(budget)} effective budget`
+                    : 'Saved Farming Calculator PP/hour is unavailable'}
+                </small>
+              </>
+            ) : (
+              <>
+                <NumInput
+                  value={scs.budget}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 1000000"
+                  onValueChange={(value) => updateScs({ budget: value })}
+                />
+                <small className="field-note">
+                  Effective budget: {budget > 0 ? formatPp(budget) : '—'}
+                </small>
+              </>
+            )}
+          </div>
           <div className="field scs-watk-field">
             <span className="field-label">
               Weapon attack buffs
@@ -578,6 +631,29 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         )}
       </section>
 
+      <div className="scs-subtabs" role="tablist" aria-label="SCS Optimizer view">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={scsSubTab === 'results'}
+          className={`scs-subtab${scsSubTab === 'results' ? ' active' : ''}`}
+          onClick={() => setScsSubTab('results')}
+        >
+          Results
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={scsSubTab === 'deepDive'}
+          className={`scs-subtab${scsSubTab === 'deepDive' ? ' active' : ''}`}
+          onClick={() => setScsSubTab('deepDive')}
+        >
+          Deep Dive
+        </button>
+      </div>
+
+      {scsSubTab === 'results' ? (
+        <>
       <ScsBudgetAdvisorCard
         scs={scs}
         tier={scs.tier}
@@ -592,6 +668,30 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         onUpdate={updateScs}
       />
 
+      <ScsProgressionImpactCard
+        state={state}
+        slots={slots}
+        mainStatLabel={mainStatLabel}
+        hasRangeStats={hasRangeStats}
+        policies={impactPolicies}
+        onPolicyChange={(impactPolicy: ScsImpactPolicySource) =>
+          updateScs({ impactPolicy })
+        }
+      />
+
+      <ScsMarketComparisonCard
+        scs={scs}
+        slots={slots}
+        mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
+        hasRangeStats={hasRangeStats}
+        farmingPpHour={farmingPpHour}
+        onUpdate={updateScs}
+      />
+
+        </>
+      ) : (
+        <>
       <div className="scs-outcome-threshold-grid">
       <section className="card scs-outcomes-card">
         <div className="card-header">
@@ -1217,27 +1317,6 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         />
       </div>
 
-      <ScsProgressionImpactCard
-        state={state}
-        slots={slots}
-        mainStatLabel={mainStatLabel}
-        hasRangeStats={hasRangeStats}
-        policies={impactPolicies}
-        onPolicyChange={(impactPolicy: ScsImpactPolicySource) =>
-          updateScs({ impactPolicy })
-        }
-      />
-
-      <ScsMarketComparisonCard
-        scs={scs}
-        slots={slots}
-        mainStatLabel={mainStatLabel}
-        outcomes={rankedOutcomes}
-        hasRangeStats={hasRangeStats}
-        farmingPpHour={farmingPpHour}
-        onUpdate={updateScs}
-      />
-
       <details className="card collapsible scs-options-collapsible">
         <summary>
           <div className="card-title">
@@ -1290,7 +1369,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </table>
         </div>
         </div>
-      </details>
+      </details>        </>
+      )}
+
     </div>
   );
 }
