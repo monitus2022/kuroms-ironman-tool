@@ -76,9 +76,6 @@ export default function App() {
           <p>Damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
         </div>
         <div className="header-actions">
-          <button type="button" className="docs-button" onClick={() => setGuideOpen(true)}>
-            Quick Start
-          </button>
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
             How the math works
           </button>
@@ -98,6 +95,14 @@ export default function App() {
             {item.label}
           </button>
         ))}
+        <button
+          type="button"
+          className="quick-start-tab"
+          aria-haspopup="dialog"
+          onClick={() => setGuideOpen(true)}
+        >
+          Quick Start
+        </button>
       </nav>
 
       <main className="workspace">

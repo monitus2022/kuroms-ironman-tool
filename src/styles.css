@@ -160,6 +160,21 @@ button {
   color: #fff7df;
 }
 
+.quick-start-tab {
+  border: 1px solid #255630;
+  border-radius: 999px;
+  padding: 0.55rem 1rem;
+  background: linear-gradient(135deg, #2f6b3a, #3d7d4b);
+  color: #fff7df;
+  font-size: 0.9rem;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(47, 107, 58, 0.22);
+}
+
+.quick-start-tab:hover {
+  background: linear-gradient(135deg, #255630, #2f6b3a);
+}
+
 .workspace {
   display: flex;
   flex-direction: column;
