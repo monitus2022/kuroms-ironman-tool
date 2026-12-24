@@ -12,12 +12,18 @@ export function CharacterSummaryBar({ state, onEdit }: CharacterSummaryBarProps)
   const { character } = state;
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const weaponAttack = toNum(character.weaponAttack);
+  const masteryPercent = toNum(character.masteryPercent);
+  const hasRangeInputs =
+    toNum(character.stats[classDef.mainStat]) > 0 &&
+    weaponAttack > 0 &&
+    masteryPercent > 0;
   const range = calculateDamageRange(
     character.stats,
     classDef,
     weapon.multiplier,
-    toNum(character.weaponAttack),
-    toNum(character.masteryPercent),
+    weaponAttack,
+    masteryPercent,
   );
 
   return (
@@ -26,7 +32,9 @@ export function CharacterSummaryBar({ state, onEdit }: CharacterSummaryBarProps)
         <span className="saved-character-label">Using saved character</span>
         <span className="saved-character-detail">
           {classDef.name} · {weapon.name} · Range (estimated){' '}
-          {formatNumber(range.min, 0)} – {formatNumber(range.max, 0)}
+          {hasRangeInputs
+            ? `${formatNumber(range.min, 0)} – ${formatNumber(range.max, 0)}`
+            : '—'}
         </span>
       </div>
       <button type="button" className="edit-character-button" onClick={onEdit}>

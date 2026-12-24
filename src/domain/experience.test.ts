@@ -18,12 +18,43 @@ describe('experience table and leveling progress', () => {
       expToNext: 1_697_021_059,
     });
     expect(EXPERIENCE_TABLE[200]?.level).toBe(201);
-    expect(EXPERIENCE_TABLE[279]?.expToNext).toBe(1_802_242_880_412);
+    expect(EXPERIENCE_TABLE[279]).toMatchObject({
+      level: 280,
+      expToNext: 1_802_242_880_412,
+      source: 'exact',
+    });
+    expect(EXPERIENCE_TABLE[290]).toMatchObject({
+      level: 291,
+      expToNext: 323_736_017_920_234,
+      source: 'exact',
+    });
+    expect(EXPERIENCE_TABLE[298]).toMatchObject({
+      level: 299,
+      expToNext: 1_737_759_854_037_637,
+      source: 'exact',
+    });
     expect(EXPERIENCE_TABLE[299]).toMatchObject({
       level: 300,
       expToNext: null,
     });
     expect(parseExperienceCsv('level,exp_to_next,cumulative_exp,source\n1,15,15,x')).toHaveLength(1);
+  });
+
+  it('preserves exact in-game upper-level requirements through Lv 300', () => {
+    for (let level = 280; level <= 299; level += 1) {
+      const row = EXPERIENCE_TABLE[level - 1];
+      expect(row.level).toBe(level);
+      expect(row.expToNext).not.toBeNull();
+      expect(row.source).toBe('exact');
+      if (level > 280) {
+        expect(row.expToNext!).toBeGreaterThan(
+          EXPERIENCE_TABLE[level - 2].expToNext!,
+        );
+      }
+      expect(row.cumulativeExp).toBeGreaterThan(
+        EXPERIENCE_TABLE[level - 2]?.cumulativeExp ?? 0,
+      );
+    }
   });
 
   it('carries excess EXP across multiple levels', () => {

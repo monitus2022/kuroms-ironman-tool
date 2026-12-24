@@ -2,14 +2,15 @@
 
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and optimize Superior Chaos Scroll (SCS) rolls.
 
-**Current version: `v2.2.1`**
+**Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
+**Current version: `v2.3.0`**
 
 ## Features
 
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually.
-- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, recommend a threshold or evaluate a fixed target for your budget or farming time, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
+- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
@@ -44,6 +45,8 @@ Open the local URL printed by Vite.
 
 ## Deployment
 
+Live site: [https://kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)
+
 The app is a static site suitable for Cloudflare Pages:
 
 - **Build command:** `npm run build`
@@ -59,11 +62,22 @@ The app is a static site suitable for Cloudflare Pages:
 - [Requirements](docs/requirements.md) — current feature specification
 - [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
-- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve)
+- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
+
+### v2.3.0 — UX clarity, Advisor goals, and site links
+
+- Added **Advisor goal** modes: **Finish gear** (default, practical broad cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4), a Top 1–6 comparison table showing each row's added roll, range increase per scroll and total, and average PP per scroll and total, plus Progression Impact following the Min-Max policy
+- Fixed high-priority UX findings: unified overkill-adjusted rate basis and labels across Farming target time and SCS farming-time planning; restored exact in-game Lv 280–299 EXP requirements; inline accepted-roll chips for Top N; clearer distinction between Average PP to finish and Budget needed; and whole-cast step explanations plus zero-display cleanup in SCS Progression Impact
+- Clarified My Character: WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; removed orphan `Step 1` badge
+- Fixed visual issues: Leveling Estimator post-level-up progress legend/note and Boss 20m limit marker alignment with exact accessible meter text
+- Improved SCS workflow: **Use recommendation / Use target** shows inline confirmation; **Apply & view all viable SCS combinations** enables only the matching marker color; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots
+- Improved simulation and number clarity: removed redundant Short DPM columns; compact labels round meaningfully (`2.8b`, `3.64b`); Farming simulation uses plain-language labels with aligned median charts; SCS simulation labels finished-run stats, explains failed-run exclusion and middle 90% (P5–P95), and fixes chart labels/aria text
+- Polished remaining player-facing items: budget source toggle above labeled input; `% of max` help hints/examples; tiny nonzero chances show `<0.01%`; Deep Dive active-threshold context note; range gain per `10,000 PP`; clearer Value Threshold Options table/legend; Boss HP preview/help/missing-HP prompt; 20-minute boss milestone note
+- Added live site link `https://kuroms-ironman.pages.dev` to README, GitHub icon link in the webpage footer, and footer credit `Site made by IGN:Eclair`
 
 ### v2.2.1 — Quick Start guide and SCS Advisor clarity
 
@@ -156,7 +170,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Farming Calculator with Calculate DPM and Let me input my DPM modes
 - Boss Calculator with Calculate DPM, Let me input my DPM, kill time, and 20-minute limit comparison
 - Hyper skills/stat, Guild skills, Job skills, and Gear damage bonuses
-- Skill breakdowns with short DPM and `% of total` contribution columns
+- Skill breakdowns with `% of total` contribution columns and compact rounded DPM labels in contribution charts
 - Manual Monte Carlo DPM simulation
 - Top-right Copy input JSON export
 - Persistent localStorage state with migrations and numeric input validation

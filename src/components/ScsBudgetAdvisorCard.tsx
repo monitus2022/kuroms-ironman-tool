@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   estimateScsOutcomeSet,
   estimateScsThreshold,
@@ -10,8 +11,10 @@ import {
   SCS_TOTAL_OUTCOMES,
 } from '../domain/scs';
 import {
+  buildScsMinmaxRows,
   formatScsPolicyCandidate,
   SCS_CONFIDENCE_TARGETS,
+  SCS_MINMAX_MAX_TOP_N,
   type ScsAdvisorRecommendation,
   type ScsOutcomeWithRange,
   type ScsPolicyCandidate,
@@ -24,10 +27,15 @@ import type {
   ScsThresholdMode,
   ScsTier,
 } from '../domain/types';
-import { formatHours, formatNumber, formatPercent } from '../format';
+import { formatHours, formatNumber, formatProbabilityPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { VisualMeter } from './VisualMeter';
+
+export type ScsPolicyTone = 'rank' | 'value' | 'percent';
+
+const MAX_PERCENT_HELP =
+  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 WATK) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
@@ -35,13 +43,14 @@ interface ScsBudgetAdvisorCardProps {
   slots: number;
   effectiveBudget: number;
   farmingPpHour: number;
+  farmingRateLabel: string;
   hasRangeStats: boolean;
   mainStatLabel: string;
   outcomes: ScsOutcomeWithRange[];
   candidates: ScsPolicyCandidate[];
   recommendations: ScsAdvisorRecommendation[];
   onUpdate: (patch: Partial<ScsState>) => void;
-  onViewAcceptedOnGrid?: (label: string) => void;
+  onViewAcceptedOnGrid?: (label: string, tone: ScsPolicyTone) => void;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -71,6 +80,7 @@ export function ScsBudgetAdvisorCard({
   slots,
   effectiveBudget,
   farmingPpHour,
+  farmingRateLabel,
   hasRangeStats,
   mainStatLabel,
   outcomes,
@@ -79,6 +89,10 @@ export function ScsBudgetAdvisorCard({
   onUpdate,
   onViewAcceptedOnGrid,
 }: ScsBudgetAdvisorCardProps) {
+  const [applyStatus, setApplyStatus] = useState<{
+    policyLabel: string;
+    text: string;
+  } | null>(null);
   const configuration = SCS_TIERS[tier];
   const minFillCost =
     Math.max(0, slots) * (configuration.generatePp + configuration.takeoutPp);
@@ -87,6 +101,11 @@ export function ScsBudgetAdvisorCard({
   const hoursValue = toNum(scs.budgetHours);
   const hoursUnavailable = hoursMode && hoursValue > 0 && farmingPpHour <= 0;
   const fixedMode = scs.advisorMode === 'fixed';
+  const goalIsMinMax = scs.advisorGoal === 'minmax';
+  const minmaxTopN = Math.min(
+    SCS_MINMAX_MAX_TOP_N,
+    Math.max(1, Math.round(toNum(scs.minmaxTopN) || 4)),
+  );
 
   const sortedOutcomes = [...outcomes].sort(
     (a, b) =>
@@ -94,6 +113,13 @@ export function ScsBudgetAdvisorCard({
       b.attribute - a.attribute ||
       b.attack - a.attack,
   );
+  const minmaxRows = buildScsMinmaxRows(
+    sortedOutcomes,
+    tier,
+    slots,
+    minmaxTopN,
+  );
+  const selectedMinmaxRow = minmaxRows[minmaxRows.length - 1] ?? null;
   const targetMinAttribute = clampAttribute(scs.advisorTargetMinAttribute);
   const targetMinAttack = clampAttack(scs.advisorTargetMinAttack);
   const targetRank = clampRank(scs.advisorTargetRank);
@@ -156,7 +182,8 @@ export function ScsBudgetAdvisorCard({
     ? formatScsPolicyCandidate(recommendedCandidate)
     : null;
   const showRecommendation = Boolean(
-    !fixedMode &&
+    !goalIsMinMax &&
+      !fixedMode &&
       hasRangeStats &&
       slots > 0 &&
       selectedRecommendation &&
@@ -164,13 +191,20 @@ export function ScsBudgetAdvisorCard({
       recommendationMeta,
   );
   const showFixedTarget = Boolean(
-    fixedMode &&
+    !goalIsMinMax &&
+      fixedMode &&
       hasRangeStats &&
       slots > 0 &&
       fixedTargetStats &&
       fixedTargetOutcomes.length > 0,
   );
-  const showAnyTarget = showRecommendation || showFixedTarget;
+  const showMinmax = Boolean(
+    goalIsMinMax &&
+      hasRangeStats &&
+      slots > 0 &&
+      selectedMinmaxRow,
+  );
+  const showAnyTarget = showRecommendation || showFixedTarget || showMinmax;
 
   const fallbackActiveValue = estimateScsThreshold(
     tier,
@@ -179,16 +213,21 @@ export function ScsBudgetAdvisorCard({
     slots,
   );
   const confidenceEstimate =
-    showRecommendation && recommendedCandidate
-      ? recommendedCandidate.estimate
-      : showFixedTarget && fixedTargetStats
-        ? fixedTargetStats
-        : fallbackActiveValue;
-  const confidencePolicyLabel = showRecommendation
-    ? 'the recommended policy'
-    : showFixedTarget
-      ? `the fixed target (${fixedTargetLabel})`
-      : `the active value threshold (+${scs.minAttribute}/${scs.minAttack})`;
+    showMinmax && selectedMinmaxRow
+      ? selectedMinmaxRow.estimate
+      : showRecommendation && recommendedCandidate
+        ? recommendedCandidate.estimate
+        : showFixedTarget && fixedTargetStats
+          ? fixedTargetStats
+          : fallbackActiveValue;
+  const confidencePolicyLabel =
+    showMinmax && selectedMinmaxRow
+      ? `Top ${selectedMinmaxRow.rank} by range gain`
+      : showRecommendation
+        ? 'the recommended policy'
+        : showFixedTarget
+          ? `the fixed target (${fixedTargetLabel})`
+          : `the active value threshold (+${scs.minAttribute}/${scs.minAttack})`;
   const confidenceRows = SCS_CONFIDENCE_TARGETS.map((confidence) => ({
     confidence,
     pp: scsRequiredBudgetForConfidence(
@@ -213,6 +252,12 @@ export function ScsBudgetAdvisorCard({
   } else if (hoursUnavailable) {
     budgetMessage =
       'Saved Farming Calculator PP/hour is unavailable. Enter farming data in Farming Calculator or use PP budget mode.';
+  } else if (goalIsMinMax) {
+    if (!hasBudget) {
+      budgetMessageIsHint = true;
+      budgetMessage =
+        'Average PP costs below do not need a budget. Enter a PP budget in Inputs above to see finish chance within budget.';
+    }
   } else if (fixedMode) {
     if (!showFixedTarget) {
       budgetMessage =
@@ -235,6 +280,10 @@ export function ScsBudgetAdvisorCard({
   }
 
   const applyRecommendation = () => {
+    if (showMinmax && selectedMinmaxRow) {
+      onUpdate({ rankThreshold: selectedMinmaxRow.rank });
+      return;
+    }
     if (showFixedTarget) {
       if (scs.advisorTargetMode === 'value') {
         onUpdate({
@@ -264,18 +313,83 @@ export function ScsBudgetAdvisorCard({
     fixedTargetStats !== null
       ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} WATK`
       : '—';
-  const activePolicyLabel = showFixedTarget
-    ? fixedTargetLabel
-    : showRecommendation && recommendationMeta
-      ? recommendationMeta.primary
-      : '';
+  const activePolicyLabel =
+    showMinmax && selectedMinmaxRow
+      ? `Top ${selectedMinmaxRow.rank} by range gain`
+      : showFixedTarget
+        ? fixedTargetLabel
+        : showRecommendation && recommendationMeta
+          ? recommendationMeta.primary
+          : '';
+  const activePolicyTone: ScsPolicyTone | null = showMinmax
+    ? 'rank'
+    : showFixedTarget
+      ? scs.advisorTargetMode === 'rank'
+        ? 'rank'
+        : scs.advisorTargetMode === 'maxPercent'
+          ? 'percent'
+          : 'value'
+      : showRecommendation && recommendedCandidate
+        ? recommendedCandidate.valueThreshold
+          ? 'value'
+          : recommendedCandidate.rankThreshold !== null
+            ? 'rank'
+            : 'percent'
+        : null;
+  const visibleApplyStatus =
+    applyStatus !== null && applyStatus.policyLabel === activePolicyLabel
+      ? applyStatus
+      : null;
+  const handleApplyOnly = () => {
+    if (!activePolicyLabel || !activePolicyTone) return;
+    applyRecommendation();
+    setApplyStatus({
+      policyLabel: activePolicyLabel,
+      text: `Applied ${activePolicyLabel} to Active Thresholds in Deep Dive. Use Apply & view all viable SCS combinations to open the marked grid.`,
+    });
+  };
+  const acceptedRollOutcomes =
+    showMinmax && selectedMinmaxRow
+      ? selectedMinmaxRow.acceptedOutcomes
+      : showRecommendation &&
+          recommendedCandidate &&
+          recommendedCandidate.rankThreshold !== null
+        ? [...recommendedCandidate.acceptedOutcomes].sort(
+            (a, b) =>
+              b.rangeGain - a.rangeGain ||
+              b.attribute - a.attribute ||
+              b.attack - a.attack,
+          )
+        : showFixedTarget
+          ? [...fixedTargetOutcomes].sort(
+              (a, b) =>
+                b.rangeGain - a.rangeGain ||
+                b.attribute - a.attribute ||
+                b.attack - a.attack,
+            )
+          : [];
+  const acceptedRollLabel =
+    showMinmax && selectedMinmaxRow
+      ? `Top ${selectedMinmaxRow.rank} accepts any of these rolls:`
+      : showRecommendation
+        ? `Settle for any of these ${acceptedRollOutcomes.length} rolls:`
+        : showFixedTarget && scs.advisorTargetMode === 'rank'
+          ? `Top ${targetRank} accepts any of these rolls:`
+          : `Accept any of these ${acceptedRollOutcomes.length} rolls:`;
 
   const renderConfidencePlanner = () => (
     <div className="scs-confidence-planner">
       <div className="scs-confidence-heading">
-        <span>PP &amp; farming time for {confidencePolicyLabel}</span>
-        <HelpHint text="Minimum PP budget for at least this chance to fill all scroll slots under the selected policy. Uses the exact negative-binomial distribution and rounds up to the tier's reroll-cost increment. Farming time uses saved Farming Calculator PP/hour." />
+        <span>Budget needed for {confidencePolicyLabel}</span>
+        <HelpHint text="Minimum PP budget needed for at least each chance to finish all slots under the selected policy. This is budget needed for a chance to finish, not average spend. Uses the exact completion probability and rounds up to the tier's reroll-cost increment. Farming time uses the saved Farming Calculator PP/hour." />
       </div>
+      <p className="scs-planner-note">
+        Minimum budget to reach each finish chance — not average spend. Farming time
+        uses {farmingRateLabel} PP/hour
+        {farmingPpHour > 0
+          ? ` (${formatNumber(farmingPpHour, 2)} PP/hour).`
+          : '.'}
+      </p>
       <div className="scs-confidence-cards">
         {confidenceRows.map((row) => {
           const withinBudget =
@@ -285,7 +399,7 @@ export function ScsBudgetAdvisorCard({
               className={`stat-box scs-confidence-card${withinBudget ? ' within-budget' : ''}`}
               key={row.confidence}
             >
-              <span>{row.confidence}% finish chance</span>
+              <span>{row.confidence}% chance to finish</span>
               <strong>{formatPp(row.pp)}</strong>
               {row.pp !== null && (
                 <VisualMeter
@@ -318,7 +432,7 @@ export function ScsBudgetAdvisorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
-          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Top N means the N outcomes with the highest estimated range gain for your saved character. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
+          <HelpHint text="Finish gear is the default: it accepts a broader set of rolls and optimizes your fixed cutoff or recommended threshold within budget. Min-Max chase only accepts the Top 1–6 outcomes by range gain and compares range increase and average PP cost for every Top k row. Top N means the N rolls with the largest estimated range gain for your saved character. Range increase is the estimated damage-range gain; actual DPM scales with range and skill multipliers. Average PP is typical long-run spend with no budget cap; budget planner values are minimum budgets needed for a chance to finish. Use applies the selected policy to Active Thresholds." />
         </div>
         <div className="result-header-actions">
           <button
@@ -326,25 +440,41 @@ export function ScsBudgetAdvisorCard({
             className="json-button"
             disabled={!showAnyTarget}
             title={
-              fixedMode
-                ? 'Apply the fixed target to Active Thresholds'
-                : 'Apply the recommended threshold to Active Thresholds'
+              showMinmax && selectedMinmaxRow
+                ? `Apply Top ${selectedMinmaxRow.rank} by range gain to Deep Dive Active Thresholds (stays on Results)`
+                : fixedMode
+                  ? 'Apply the fixed target to Deep Dive Active Thresholds (stays on Results)'
+                  : 'Apply the recommended threshold to Deep Dive Active Thresholds (stays on Results)'
             }
-            onClick={applyRecommendation}
+            onClick={handleApplyOnly}
           >
-            {fixedMode ? 'Use target' : 'Use recommendation'}
+            {showMinmax && selectedMinmaxRow
+              ? `Apply Top ${selectedMinmaxRow.rank}`
+              : fixedMode
+                ? 'Use target'
+                : 'Use recommendation'}
           </button>
         </div>
       </div>
 
-      <div className="scs-advisor-controls">
+      {visibleApplyStatus && (
+        <p className="scs-advisor-apply-status" role="status">
+          {visibleApplyStatus.text}
+        </p>
+      )}
+
+      <div
+        className={
+          goalIsMinMax ? 'scs-advisor-controls single' : 'scs-advisor-controls'
+        }
+      >
         <div className="stat-box scs-advisor-budget-box">
-          <span>Effective budget (from Inputs)</span>
+          <span>Budget from Inputs</span>
           <strong>{hasBudget ? formatPp(effectiveBudget) : '—'}</strong>
           <small className="stat-sub">
             {hoursMode
               ? farmingPpHour > 0
-                ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h = ${formatPp(effectiveBudget)}`
+                ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel}) = ${formatPp(effectiveBudget)}`
                 : 'Saved Farming Calculator PP/hour is unavailable'
               : hasBudget
                 ? `${slots} slot${slots === 1 ? '' : 's'} to fill`
@@ -352,33 +482,97 @@ export function ScsBudgetAdvisorCard({
           </small>
         </div>
 
-        <label className="field">
-          <span>Advisor confidence target</span>
-          <select
-            value={scs.advisorConfidence}
-            onChange={(event) =>
-              onUpdate({
-                advisorConfidence: Number(
-                  event.target.value,
-                ) as ScsConfidenceTarget,
-              })
-            }
-          >
-            {SCS_CONFIDENCE_TARGETS.map((confidence) => (
-              <option key={confidence} value={confidence}>
-                At least {confidence}% chance to finish
-              </option>
-            ))}
-          </select>
-          <small className="field-note">
-            Used by Recommend mode; confidence planner always lists all levels.
-          </small>
-        </label>
+        {!goalIsMinMax && (
+          <label className="field">
+            <span>Advisor confidence target</span>
+            <select
+              value={scs.advisorConfidence}
+              onChange={(event) =>
+                onUpdate({
+                  advisorConfidence: Number(
+                    event.target.value,
+                  ) as ScsConfidenceTarget,
+                })
+              }
+            >
+              {SCS_CONFIDENCE_TARGETS.map((confidence) => (
+                <option key={confidence} value={confidence}>
+                  At least {confidence}% chance to finish
+                </option>
+              ))}
+            </select>
+            <small className="field-note">
+              Used by Recommend threshold mode. The budget planner below shows 50 / 80 /
+              90 / 95% finish chances for the selected target.
+            </small>
+          </label>
+        )}
       </div>
 
-      <div className="scs-advisor-objective-row">
+      <div className="scs-advisor-goal-row">
         <div className="field">
           <span className="field-label">Advisor goal</span>
+          <div className="dpm-mode-options" role="group" aria-label="Advisor goal">
+            <button
+              type="button"
+              className={
+                !goalIsMinMax ? 'dpm-mode-button active' : 'dpm-mode-button'
+              }
+              aria-pressed={!goalIsMinMax}
+              onClick={() => onUpdate({ advisorGoal: 'finish' })}
+            >
+              Finish gear
+            </button>
+            <button
+              type="button"
+              className={
+                goalIsMinMax ? 'dpm-mode-button active' : 'dpm-mode-button'
+              }
+              aria-pressed={goalIsMinMax}
+              onClick={() => onUpdate({ advisorGoal: 'minmax' })}
+            >
+              Min-Max chase
+            </button>
+          </div>
+          <small className="field-note">
+            Finish gear accepts a broader set of rolls. Min-Max chase only accepts
+            Top 1–6 by range gain.
+          </small>
+        </div>
+        {goalIsMinMax && (
+          <div className="field">
+            <span className="field-label">Top N to compare (1–6)</span>
+            <div className="dpm-mode-options" role="group" aria-label="Min-Max Top N">
+              {Array.from({ length: SCS_MINMAX_MAX_TOP_N }, (_, index) => index + 1).map(
+                (value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={
+                      minmaxTopN === value
+                        ? 'dpm-mode-button active'
+                        : 'dpm-mode-button'
+                    }
+                    aria-pressed={minmaxTopN === value}
+                    onClick={() => onUpdate({ minmaxTopN: value })}
+                  >
+                    {value}
+                  </button>
+                ),
+              )}
+            </div>
+            <small className="field-note">
+              Shows rows for Top 1 through Top {minmaxTopN}; selected policy is Top{' '}
+              {minmaxTopN}.
+            </small>
+          </div>
+        )}
+      </div>
+
+      {!goalIsMinMax && (
+      <div className="scs-advisor-objective-row">
+        <div className="field">
+          <span className="field-label">Finish gear strategy</span>
           <div className="dpm-mode-options" role="group" aria-label="Advisor goal">
             <button
               type="button"
@@ -436,7 +630,10 @@ export function ScsBudgetAdvisorCard({
               </label>
             ) : scs.advisorTargetMode === 'maxPercent' ? (
               <label className="field">
-                <span>Minimum % of max (20/10)</span>
+                <span>
+                  Minimum % of max (20/10)
+                  <HelpHint text={MAX_PERCENT_HELP} />
+                </span>
                 <NumInput
                   value={scs.advisorTargetMaxPercent}
                   min={0}
@@ -490,6 +687,8 @@ export function ScsBudgetAdvisorCard({
         )}
       </div>
 
+      )}
+
       {budgetMessage && (
         <p
           className={
@@ -519,14 +718,11 @@ export function ScsBudgetAdvisorCard({
           <div className="stat-box">
             <span>Completion chance within budget</span>
             <strong>
-              {formatPercent(
-                selectedRecommendation.completionProbability * 100,
-                2,
-              )}
+              {formatProbabilityPercent(selectedRecommendation.completionProbability)}
             </strong>
             <small className="stat-sub">
               Target ≥ {scs.advisorConfidence}% ·{' '}
-              {formatPercent(recommendedCandidate.estimate.probability * 100, 2)}{' '}
+              {formatProbabilityPercent(recommendedCandidate.estimate.probability)}{' '}
               per roll
             </small>
             <VisualMeter
@@ -537,18 +733,19 @@ export function ScsBudgetAdvisorCard({
             />
           </div>
           <div className="stat-box">
-            <span>Expected PP for {slots} slot{slots === 1 ? '' : 's'}</span>
+            <span>Average PP to finish {slots} slot{slots === 1 ? '' : 's'}</span>
             <strong>{formatPp(recommendedCandidate.estimate.expectedTotalPp)}</strong>
             <small className="stat-sub">
               {formatPp(recommendedCandidate.estimate.expectedPerScrollPp)} per scroll
+              · average with no budget cap
               {farmingPpHour > 0 &&
               recommendedCandidate.estimate.expectedTotalPp !== null
-                ? ` · ${formatHours(recommendedCandidate.estimate.expectedTotalPp / farmingPpHour)}`
+                ? ` · ${formatHours(recommendedCandidate.estimate.expectedTotalPp / farmingPpHour)} at ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel})`
                 : ''}
             </small>
           </div>
           <div className="stat-box">
-            <span>Expected total range gain</span>
+            <span>Average total range gain</span>
             <strong>
               +{formatNumber(recommendedCandidate.totalGainValue, 0)} (+
               {formatNumber(recommendedCandidate.totalGainPercent, 2)}%)
@@ -577,10 +774,10 @@ export function ScsBudgetAdvisorCard({
             <strong>
               {fixedTargetCompletionProbability === null
                 ? '—'
-                : formatPercent(fixedTargetCompletionProbability * 100, 2)}
+                : formatProbabilityPercent(fixedTargetCompletionProbability)}
             </strong>
             <small className="stat-sub">
-              {formatPercent(fixedTargetStats.probability * 100, 2)} per roll ·{' '}
+              {formatProbabilityPercent(fixedTargetStats.probability)} per roll ·{' '}
               {fixedTargetStats.expectedRolls !== null
                 ? `${formatNumber(fixedTargetStats.expectedRolls, 2)} expected rolls / scroll`
                 : 'no accepted outcomes'}
@@ -595,17 +792,18 @@ export function ScsBudgetAdvisorCard({
             )}
           </div>
           <div className="stat-box">
-            <span>Expected PP for {slots} slot{slots === 1 ? '' : 's'}</span>
+            <span>Average PP to finish {slots} slot{slots === 1 ? '' : 's'}</span>
             <strong>{formatPp(fixedTargetStats.expectedTotalPp)}</strong>
             <small className="stat-sub">
-              {formatPp(fixedTargetStats.expectedPerScrollPp)} per scroll
+              {formatPp(fixedTargetStats.expectedPerScrollPp)} per scroll · average
+              with no budget cap
               {farmingPpHour > 0 && fixedTargetStats.expectedTotalPp !== null
-                ? ` · ${formatHours(fixedTargetStats.expectedTotalPp / farmingPpHour)}`
+                ? ` · ${formatHours(fixedTargetStats.expectedTotalPp / farmingPpHour)} at ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel})`
                 : ''}
             </small>
           </div>
           <div className="stat-box">
-            <span>Expected total range gain</span>
+            <span>Average total range gain</span>
             <strong>
               +{formatNumber(fixedTargetAverageGainValue * slots, 0)} (+
               {formatNumber(fixedTargetAverageGainPercent * slots, 2)}%)
@@ -618,6 +816,94 @@ export function ScsBudgetAdvisorCard({
         </div>
       )}
 
+      {showMinmax && selectedMinmaxRow && (
+        <div className="scs-minmax-section">
+          <p className="scs-advisor-explainer">
+            Min-Max chase accepts only the Top 1–{minmaxTopN} outcomes by range gain. Each
+            row shows what you get by accepting every roll down through that rank. Range
+            increase is the estimated damage-range gain; actual DPM scales with range and
+            skill multipliers. Average PP uses tier generate/reroll/take-out costs with no
+            budget cap.
+          </p>
+          <div className="table-wrap">
+            <table className="scs-advisor-table scs-minmax-table">
+              <thead>
+                <tr>
+                  <th>Rank set</th>
+                  <th>Roll added</th>
+                  <th className="num">
+                    Range
+                    <br />
+                    increase / scroll
+                  </th>
+                  <th className="num">
+                    Total range
+                    <br />
+                    increase
+                  </th>
+                  <th className="num">
+                    Average PP
+                    <br />
+                    / scroll
+                  </th>
+                  <th className="num">
+                    Average total
+                    <br />
+                    PP
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {minmaxRows.map((row) => (
+                  <tr
+                    key={row.rank}
+                    className={
+                      row.rank === minmaxTopN
+                        ? 'scs-advisor-selected-row'
+                        : undefined
+                    }
+                  >
+                    <td>
+                      <strong>Top {row.rank}</strong>
+                      <small className="stat-sub">
+                        {row.rank}/66 accepted
+                      </small>
+                    </td>
+                    <td>
+                      <span
+                        className="scs-roll-chip scs-roll-chip-rank"
+                        title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} WATK`}
+                      >
+                        +{row.addedOutcome.attribute}/{row.addedOutcome.attack}
+                      </span>
+                    </td>
+                    <td className="num">
+                      +{formatNumber(row.averageGainValue, 0)}
+                      <small className="stat-sub scs-table-sub">
+                        +{formatNumber(row.averageGainPercent, 2)}%
+                      </small>
+                    </td>
+                    <td className="num">
+                      +{formatNumber(row.totalGainValue, 0)}
+                      <small className="stat-sub scs-table-sub">
+                        +{formatNumber(row.totalGainPercent, 2)}% over {slots} slot
+                        {slots === 1 ? '' : 's'}
+                      </small>
+                    </td>
+                    <td className="num">
+                      {formatPp(row.estimate.expectedPerScrollPp)}
+                    </td>
+                    <td className="num">
+                      {formatPp(row.estimate.expectedTotalPp)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
       {showAnyTarget && (
         <div className="scs-advisor-grid-action-row">
           <button
@@ -626,7 +912,9 @@ export function ScsBudgetAdvisorCard({
             title="Apply this policy to Active Thresholds, open Deep Dive, and show matching cells on Scroll Outcomes"
             onClick={() => {
               applyRecommendation();
-              onViewAcceptedOnGrid?.(activePolicyLabel);
+              if (activePolicyTone) {
+                onViewAcceptedOnGrid?.(activePolicyLabel, activePolicyTone);
+              }
             }}
           >
             Apply &amp; view all viable SCS combinations
@@ -634,9 +922,33 @@ export function ScsBudgetAdvisorCard({
         </div>
       )}
 
+      {acceptedRollOutcomes.length > 0 && (
+        <div className="scs-advisor-rolls">
+          <span className="scs-advisor-rolls-label">{acceptedRollLabel}</span>
+          <div className="scs-roll-chip-grid">
+            {acceptedRollOutcomes.map((outcome) => (
+              <span
+                key={outcome.id}
+                className="scs-roll-chip scs-roll-chip-rank"
+                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} WATK`}
+              >
+                +{outcome.attribute}/{outcome.attack}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {showRecommendation ? (
         <div className="scs-advisor-tables">
-          <div className="table-wrap">
+          <div>
+            <p className="scs-advisor-explainer">
+              Each confidence row picks a different threshold. A lower confidence
+              target can choose a rarer, higher-gain threshold, so its chance within
+              budget can exceed the target and its average PP can be higher. The
+              planner shows the budget needed for the selected threshold.
+            </p>
+            <div className="table-wrap">
             <table className="scs-advisor-table scs-advisor-recommendations-table">
               <thead>
                 <tr>
@@ -656,17 +968,17 @@ export function ScsBudgetAdvisorCard({
                     rolls
                   </th>
                   <th className="num">
-                    Completion
+                    Chance
                     <br />
-                    chance
+                    within budget
                   </th>
                   <th className="num">
-                    Expected
+                    Average PP
                     <br />
-                    total PP
+                    to finish
                   </th>
                   <th className="num">
-                    Expected total
+                    Average total
                     <br />
                     range gain
                   </th>
@@ -697,10 +1009,7 @@ export function ScsBudgetAdvisorCard({
                         {recommendation.candidate.acceptedCount}/66
                       </td>
                       <td className="num">
-                        {formatPercent(
-                          recommendation.completionProbability * 100,
-                          2,
-                        )}
+                        {formatProbabilityPercent(recommendation.completionProbability)}
                       </td>
                       <td className="num">
                         {formatPp(
@@ -719,6 +1028,7 @@ export function ScsBudgetAdvisorCard({
                 })}
               </tbody>
             </table>
+            </div>
           </div>
           {renderConfidencePlanner()}
         </div>
@@ -726,14 +1036,19 @@ export function ScsBudgetAdvisorCard({
         renderConfidencePlanner()
       )}
       <p className="scs-advisor-meta">
-        Effective budget:{' '}
+        Budget used:{' '}
         {hoursMode
           ? farmingPpHour > 0
-            ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h = ${formatPp(effectiveBudget)}`
+            ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel}) = ${formatPp(effectiveBudget)}`
             : '—'
           : formatPp(effectiveBudget)}{' '}
-        · {fixedMode ? 'fixed target mode' : 'recommend mode'} ·{' '}
-        {candidates.length} unique policies evaluated.
+        ·{' '}
+        {goalIsMinMax
+          ? `min-max chase (Top ${minmaxTopN})`
+          : fixedMode
+            ? 'fixed target mode'
+            : 'recommend mode'}{' '}
+        · {candidates.length} unique policies evaluated.
       </p>
     </section>
   );

@@ -7,13 +7,12 @@ import type { AppState } from '../domain/types';
 import {
   formatDurationSeconds,
   formatNumber,
-  formatShortNumber,
   formatSharePercent,
 } from '../format';
 import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
+import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
-import { NumberWithShort } from './NumberWithShort';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
 
@@ -44,7 +43,10 @@ export function BossTab({ state, setState }: BossTabProps) {
   const dpm = calculateDpm(range.avg, boss.skills, multipliers, 'boss');
   const isManualDpm = boss.dpmMode === 'manual';
   const effectiveDpm = isManualDpm ? toNum(boss.manualDpm) : dpm.totalDpm;
-  const killTime = estimateKillTimeSeconds(toNum(boss.bossHp), effectiveDpm);
+  const bossHpValue = toNum(boss.bossHp);
+  const missingBossHp = !(bossHpValue > 0);
+  const missingDpm = !(effectiveDpm > 0);
+  const killTime = estimateKillTimeSeconds(bossHpValue, effectiveDpm);
   const limitDeltaSeconds =
     killTime === null ? null : killTime - BOSS_TIME_LIMIT_SECONDS;
   const timeLimitClass =
@@ -61,9 +63,21 @@ export function BossTab({ state, setState }: BossTabProps) {
       : 0;
   const timeLimitMarker =
     timeScaleMax !== null ? (BOSS_TIME_LIMIT_SECONDS / timeScaleMax) * 100 : 100;
+  const markerLabelClass =
+    timeLimitMarker >= 85
+      ? 'boss-time-marker-label align-end'
+      : timeLimitMarker <= 15
+        ? 'boss-time-marker-label align-start'
+        : 'boss-time-marker-label';
+  const isOverTimeLimit =
+    killTime !== null && killTime > BOSS_TIME_LIMIT_SECONDS + 0.5;
   const timeLimitNote =
     killTime === null || limitDeltaSeconds === null
-      ? 'Most KuroMS bosses have a 20m kill time limit.'
+      ? missingBossHp
+        ? 'Enter Boss HP in the Boss section above to estimate kill time.'
+        : missingDpm
+          ? 'Enter valid DPM from skills or Manual DPM to estimate kill time.'
+          : 'Standard KuroMS boss kill time limit: 20 minutes.'
       : Math.abs(limitDeltaSeconds) <= 0.5
         ? 'At the 20m boss kill time limit'
         : limitDeltaSeconds > 0
@@ -91,23 +105,31 @@ export function BossTab({ state, setState }: BossTabProps) {
         </div>
         <div className="form-grid two-columns">
           <label className="field">
-            <span>Boss name (optional)</span>
+            <span>Boss name (optional label)</span>
             <input
               type="text"
               value={boss.bossName}
-              placeholder="Boss"
+              placeholder="e.g. Zakum"
               onChange={(event) => updateBoss({ bossName: event.target.value })}
             />
           </label>
           <label className="field">
-            <span>Boss HP</span>
+            <span>
+              Boss HP
+              <HelpHint text="Enter the boss's total HP in digits. Example: 5000000000 = 5B HP. Commas are added in the preview below. The estimate depends on the HP you enter; custom KuroMS bosses may differ." />
+            </span>
             <NumInput
               value={boss.bossHp}
               min={0}
               step="any"
-              placeholder="Enter boss HP"
+              placeholder="e.g. 5000000000"
               onValueChange={(value) => updateBoss({ bossHp: value })}
             />
+            <small className="field-note">
+              {bossHpValue > 0
+                ? `${formatNumber(bossHpValue, 0)} total HP`
+                : 'Enter digits only; commas are added in this preview.'}
+            </small>
           </label>
         </div>
       </section>
@@ -164,7 +186,6 @@ export function BossTab({ state, setState }: BossTabProps) {
                 <th className="num">Damage / cast</th>
                 <th className="num">Casts / min</th>
                 <th className="num">DPM</th>
-                <th className="num">Short DPM</th>
                 <th className="num">% of total</th>
               </tr>
             </thead>
@@ -176,7 +197,6 @@ export function BossTab({ state, setState }: BossTabProps) {
                   <td className="num">{formatNumber(row.damagePerCast, 0)}</td>
                   <td className="num">{formatNumber(row.castsPerMinute, 2)}</td>
                   <td className="num">{formatNumber(row.dpm, 0)}</td>
-                  <td className="num">{formatShortNumber(row.dpm)}</td>
                   <td className="num">{formatSharePercent(row.dpm, dpm.totalDpm)}</td>
                 </tr>
               ))}
@@ -186,13 +206,11 @@ export function BossTab({ state, setState }: BossTabProps) {
                   non-FMA active skills)
                 </td>
                 <td className="num">{formatNumber(dpm.extraLineDpm, 0)}</td>
-                <td className="num">{formatShortNumber(dpm.extraLineDpm)}</td>
                 <td className="num">{formatSharePercent(dpm.extraLineDpm, dpm.totalDpm)}</td>
               </tr>
               <tr className="total-row">
                 <td colSpan={4}>Total boss DPM</td>
                 <td className="num">{formatNumber(dpm.totalDpm, 2)}</td>
-                <td className="num">{formatShortNumber(dpm.totalDpm)}</td>
                 <td className="num">{formatSharePercent(dpm.totalDpm, dpm.totalDpm)}</td>
               </tr>
             </tbody>
@@ -204,9 +222,7 @@ export function BossTab({ state, setState }: BossTabProps) {
         <div className="result-grid">
           <div className="stat-box accent wide">
             <span>Total boss DPM{isManualDpm ? ' (manual)' : ''}</span>
-            <strong>
-              <NumberWithShort value={effectiveDpm} />
-            </strong>
+            <strong>{formatNumber(effectiveDpm, 0)}</strong>
           </div>
           <div className="stat-box wide">
             <span>Estimated kill time{boss.bossName ? ` — ${boss.bossName}` : ''}</span>
@@ -228,11 +244,23 @@ export function BossTab({ state, setState }: BossTabProps) {
               marker={timeLimitMarker}
               tone={timeLimitClass === 'over' ? 'warning' : 'green'}
               label="Boss kill time relative to 20 minute limit"
+              valueText={`Kill time ${formatDurationSeconds(killTime)}. 20 minute limit. ${timeLimitNote}`}
             />
+            <div className="boss-time-marker-row">
+              <span
+                className={markerLabelClass}
+                style={{ left: `${timeLimitMarker}%` }}
+              >
+                20m limit marker
+              </span>
+            </div>
             <div className="boss-time-visual-foot">
               <span>0m</span>
-              <span>20m limit marker</span>
-              <span>{formatDurationSeconds(timeScaleMax)}</span>
+              {isOverTimeLimit ? (
+                <span>{formatDurationSeconds(timeScaleMax)}</span>
+              ) : (
+                <span />
+              )}
             </div>
           </div>
         )}

@@ -37,6 +37,61 @@ export interface ScsAdvisorRecommendation {
 }
 
 export const SCS_CONFIDENCE_TARGETS: ScsConfidenceTarget[] = [50, 80, 90, 95];
+export const SCS_MINMAX_MAX_TOP_N = 6;
+export const SCS_MINMAX_DEFAULT_TOP_N = 4;
+
+export interface ScsMinmaxRow {
+  rank: number;
+  addedOutcome: ScsOutcomeWithRange;
+  acceptedOutcomes: ScsOutcomeWithRange[];
+  estimate: ScsThresholdEstimate;
+  averageGainValue: number;
+  averageGainPercent: number;
+  totalGainValue: number;
+  totalGainPercent: number;
+}
+
+export function buildScsMinmaxRows(
+  outcomes: ScsOutcomeWithRange[],
+  tier: ScsTier,
+  slots: number,
+  maxRank: number,
+): ScsMinmaxRow[] {
+  const safeSlots = Math.max(0, slots);
+  const sorted = [...outcomes].sort(
+    (a, b) =>
+      b.rangeGain - a.rangeGain ||
+      b.attribute - a.attribute ||
+      b.attack - a.attack,
+  );
+  const count = Math.min(
+    sorted.length,
+    SCS_MINMAX_MAX_TOP_N,
+    Math.max(1, Math.round(maxRank)),
+  );
+  if (count <= 0) return [];
+  return Array.from({ length: count }, (_, index) => {
+    const rank = index + 1;
+    const acceptedOutcomes = sorted.slice(0, rank);
+    const estimate = estimateScsOutcomeSet(tier, acceptedOutcomes, safeSlots);
+    const averageGainValue =
+      acceptedOutcomes.reduce((sum, outcome) => sum + outcome.rangeGain, 0) /
+      acceptedOutcomes.length;
+    const averageGainPercent =
+      acceptedOutcomes.reduce((sum, outcome) => sum + outcome.rangeGainPercent, 0) /
+      acceptedOutcomes.length;
+    return {
+      rank,
+      addedOutcome: acceptedOutcomes[acceptedOutcomes.length - 1],
+      acceptedOutcomes,
+      estimate,
+      averageGainValue,
+      averageGainPercent,
+      totalGainValue: averageGainValue * safeSlots,
+      totalGainPercent: averageGainPercent * safeSlots,
+    };
+  });
+}
 
 export function buildScsPolicyCandidates(
   outcomes: ScsOutcomeWithRange[],

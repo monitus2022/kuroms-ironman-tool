@@ -226,7 +226,7 @@ Assumptions and limitations:
 
 ## Leveling estimator
 
-The Leveling Estimator uses level EXP requirements from Lv 1 to 300 (v83 exact Lv 1–200, documented ~7.3% interpolated curve for Lv 201–279, exact Lv 280–299).
+The Leveling Estimator uses level EXP requirements from Lv 1 to 300 (v83 exact Lv 1–200, estimated ~7.3% curve for Lv 201–279, exact in-game Lv 280–299).
 
 Inputs: current level `L`, current EXP percentage `p` (`0–100`), and farming duration `h` in hours. Gained EXP is:
 

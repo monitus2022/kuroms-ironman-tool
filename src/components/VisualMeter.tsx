@@ -16,6 +16,7 @@ interface VisualMeterProps {
   tone?: VisualMeterTone;
   marker?: number;
   label?: string;
+  valueText?: string;
   className?: string;
   segments?: VisualMeterSegment[];
 }
@@ -25,6 +26,7 @@ export function VisualMeter({
   tone = 'accent',
   marker,
   label,
+  valueText,
   className = '',
   segments,
 }: VisualMeterProps) {
@@ -51,6 +53,7 @@ export function VisualMeter({
       aria-valuemin={label ? 0 : undefined}
       aria-valuemax={label ? 100 : undefined}
       aria-valuenow={label ? Math.round(Math.min(100, total)) : undefined}
+      aria-valuetext={label ? valueText : undefined}
     >
       {normalizedSegments ? (
         normalizedSegments.map((segment, index) => (

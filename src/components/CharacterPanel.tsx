@@ -31,13 +31,20 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
     weapon.id,
   );
   const weaponAttackMultiplier = calculateWeaponAttackMultiplier(character);
+  const weaponAttackValue = toNum(character.weaponAttack);
+  const masteryValue = toNum(character.masteryPercent);
+  const mainStatValue = toNum(character.stats[classDef.mainStat]);
+  const powerPrimaryValue = toNum(character.stats[classDef.powerPrimary]);
+  const hasRangeInputs =
+    mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
+  const hasPowerInputs = powerPrimaryValue > 0 && weaponAttackValue > 0;
 
   const range = calculateDamageRange(
     character.stats,
     classDef,
     weapon.multiplier,
-    toNum(character.weaponAttack),
-    toNum(character.masteryPercent),
+    weaponAttackValue,
+    masteryValue,
   );
   const excludedStatForPower = (stat: StatKey): number => {
     if (!showPowerExclusions) return 0;
@@ -46,13 +53,16 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
     if (stat === 'luk') return toNum(character.powerExLuk);
     return 0;
   };
+  const excludedWeaponAttackRaw = showPowerExclusions
+    ? toNum(character.powerExAttack)
+    : 0;
+  const excludedWeaponAttackBuffed =
+    excludedWeaponAttackRaw * weaponAttackMultiplier;
   const power = calculatePower(
     character.stats,
     classDef,
-    toNum(character.weaponAttack),
-    showPowerExclusions
-      ? toNum(character.powerExAttack) * weaponAttackMultiplier
-      : 0,
+    weaponAttackValue,
+    excludedWeaponAttackBuffed,
     excludedStatForPower(classDef.powerPrimary),
     excludedStatForPower(classDef.powerSecondary),
   );
@@ -104,7 +114,6 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
           <h2>Character</h2>
           <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers." />
         </div>
-        <span className="badge">Step 1</span>
       </div>
 
       <div className="form-grid two-columns">
@@ -175,7 +184,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
           <div className="field watk-buff-field">
             <span className="field-label">
               Weapon attack buffs
-              <HelpHint text="Select active multiplicative WATK buffs. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share a buff slot, so if both are selected only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. The resulting multiplier applies to all WATK, including off-hand WATK exclusions and SCS attack gains. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+              <HelpHint text="Select active multiplicative WATK buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
             </span>
             <div className="watk-buff-options">
               <label className="checkbox-label">
@@ -210,7 +219,9 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               </label>
             </div>
             <small className="field-note">
-              Weapon attack multiplier: ×{formatNumber(weaponAttackMultiplier, 3)}
+              Final panel WATK already includes buffs · multiplier ×
+              {formatNumber(weaponAttackMultiplier, 3)} is used for raw off-hand WATK
+              exclusions and SCS gains.
             </small>
           </div>
 
@@ -260,15 +271,27 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               <HelpHint text={estimateHint} />
             </span>
             <strong>
-              {formatNumber(range.min, 0)} - {formatNumber(range.max, 0)}
+              {hasRangeInputs
+                ? `${formatNumber(range.min, 0)} - ${formatNumber(range.max, 0)}`
+                : '—'}
             </strong>
+            {!hasRangeInputs && (
+              <small className="summary-hint">
+                Enter main stat, Weapon attack, and Mastery % to estimate Range.
+              </small>
+            )}
           </div>
           <div className="summary-row">
             <span className="summary-label">
               Power (estimated)
               <HelpHint text={estimateHint} />
             </span>
-            <strong>{formatNumber(power, 0)}</strong>
+            <strong>{hasPowerInputs ? formatNumber(power, 0) : '—'}</strong>
+            {!hasPowerInputs && (
+              <small className="summary-hint">
+                Enter main stat and Weapon attack to estimate Power.
+              </small>
+            )}
           </div>
           <div className="char-stat-bars" aria-label="Used stat distribution">
             {statOrder
@@ -299,7 +322,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
           <div className="power-exclusions-title">
             <span className="field-label">
               Power calculation: off-hand &amp; its set bonus exclusions (optional)
-              <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded values if your input stats/attack include them. Only the stat pair used in your class's Power formula affects the result." />
+              <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded stat values if your input stats include them. Enter excluded weapon attack as the raw/pre-buff off-hand value; active WATK buffs multiply it before subtracting it from your final panel Weapon attack. Only the stat pair used in your class's Power formula affects the result." />
             </span>
           </div>
           <div className="form-grid four-columns">
@@ -334,7 +357,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               />
             </label>
             <label className="field">
-              <span>Excluded weapon attack</span>
+              <span>Excluded weapon attack (pre-buff)</span>
               <NumInput
                 value={character.powerExAttack}
                 min={0}
@@ -344,6 +367,12 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               />
             </label>
           </div>
+          <p className="power-exclusions-note">
+            Excluded WATK is entered pre-buff: {formatNumber(excludedWeaponAttackRaw, 2)} ×{' '}
+            {formatNumber(weaponAttackMultiplier, 3)} ={' '}
+            {formatNumber(excludedWeaponAttackBuffed, 2)} subtracted from your final panel
+            Weapon attack for Power only.
+          </p>
         </div>
       )}
     </section>

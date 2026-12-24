@@ -14,6 +14,7 @@ import type {
   DamageBonuses,
   FarmingTabState,
   Num,
+  ScsAdvisorGoal,
   ScsAdvisorMode,
   ScsBudgetMode,
   ScsConfidenceTarget,
@@ -236,10 +237,12 @@ export function createDefaultState(): AppState {
       budgetMode: 'pp',
       budgetHours: '',
       advisorConfidence: 80,
+      advisorGoal: 'finish',
+      minmaxTopN: 4,
       advisorMode: 'fixed',
       advisorTargetMode: 'value',
-      advisorTargetMinAttribute: 20,
-      advisorTargetMinAttack: 10,
+      advisorTargetMinAttribute: 16,
+      advisorTargetMinAttack: 9,
       advisorTargetRank: 1,
       advisorTargetMaxPercent: 100,
       simPolicy: 'rank',
@@ -452,6 +455,11 @@ function normalizeScsState(
     value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
   const parseAdvisorMode = (value: unknown): ScsAdvisorMode =>
     value === 'recommend' ? 'recommend' : 'fixed';
+  const parseAdvisorGoal = (
+    value: unknown,
+    fallback: ScsAdvisorGoal,
+  ): ScsAdvisorGoal =>
+    value === 'minmax' ? 'minmax' : value === 'finish' ? 'finish' : fallback;
   const legacy = parsed as
     | (Partial<ScsState> & { compareAId?: string; compareBId?: string })
     | undefined;
@@ -485,6 +493,14 @@ function normalizeScsState(
     budgetMode: parseBudgetMode(parsed?.budgetMode),
     budgetHours: numOrEmpty(parsed?.budgetHours, defaults.budgetHours),
     advisorConfidence: parseConfidence(parsed?.advisorConfidence),
+    advisorGoal: parseAdvisorGoal(parsed?.advisorGoal, defaults.advisorGoal),
+    minmaxTopN: (() => {
+      const value = parsed?.minmaxTopN;
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return defaults.minmaxTopN;
+      }
+      return Math.min(6, Math.max(1, Math.round(value)));
+    })(),
     advisorMode: parseAdvisorMode(parsed?.advisorMode),
     advisorTargetMode: parseMode(parsed?.advisorTargetMode, 'value'),
     advisorTargetMinAttribute: clampAttr(

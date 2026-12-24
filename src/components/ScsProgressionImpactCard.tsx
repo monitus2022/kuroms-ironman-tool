@@ -1,3 +1,4 @@
+import { MOBS } from '../data/mobs';
 import { estimateScsOutcomeSet, type ScsOutcome } from '../domain/scs';
 import {
   calculateScsProgressionMetrics,
@@ -55,8 +56,13 @@ function percentChange(current: number, next: number): number | null {
   return current > 0 ? (next / current - 1) * 100 : null;
 }
 
+function normalizeChange(value: number | null, epsilon = 0.005): number | null {
+  if (value === null) return null;
+  return Math.abs(value) < epsilon ? 0 : value;
+}
+
 function formatPercentChange(current: number, next: number): string {
-  const change = percentChange(current, next);
+  const change = normalizeChange(percentChange(current, next));
   if (change === null) return '—';
   return `${change > 0 ? '+' : ''}${formatPercent(change, 2)}`;
 }
@@ -105,14 +111,24 @@ export function ScsProgressionImpactCard({
         reason: metrics.bossUnavailableReason,
       }
     : null;
-  const ppDelta =
+  const rawPpDelta =
     farming?.current && farming.next
       ? farming.next.ppPerHour - farming.current.ppPerHour
       : null;
-  const ppPercentChange =
+  const ppDelta = normalizeChange(rawPpDelta);
+  const ppPercentChange = normalizeChange(
     farming?.current && farming.next
       ? percentChange(farming.current.ppPerHour, farming.next.ppPerHour)
-      : null;
+      : null,
+  );
+  const farmingUnchanged = Boolean(
+    farming?.current && farming?.next && ppDelta === 0,
+  );
+  const selectedMob = MOBS.find((mob) => mob.id === state.farming.mobId);
+  const farmingMobName =
+    state.farming.mobId === 'custom' || !selectedMob
+      ? state.farming.customMobName.trim() || 'the saved mob'
+      : selectedMob.name;
   const paybackHours =
     ppDelta !== null &&
     ppDelta > 0 &&
@@ -127,6 +143,15 @@ export function ScsProgressionImpactCard({
     boss.next.killTimeSeconds !== null
       ? boss.current.killTimeSeconds - boss.next.killTimeSeconds
       : null;
+  const bossLimitCrossed = Boolean(
+    boss?.current &&
+      boss.next &&
+      boss.current.killTimeSeconds !== null &&
+      boss.next.killTimeSeconds !== null &&
+      boss.current.killTimeSeconds > 20 * 60 &&
+      boss.next.killTimeSeconds <= 20 * 60,
+  );
+  const bossName = state.boss.bossName.trim();
   const hasProgression = metrics !== null && hasRangeStats && policy.available;
 
   const farmingHint = farming?.reason
@@ -141,7 +166,7 @@ export function ScsProgressionImpactCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Progression Impact</h2>
-          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above, or a policy pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Payback estimates how many farming hours the expected scroll PP cost takes to recover from the extra PP/hour gained." />
+          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above, or a policy pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM uses whole casts-to-kill, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the expected scroll PP cost divided by the extra PP/hour gained." />
         </div>
         {policy.source === 'deepDive' && (
           <div className="result-header-actions">
@@ -233,12 +258,14 @@ export function ScsProgressionImpactCard({
                 <span>Farming PP / hour</span>
                 <strong>
                   {ppDelta !== null
-                    ? `${ppDelta >= 0 ? '+' : ''}${formatNumber(ppDelta, 2)}${ppPercentChange !== null ? ` (${ppPercentChange >= 0 ? '+' : ''}${formatNumber(ppPercentChange, 2)}%)` : ''}`
+                    ? ppDelta === 0
+                      ? '0 (0%)'
+                      : `${ppDelta > 0 ? '+' : ''}${formatNumber(ppDelta, 2)}${ppPercentChange !== null ? ` (${ppPercentChange > 0 ? '+' : ''}${formatNumber(ppPercentChange, 2)}%)` : ''}`
                     : '—'}
                 </strong>
                 <small className="stat-sub">
                   {farming?.current && farming.next
-                    ? `${formatNumber(farming.current.ppPerHour, 2)} → ${formatNumber(farming.next.ppPerHour, 2)} PP/h · ${farmingHint}`
+                    ? `${formatNumber(farming.current.ppPerHour, 2)} → ${formatNumber(farming.next.ppPerHour, 2)} PP/h · ${farmingUnchanged ? 'Unchanged until a whole-cast overkill threshold is crossed' : farmingHint}`
                     : farmingHint}
                 </small>
               </div>
@@ -267,6 +294,25 @@ export function ScsProgressionImpactCard({
                 </small>
               </div>
             </div>
+
+            {bossLimitCrossed && boss?.current && boss.next && (
+              <p className="scs-impact-note scs-impact-milestone-note">
+                Boss milestone: {bossName ? `${bossName} ` : 'Boss kill time '}
+                drops below the 20-minute limit ({formatDurationSeconds(
+                  boss.current.killTimeSeconds,
+                )}{' '}
+                → {formatDurationSeconds(boss.next.killTimeSeconds)})!
+              </p>
+            )}
+
+            {farmingUnchanged && (
+              <p className="scs-impact-note scs-impact-step-note">
+                Farming rates are unchanged: the applied scroll stats do not yet reduce
+                casts-to-kill for {farmingMobName}. Overkill-adjusted farming moves in
+                whole-cast steps, so different policies can show the same farming gain
+                while payback differs because expected scroll cost differs.
+              </p>
+            )}
 
             <div className="table-wrap scs-impact-table-wrap">
               <table className="scs-impact-table">

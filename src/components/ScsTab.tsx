@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { getClassDef, getWeaponWithMultiplier, STAT_LABELS } from '../data/classes';
-import { MOBS } from '../data/mobs';
-import { calculateDpm, calculateMultipliers } from '../domain/calculator';
-import { calculateFarming } from '../domain/farming';
+import { getSavedFarmingRate } from '../domain/farmingRate';
 import {
   calculateDamageRange,
   calculateWeaponAttackMultiplier,
@@ -35,9 +33,12 @@ import type {
   ScsThresholdMode,
   ScsTier,
 } from '../domain/types';
-import { formatHours, formatNumber, formatPercent } from '../format';
+import { formatHours, formatNumber, formatProbabilityPercent } from '../format';
 import { HelpHint } from './HelpHint';
-import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
+import {
+  ScsBudgetAdvisorCard,
+  type ScsPolicyTone,
+} from './ScsBudgetAdvisorCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
@@ -47,6 +48,9 @@ interface ScsTabProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
 }
+
+const MAX_PERCENT_HELP =
+  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 WATK) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 type PinnedImpactSource =
   | 'thresholdA'
@@ -60,58 +64,11 @@ function formatPp(value: number | null | undefined): string {
   return `${formatNumber(value, 0)} PP`;
 }
 
-function getSavedFarmingPpHour(state: AppState): number {
-  const { character, bonuses, farming } = state;
-  const classDef = getClassDef(character.classKey);
-  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-  const range = calculateDamageRange(
-    character.stats,
-    classDef,
-    weapon.multiplier,
-    toNum(character.weaponAttack),
-    toNum(character.masteryPercent),
-  );
-  const multipliers = calculateMultipliers(
-    bonuses,
-    'farming',
-    character.critRate,
-    character.critDamage,
-  );
-  const dpm = calculateDpm(range.avg, farming.skills, multipliers, 'farming');
-  const selectedMob = MOBS.find((mob) => mob.id === farming.mobId) ?? null;
-  const isCustom = farming.mobId === 'custom' || !selectedMob;
-  const customDropRate = toNum(farming.customEtcRate);
-  const drops = isCustom
-    ? farming.customEtcName.trim() || customDropRate > 0
-      ? [
-          {
-            etcName: farming.customEtcName.trim() || 'Custom ETC',
-            dropRate: customDropRate,
-          },
-        ]
-      : []
-    : selectedMob.drops;
-  const mobHp = isCustom ? toNum(farming.customMobHp) : selectedMob.hp;
-  const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
-  const effectiveDpm =
-    farming.dpmMode === 'manual' ? toNum(farming.manualDpm) : dpm.totalDpm;
-  const farm = calculateFarming(
-    effectiveDpm,
-    mobHp,
-    toNum(farming.expRate),
-    toNum(farming.ppRate),
-    toNum(farming.etcRate),
-    drops,
-    { noPp },
-  );
-  return farm.ppPerHour > 0 && Number.isFinite(farm.ppPerHour) ? farm.ppPerHour : 0;
-}
-
 export function ScsTab({ state, setState }: ScsTabProps) {
   const { character, scs } = state;
   const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
-    'range' | 'percent' | 'maxPercent'
-  >('range');
+    'roll' | 'range' | 'percent' | 'maxPercent'
+  >('roll');
   const [hoveredOutcome, setHoveredOutcome] = useState<{
     attribute: number;
     attack: number;
@@ -122,7 +79,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const [scsSubTab, setScsSubTab] = useState<'results' | 'deepDive'>('results');
   const [pinnedImpactSource, setPinnedImpactSource] =
     useState<PinnedImpactSource | null>(null);
-  const [gridNotice, setGridNotice] = useState<string | null>(null);
+  const [gridNotice, setGridNotice] = useState<{
+    label: string;
+    tone: ScsPolicyTone;
+  } | null>(null);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const baselineRange = calculateDamageRange(
@@ -181,7 +141,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     }),
   );
   const displayedGainById =
-    outcomeDisplayMode === 'range'
+    outcomeDisplayMode === 'range' || outcomeDisplayMode === 'roll'
       ? rangeGainById
       : outcomeDisplayMode === 'percent'
         ? gainById
@@ -207,7 +167,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
   const maxPercentAcceptedIdSet = new Set(maxPercentAcceptedOutcomeIds);
-  const farmingPpHour = getSavedFarmingPpHour(state);
+  const savedFarmingRate = getSavedFarmingRate(state);
+  const farmingPpHour = savedFarmingRate.ppPerHour;
+  const farmingRateLabel = savedFarmingRate.label;
   const budget =
     scs.budgetMode === 'hours'
       ? farmingPpHour > 0
@@ -334,15 +296,8 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const formatGainPerPp = (threshold: typeof compareA) => {
     const pp = threshold.estimate.expectedPerScrollPp;
     if (pp === null || !(pp > 0)) return '—';
-    const formatTiny = (value: number, digits: number) => {
-      if (!Number.isFinite(value)) return '—';
-      if (value === 0) return '0';
-      if (Math.abs(value) < 0.001) {
-        return value.toFixed(8).replace(/0+$/, '').replace(/\.$/, '');
-      }
-      return formatNumber(value, digits);
-    };
-    return `+${formatTiny(threshold.averageGainValue / pp, 4)} / PP`;
+    const gainPerTenThousandPp = (threshold.averageGainValue / pp) * 10_000;
+    return `+${formatNumber(gainPerTenThousandPp, 2)} / 10,000 PP`;
   };
   const thresholdOptions: Array<{
     minAttribute: number;
@@ -413,7 +368,24 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const recommendationAvailable = Boolean(
     hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
   );
+  const minmaxTopN = Math.min(
+    6,
+    Math.max(1, Math.round(toNum(scs.minmaxTopN) || 4)),
+  );
   const advisorImpactPolicyConfig = (() => {
+    if (scs.advisorGoal === 'minmax') {
+      const outcomes = !hasRangeStats
+        ? []
+        : rankedOutcomes.slice(0, minmaxTopN);
+      return {
+        source: 'advisor' as const,
+        sourceLabel: null,
+        label: `Advisor Min-Max chase (Top ${minmaxTopN} by range gain)`,
+        detail: `Accepts only the top ${minmaxTopN} outcome${minmaxTopN === 1 ? '' : 's'}.`,
+        outcomes,
+        available: outcomes.length > 0 && slots > 0,
+      };
+    }
     if (scs.advisorMode === 'fixed') {
       const targetAttribute = clampAttribute(scs.advisorTargetMinAttribute);
       const targetAttack = clampAttack(scs.advisorTargetMinAttack);
@@ -529,8 +501,11 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     setScsSubTab('results');
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
-  const viewAcceptedOnGrid = (label: string) => {
-    setGridNotice(label);
+  const viewAcceptedOnGrid = (label: string, tone: ScsPolicyTone) => {
+    setGridNotice({ label, tone });
+    setShowRankMarkers(tone === 'rank');
+    setShowValueMarkers(tone === 'value');
+    setShowPercentMarkers(tone === 'percent');
     setScsSubTab('deepDive');
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -578,24 +553,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             />
           </label>
           <div className="field scs-budget-field">
-            <span className="field-label">Budget</span>
-            {scs.budgetMode === 'hours' ? (
-              <NumInput
-                value={scs.budgetHours}
-                min={0}
-                step="any"
-                placeholder="e.g. 2"
-                onValueChange={(value) => updateScs({ budgetHours: value })}
-              />
-            ) : (
-              <NumInput
-                value={scs.budget}
-                min={0}
-                step="any"
-                placeholder="e.g. 1000000"
-                onValueChange={(value) => updateScs({ budget: value })}
-              />
-            )}
+            <span className="field-label">Budget source &amp; amount</span>
             <div
               className="dpm-mode-options"
               role="group"
@@ -626,12 +584,38 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 Farming hours
               </button>
             </div>
+            <label className="field scs-budget-value-field">
+              <span>
+                {scs.budgetMode === 'hours'
+                  ? 'Farming hours available'
+                  : 'PP budget available'}
+              </span>
+              {scs.budgetMode === 'hours' ? (
+                <NumInput
+                  value={scs.budgetHours}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 2"
+                  aria-label="Farming hours available"
+                  onValueChange={(value) => updateScs({ budgetHours: value })}
+                />
+              ) : (
+                <NumInput
+                  value={scs.budget}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 1000000"
+                  aria-label="PP budget available"
+                  onValueChange={(value) => updateScs({ budget: value })}
+                />
+              )}
+            </label>
             <small className="field-note">
               {scs.budgetMode === 'hours'
                 ? farmingPpHour > 0
-                  ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(budget)} effective budget`
+                  ? `× ${formatNumber(farmingPpHour, 2)} PP/hour (${farmingRateLabel}) = ${formatPp(budget)} available budget`
                   : 'Saved Farming Calculator PP/hour is unavailable'
-                : `Effective budget: ${budget > 0 ? formatPp(budget) : '—'}`}
+                : `Budget available: ${budget > 0 ? formatPp(budget) : '—'}`}
             </small>
           </div>
           <div className="field scs-watk-field">
@@ -743,6 +727,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         slots={slots}
         effectiveBudget={budget}
         farmingPpHour={farmingPpHour}
+        farmingRateLabel={farmingRateLabel}
         hasRangeStats={hasRangeStats}
         mainStatLabel={mainStatLabel}
         outcomes={rankedOutcomes}
@@ -771,6 +756,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         outcomes={rankedOutcomes}
         hasRangeStats={hasRangeStats}
         farmingPpHour={farmingPpHour}
+        farmingRateLabel={farmingRateLabel}
         onUpdate={updateScs}
       />
 
@@ -780,8 +766,14 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       {gridNotice && (
         <div className="scs-grid-notice" role="status">
           <span>
-            Showing <strong>{gridNotice}</strong> on Scroll Outcomes — matching cells
-            are marked.
+            Showing <strong>{gridNotice.label}</strong> on Scroll Outcomes — only{' '}
+            {gridNotice.tone === 'rank'
+              ? 'blue rank markers'
+              : gridNotice.tone === 'value'
+                ? 'green value markers'
+                : 'purple % of max markers'}{' '}
+            are active. Other marker sets are toggled off; click their legend badges to
+            compare.
           </span>
           <button
             type="button"
@@ -793,15 +785,33 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </button>
         </div>
       )}
+      <p className="scs-deepdive-context-note">
+        <strong>Active Thresholds</strong> only control the colored markers on Scroll
+        Outcomes. Compare Two Thresholds, SCS Simulation, and Progression Impact each use
+        their own selected policy.
+      </p>
       <div className="scs-outcome-threshold-grid">
       <section className="card scs-outcomes-card">
         <div className="card-header">
           <div className="card-title">
             <h2>Scroll Outcomes</h2>
-            <HelpHint text={`Each cell shows the estimated average damage range gain for +attribute ${mainStatLabel} and +WATK on your saved character, with SCS WATK multiplied by your Weapon attack multiplier. Toggle between absolute average range increase, percent increase from your saved range, and percentage of the maximum +20/10 outcome's range increase. Cells marked with ✓ and a green outline meet the value threshold; cells with a blue outline and ★ are in the top rank threshold; cells with a purple outline and % meet the percentage-of-max threshold selected in Active Thresholds. Click any legend badge to toggle its markers on or off.`} />
+            <HelpHint text={`Each cell represents a scroll outcome on your saved character with SCS WATK multiplied by your Weapon attack multiplier. Default Roll view shows each combination as +attribute ${mainStatLabel}/+WATK. Toggle Range increase (absolute average range gain), % increase (percent increase from saved range), or % of max (20/10) (percentage of the maximum +20/10 outcome's range increase). Colored dots mark active thresholds: blue = top rank, green = value threshold, purple = % of max. Click any legend badge to toggle its markers.`} />
           </div>
           <div className="scs-outcome-header-actions">
             <div className="dpm-mode-options" role="group" aria-label="Scroll outcome display mode">
+              <button
+                type="button"
+                className={
+                  outcomeDisplayMode === 'roll'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={outcomeDisplayMode === 'roll'}
+                title={`Show rolls as +${mainStatLabel}/+WATK`}
+                onClick={() => setOutcomeDisplayMode('roll')}
+              >
+                Roll (+attr/+WATK)
+              </button>
               <button
                 type="button"
                 className={
@@ -851,7 +861,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 title="Toggle rank threshold markers on Scroll Outcomes"
                 onClick={() => setShowRankMarkers((visible) => !visible)}
               >
-                ★ Top {rankCount} by range
+                Top {rankCount} by range
               </button>
               <button
                 type="button"
@@ -860,7 +870,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 title="Toggle value threshold markers on Scroll Outcomes"
                 onClick={() => setShowValueMarkers((visible) => !visible)}
               >
-                ✓ Meets +{minAttribute}/{minAttack}
+                Meets +{minAttribute}/{minAttack}
               </button>
               <button
                 type="button"
@@ -869,7 +879,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 title="Toggle percentage-of-max threshold markers on Scroll Outcomes"
                 onClick={() => setShowPercentMarkers((visible) => !visible)}
               >
-                % ≥ {formatNumber(maxPercentThreshold, 2)}% of max
+                At least {formatNumber(maxPercentThreshold, 2)}% of max
               </button>
             </div>
           </div>
@@ -878,7 +888,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           <table className="scs-outcome-table">
             <thead>
               <tr>
-                <th>Attr \ Attack</th>
+                <th>+{mainStatLabel} \ +WATK</th>
                 {SCS_ATTACK_VALUES.map((attack) => (
                   <th
                     key={attack}
@@ -939,16 +949,24 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                       >
                         {!hasRangeStats
                           ? '—'
-                          : outcomeDisplayMode === 'range'
-                            ? `+${formatNumber(gain, 0)}`
-                            : outcomeDisplayMode === 'percent'
-                              ? `+${formatNumber(gain, 2)}%`
-                              : `${formatNumber(gain, 2)}%`}
-                        {showPercentMarkers && isPercentAccepted && (
-                          <span className="scs-maxpercent-marker" aria-hidden="true">
-                            %
-                          </span>
-                        )}
+                          : outcomeDisplayMode === 'roll'
+                            ? `+${attribute}/${attack}`
+                            : outcomeDisplayMode === 'range'
+                              ? `+${formatNumber(gain, 0)}`
+                              : outcomeDisplayMode === 'percent'
+                                ? `+${formatNumber(gain, 2)}%`
+                                : `${formatNumber(gain, 2)}%`}
+                        <span className="scs-outcome-markers" aria-hidden="true">
+                          {showRankMarkers && isRankAccepted && (
+                            <span className="scs-cell-dot scs-cell-dot-rank" />
+                          )}
+                          {showValueMarkers && isValueAccepted && (
+                            <span className="scs-cell-dot scs-cell-dot-value" />
+                          )}
+                          {showPercentMarkers && isPercentAccepted && (
+                            <span className="scs-cell-dot scs-cell-dot-percent" />
+                          )}
+                        </span>
                       </td>
                     );
                   })}
@@ -1017,7 +1035,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </label>
             ) : scs.compareAMode === 'maxPercent' ? (
               <label className="field">
-                <span>Minimum % of max (20/10)</span>
+                <span>
+                Minimum % of max (20/10)
+                <HelpHint text={MAX_PERCENT_HELP} />
+              </span>
                 <NumInput
                   value={scs.compareAMaxPercent}
                   min={0}
@@ -1098,7 +1119,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </label>
             ) : scs.compareBMode === 'maxPercent' ? (
               <label className="field">
-                <span>Minimum % of max (20/10)</span>
+                <span>
+                Minimum % of max (20/10)
+                <HelpHint text={MAX_PERCENT_HELP} />
+              </span>
                 <NumInput
                   value={scs.compareBMaxPercent}
                   min={0}
@@ -1170,9 +1194,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 </td>
               </tr>
               <tr>
-                <td>{formatPercent(compareA.estimate.probability * 100, 2)}</td>
+                <td>{formatProbabilityPercent(compareA.estimate.probability)}</td>
                 <td>Accept chance per roll</td>
-                <td>{formatPercent(compareB.estimate.probability * 100, 2)}</td>
+                <td>{formatProbabilityPercent(compareB.estimate.probability)}</td>
               </tr>
               <tr>
                 <td>
@@ -1216,13 +1240,16 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 <td>
                   {compareA.budgetProb === null
                     ? '—'
-                    : formatPercent(compareA.budgetProb * 100, 2)}
+                    : formatProbabilityPercent(compareA.budgetProb)}
                 </td>
-                <td>Chance within budget</td>
+                <td>
+                  Chance within input budget
+                  {budget > 0 ? ` (${formatPp(budget)})` : ''}
+                </td>
                 <td>
                   {compareB.budgetProb === null
                     ? '—'
-                    : formatPercent(compareB.budgetProb * 100, 2)}
+                    : formatProbabilityPercent(compareB.budgetProb)}
                 </td>
               </tr>
               <tr>
@@ -1253,7 +1280,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </tr>
               <tr>
                 <td>{formatGainPerPp(compareA)}</td>
-                <td>Average range gain / PP</td>
+                <td>Average range gain / 10,000 PP</td>
                 <td>{formatGainPerPp(compareB)}</td>
               </tr>
               <tr>
@@ -1261,7 +1288,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                   {formatHours(compareA.farmTime)}
                   {farmingPpHour > 0 && compareA.farmTime !== null && (
                     <small className="stat-sub scs-farming-sub">
-                      {formatNumber(farmingPpHour, 2)} PP/hour
+                      {formatNumber(farmingPpHour, 2)} PP/hour ({farmingRateLabel})
                     </small>
                   )}
                 </td>
@@ -1270,7 +1297,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                   {formatHours(compareB.farmTime)}
                   {farmingPpHour > 0 && compareB.farmTime !== null && (
                     <small className="stat-sub scs-farming-sub">
-                      {formatNumber(farmingPpHour, 2)} PP/hour
+                      {formatNumber(farmingPpHour, 2)} PP/hour ({farmingRateLabel})
                     </small>
                   )}
                 </td>
@@ -1370,9 +1397,15 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             </div>
           </div>
           <div className="scs-threshold-group scs-threshold-group-maxpercent">
-            <span className="field-label">Threshold by % of max</span>
+            <span className="field-label">
+              Threshold by % of max
+              <HelpHint text={MAX_PERCENT_HELP} />
+            </span>
             <label className="field">
-              <span>Minimum % of max (20/10)</span>
+              <span>
+                Minimum % of max (20/10)
+                <HelpHint text={MAX_PERCENT_HELP} />
+              </span>
               <NumInput
                 value={scs.maxPercentThreshold}
                 min={0}
@@ -1517,22 +1550,26 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       <details className="card collapsible scs-options-collapsible">
         <summary>
           <div className="card-title">
-            <h2>Threshold Options</h2>
-            <HelpHint text="All minimum thresholds sorted descending by expected PP per scroll, so the best/hardest thresholds appear first. Expected total uses the current slot count. If a budget is entered, affordable rows are highlighted." />
+            <h2>Value Threshold Options</h2>
+            <HelpHint text="All 66 minimum value thresholds (minimum attribute and attack), sorted descending by average PP per scroll so the hardest thresholds appear first. Average total uses the current slot count. Gold row = active value threshold; green left border = average total within current budget." />
           </div>
-          <span className="badge">All {thresholdOptions.length} thresholds</span>
+          <span className="badge">{thresholdOptions.length} value thresholds</span>
         </summary>
         <div className="collapsible-body">
+        <p className="hint scs-options-legend">
+          Gold row = active value threshold · green left border = average total within
+          current budget.
+        </p>
         <div className="scs-options-wrap">
           <table className="scs-options-table">
             <thead>
               <tr>
-                <th>Minimum roll</th>
-                <th className="num">Accept</th>
-                <th className="num">Avg accepted roll</th>
-                <th className="num">Avg range +%</th>
-                <th className="num">Expected PP / scroll</th>
-                <th className="num">Expected PP total</th>
+                <th>Minimum roll (+stat/+WATK)</th>
+                <th className="num">Accept chance</th>
+                <th className="num">Avg accepted roll (+stat/+WATK)</th>
+                <th className="num">Avg range +% / scroll</th>
+                <th className="num">Avg PP / scroll</th>
+                <th className="num">Avg PP total</th>
               </tr>
             </thead>
             <tbody>
@@ -1551,7 +1588,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                     <td>
                       +{option.minAttribute} {mainStatLabel} / +{option.minAttack} WATK
                     </td>
-                    <td className="num">{formatPercent(option.probability * 100, 2)}</td>
+                    <td className="num">{formatProbabilityPercent(option.probability)}</td>
                     <td className="num">
                       +{formatNumber(option.averageAttribute, 2)} / +
                       {formatNumber(option.averageAttack, 2)}

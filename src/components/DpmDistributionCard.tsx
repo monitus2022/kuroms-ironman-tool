@@ -3,9 +3,8 @@ import type { MultiplierBreakdown } from '../domain/calculator';
 import { toNum } from '../domain/formula';
 import { simulateDpm, type DpmSimulationResult } from '../domain/simulation';
 import type { Mode, Num, SkillSet } from '../domain/types';
-import { formatNumber, formatPercent, formatShortNumber } from '../format';
+import { formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
-import { NumberWithShort } from './NumberWithShort';
 
 interface DpmDistributionCardProps {
   label: string;
@@ -96,7 +95,7 @@ export function DpmDistributionCard({
   };
 
   const helpText =
-    'Each trial simulates one minute of the current rotation. Every damage line rolls uniformly between your range min and max, crits independently with your crit rate and crit damage, and Hyper 3 extra lines are separate lines at your Extra Lines percent. Fractional casts/min are rounded up randomly so the average stays exact. Simulation only runs when you click Run simulation, never while you edit inputs.';
+    'Each trial simulates one minute of the current rotation. Every damage line rolls uniformly between your range min and max, crits independently with your crit rate and crit damage, and Hyper 3 extra lines are separate lines at your Extra Lines percent. Fractional casts/min are rounded up randomly so the average stays exact. Results show the formula expected DPM, the average of simulated trials, the median (middle result), the middle 90% range (P5–P95), and standard deviation (how spread out results are). Simulation only runs when you click Run simulation, never while you edit inputs.';
 
   if (!simulation) {
     return (
@@ -159,6 +158,18 @@ export function DpmDistributionCard({
       ((simulation.p50 - simulation.min) / (simulation.max - simulation.min)) *
         plotWidth
     : CHART_WIDTH / 2;
+  const medianLabelAnchor: 'start' | 'middle' | 'end' =
+    medianX < PAD_LEFT + 72
+      ? 'start'
+      : medianX > CHART_WIDTH - PAD_RIGHT - 72
+        ? 'end'
+        : 'middle';
+  const medianLabelX =
+    medianLabelAnchor === 'start'
+      ? PAD_LEFT
+      : medianLabelAnchor === 'end'
+        ? CHART_WIDTH - PAD_RIGHT
+        : medianX;
 
   return (
     <div className="sim-distribution">
@@ -168,7 +179,7 @@ export function DpmDistributionCard({
           <HelpHint text={helpText} />
         </div>
         <div className="sim-actions">
-          <span className="badge">{simulation.trials} trials</span>
+          <span className="badge">{simulation.trials} simulated trials</span>
           <button
             type="button"
             className="simulate-button"
@@ -182,36 +193,37 @@ export function DpmDistributionCard({
 
       <div className="result-grid sim-stats">
         <div className="stat-box">
-          <span>Expected (formula)</span>
-          <strong>
-            <NumberWithShort value={simulation.expectedDpm} />
-          </strong>
+          <span>Formula expected DPM</span>
+          <strong>{formatNumber(simulation.expectedDpm, 0)}</strong>
         </div>
         <div className="stat-box accent">
-          <span>Simulated mean</span>
-          <strong>
-            <NumberWithShort value={simulation.mean} />
-          </strong>
+          <span>Average simulated DPM</span>
+          <strong>{formatNumber(simulation.mean, 0)}</strong>
           <small className="stat-sub">
-            {meanDiffLabel} vs expected
+            {meanDiffLabel} vs formula expected
           </small>
         </div>
         <div className="stat-box">
-          <span>Median (P50)</span>
-          <strong>
-            <NumberWithShort value={simulation.p50} />
-          </strong>
+          <span>Median result</span>
+          <strong>{formatNumber(simulation.p50, 0)}</strong>
+          <small className="stat-sub">P50 · middle value of trials</small>
         </div>
         <div className="stat-box">
-          <span>90% interval (P5–P95)</span>
+          <span>Middle 90% of runs (P5–P95)</span>
           <strong>
             {formatNumber(simulation.p5, 0)} – {formatNumber(simulation.p95, 0)}
-            <span className="number-short">
-              {formatShortNumber(simulation.p5)} – {formatShortNumber(simulation.p95)}
-            </span>
           </strong>
+          <small className="stat-sub">
+            Leaves out the luckiest and unluckiest 5%
+          </small>
         </div>
       </div>
+
+      <p className="sim-note">
+        Trials are simulated 1-minute rotations. Random damage rolls and crits make the
+        simulated average differ slightly from the formula expected DPM; the range shows how
+        much results varied.
+      </p>
 
       {hasSpread ? (
         <div className="sim-chart-wrap">
@@ -263,15 +275,15 @@ export function DpmDistributionCard({
             />
 
             <text x={PAD_LEFT} y={CHART_HEIGHT - 10} className="chart-label" textAnchor="start">
-              {formatNumber(simulation.min, 0)}
+              Min {formatNumber(simulation.min, 0)}
             </text>
             <text
-              x={CHART_WIDTH / 2}
+              x={medianLabelX}
               y={CHART_HEIGHT - 10}
               className="chart-label chart-label-strong"
-              textAnchor="middle"
+              textAnchor={medianLabelAnchor}
             >
-              {formatNumber(simulation.p50, 0)}
+              Median {formatNumber(simulation.p50, 0)}
             </text>
             <text
               x={CHART_WIDTH - PAD_RIGHT}
@@ -279,7 +291,7 @@ export function DpmDistributionCard({
               className="chart-label"
               textAnchor="end"
             >
-              {formatNumber(simulation.max, 0)}
+              Max {formatNumber(simulation.max, 0)}
             </text>
           </svg>
         </div>
@@ -291,10 +303,9 @@ export function DpmDistributionCard({
       )}
 
       <p className="sim-meta">
-        Min <NumberWithShort value={simulation.min} /> · Max{' '}
-        <NumberWithShort value={simulation.max} /> · Std. dev.{' '}
-        <NumberWithShort value={simulation.stdDev} /> · 1-minute rotation ·{' '}
-        {simulation.trials} trials
+        Lowest {formatNumber(simulation.min, 0)} · Highest {formatNumber(simulation.max, 0)}{' '}
+        · Variation (std. dev.) {formatNumber(simulation.stdDev, 0)} · 1-minute rotation ·{' '}
+        {simulation.trials} simulated trials
       </p>
     </div>
   );

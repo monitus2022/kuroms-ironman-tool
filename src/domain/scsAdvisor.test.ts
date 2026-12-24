@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildScsMinmaxRows,
   buildScsPolicyCandidates,
   formatScsPolicyCandidate,
   getScsAdvisorRecommendations,
@@ -72,5 +73,23 @@ describe('SCS budget advisor domain', () => {
     const perfect = candidates.find((candidate) => candidate.acceptedCount === 1)!;
     expect(formatScsPolicyCandidate(perfect).primary).toBe('+20/+10 or better');
     expect(formatScsPolicyCandidate(perfect).detail).toContain('Top 1');
+  });
+
+  it('builds top-1 through top-6 min-max rows with range gain and expected PP', () => {
+    const rows = buildScsMinmaxRows(makeOutcomes(), 3, 10, 6);
+    expect(rows).toHaveLength(6);
+    expect(rows.map((row) => row.rank)).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(rows[0].addedOutcome.id).toBe('20/10');
+    expect(rows[0].averageGainValue).toBeCloseTo(1200, 6);
+    expect(rows[0].totalGainValue).toBeCloseTo(12_000, 6);
+    expect(rows[0].estimate.expectedPerScrollPp).toBeCloseTo(660_000, 6);
+    expect(rows[0].estimate.expectedTotalPp).toBeCloseTo(6_600_000, 6);
+    expect(rows[3].acceptedOutcomes).toHaveLength(4);
+    expect(rows[3].estimate.expectedPerScrollPp).toBeCloseTo(165_000, 6);
+    expect(rows[3].estimate.expectedTotalPp).toBeCloseTo(1_650_000, 6);
+    expect(rows[5].estimate.expectedPerScrollPp).toBeCloseTo(110_000, 6);
+    expect(rows[5].estimate.expectedTotalPp).toBeCloseTo(1_100_000, 6);
+    expect(buildScsMinmaxRows(makeOutcomes(), 3, 10, 99)).toHaveLength(6);
+    expect(buildScsMinmaxRows(makeOutcomes(), 3, 10, 0)).toHaveLength(1);
   });
 });

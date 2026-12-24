@@ -125,6 +125,7 @@ export type ScsThresholdMode = 'value' | 'rank' | 'maxPercent';
 export type ScsBudgetMode = 'pp' | 'hours';
 export type ScsConfidenceTarget = 50 | 80 | 90 | 95;
 export type ScsAdvisorMode = 'recommend' | 'fixed';
+export type ScsAdvisorGoal = 'finish' | 'minmax';
 
 export interface ScsState {
   tier: ScsTier;
@@ -137,6 +138,8 @@ export interface ScsState {
   budgetMode: ScsBudgetMode;
   budgetHours: Num;
   advisorConfidence: ScsConfidenceTarget;
+  advisorGoal: ScsAdvisorGoal;
+  minmaxTopN: Num;
   advisorMode: ScsAdvisorMode;
   advisorTargetMode: ScsThresholdMode;
   advisorTargetMinAttribute: number;
