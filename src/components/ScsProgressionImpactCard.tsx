@@ -17,6 +17,8 @@ export interface ScsImpactPolicyConfig {
   detail: string | null;
   outcomes: ScsOutcome[];
   available: boolean;
+  source: 'advisor' | 'deepDive';
+  sourceLabel: string | null;
 }
 
 interface ScsProgressionImpactCardProps {
@@ -25,6 +27,7 @@ interface ScsProgressionImpactCardProps {
   mainStatLabel: string;
   hasRangeStats: boolean;
   policy: ScsImpactPolicyConfig;
+  onClearPin?: () => void;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -63,6 +66,7 @@ export function ScsProgressionImpactCard({
   mainStatLabel,
   hasRangeStats,
   policy,
+  onClearPin,
 }: ScsProgressionImpactCardProps) {
   const { scs } = state;
   const stats =
@@ -135,13 +139,34 @@ export function ScsProgressionImpactCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Progression Impact</h2>
-          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above (fixed target or recommendation). Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Payback estimates how many farming hours the expected scroll PP cost takes to recover from the extra PP/hour gained." />
+          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above, or a policy pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Payback estimates how many farming hours the expected scroll PP cost takes to recover from the extra PP/hour gained." />
         </div>
+        {policy.source === 'deepDive' && (
+          <div className="result-header-actions">
+            <span className="badge scs-pinned-badge">
+              Pinned: {policy.sourceLabel ?? 'Deep Dive'}
+            </span>
+            {onClearPin && (
+              <button
+                type="button"
+                className="json-button"
+                onClick={onClearPin}
+                title="Clear the Deep Dive pin and follow Budget & Settle Advisor again"
+              >
+                Follow Advisor
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="scs-impact-controls">
         <div className="stat-box scs-impact-policy-box">
-          <span>Policy from Budget &amp; Settle Advisor</span>
+          <span>
+            {policy.source === 'deepDive'
+              ? `Pinned policy from Deep Dive${policy.sourceLabel ? ` · ${policy.sourceLabel}` : ''}`
+              : 'Policy from Budget & Settle Advisor'}
+          </span>
           <strong>{policy.label}</strong>
           <small className="stat-sub">
             {policy.detail ? `${policy.detail} · ` : ''}
@@ -150,8 +175,9 @@ export function ScsProgressionImpactCard({
               : 'Change the target or budget in Budget & Settle Advisor above.'}
           </small>
           <small className="stat-sub">
-            Follows the Budget &amp; Settle Advisor above; update the target or
-            budget there to change this impact.
+            {policy.source === 'deepDive'
+              ? 'Live from the Deep Dive threshold; change it there or click Follow Advisor to unpin.'
+              : 'Follows the Budget & Settle Advisor above; update the target or budget there to change this impact.'}
           </small>
         </div>
       </div>
@@ -167,7 +193,9 @@ export function ScsProgressionImpactCard({
         <p className="scs-impact-placeholder">
           {!policy.available
             ? policy.detail ??
-              'Configure a valid fixed target or recommendation in Budget & Settle Advisor above.'
+              (policy.source === 'deepDive'
+                ? 'This pinned Deep Dive policy accepts no outcomes.'
+                : 'Configure a valid fixed target or recommendation in Budget & Settle Advisor above.')
             : 'Enter at least one scroll slot to calculate progression impact.'}
         </p>
       ) : (

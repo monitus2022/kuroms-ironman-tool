@@ -69,7 +69,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Added same shared WATK buff checkboxes to the SCS Optimizer first panel next to the Weapon attack multiplier, synchronized with My Character
 - Split SCS Optimizer into **Results** (default: Budget & Settle Advisor, Progression Impact, Market Comparison) and **Deep Dive** (Scroll Outcomes, Active Thresholds, Compare Two Thresholds, SCS Simulation, Threshold Options) sub-tabs below shared Inputs; moved the PP budget / Farming hours source toggle into shared Inputs
 - Added **SCS Progression Impact** translating average accepted rolls into range, overkill-adjusted farming DPM/KPM/PP/EXP/ETC, theoretical boss DPM/kill time, and farming payback hours
-- SCS Progression Impact automatically follows the current Budget & Settle Advisor fixed target or recommendation, so Results-tab users do not need to understand Deep Dive thresholds
+- SCS Progression Impact automatically follows the current Budget & Settle Advisor fixed target or recommendation; Deep Dive Compare/Active Thresholds add `View progression impact` pin buttons that open the pinned policy on Results with a `Follow Advisor` reset
 - Manual calculator modes show `—` with hints for progression impact
 - Persisted budget mode/hours, advisor confidence/goal/target settings with older-v15 fallbacks
 - Added domain tests for policy candidates/recommendations, confidence budgets, and progression metrics

@@ -48,6 +48,13 @@ interface ScsTabProps {
   setState: Dispatch<SetStateAction<AppState>>;
 }
 
+type PinnedImpactSource =
+  | 'thresholdA'
+  | 'thresholdB'
+  | 'activeRank'
+  | 'activeValue'
+  | 'activeMaxPercent';
+
 function formatPp(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
   return `${formatNumber(value, 0)} PP`;
@@ -113,6 +120,8 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const [showValueMarkers, setShowValueMarkers] = useState(true);
   const [showPercentMarkers, setShowPercentMarkers] = useState(true);
   const [scsSubTab, setScsSubTab] = useState<'results' | 'deepDive'>('results');
+  const [pinnedImpactSource, setPinnedImpactSource] =
+    useState<PinnedImpactSource | null>(null);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const baselineRange = calculateDamageRange(
@@ -403,7 +412,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const recommendationAvailable = Boolean(
     hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
   );
-  const impactPolicyConfig = (() => {
+  const advisorImpactPolicyConfig = (() => {
     if (scs.advisorMode === 'fixed') {
       const targetAttribute = clampAttribute(scs.advisorTargetMinAttribute);
       const targetAttack = clampAttack(scs.advisorTargetMinAttack);
@@ -430,6 +439,8 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             ? `Top ${targetRank}`
             : `≥ ${formatNumber(targetPercent, 2)}% of max`;
       return {
+        source: 'advisor' as const,
+        sourceLabel: null,
         label: `Advisor fixed target (${label})`,
         detail: null,
         outcomes,
@@ -441,6 +452,8 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         ? formatScsPolicyCandidate(recommendedCandidate)
         : null;
     return {
+      source: 'advisor' as const,
+      sourceLabel: null,
       label:
         recommendationAvailable && labelInfo
           ? `Advisor recommendation (${labelInfo.primary})`
@@ -458,6 +471,63 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       ),
     };
   })();
+
+  const pinnedImpactPolicyConfig = pinnedImpactSource
+    ? (() => {
+        if (
+          pinnedImpactSource === 'thresholdA' ||
+          pinnedImpactSource === 'thresholdB'
+        ) {
+          const isA = pinnedImpactSource === 'thresholdA';
+          const threshold = isA ? compareA : compareB;
+          return {
+            source: 'deepDive' as const,
+            sourceLabel: isA ? 'Threshold A' : 'Threshold B',
+            label: `Threshold ${isA ? 'A' : 'B'} (${compareLabel(threshold)})`,
+            detail: null,
+            outcomes: threshold.selectedOutcomes,
+            available: threshold.selectedOutcomes.length > 0,
+          };
+        }
+        if (pinnedImpactSource === 'activeRank') {
+          const outcomes = rankedOutcomes.slice(0, rankCount);
+          return {
+            source: 'deepDive' as const,
+            sourceLabel: 'Active rank',
+            label: `Active rank (Top ${rankCount})`,
+            detail: null,
+            outcomes,
+            available: outcomes.length > 0,
+          };
+        }
+        if (pinnedImpactSource === 'activeValue') {
+          const outcomes = acceptedScsOutcomes(minAttribute, minAttack);
+          return {
+            source: 'deepDive' as const,
+            sourceLabel: 'Active value',
+            label: `Active value (+${minAttribute}/+${minAttack})`,
+            detail: null,
+            outcomes,
+            available: outcomes.length > 0,
+          };
+        }
+        return {
+          source: 'deepDive' as const,
+          sourceLabel: 'Active % of max',
+          label: `Active % of max (≥ ${formatNumber(maxPercentThreshold, 2)}%)`,
+          detail: null,
+          outcomes: maxPercentOutcomes,
+          available: maxPercentOutcomes.length > 0,
+        };
+      })()
+    : null;
+  const impactPolicyConfig =
+    pinnedImpactPolicyConfig ?? advisorImpactPolicyConfig;
+  const pinImpactPolicy = (source: PinnedImpactSource) => {
+    setPinnedImpactSource(source);
+    setScsSubTab('results');
+  };
+  const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
 
   return (
     <div className="tab-content scs-tab">
@@ -669,6 +739,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         mainStatLabel={mainStatLabel}
         hasRangeStats={hasRangeStats}
         policy={impactPolicyConfig}
+        onClearPin={
+          pinnedImpactSource ? clearPinnedImpactPolicy : undefined
+        }
       />
 
       <ScsMarketComparisonCard
@@ -1163,6 +1236,28 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             </tbody>
           </table>
         </div>
+
+        <div className="scs-impact-pin-actions">
+          <span>View progression impact:</span>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={compareA.selectedCount === 0 || slots <= 0}
+            title="Open Threshold A impact on the Results tab"
+            onClick={() => pinImpactPolicy('thresholdA')}
+          >
+            Threshold A ({compareLabel(compareA)})
+          </button>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={compareB.selectedCount === 0 || slots <= 0}
+            title="Open Threshold B impact on the Results tab"
+            onClick={() => pinImpactPolicy('thresholdB')}
+          >
+            Threshold B ({compareLabel(compareB)})
+          </button>
+        </div>
       </section>
 
       <section className="card scs-active-thresholds-card">
@@ -1242,6 +1337,37 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               />
             </label>
           </div>
+        </div>
+
+        <div className="scs-impact-pin-actions">
+          <span>View progression impact:</span>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={slots <= 0}
+            title="Open active rank threshold impact on the Results tab"
+            onClick={() => pinImpactPolicy('activeRank')}
+          >
+            Rank (Top {rankCount})
+          </button>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={slots <= 0}
+            title="Open active value threshold impact on the Results tab"
+            onClick={() => pinImpactPolicy('activeValue')}
+          >
+            Value (+{minAttribute}/+{minAttack})
+          </button>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={slots <= 0 || maxPercentOutcomes.length === 0}
+            title="Open active % of max threshold impact on the Results tab"
+            onClick={() => pinImpactPolicy('activeMaxPercent')}
+          >
+            % of max (≥ {formatNumber(maxPercentThreshold, 2)}%)
+          </button>
         </div>
 
         <div className="scs-rank-table-block">

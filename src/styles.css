@@ -2269,6 +2269,48 @@ th.num {
   line-height: 1.5;
 }
 
+.scs-impact-pin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--border);
+}
+
+.scs-impact-pin-actions > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.scs-impact-pin-button {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.65rem;
+  background: var(--panel-alt);
+  color: #5b3a29;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.scs-impact-pin-button:hover:not(:disabled) {
+  border-color: #cfa85a;
+  background: #fff7e4;
+}
+
+.scs-impact-pin-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.scs-pinned-badge {
+  border-color: #c8a8d9;
+  background: #f7f1fa;
+  color: #6f458c;
+}
+
 @media (max-width: 1220px) {
   .scs-outcome-threshold-grid {
     grid-template-columns: 1fr;
