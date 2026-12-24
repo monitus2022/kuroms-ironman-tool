@@ -107,6 +107,9 @@ export interface FarmingTabState {
   targetMetric: TargetMetric;
   targetDropIndex: number;
   targetAmount: Num;
+  levelingCurrentLevel: Num;
+  levelingExpPercent: Num;
+  levelingHours: Num;
 }
 
 export interface BossTabState {

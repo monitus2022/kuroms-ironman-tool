@@ -16,11 +16,14 @@ import {
   formatShortNumber,
   formatSharePercent,
 } from '../format';
+import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { HelpHint } from './HelpHint';
+import { LevelingEstimatorCard } from './LevelingEstimatorCard';
 import { NumInput } from './NumInput';
 import { NumberWithShort } from './NumberWithShort';
 import { SkillEditor } from './SkillEditor';
+import { VisualMeter } from './VisualMeter';
 
 interface FarmingTabProps {
   state: AppState;
@@ -102,6 +105,14 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
         : (farm.etcPerHour[safeDropIndex]?.perHour ?? 0);
   const targetHours = estimateHours(toNum(farming.targetAmount), targetRate);
   const showOverkillEstimate = !isQuickFarming && mobHp > 0 && dpm.totalDpm > 0;
+  const levelingExpPerHour = showOverkillEstimate
+    ? adjustedFarm.expPerHour
+    : farm.expPerHour;
+  const levelingExpBasis = showOverkillEstimate
+    ? 'Overkill-adjusted EXP / hour'
+    : isQuickFarming
+      ? 'Theoretical EXP / hour (manual DPM)'
+      : 'Theoretical EXP / hour';
   const theoreticalStatStack = (
     <div className="stat-stack">
       <div className="stat-box accent">
@@ -361,6 +372,10 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
         {!isQuickFarming && (
           <>
             <h3 className="results-section-title">DPM by skill</h3>
+            <DpmContributionChart
+              dpm={dpm}
+              extraLineRate={multipliers.hyper3ExtraLineRate}
+            />
             <div className="table-wrap">
               <table>
                 <thead>
@@ -417,6 +432,13 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
               <span className="badge">
                 {formatPercent(overkill.efficiency * 100)} efficiency
               </span>
+            </div>
+            <div className="overkill-efficiency-visual">
+              <VisualMeter
+                value={overkill.efficiency * 100}
+                tone="green"
+                label="Overkill-adjusted DPM efficiency"
+              />
             </div>
             <div className="table-wrap">
               <table className="comparison-table">
@@ -529,6 +551,15 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           </div>
         </div>
       </section>
+
+      <LevelingEstimatorCard
+        currentLevel={farming.levelingCurrentLevel}
+        expPercent={farming.levelingExpPercent}
+        durationHours={farming.levelingHours}
+        expPerHour={levelingExpPerHour}
+        expRateBasis={levelingExpBasis}
+        onChange={(patch) => updateFarming(patch)}
+      />
 
       {!isQuickFarming && (
           <section className="card sim-card">

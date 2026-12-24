@@ -515,6 +515,9 @@ describe('state storage', () => {
           ...defaults.farming,
           dpmMode: 'manual',
           manualDpm: 202_499_258_191,
+          levelingCurrentLevel: 199,
+          levelingExpPercent: 42.5,
+          levelingHours: 3,
         },
         boss: {
           ...defaults.boss,
@@ -560,6 +563,9 @@ describe('state storage', () => {
     expect(state.bonuses.gearFinalDamage).toEqual([]);
     expect(state.farming.dpmMode).toBe('manual');
     expect(state.farming.manualDpm).toBe(202_499_258_191);
+    expect(state.farming.levelingCurrentLevel).toBe(199);
+    expect(state.farming.levelingExpPercent).toBe(42.5);
+    expect(state.farming.levelingHours).toBe(3);
     expect(state.boss.dpmMode).toBe('manual');
     expect(state.boss.manualDpm).toBe(150_000_000_000);
   });
@@ -652,6 +658,9 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');
+    expect(state.farming.levelingCurrentLevel).toBe('');
+    expect(state.farming.levelingExpPercent).toBe(0);
+    expect(state.farming.levelingHours).toBe(1);
     expect(state.boss.dpmMode).toBe('calculate');
     expect(state.boss.manualDpm).toBe('');
     expect(state.farming.skills.signatureCastMode).toBe('meter');

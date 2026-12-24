@@ -10,10 +10,12 @@ import {
   formatShortNumber,
   formatSharePercent,
 } from '../format';
+import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { NumInput } from './NumInput';
 import { NumberWithShort } from './NumberWithShort';
 import { SkillEditor } from './SkillEditor';
+import { VisualMeter } from './VisualMeter';
 
 const BOSS_TIME_LIMIT_SECONDS = 20 * 60;
 
@@ -51,6 +53,14 @@ export function BossTab({ state, setState }: BossTabProps) {
       : limitDeltaSeconds > 0.5
         ? 'over'
         : 'ok';
+  const timeScaleMax =
+    killTime === null ? null : Math.max(BOSS_TIME_LIMIT_SECONDS, killTime);
+  const timeMeterValue =
+    killTime !== null && timeScaleMax
+      ? (killTime / timeScaleMax) * 100
+      : 0;
+  const timeLimitMarker =
+    timeScaleMax !== null ? (BOSS_TIME_LIMIT_SECONDS / timeScaleMax) * 100 : 100;
   const timeLimitNote =
     killTime === null || limitDeltaSeconds === null
       ? 'Most KuroMS bosses have a 20m kill time limit.'
@@ -140,11 +150,16 @@ export function BossTab({ state, setState }: BossTabProps) {
         )}
 
         {!isManualDpm && (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Skill</th>
+          <>
+            <DpmContributionChart
+              dpm={dpm}
+              extraLineRate={multipliers.hyper3ExtraLineRate}
+            />
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Skill</th>
                 <th>Type</th>
                 <th className="num">Damage / cast</th>
                 <th className="num">Casts / min</th>
@@ -182,7 +197,8 @@ export function BossTab({ state, setState }: BossTabProps) {
               </tr>
             </tbody>
           </table>
-        </div>
+            </div>
+          </>
         )}
 
         <div className="result-grid">
@@ -198,6 +214,28 @@ export function BossTab({ state, setState }: BossTabProps) {
             <small className={`time-limit-note ${timeLimitClass}`}>{timeLimitNote}</small>
           </div>
         </div>
+
+        {killTime !== null && timeScaleMax !== null && (
+          <div className="boss-time-visual">
+            <div className="boss-time-visual-header">
+              <span>Kill time vs 20m limit</span>
+              <strong className={timeLimitClass === 'over' ? 'over' : 'ok'}>
+                {formatDurationSeconds(killTime)}
+              </strong>
+            </div>
+            <VisualMeter
+              value={timeMeterValue}
+              marker={timeLimitMarker}
+              tone={timeLimitClass === 'over' ? 'warning' : 'green'}
+              label="Boss kill time relative to 20 minute limit"
+            />
+            <div className="boss-time-visual-foot">
+              <span>0m</span>
+              <span>20m limit marker</span>
+              <span>{formatDurationSeconds(timeScaleMax)}</span>
+            </div>
+          </div>
+        )}
 
         {!isManualDpm && (
           <DpmDistributionCard
