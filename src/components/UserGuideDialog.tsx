@@ -116,8 +116,14 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   suggestion.
                 </li>
                 <li>
-                  Set PP budget or Farming hours in shared Inputs; confidence cards show required
-                  PP and farming time for 50 / 80 / 90 / 95%.
+                  Set PP budget or Farming hours in shared Inputs; confidence cards show required PP and
+                  farming time for 50 / 80 / 90 / 95%.
+                </li>
+                <li>
+                  <strong>Top N by range gain</strong> means the N outcomes with the highest
+                  estimated range gain for your saved character. Expand{' '}
+                  <strong>View accepted rolls</strong> under the Advisor result to see the exact
+                  combinations.
                 </li>
                 <li>
                   Progression Impact follows the Advisor; Market Comparison checks regular-server

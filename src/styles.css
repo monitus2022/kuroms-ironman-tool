@@ -1030,6 +1030,65 @@ button {
   background: #f1f8ef;
 }
 
+.scs-accepted-rolls {
+  margin-top: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.65rem;
+  background: var(--panel-alt);
+}
+
+.scs-accepted-rolls summary {
+  cursor: pointer;
+  color: #5b2b16;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.scs-accepted-rolls-body {
+  margin-top: 0.55rem;
+}
+
+.scs-accepted-rolls-hint {
+  margin: 0 0 0.45rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.scs-roll-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scs-roll-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.16rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.scs-roll-chip-rank {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
+}
+
+.scs-roll-chip-value {
+  border-color: var(--scs-value-border);
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.scs-roll-chip-percent {
+  border-color: var(--scs-percent-border);
+  background: var(--scs-percent-bg);
+  color: var(--scs-percent-accent);
+}
+
 .char-stat-bars {
   display: flex;
   flex-direction: column;

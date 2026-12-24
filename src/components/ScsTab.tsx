@@ -436,7 +436,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         scs.advisorTargetMode === 'value'
           ? `+${targetAttribute}/+${targetAttack} or better`
           : scs.advisorTargetMode === 'rank'
-            ? `Top ${targetRank}`
+            ? `Top ${targetRank} by range gain`
             : `≥ ${formatNumber(targetPercent, 2)}% of max`;
       return {
         source: 'advisor' as const,

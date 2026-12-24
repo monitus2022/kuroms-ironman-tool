@@ -133,7 +133,7 @@ export function ScsBudgetAdvisorCard({
     scs.advisorTargetMode === 'value'
       ? `+${targetMinAttribute}/+${targetMinAttack} or better`
       : scs.advisorTargetMode === 'rank'
-        ? `Top ${targetRank}`
+        ? `Top ${targetRank} by range gain`
         : `≥ ${formatNumber(targetMaxPercent, 2)}% of max`;
   const fixedTargetCompletionProbability =
     fixedTargetStats && fixedTargetStats.probability > 0 && effectiveBudget > 0
@@ -262,6 +262,24 @@ export function ScsBudgetAdvisorCard({
     fixedTargetStats !== null
       ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} WATK`
       : '—';
+  const displayedOutcomes =
+    showRecommendation && recommendedCandidate
+      ? recommendedCandidate.acceptedOutcomes
+      : showFixedTarget
+        ? fixedTargetOutcomes
+        : [];
+  const displayedPolicyTone =
+    showRecommendation && recommendedCandidate
+      ? recommendedCandidate.valueThreshold
+        ? 'value'
+        : 'rank'
+      : fixedMode
+        ? scs.advisorTargetMode === 'value'
+          ? 'value'
+          : scs.advisorTargetMode === 'rank'
+            ? 'rank'
+            : 'percent'
+        : 'value';
 
   const renderConfidencePlanner = () => (
     <div className="scs-confidence-planner">
@@ -311,7 +329,7 @@ export function ScsBudgetAdvisorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
-          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies (rank and % of max produce equivalent top-N sets) and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
+          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Top N means the N outcomes with the highest estimated range gain for your saved character; expand Accepted rolls to see them. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
         </div>
         <div className="result-header-actions">
           <button
@@ -609,6 +627,34 @@ export function ScsBudgetAdvisorCard({
             </small>
           </div>
         </div>
+      )}
+
+      {displayedOutcomes.length > 0 && (
+        <details className="scs-accepted-rolls">
+          <summary>
+            View accepted rolls ({displayedOutcomes.length}/66)
+          </summary>
+          <div className="scs-accepted-rolls-body">
+            <p className="scs-accepted-rolls-hint">
+              {displayedPolicyTone === 'rank'
+                ? `Top N means the N outcomes with the highest estimated range gain for your saved character. Format: +${mainStatLabel}/+WATK.`
+                : displayedPolicyTone === 'value'
+                  ? `Accepts every outcome meeting the minimum attribute and attack. Format: +${mainStatLabel}/+WATK.`
+                  : `Accepts outcomes at or above the selected % of the maximum +20/10 range gain. Format: +${mainStatLabel}/+WATK.`}
+            </p>
+            <div className="scs-roll-chip-grid">
+              {displayedOutcomes.map((outcome) => (
+                <span
+                  key={outcome.id}
+                  className={`scs-roll-chip scs-roll-chip-${displayedPolicyTone}`}
+                  title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} WATK`}
+                >
+                  +{outcome.attribute}/{outcome.attack}
+                </span>
+              ))}
+            </div>
+          </div>
+        </details>
       )}
 
       {showRecommendation ? (
