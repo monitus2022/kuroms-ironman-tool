@@ -46,7 +46,7 @@ function buildSmoothPath(points: Array<{ x: number; y: number }>): string {
   return path;
 }
 
-function ScsHistogramChart({
+export function ScsHistogramChart({
   title,
   data,
   formatValue,

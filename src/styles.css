@@ -2085,6 +2085,153 @@ th.num {
   line-height: 1.5;
 }
 
+.json-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.scs-advisor-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.2fr);
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.7rem;
+}
+
+.scs-advisor-budget-box {
+  min-height: 100%;
+}
+
+.scs-advisor-message {
+  margin-top: 0.7rem;
+}
+
+.scs-advisor-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.scs-advisor-tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.8rem;
+  align-items: start;
+}
+
+.scs-advisor-table th,
+.scs-advisor-table td {
+  padding: 0.42rem 0.55rem;
+  font-size: 0.78rem;
+  vertical-align: top;
+}
+
+.scs-advisor-selected-row td {
+  background: var(--gold-light);
+}
+
+.scs-table-sub {
+  display: block;
+}
+
+.scs-advisor-confidence-fallback {
+  margin-top: 0.8rem;
+}
+
+.scs-advisor-meta {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.scs-settle-policy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.6rem;
+}
+
+.scs-settle-policy-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  background: var(--panel-alt);
+  min-width: 0;
+}
+
+.scs-settle-policy-block .form-grid {
+  margin-top: 0;
+}
+
+.scs-settle-run-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(160px, 0.8fr);
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.75rem;
+}
+
+.scs-settle-logic-box {
+  min-height: 100%;
+}
+
+.scs-settle-message {
+  margin-top: 0.7rem;
+}
+
+.scs-settle-table-wrap {
+  margin-top: 0.8rem;
+}
+
+.scs-settle-table th,
+.scs-settle-table td {
+  padding: 0.45rem 0.55rem;
+  font-size: 0.78rem;
+  vertical-align: top;
+}
+
+.scs-settle-adaptive-row td {
+  background: #eef4fc;
+}
+
+.scs-impact-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.5rem;
+}
+
+.scs-impact-policy-box {
+  min-height: 100%;
+}
+
+.scs-impact-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.scs-impact-table-wrap {
+  margin-top: 0.8rem;
+}
+
+.scs-impact-table th,
+.scs-impact-table td {
+  padding: 0.42rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.scs-impact-placeholder,
+.scs-impact-note {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
 @media (max-width: 1220px) {
   .scs-outcome-threshold-grid {
     grid-template-columns: 1fr;
@@ -2094,6 +2241,23 @@ th.num {
       "thresholds"
       "simulation";
   }
+
+  .scs-advisor-tables {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 1000px) {
+  .scs-advisor-stats,
+  .scs-impact-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scs-advisor-controls,
+  .scs-settle-run-controls,
+  .scs-impact-controls {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 900px) {
@@ -2101,16 +2265,22 @@ th.num {
     grid-template-columns: 1fr;
   }
 
-  .scs-character-reminder {
-  margin-top: 0.7rem;
-}
+  .scs-settle-policy-grid {
+    grid-template-columns: 1fr;
+  }
 
-.scs-input-grid {
+  .scs-character-reminder {
+    margin-top: 0.7rem;
+  }
+
+  .scs-input-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 620px) {
+  .scs-advisor-stats,
+  .scs-impact-stats,
   .scs-input-grid,
   .scs-tier-costs,
   .scs-threshold-controls,

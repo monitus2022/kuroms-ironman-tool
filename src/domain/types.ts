@@ -119,6 +119,15 @@ export interface BossTabState {
 
 export type ScsTier = 1 | 2 | 3 | 4 | 5 | 6;
 export type ScsThresholdMode = 'value' | 'rank' | 'maxPercent';
+export type ScsBudgetMode = 'pp' | 'hours';
+export type ScsConfidenceTarget = 50 | 80 | 90 | 95;
+export type ScsImpactPolicySource =
+  | 'recommendation'
+  | 'thresholdA'
+  | 'thresholdB'
+  | 'activeRank'
+  | 'activeValue'
+  | 'activeMaxPercent';
 
 export interface ScsState {
   tier: ScsTier;
@@ -128,6 +137,9 @@ export interface ScsState {
   rankThreshold: Num;
   maxPercentThreshold: Num;
   budget: Num;
+  budgetMode: ScsBudgetMode;
+  budgetHours: Num;
+  advisorConfidence: ScsConfidenceTarget;
   simPolicy: ScsThresholdMode;
   compareAMode: ScsThresholdMode;
   compareAMinAttribute: number;
@@ -142,6 +154,18 @@ export interface ScsState {
   marketAttribute: number;
   marketAttack: number;
   marketPrice: Num;
+  impactPolicy: ScsImpactPolicySource;
+  settleStrictMode: ScsThresholdMode;
+  settleStrictMinAttribute: number;
+  settleStrictMinAttack: number;
+  settleStrictRank: Num;
+  settleStrictMaxPercent: Num;
+  settleFallbackMode: ScsThresholdMode;
+  settleFallbackMinAttribute: number;
+  settleFallbackMinAttack: number;
+  settleFallbackRank: Num;
+  settleFallbackMaxPercent: Num;
+  settleSwitchPercent: Num;
 }
 
 export interface AppState {

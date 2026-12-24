@@ -14,6 +14,9 @@ import type {
   DamageBonuses,
   FarmingTabState,
   Num,
+  ScsBudgetMode,
+  ScsConfidenceTarget,
+  ScsImpactPolicySource,
   ScsState,
   ScsThresholdMode,
   ScsTier,
@@ -227,6 +230,9 @@ export function createDefaultState(): AppState {
       rankThreshold: 10,
       maxPercentThreshold: 100,
       budget: '',
+      budgetMode: 'pp',
+      budgetHours: '',
+      advisorConfidence: 80,
       simPolicy: 'rank',
       compareAMode: 'value',
       compareAMinAttribute: 17,
@@ -241,6 +247,18 @@ export function createDefaultState(): AppState {
       marketAttribute: 17,
       marketAttack: 10,
       marketPrice: '',
+      impactPolicy: 'recommendation',
+      settleStrictMode: 'maxPercent',
+      settleStrictMinAttribute: 17,
+      settleStrictMinAttack: 10,
+      settleStrictRank: 10,
+      settleStrictMaxPercent: 90,
+      settleFallbackMode: 'maxPercent',
+      settleFallbackMinAttribute: 15,
+      settleFallbackMinAttack: 8,
+      settleFallbackRank: 30,
+      settleFallbackMaxPercent: 75,
+      settleSwitchPercent: 35,
     },
   };
 }
@@ -425,6 +443,25 @@ function normalizeScsState(
       ? Math.min(100, Math.max(0, value))
       : fallback;
   };
+  const numOrEmpty = (value: unknown, fallback: Num, min = 0): Num => {
+    if (value === '') return '';
+    return typeof value === 'number' && Number.isFinite(value) && value >= min
+      ? value
+      : fallback;
+  };
+  const parseBudgetMode = (value: unknown): ScsBudgetMode =>
+    value === 'hours' ? 'hours' : 'pp';
+  const parseConfidence = (value: unknown): ScsConfidenceTarget =>
+    value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
+  const parseImpactPolicy = (value: unknown): ScsImpactPolicySource =>
+    value === 'recommendation' ||
+    value === 'thresholdA' ||
+    value === 'thresholdB' ||
+    value === 'activeRank' ||
+    value === 'activeValue' ||
+    value === 'activeMaxPercent'
+      ? value
+      : 'recommendation';
   const legacy = parsed as
     | (Partial<ScsState> & { compareAId?: string; compareBId?: string })
     | undefined;
@@ -455,6 +492,9 @@ function normalizeScsState(
       parsed?.budget === '' || typeof parsed?.budget === 'number'
         ? parsed.budget
         : defaults.budget,
+    budgetMode: parseBudgetMode(parsed?.budgetMode),
+    budgetHours: numOrEmpty(parsed?.budgetHours, defaults.budgetHours),
+    advisorConfidence: parseConfidence(parsed?.advisorConfidence),
     simPolicy: parseMode(parsed?.simPolicy, 'rank'),
     compareAMode: parseMode(parsed?.compareAMode, 'value'),
     compareAMinAttribute: clampAttr(
@@ -499,6 +539,47 @@ function normalizeScsState(
       parsed?.marketPrice === '' || typeof parsed?.marketPrice === 'number'
         ? parsed.marketPrice
         : defaults.marketPrice,
+    impactPolicy: parseImpactPolicy(parsed?.impactPolicy),
+    settleStrictMode: parseMode(parsed?.settleStrictMode, 'maxPercent'),
+    settleStrictMinAttribute: clampAttr(
+      parsed?.settleStrictMinAttribute,
+      defaults.settleStrictMinAttribute,
+    ),
+    settleStrictMinAttack: clampAttack(
+      parsed?.settleStrictMinAttack,
+      defaults.settleStrictMinAttack,
+    ),
+    settleStrictRank: numOrEmpty(
+      parsed?.settleStrictRank,
+      defaults.settleStrictRank,
+      1,
+    ),
+    settleStrictMaxPercent: clampPercent(
+      parsed?.settleStrictMaxPercent,
+      defaults.settleStrictMaxPercent,
+    ),
+    settleFallbackMode: parseMode(parsed?.settleFallbackMode, 'maxPercent'),
+    settleFallbackMinAttribute: clampAttr(
+      parsed?.settleFallbackMinAttribute,
+      defaults.settleFallbackMinAttribute,
+    ),
+    settleFallbackMinAttack: clampAttack(
+      parsed?.settleFallbackMinAttack,
+      defaults.settleFallbackMinAttack,
+    ),
+    settleFallbackRank: numOrEmpty(
+      parsed?.settleFallbackRank,
+      defaults.settleFallbackRank,
+      1,
+    ),
+    settleFallbackMaxPercent: clampPercent(
+      parsed?.settleFallbackMaxPercent,
+      defaults.settleFallbackMaxPercent,
+    ),
+    settleSwitchPercent: clampPercent(
+      parsed?.settleSwitchPercent,
+      defaults.settleSwitchPercent,
+    ),
   };
 }
 

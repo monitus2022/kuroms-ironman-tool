@@ -7,6 +7,7 @@ import {
   parseScsOutcomeId,
   SCS_TOTAL_OUTCOMES,
   scsBudgetCompletionProbability,
+  scsRequiredBudgetForConfidence,
 } from './scs';
 import { createDefaultState } from '../state';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
@@ -79,6 +80,15 @@ describe('SCS optimizer domain', () => {
     expect(scsBudgetCompletionProbability(1, 0.5, 1, 1000)).toBeCloseTo(0.75, 6);
     expect(scsBudgetCompletionProbability(1, 1, 1, 800)).toBe(1);
     expect(scsBudgetCompletionProbability(1, 0.5, 1, 400)).toBe(0);
+
+    // SCS1 one slot: fixed cost 800, each extra roll 200.
+    // P(T <= 1) = 0.5, P(T <= 2) = 0.75, P(T <= 4) = 0.9375.
+    expect(scsRequiredBudgetForConfidence(1, 0.5, 1, 0.5)).toBe(800);
+    expect(scsRequiredBudgetForConfidence(1, 0.5, 1, 0.75)).toBe(1000);
+    expect(scsRequiredBudgetForConfidence(1, 0.5, 1, 0.9)).toBe(1400);
+    expect(scsRequiredBudgetForConfidence(1, 1, 1, 0.95)).toBe(800);
+    expect(scsRequiredBudgetForConfidence(3, 1 / 66, 1, 0.95)).toBeGreaterThan(660_000);
+    expect(scsRequiredBudgetForConfidence(1, 0.5, 1, 1)).toBeNull();
   });
 
   it('calculates damage range gain using main stat and WATK multiplier', () => {

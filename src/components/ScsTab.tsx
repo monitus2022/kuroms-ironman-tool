@@ -22,10 +22,26 @@ import {
   SCS_TOTAL_OUTCOMES,
   scsBudgetCompletionProbability,
 } from '../domain/scs';
-import type { AppState, Num, ScsState, ScsTier, ScsThresholdMode } from '../domain/types';
+import {
+  buildScsPolicyCandidates,
+  formatScsPolicyCandidate,
+  getScsAdvisorRecommendations,
+  getScsCompletionProbabilityByAcceptedCount,
+} from '../domain/scsAdvisor';
+import type {
+  AppState,
+  Num,
+  ScsImpactPolicySource,
+  ScsState,
+  ScsThresholdMode,
+  ScsTier,
+} from '../domain/types';
 import { formatHours, formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
+import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
+import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
+import { ScsSettleSimulatorCard } from './ScsSettleSimulatorCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
 import { NumInput } from './NumInput';
 
@@ -182,8 +198,13 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
   const maxPercentAcceptedIdSet = new Set(maxPercentAcceptedOutcomeIds);
-  const budget = toNum(scs.budget);
   const farmingPpHour = getSavedFarmingPpHour(state);
+  const budget =
+    scs.budgetMode === 'hours'
+      ? farmingPpHour > 0
+        ? toNum(scs.budgetHours) * farmingPpHour
+        : 0
+      : toNum(scs.budget);
 
   const rankedOutcomes = outcomes
     .map((outcome) => ({
@@ -267,6 +288,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       rank,
       maxPercent,
       selectedCount: selected.length,
+      selectedOutcomes: selected,
       estimate,
       averageGain,
       averageGainValue,
@@ -355,6 +377,82 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
 
+  const policyCandidates = buildScsPolicyCandidates(
+    rankedOutcomes,
+    scs.tier,
+    slots,
+  );
+  const completionProbabilityByCount = getScsCompletionProbabilityByAcceptedCount(
+    scs.tier,
+    slots,
+    budget,
+  );
+  const advisorRecommendations = getScsAdvisorRecommendations(
+    policyCandidates,
+    completionProbabilityByCount,
+  );
+  const recommendedCandidate =
+    advisorRecommendations.find(
+      (recommendation) => recommendation.confidence === scs.advisorConfidence,
+    )?.candidate ?? null;
+  const recommendationAvailable = Boolean(
+    hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
+  );
+  const recommendedLabel =
+    recommendedCandidate && recommendationAvailable
+      ? formatScsPolicyCandidate(recommendedCandidate).primary
+      : null;
+  const activeValueOutcomes = acceptedScsOutcomes(minAttribute, minAttack);
+  const activeRankOutcomes = rankedOutcomes.slice(0, rankCount);
+  const impactPolicies: Array<{
+    value: ScsImpactPolicySource;
+    label: string;
+    outcomes: typeof activeValueOutcomes;
+    available: boolean;
+  }> = [
+    {
+      value: 'recommendation',
+      label: recommendedLabel
+        ? `Advisor recommendation (${recommendedLabel})`
+        : 'Advisor recommendation',
+      outcomes:
+        recommendedCandidate && recommendationAvailable
+          ? recommendedCandidate.acceptedOutcomes
+          : [],
+      available: recommendationAvailable,
+    },
+    {
+      value: 'thresholdA',
+      label: `Threshold A (${compareLabel(compareA)})`,
+      outcomes: compareA.selectedOutcomes,
+      available: compareA.selectedOutcomes.length > 0,
+    },
+    {
+      value: 'thresholdB',
+      label: `Threshold B (${compareLabel(compareB)})`,
+      outcomes: compareB.selectedOutcomes,
+      available: compareB.selectedOutcomes.length > 0,
+    },
+    {
+      value: 'activeRank',
+      label: `Active rank (Top ${rankCount})`,
+      outcomes: activeRankOutcomes,
+      available: activeRankOutcomes.length > 0,
+    },
+    {
+      value: 'activeValue',
+      label: `Active value (+${minAttribute}/+${minAttack})`,
+      outcomes: activeValueOutcomes,
+      available: activeValueOutcomes.length > 0,
+    },
+    {
+      value: 'activeMaxPercent',
+      label: `Active % of max (≥ ${formatNumber(maxPercentThreshold, 2)}%)`,
+      outcomes: maxPercentOutcomes,
+      available: maxPercentOutcomes.length > 0,
+    },
+  ];
+
   return (
     <div className="tab-content scs-tab">
       <section className="card">
@@ -430,6 +528,19 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </p>
         )}
       </section>
+
+      <ScsBudgetAdvisorCard
+        scs={scs}
+        tier={scs.tier}
+        slots={slots}
+        effectiveBudget={budget}
+        farmingPpHour={farmingPpHour}
+        hasRangeStats={hasRangeStats}
+        mainStatLabel={mainStatLabel}
+        candidates={policyCandidates}
+        recommendations={advisorRecommendations}
+        onUpdate={updateScs}
+      />
 
       <div className="scs-outcome-threshold-grid">
       <section className="card scs-outcomes-card">
@@ -1055,6 +1166,32 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           baselineRange={baselineRange}
         />
       </div>
+
+      <ScsSettleSimulatorCard
+        scs={scs}
+        tier={scs.tier}
+        slots={slots}
+        budget={budget}
+        outcomes={rankedOutcomes}
+        hasRangeStats={hasRangeStats}
+        mainStatLabel={mainStatLabel}
+        character={character}
+        classDef={classDef}
+        weapon={weapon}
+        baselineRange={baselineRange}
+        onUpdate={updateScs}
+      />
+
+      <ScsProgressionImpactCard
+        state={state}
+        slots={slots}
+        mainStatLabel={mainStatLabel}
+        hasRangeStats={hasRangeStats}
+        policies={impactPolicies}
+        onPolicyChange={(impactPolicy: ScsImpactPolicySource) =>
+          updateScs({ impactPolicy })
+        }
+      />
 
       <ScsMarketComparisonCard
         scs={scs}
