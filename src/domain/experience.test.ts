@@ -20,12 +20,18 @@ describe('experience table and leveling progress', () => {
     expect(EXPERIENCE_TABLE[200]?.level).toBe(201);
     expect(EXPERIENCE_TABLE[279]).toMatchObject({
       level: 280,
-      expToNext: 486_093_018_889,
-      source: 'estimated_7.3pct',
+      expToNext: 1_802_242_880_412,
+      source: 'exact',
+    });
+    expect(EXPERIENCE_TABLE[290]).toMatchObject({
+      level: 291,
+      expToNext: 323_736_017_920_234,
+      source: 'exact',
     });
     expect(EXPERIENCE_TABLE[298]).toMatchObject({
       level: 299,
-      expToNext: 1_863_560_881_469,
+      expToNext: 1_737_759_854_037_637,
+      source: 'exact',
     });
     expect(EXPERIENCE_TABLE[299]).toMatchObject({
       level: 300,
@@ -34,15 +40,19 @@ describe('experience table and leveling progress', () => {
     expect(parseExperienceCsv('level,exp_to_next,cumulative_exp,source\n1,15,15,x')).toHaveLength(1);
   });
 
-  it('keeps upper-level EXP requirements on a smooth monotonic curve', () => {
-    for (let index = 278; index < 298; index += 1) {
-      const current = EXPERIENCE_TABLE[index].expToNext!;
-      const next = EXPERIENCE_TABLE[index + 1].expToNext!;
-      const ratio = next / current;
-      expect(ratio).toBeGreaterThan(1.07);
-      expect(ratio).toBeLessThan(1.076);
-      expect(EXPERIENCE_TABLE[index + 1].cumulativeExp).toBeGreaterThan(
-        EXPERIENCE_TABLE[index].cumulativeExp,
+  it('preserves exact in-game upper-level requirements through Lv 300', () => {
+    for (let level = 280; level <= 299; level += 1) {
+      const row = EXPERIENCE_TABLE[level - 1];
+      expect(row.level).toBe(level);
+      expect(row.expToNext).not.toBeNull();
+      expect(row.source).toBe('exact');
+      if (level > 280) {
+        expect(row.expToNext!).toBeGreaterThan(
+          EXPERIENCE_TABLE[level - 2].expToNext!,
+        );
+      }
+      expect(row.cumulativeExp).toBeGreaterThan(
+        EXPERIENCE_TABLE[level - 2]?.cumulativeExp ?? 0,
       );
     }
   });
@@ -101,7 +111,7 @@ describe('experience table and leveling progress', () => {
     expect(max?.finalExpPercent).toBe(0);
 
     const reachedMax = calculateLevelProgress(
-      { currentLevel: 299, currentExpPercent: 0, gainedExp: 1_863_560_881_469 },
+      { currentLevel: 299, currentExpPercent: 0, gainedExp: 1_737_759_854_037_637 },
       EXPERIENCE_TABLE,
     );
     expect(reachedMax?.finalLevel).toBe(300);

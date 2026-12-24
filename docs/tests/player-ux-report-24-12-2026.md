@@ -9,7 +9,7 @@ The high-priority findings in this report were addressed after the test pass. Or
 | Finding | Status | What changed |
 | --- | --- | --- |
 | 2.1 High — Target Estimator used theoretical rates while Leveling used overkill-adjusted | **Fixed** | Target Estimator now uses the overkill-adjusted farming rates when available (manual/theoretical fallback), visibly labels the rate basis, and explains it in a help hint. Verified: 50,000 PP target now uses `202.5 PP/h` adjusted instead of `380.47 PP/h` theoretical. |
-| 2.2 High — Leveling EXP curve breaks above Lv 279 | **Fixed** | Replaced the discontinuous Lv 280–299 rows with a smooth monotonic ~7.3% estimated continuation, updated Lv 300 cumulative EXP, docs, and added monotonic-curve tests. Lv 280→281 is now `486,093,018,889` EXP and Lv 299→300 is `1,863,560,881,469` EXP. |
+| 2.2 High — Leveling EXP curve breaks above Lv 279 | **Retracted / reverted** | Correction: the large Lv 280–299 values are real in-game requirements, not a data bug. Player confirmed Lv 291→292 requires `323,736,017,920,234` EXP (323.7T), matching the original table. Restored the original exact Lv 280–299 rows, cumulative Lv 300 total, docs, and tests; the tooltip now explicitly labels Lv 280–299 as exact in-game values. This finding was a false positive caused by assuming a smooth curve. |
 | 4.1 High — SCS farming-hour conversions used theoretical PP/h | **Fixed** | SCS planning now uses the saved overkill-adjusted farming rate when available (same helper as Farming Results), and labels the basis in Inputs, Advisor budget/planner, Deep Dive comparisons, Market Comparison, and footer summaries. Verified: 100 farming hours now yields `20,250 PP` at `202.5 PP/h`, not `218,550 PP`. |
 | 5.1 High — Top N recommendation did not show concrete rolls | **Fixed** | Added inline `+attr/+attack` accepted-roll chips under the Advisor result (not collapsed), e.g. Top 9 lists all 9 rolls to keep. Fixed-target rank mode also lists its accepted rolls. Existing Apply & view navigates to the grid. |
 | 5.2 High — Expected PP, budget tables, and confidence cards looked contradictory | **Fixed (clarity)** | Renamed metrics to **Average PP to finish** (typical spend with no budget cap) vs **Budget needed** (minimum PP for each finish chance). Added an explainer that each confidence row chooses a different policy and may exceed its target chance, plus planner note and updated column headings/help text. The differing numbers remain by design but are now explicitly distinguished. |
@@ -25,7 +25,8 @@ The high-priority findings in this report were addressed after the test pass. Or
 
 - **73 tests pass** across 10 test files, including new tests for smooth upper-level EXP progression and saved-farming-rate basis selection.
 - `npm run build` succeeds.
-- Browser verification on `http://localhost:5173`: Farming target time and SCS budget conversions use overkill-adjusted rates, Lv 299 leveling no longer hits the broken EXP values, Top N roll chips render, Average PP vs Budget needed copy is visible, 1-slot zero farming change shows `0 (0%)` with the whole-cast explanation, no console errors, and no horizontal overflow at the tested desktop width.
+- Browser verification on `http://localhost:5173`: Farming target time and SCS budget conversions use overkill-adjusted rates, Top N roll chips render, Average PP vs Budget needed copy is visible, 1-slot zero farming change shows `0 (0%)` with the whole-cast explanation, no console errors, and no horizontal overflow at the tested desktop width.
+- **Correction to 2.2:** Original Lv 280–299 EXP rows were restored after player confirmation of in-game Lv 291→292 = `323,736,017,920,234` EXP. 73 tests pass with assertions for the exact upper-level values.
 
 ---
 
@@ -102,7 +103,9 @@ The high-priority findings in this report were addressed after the test pass. Or
   2. In `Target estimator`, keep `PP` and type `50000` into `Target amount` → note `22.88 hours`.
   3. Compute 50,000 ÷ 1,701.57 from the table right above (29.39h) and compare with Leveling Estimator's explicit `Overkill-adjusted EXP / hour` subtitle.
 
-### 2.2 [High] Leveling Estimator EXP curve breaks above level 279 (1.74 quadrillion EXP for Lv 300)
+### 2.2 [High] Leveling Estimator EXP curve breaks above level 279 (1.74 quadrillion EXP for Lv 300) — **Retracted**
+
+> **Correction:** This finding was a false positive. The player confirmed in-game that Lv 291→292 requires `323.7T` EXP, matching the original table. The original exact Lv 280–299 values were restored after an incorrect smooth-curve change; see the Fix update table above. The notes below are preserved as the original test observation.
 
 - **Category:** Broken calculation on advertised Level 1–300 support.
 - **What happened:** The card badge says `Level 1–300`; tooltip says `Lv 201–279 are estimated from the documented ~7.3% curve`. Measured EXP-to-next-level at `0%` current EXP:
