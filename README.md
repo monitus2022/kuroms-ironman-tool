@@ -76,6 +76,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Fixed high-priority UX report findings: consistent overkill-adjusted rate basis and labels across Farming target estimates and SCS farming-time planning; restored exact in-game Lv 280–299 EXP values after confirming Lv 291→292 = `323,736,017,920,234` EXP; inline accepted-roll chips for Top N recommendations; clearer distinction between average PP to finish and budget needed for a finish chance; and whole-cast step explanation with zero-display normalization in SCS Progression Impact
 - Clarified My Character WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; fixed Leveling Estimator post-level-up legend/note and aligned the Boss 20m limit marker with exact accessible meter text
 - Improved SCS workflow clarity: **Use recommendation / Use target** now shows an inline confirmation on Results; **Apply & view all viable SCS combinations** enables only the matching threshold marker color with a banner; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots instead of crammed text symbols
+- Improved simulation and number clarity: removed redundant Short DPM table columns, rounded compact labels meaningfully (e.g. `2.8b`, `3.64b`), replaced vague Farming simulation labels with plain language and aligned chart median labels, and labeled SCS simulation costs/range as finished-run stats with failed-run exclusion and middle-90% explanations
 
 ### v2.2.0 — Leveling estimator and visual refresh
 
@@ -159,7 +160,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Farming Calculator with Calculate DPM and Let me input my DPM modes
 - Boss Calculator with Calculate DPM, Let me input my DPM, kill time, and 20-minute limit comparison
 - Hyper skills/stat, Guild skills, Job skills, and Gear damage bonuses
-- Skill breakdowns with short DPM and `% of total` contribution columns
+- Skill breakdowns with `% of total` contribution columns and compact rounded DPM labels in contribution charts
 - Manual Monte Carlo DPM simulation
 - Top-right Copy input JSON export
 - Persistent localStorage state with migrations and numeric input validation

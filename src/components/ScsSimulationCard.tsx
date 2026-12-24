@@ -88,10 +88,39 @@ function ScsHistogramChart({
   const medianX = hasSpread
     ? padLeft + ((data.median - data.min) / (data.max - data.min)) * plotWidth
     : width / 2;
+  const medianLabelAnchor: 'start' | 'middle' | 'end' =
+    medianX < padLeft + 64
+      ? 'start'
+      : medianX > width - padRight - 64
+        ? 'end'
+        : 'middle';
+  const medianLabelX =
+    medianLabelAnchor === 'start'
+      ? padLeft
+      : medianLabelAnchor === 'end'
+        ? width - padRight
+        : medianX;
   const markerX =
-    markerValue !== undefined && hasSpread && markerValue >= data.min && markerValue <= data.max
+    markerValue !== undefined &&
+    hasSpread &&
+    markerValue > data.min &&
+    markerValue < data.max
       ? padLeft + ((markerValue - data.min) / (data.max - data.min)) * plotWidth
       : null;
+  const markerLabelAnchor: 'start' | 'middle' | 'end' =
+    markerX !== null && markerX > width - padRight - 70
+      ? 'end'
+      : markerX !== null && markerX < padLeft + 70
+        ? 'start'
+        : 'middle';
+  const markerLabelX =
+    markerX === null
+      ? 0
+      : markerLabelAnchor === 'end'
+        ? width - padRight
+        : markerLabelAnchor === 'start'
+          ? padLeft
+          : markerX;
 
   return (
     <div className="scs-sim-chart-block">
@@ -101,7 +130,7 @@ function ScsHistogramChart({
           className="sim-chart"
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`${title} distribution from ${formatValue(data.min)} to ${formatValue(data.max)}`}
+          aria-label={`${title} showing the middle 90% range from ${formatValue(data.p5)} to ${formatValue(data.p95)}, median ${formatValue(data.median)}, minimum ${formatValue(data.min)}, maximum ${formatValue(data.max)}`}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -142,9 +171,9 @@ function ScsHistogramChart({
           )}
           {markerX !== null && markerLabel && (
             <text
-              x={Math.min(width - padRight - 2, Math.max(padLeft + 2, markerX))}
+              x={markerLabelX}
               y={padTop + 8}
-              textAnchor="middle"
+              textAnchor={markerLabelAnchor}
               className="chart-label chart-label-strong"
             >
               {markerLabel}
@@ -158,25 +187,25 @@ function ScsHistogramChart({
             className="chart-axis"
           />
           <text x={padLeft} y={height - 8} className="chart-label" textAnchor="start">
-            {formatValue(data.min)}
+            Min {formatValue(data.min)}
           </text>
           <text
-            x={width / 2}
+            x={medianLabelX}
             y={height - 8}
             className="chart-label chart-label-strong"
-            textAnchor="middle"
+            textAnchor={medianLabelAnchor}
           >
-            {formatValue(data.median)}
+            Median {formatValue(data.median)}
           </text>
           <text x={width - padRight} y={height - 8} className="chart-label" textAnchor="end">
-            {formatValue(data.max)}
+            Max {formatValue(data.max)}
           </text>
         </svg>
       </div>
       <p className="sim-meta">
-        Mean {formatValue(data.mean)} · Median {formatValue(data.median)} · P5–P95{' '}
-        {formatValue(data.p5)} – {formatValue(data.p95)} · Min {formatValue(data.min)} · Max{' '}
-        {formatValue(data.max)}
+        Average {formatValue(data.mean)} · Median {formatValue(data.median)} · Middle 90%
+        (P5–P95) {formatValue(data.p5)} – {formatValue(data.p95)} · Lowest{' '}
+        {formatValue(data.min)} · Highest {formatValue(data.max)}
       </p>
     </div>
   );
@@ -260,9 +289,11 @@ export function ScsSimulationCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Simulation</h2>
-          <HelpHint text="Simulates filling all scroll slots under the selected threshold policy. Each trial pays generate, reroll, and take-out costs, stopping if the budget is insufficient. Charts show completed-trial PP cost and final damage range gain from applying the accepted scrolls to your saved My Character stats. Results update only when you click Run simulation; editing inputs clears the result." />
+          <HelpHint text="Simulates filling all scroll slots under the selected threshold policy. Each trial pays generate, reroll, and take-out costs, stopping if the budget is insufficient. Cost and range-gain statistics include only completed runs; failed runs spent PP without finishing and are excluded. P5–P95 is the middle 90% of completed runs (leaving out the luckiest and unluckiest 5%). Results update only when you click Run simulation; editing inputs clears the result." />
         </div>
-        {simulation && <span className="badge">{simulation.trials} trials</span>}
+        {simulation && (
+          <span className="badge">{simulation.trials} simulated trials</span>
+        )}
       </div>
 
       <div className="form-grid two-columns scs-sim-controls">
@@ -318,32 +349,49 @@ export function ScsSimulationCard({
               <span>Completed within budget</span>
               <strong>{formatPercent(simulation.completionProbability * 100, 2)}</strong>
               <small className="stat-sub">
-                {simulation.completedTrials} / {simulation.trials} trials
+                {simulation.completedTrials} / {simulation.trials} simulated trials
               </small>
             </div>
             <div className="stat-box">
-              <span>Median PP cost</span>
+              <span>Median PP cost (finished runs)</span>
               <strong>{formatPp(simulation.cost.median)}</strong>
               <small className="stat-sub">
-                P5–P95 {formatPp(simulation.cost.p5)} – {formatPp(simulation.cost.p95)}
+                Middle 90% (P5–P95): {formatPp(simulation.cost.p5)} –{' '}
+                {formatPp(simulation.cost.p95)}
               </small>
             </div>
             <div className="stat-box">
-              <span>Mean PP cost</span>
+              <span>Average PP cost (finished runs)</span>
               <strong>{formatPp(simulation.cost.mean)}</strong>
               <small className="stat-sub">
-                Min {formatPp(simulation.cost.min)} · Max {formatPp(simulation.cost.max)}
+                Lowest {formatPp(simulation.cost.min)} · Highest{' '}
+                {formatPp(simulation.cost.max)}
               </small>
             </div>
             <div className="stat-box">
-              <span>Average final range gain</span>
+              <span>Average range gain (finished runs)</span>
               <strong>{rangeFormat(simulation.rangeGainPercent.mean)}</strong>
               <small className="stat-sub">
-                P5–P95 {rangeFormat(simulation.rangeGainPercent.p5)} –{' '}
+                Middle 90% (P5–P95): {rangeFormat(simulation.rangeGainPercent.p5)} –{' '}
                 {rangeFormat(simulation.rangeGainPercent.p95)}
               </small>
             </div>
           </div>
+
+          {(() => {
+            const failedTrials =
+              simulation.trials - simulation.completedTrials;
+            return (
+              <p className="sim-note">
+                Cost and range-gain stats include only the{' '}
+                {simulation.completedTrials} runs that finished within budget
+                {failedTrials > 0
+                  ? `. ${failedTrials} failed run${failedTrials === 1 ? '' : 's'} spent PP without finishing and are excluded, so these values can be lower than the uncapped average PP on Results.`
+                  : '.'}{' '}
+                P5–P95 is the middle 90% of finished runs.
+              </p>
+            );
+          })()}
 
           <ScsHistogramChart
             title="Total PP Cost Distribution"

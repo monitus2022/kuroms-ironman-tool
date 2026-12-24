@@ -7,13 +7,11 @@ import type { AppState } from '../domain/types';
 import {
   formatDurationSeconds,
   formatNumber,
-  formatShortNumber,
   formatSharePercent,
 } from '../format';
 import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { NumInput } from './NumInput';
-import { NumberWithShort } from './NumberWithShort';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
 
@@ -172,7 +170,6 @@ export function BossTab({ state, setState }: BossTabProps) {
                 <th className="num">Damage / cast</th>
                 <th className="num">Casts / min</th>
                 <th className="num">DPM</th>
-                <th className="num">Short DPM</th>
                 <th className="num">% of total</th>
               </tr>
             </thead>
@@ -184,7 +181,6 @@ export function BossTab({ state, setState }: BossTabProps) {
                   <td className="num">{formatNumber(row.damagePerCast, 0)}</td>
                   <td className="num">{formatNumber(row.castsPerMinute, 2)}</td>
                   <td className="num">{formatNumber(row.dpm, 0)}</td>
-                  <td className="num">{formatShortNumber(row.dpm)}</td>
                   <td className="num">{formatSharePercent(row.dpm, dpm.totalDpm)}</td>
                 </tr>
               ))}
@@ -194,13 +190,11 @@ export function BossTab({ state, setState }: BossTabProps) {
                   non-FMA active skills)
                 </td>
                 <td className="num">{formatNumber(dpm.extraLineDpm, 0)}</td>
-                <td className="num">{formatShortNumber(dpm.extraLineDpm)}</td>
                 <td className="num">{formatSharePercent(dpm.extraLineDpm, dpm.totalDpm)}</td>
               </tr>
               <tr className="total-row">
                 <td colSpan={4}>Total boss DPM</td>
                 <td className="num">{formatNumber(dpm.totalDpm, 2)}</td>
-                <td className="num">{formatShortNumber(dpm.totalDpm)}</td>
                 <td className="num">{formatSharePercent(dpm.totalDpm, dpm.totalDpm)}</td>
               </tr>
             </tbody>
@@ -212,9 +206,7 @@ export function BossTab({ state, setState }: BossTabProps) {
         <div className="result-grid">
           <div className="stat-box accent wide">
             <span>Total boss DPM{isManualDpm ? ' (manual)' : ''}</span>
-            <strong>
-              <NumberWithShort value={effectiveDpm} />
-            </strong>
+            <strong>{formatNumber(effectiveDpm, 0)}</strong>
           </div>
           <div className="stat-box wide">
             <span>Estimated kill time{boss.bossName ? ` — ${boss.bossName}` : ''}</span>

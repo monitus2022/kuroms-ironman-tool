@@ -5,9 +5,13 @@ describe('formatShortNumber', () => {
   it('formats large numbers with short suffixes', () => {
     expect(formatShortNumber(202_499_258_191)).toBe('202b');
     expect(formatShortNumber(202_499_258)).toBe('202m');
-    expect(formatShortNumber(1_234_567)).toBe('1m');
-    expect(formatShortNumber(12_345)).toBe('12k');
-    expect(formatShortNumber(1_250_000_000_000)).toBe('1t');
+    expect(formatShortNumber(1_234_567)).toBe('1.23m');
+    expect(formatShortNumber(12_345)).toBe('12.3k');
+    expect(formatShortNumber(1_250_000_000_000)).toBe('1.25t');
+    expect(formatShortNumber(2_800_000_000)).toBe('2.8b');
+    expect(formatShortNumber(1_500_000_000)).toBe('1.5b');
+    expect(formatShortNumber(3_642_498_476)).toBe('3.64b');
+    expect(formatShortNumber(999_999)).toBe('1m');
   });
 
   it('formats contribution percentages', () => {

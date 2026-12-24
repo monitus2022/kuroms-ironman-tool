@@ -13,7 +13,6 @@ import {
   formatNumber,
   formatPercent,
   formatHours,
-  formatShortNumber,
   formatSharePercent,
 } from '../format';
 import { DpmContributionChart } from './DpmContributionChart';
@@ -21,7 +20,6 @@ import { DpmDistributionCard } from './DpmDistributionCard';
 import { HelpHint } from './HelpHint';
 import { LevelingEstimatorCard } from './LevelingEstimatorCard';
 import { NumInput } from './NumInput';
-import { NumberWithShort } from './NumberWithShort';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
 
@@ -123,9 +121,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     <div className="stat-stack">
       <div className="stat-box accent">
         <span>Total DPM{isQuickFarming ? ' (manual)' : ''}</span>
-        <strong>
-          <NumberWithShort value={effectiveDpm} />
-        </strong>
+        <strong>{formatNumber(effectiveDpm, 0)}</strong>
       </div>
       <div className="stat-box">
         <span>Kills / min (soft cap 999)</span>
@@ -391,7 +387,6 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                   <th className="num">Damage / cast</th>
                   <th className="num">Casts / min</th>
                   <th className="num">DPM</th>
-                  <th className="num">Short DPM</th>
                   <th className="num">% of total</th>
                 </tr>
               </thead>
@@ -403,7 +398,6 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                     <td className="num">{formatNumber(row.damagePerCast, 0)}</td>
                     <td className="num">{formatNumber(row.castsPerMinute, 2)}</td>
                     <td className="num">{formatNumber(row.dpm, 0)}</td>
-                    <td className="num">{formatShortNumber(row.dpm)}</td>
                     <td className="num">{formatSharePercent(row.dpm, dpm.totalDpm)}</td>
                   </tr>
                 ))}
@@ -413,13 +407,11 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                     non-FMA active skills)
                   </td>
                   <td className="num">{formatNumber(dpm.extraLineDpm, 0)}</td>
-                  <td className="num">{formatShortNumber(dpm.extraLineDpm)}</td>
                   <td className="num">{formatSharePercent(dpm.extraLineDpm, dpm.totalDpm)}</td>
                 </tr>
                 <tr className="total-row">
                   <td colSpan={4}>Total DPM</td>
                   <td className="num">{formatNumber(dpm.totalDpm, 2)}</td>
-                  <td className="num">{formatShortNumber(dpm.totalDpm)}</td>
                   <td className="num">{formatSharePercent(dpm.totalDpm, dpm.totalDpm)}</td>
                 </tr>
               </tbody>
@@ -458,12 +450,8 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                 <tbody>
                   <tr className="comparison-primary-row">
                     <td>Total DPM</td>
-                    <td className="num">
-                      <NumberWithShort value={dpm.totalDpm} />
-                    </td>
-                    <td className="num">
-                      <NumberWithShort value={overkill.adjustedDpm} />
-                    </td>
+                    <td className="num">{formatNumber(dpm.totalDpm, 0)}</td>
+                    <td className="num">{formatNumber(overkill.adjustedDpm, 0)}</td>
                   </tr>
                   <tr>
                     <td>Kills / min (soft cap 999)</td>

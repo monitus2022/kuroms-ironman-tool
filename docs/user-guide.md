@@ -43,4 +43,4 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - **Why are results “—”?** Required character stats, farming data, or boss inputs are missing.
 - **Theoretical vs overkill-adjusted:** overkill-adjusted accounts for wasted damage on the final cast.
 - **Level-up stats:** +5 main stat per level is ignored for DPM/farming because it is negligible at high levels.
-- **Simulation:** runs only when you click **Run simulation**; editing inputs clears results.
+- **Simulation:** runs only when you click **Run simulation**; editing inputs clears results. DPM simulation shows formula expected, sampled average, median, and middle 90% range (P5–P95). In SCS Simulation, cost and range stats include finished runs only; failed runs are explained in the inline note.

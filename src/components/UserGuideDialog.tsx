@@ -184,7 +184,9 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                 </li>
                 <li>
                   <strong>Simulation:</strong> runs only when you click <strong>Run simulation</strong>;
-                  editing inputs clears results.
+                  editing inputs clears results. Farming DPM shows formula expected vs sampled
+                  average, median, and middle 90% range (P5–P95). SCS simulation notes that cost
+                  and range stats include finished runs only.
                 </li>
               </ul>
             </section>

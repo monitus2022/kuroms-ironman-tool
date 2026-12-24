@@ -3,14 +3,27 @@ export function formatNumber(value: number, maximumFractionDigits = 2): string {
   return value.toLocaleString('en-US', { maximumFractionDigits });
 }
 
+const SHORT_NUMBER_UNITS = [
+  { value: 1e12, suffix: 't' },
+  { value: 1e9, suffix: 'b' },
+  { value: 1e6, suffix: 'm' },
+  { value: 1e3, suffix: 'k' },
+] as const;
+
 export function formatShortNumber(value: number): string {
   if (!Number.isFinite(value)) return '—';
   const abs = Math.abs(value);
-  if (abs >= 1e12) return `${Math.trunc(value / 1e12)}t`;
-  if (abs >= 1e9) return `${Math.trunc(value / 1e9)}b`;
-  if (abs >= 1e6) return `${Math.trunc(value / 1e6)}m`;
-  if (abs >= 1e3) return `${Math.trunc(value / 1e3)}k`;
-  return formatNumber(value, 0);
+  const unitIndex = SHORT_NUMBER_UNITS.findIndex((unit) => abs >= unit.value);
+  if (unitIndex === -1) return formatNumber(value, 0);
+  const unit = SHORT_NUMBER_UNITS[unitIndex];
+  const scaled = value / unit.value;
+  const digits = Math.abs(scaled) >= 100 ? 0 : Math.abs(scaled) >= 10 ? 1 : 2;
+  const rounded = Number(scaled.toFixed(digits));
+  if (Math.abs(rounded) >= 1000 && unitIndex > 0) {
+    const largerUnit = SHORT_NUMBER_UNITS[unitIndex - 1];
+    return `${Number((value / largerUnit.value).toFixed(2))}${largerUnit.suffix}`;
+  }
+  return `${rounded}${unit.suffix}`;
 }
 
 export function formatSharePercent(part: number, total: number): string {

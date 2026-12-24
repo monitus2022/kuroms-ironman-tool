@@ -1973,6 +1973,17 @@ th.num {
   line-height: 1.45;
 }
 
+.sim-note {
+  margin: 0.6rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  background: var(--panel-alt);
+  color: #5e402b;
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
 .sim-placeholder {
   margin: 0.4rem 0 0;
   border: 1px dashed var(--border);
