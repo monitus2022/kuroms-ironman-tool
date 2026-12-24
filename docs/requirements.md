@@ -1,5 +1,8 @@
 # App Requirements
 
+> **Version:** v1.1.0  
+> **Status:** Released specification
+
 The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v12`, with automatic migration from older saved schemas).
 
 ## Navigation and pages
@@ -122,7 +125,7 @@ Numeric validation applies to all numeric inputs:
 ### Farming Location
 - Select a mob from the bundled mob list or choose `custom` and enter mob name/HP/ETC/drop rate manually.
 - Mob dropdown does not show mob HP; selected mob data is shown as vertically stacked stats (Mob HP, EXP/kill, PP/kill) and drop rates.
-- Rates default to 1 and use EXP rate multiplier, PP rate multiplier, ETC rate multiplier.
+- Rates default to 1 and are paired with their corresponding items: EXP / kill with EXP rate multiplier, PP / kill with PP rate multiplier, and ETC drops (or custom ETC inputs) with ETC rate multiplier. Mob HP is shown separately above the paired yield columns.
 - Farming Location hint says the math is decided by KuroMS rather than mentioning CSV files: `EXP = HP / 15`, `PP = HP / 100,000,000`, ETC rates follow each mob.
 - Mobs in Lionheart Castle never drop PP (`PP/kill = 0`).
 - Below the multiplier inputs, show: user can use the `@rates` command in-game to show the effective rate multiplier.
@@ -132,9 +135,12 @@ Numeric validation applies to all numeric inputs:
 ### Farming Results
 - Results appear as a card; DPM table columns: Skill, Type, Damage/cast, Casts/min, DPM, Short DPM, `% of total`.
 - Short DPM is in its own aligned column (e.g. `202b`, `202m`, `12k`); `% of total` shows each skill/extra line contribution and `100%`/`—` for total.
+- In Calculate DPM mode, show the per-skill DPM table, then a **Theoretical vs Overkill-adjusted** comparison table (columns: Metric, Theoretical, Overkill-adjusted) with row-by-row values for Total DPM, Kills/min (soft cap 999), Kills/hour, EXP/hour, PP/hour, and each ETC drop's drops/hour. Include an efficiency badge and help hint on the comparison panel. The old Farming Results disclaimer lines are removed because the adjusted estimate and its help hint explain overkill directly.
+- Boss Calculate DPM results keep the note that stat-based DPM is a theoretical calculation still under testing.
 - Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
 - Additional DPM displays show the short form next to the full number.
 - Display Total DPM, kills/min (soft cap 999), kills/hour, EXP/hour, PP/hour, ETC drops/hour table, and target estimator (metric/ETC item/target amount → estimated hours).
+- In Calculate DPM mode, show an **Overkill-adjusted estimate** panel when mob HP is valid. It assumes every skill hits maximum targets and estimates overkill from each skill's per-target damage per cast: `castsToKill = ceil(mobHP / perTargetCastDamage)` and `efficiency = mobHP / (castsToKill × perTargetCastDamage)`. Show efficiency % and the adjusted values in the comparison table, with a help hint explaining the formula and assumptions. Manual DPM mode uses in-game DPM and does not show this estimate.
 - Short number format uses truncated integer units: `t`, `b`, `m`, `k` for trillions/billions/millions/thousands; values below 1000 remain unchanged.
 
 ### DPM distribution simulation
@@ -157,6 +163,10 @@ Numeric validation applies to all numeric inputs:
 ## SCS Optimizer
 
 Still a placeholder. Base probabilities hint: each attribute value from `+10` to `+20` and each attack value from `+5` to `+10` has equal chance, so a perfect `20/10` roll is `1/66` (`1.52%`). Do not reference internal docs/repository in public placeholder text.
+
+## Footer
+
+- Bottom of the webapp footer states: all game terms and related copyrights belong to Nexon, the creator of the original MapleStory.
 
 ## Persistence and visual style
 

@@ -138,6 +138,13 @@ export default function App() {
       </main>
 
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
+
+      <footer className="app-footer">
+        <p>
+          All game terms and related copyrights belong to Nexon, the creator of the original
+          MapleStory.
+        </p>
+      </footer>
     </div>
   );
 }

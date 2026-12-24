@@ -143,6 +143,31 @@ average range = (min + max) / 2`}</pre>
               </li>
             </ul>
           </section>
+
+          <section className="docs-section">
+            <h3>Overkill-adjusted farming estimate</h3>
+            <p>
+              Theoretical DPM treats all damage as useful. In-game, the final cast against a mob
+              can overkill it. In Calculate DPM mode the app estimates this waste per skill:
+            </p>
+            <pre className="formula-block">{`C_i = expected damage per cast per target
+      (includes Hyper 3 extra line for non-FMA skills)
+
+castsToKill_i = ceil(mob HP / C_i)
+efficiency_i = mob HP / (castsToKill_i × C_i)
+adjusted DPM = Σ (theoretical DPM_i × efficiency_i)
+
+adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
+            <ul>
+              <li>Assumes every skill hits its maximum target count.</li>
+              <li>Models each skill independently against a full-HP mob using average range and expected crit.</li>
+              <li>
+                If leftover hits in a cast are redirected, or multiple skills combine damage on the
+                same mob, actual overkill may differ.
+              </li>
+              <li>Manual DPM mode uses the in-game DPM directly and skips this estimate.</li>
+            </ul>
+          </section>
         </div>
       </div>
     </div>

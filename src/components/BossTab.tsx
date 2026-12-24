@@ -111,6 +111,15 @@ export function BossTab({ state, setState }: BossTabProps) {
           </div>
         </div>
 
+        {!isManualDpm && (
+          <div className="result-disclaimers">
+            <p className="result-disclaimer">
+              Stat-based DPM is a theoretical calculation and is still under testing. Actual in-game
+              results may differ.
+            </p>
+          </div>
+        )}
+
         {isManualDpm && (
           <div className="manual-dpm-panel">
             <label className="field manual-dpm-field">
