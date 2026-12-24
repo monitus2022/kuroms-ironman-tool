@@ -152,6 +152,7 @@ export interface SkillDpmRow {
   name: string;
   kind: SkillKind;
   kindLabel: string;
+  perTargetDamagePerCast: number;
   damagePerCast: number;
   castsPerMinute: number;
   dpm: number;
@@ -186,8 +187,9 @@ export function calculateSkillDpmRow(
   const damagePercent = toNum(skill.damagePercent);
   const hits = toNum(skill.hits);
   const multiplier = multiplierForSkill(kind, breakdown);
-  const damagePerCast =
-    rangeAvg * (damagePercent / 100) * hits * targets * multiplier;
+  const perTargetDamagePerCast =
+    rangeAvg * (damagePercent / 100) * hits * multiplier;
+  const damagePerCast = perTargetDamagePerCast * targets;
   const castsPerMinute = toNum(skill.castsPerMinute);
 
   return {
@@ -195,6 +197,7 @@ export function calculateSkillDpmRow(
     name: skill.name || KIND_LABELS[kind],
     kind,
     kindLabel: KIND_LABELS[kind],
+    perTargetDamagePerCast,
     damagePerCast,
     castsPerMinute,
     dpm: damagePerCast * castsPerMinute,
@@ -225,4 +228,86 @@ export function calculateDpm(
   const totalDpm = rows.reduce((sum, row) => sum + row.dpm, 0) + extraLineDpm;
 
   return { rows, extraLineDpm, totalDpm };
+}
+
+export interface OverkillAdjustmentRow {
+  id: string;
+  name: string;
+  fullDpm: number;
+  adjustedDpm: number;
+  castsToKill: number;
+  efficiency: number;
+}
+
+export interface OverkillAdjustmentResult {
+  theoreticalDpm: number;
+  adjustedDpm: number;
+  efficiency: number;
+  rows: OverkillAdjustmentRow[];
+}
+
+/**
+ * Deterministic estimate of farming DPM after overkill waste.
+ * Assumes each skill hits its maximum targets and each cast's damage is applied
+ * against one mob's HP; the final cast needed to kill a mob overkills it.
+ */
+export function estimateOverkillAdjustedDpm(
+  dpm: DpmResult,
+  breakdown: MultiplierBreakdown,
+  mobHp: number,
+): OverkillAdjustmentResult {
+  if (!(mobHp > 0) || !(dpm.totalDpm > 0)) {
+    return {
+      theoreticalDpm: dpm.totalDpm,
+      adjustedDpm: dpm.totalDpm,
+      efficiency: 1,
+      rows: dpm.rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        fullDpm: row.dpm,
+        adjustedDpm: row.dpm,
+        castsToKill: 0,
+        efficiency: 1,
+      })),
+    };
+  }
+
+  let adjustedDpm = 0;
+  const rows: OverkillAdjustmentRow[] = dpm.rows.map((row) => {
+    const extraLineRate = row.kind === 'fma' ? 0 : breakdown.hyper3ExtraLineRate;
+    const fullDpm = row.dpm * (1 + extraLineRate);
+    const perTargetCastDamage = row.perTargetDamagePerCast * (1 + extraLineRate);
+
+    if (!(perTargetCastDamage > 0) || !(fullDpm > 0)) {
+      return {
+        id: row.id,
+        name: row.name,
+        fullDpm,
+        adjustedDpm: fullDpm,
+        castsToKill: 0,
+        efficiency: 1,
+      };
+    }
+
+    const castsToKill = Math.ceil(mobHp / perTargetCastDamage);
+    const efficiency = Math.min(1, mobHp / (castsToKill * perTargetCastDamage));
+    const adjusted = fullDpm * efficiency;
+    adjustedDpm += adjusted;
+
+    return {
+      id: row.id,
+      name: row.name,
+      fullDpm,
+      adjustedDpm: adjusted,
+      castsToKill,
+      efficiency,
+    };
+  });
+
+  return {
+    theoreticalDpm: dpm.totalDpm,
+    adjustedDpm,
+    efficiency: dpm.totalDpm > 0 ? adjustedDpm / dpm.totalDpm : 1,
+    rows,
+  };
 }

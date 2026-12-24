@@ -183,6 +183,45 @@ etc_per_hour = KPM * etc_drop_rate * etc_rate
 Mobs also drop meso, but the exact amount dropped per mob is unknown.
 
 
+## Overkill-adjusted farming estimate
+
+The theoretical DPM above assumes every point of damage contributes toward killing mobs. In practice, the final cast against a mob can overkill it, wasting part of that damage. The app displays a deterministic overkill-adjusted estimate alongside theoretical farming results in Calculate DPM mode.
+
+For each skill `i`:
+
+- `H` = mob HP.
+- `C_i` = expected damage per cast to **one target**, including the skill multiplier (crit, Final Damage, Normal/Boss Damage, Job skills, Hyper bonuses) and for non-FMA skills the Hyper 3 extra-line contribution:
+
+```text
+C_i = avg_range × (skill_damage / 100) × hits × multiplier_i × (1 + extra_line_rate)
+```
+
+- `castsToKill_i = ceil(H / C_i)`: casts needed to kill one mob with that skill.
+- `committedDamage_i = castsToKill_i × C_i`: total damage spent before the mob dies.
+- `efficiency_i = H / committedDamage_i`: fraction of damage that is useful.
+- `adjustedDPM_i = theoreticalDPM_i × efficiency_i`.
+- `adjustedDPM = Σ adjustedDPM_i`.
+- `overallEfficiency = adjustedDPM / theoreticalDPM`.
+
+Farming yields are then recalculated from `adjustedDPM` using the same formulas as above, including the `999` KPM soft cap:
+
+```text
+adjustedKPM = min(adjustedDPM / H, 999)
+adjustedEXP/hour = adjustedKPM × 60 × (H / 15) × exp_rate
+adjustedPP/hour = adjustedKPM × 60 × mob_pp × pp_rate
+adjustedETC/hour = adjustedKPM × 60 × drop_rate × etc_rate
+```
+
+Assumptions and limitations:
+
+- Every skill hits its maximum target count.
+- Each skill is modeled independently against a full-HP mob.
+- Damage is treated as per-target, per-cast chunks; the final cast can overkill.
+- Average damage range and expected crit multiplier are used instead of random rolls.
+- If the game redirects leftover hits inside a cast or combines damage from multiple skills on the same mob, actual overkill may differ from this estimate.
+- Manual in-game DPM mode uses the user-entered DPM directly and does not apply this adjustment.
+
+
 ## Power calculation
 
 An estimated value shown on character to demonstrate the "power level" of a character. It has no relationship with the actual damage a character can deal. The formula is:

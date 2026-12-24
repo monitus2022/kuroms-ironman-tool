@@ -3,6 +3,7 @@ import {
   calculateDpm,
   calculateMultipliers,
   castsPerMinuteFromMeter,
+  estimateOverkillAdjustedDpm,
   HYPER2_BOSS_DAMAGE_MAX,
   linearLevelPercent,
   mtSignatureTargets,
@@ -240,6 +241,28 @@ describe('DPM calculator', () => {
     const offDpm = calculateDpm(1000, skills, off, 'farming');
     expect(offDpm.extraLineDpm).toBe(0);
     expect(offDpm.totalDpm).toBe(360_000 + 900_000);
+  });
+
+  it('estimates overkill-adjusted DPM per target cast against mob HP', () => {
+    const bonuses = makeBonuses({ hyper3ExtraLinesLevel: 0 });
+    const m = calculateMultipliers(bonuses, 'farming', 0, 0);
+    const result = calculateDpm(1000, skills, m, 'farming');
+    const estimate = estimateOverkillAdjustedDpm(result, m, 7500);
+
+    // Each skill casts 1000 damage per target; 8 casts are needed to kill 7500 HP.
+    expect(estimate.rows[0].castsToKill).toBe(8);
+    expect(estimate.rows[0].efficiency).toBeCloseTo(7500 / 8000, 6);
+    expect(estimate.efficiency).toBeCloseTo(7500 / 8000, 6);
+    expect(estimate.adjustedDpm).toBeCloseTo(result.totalDpm * (7500 / 8000), 6);
+  });
+
+  it('keeps overkill adjustment unchanged for invalid mob HP', () => {
+    const bonuses = makeBonuses({ hyper3ExtraLinesLevel: 0 });
+    const m = calculateMultipliers(bonuses, 'farming', 0, 0);
+    const result = calculateDpm(1000, skills, m, 'farming');
+    const estimate = estimateOverkillAdjustedDpm(result, m, 0);
+    expect(estimate.adjustedDpm).toBe(result.totalDpm);
+    expect(estimate.efficiency).toBe(1);
   });
 
   it('forces targets to 1 in boss mode and uses Boss Damage', () => {

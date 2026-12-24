@@ -2,12 +2,12 @@
 
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and explore future Superior Chaos Scroll optimization.
 
-**Current version: `v1.0.1`**
+**Current version: `v1.1.0`**
 
 ## Features
 
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
-- **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, then estimate kills/min, hourly EXP/PP/ETC drops, and target completion time.
+- **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, and estimate target completion time.
 - **Boss Calculator** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
@@ -60,7 +60,15 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
-This project uses [Semantic Versioning](https://semver.org/).
+This project uses [Semantic Versioning](https://semver.org/): major for large/breaking changes, minor for new medium-sized features, and patch for small fixes.
+
+### v1.1.0 — Overkill-adjusted farming estimate
+
+- Added deterministic overkill-adjusted DPM and farming yield estimates
+- Added row-by-row theoretical vs overkill-adjusted comparison table (DPM, KPM, hourly EXP/PP/ETC)
+- Added overkill math to the formula docs and in-app math dialog, with a help hint in Farming Results
+- Paired Farming Location yield stats with their matching EXP/PP/ETC rate multipliers and equal-height boxes
+- Clarified Farming Results with DPM by skill and theoretical vs adjusted sections
 
 ### v1.0.1 — Clarifications and disclaimers
 
