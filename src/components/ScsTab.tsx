@@ -497,6 +497,23 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </label>
           <div className="field scs-budget-field">
             <span className="field-label">Budget</span>
+            {scs.budgetMode === 'hours' ? (
+              <NumInput
+                value={scs.budgetHours}
+                min={0}
+                step="any"
+                placeholder="e.g. 2"
+                onValueChange={(value) => updateScs({ budgetHours: value })}
+              />
+            ) : (
+              <NumInput
+                value={scs.budget}
+                min={0}
+                step="any"
+                placeholder="e.g. 1000000"
+                onValueChange={(value) => updateScs({ budget: value })}
+              />
+            )}
             <div
               className="dpm-mode-options"
               role="group"
@@ -527,35 +544,13 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 Farming hours
               </button>
             </div>
-            {scs.budgetMode === 'hours' ? (
-              <>
-                <NumInput
-                  value={scs.budgetHours}
-                  min={0}
-                  step="any"
-                  placeholder="e.g. 2"
-                  onValueChange={(value) => updateScs({ budgetHours: value })}
-                />
-                <small className="field-note">
-                  {farmingPpHour > 0
-                    ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(budget)} effective budget`
-                    : 'Saved Farming Calculator PP/hour is unavailable'}
-                </small>
-              </>
-            ) : (
-              <>
-                <NumInput
-                  value={scs.budget}
-                  min={0}
-                  step="any"
-                  placeholder="e.g. 1000000"
-                  onValueChange={(value) => updateScs({ budget: value })}
-                />
-                <small className="field-note">
-                  Effective budget: {budget > 0 ? formatPp(budget) : '—'}
-                </small>
-              </>
-            )}
+            <small className="field-note">
+              {scs.budgetMode === 'hours'
+                ? farmingPpHour > 0
+                  ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(budget)} effective budget`
+                  : 'Saved Farming Calculator PP/hour is unavailable'
+                : `Effective budget: ${budget > 0 ? formatPp(budget) : '—'}`}
+            </small>
           </div>
           <div className="field scs-watk-field">
             <span className="field-label">
