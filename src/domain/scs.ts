@@ -86,11 +86,11 @@ export function acceptedScsOutcomes(
   );
 }
 
-export function filterScsOutcomesByPercentOfMax(
-  outcomes: ScsOutcome[],
-  getRangeGain: (outcome: ScsOutcome) => number,
+export function filterScsOutcomesByPercentOfMax<T extends ScsOutcome>(
+  outcomes: T[],
+  getRangeGain: (outcome: T) => number,
   minPercentOfMax: number,
-): ScsOutcome[] {
+): T[] {
   if (!Number.isFinite(minPercentOfMax)) return [];
   const maxGain = Math.max(0, ...outcomes.map(getRangeGain));
   if (!(maxGain > 0)) return [];
@@ -240,6 +240,56 @@ export function scsBudgetCompletionProbability(
     if (pmf === 0) break;
   }
   return Math.min(1, cdf);
+}
+
+/**
+ * Smallest PP budget that reaches the requested completion probability for
+ * filling N slots under a fixed acceptance threshold.
+ */
+export function scsRequiredBudgetForConfidence(
+  tier: ScsTier,
+  probability: number,
+  slots: number,
+  confidence: number,
+): number | null {
+  if (
+    !(probability > 0) ||
+    !(probability <= 1) ||
+    !Number.isFinite(confidence) ||
+    !(confidence > 0) ||
+    !(confidence < 1) ||
+    !Number.isFinite(slots) ||
+    slots <= 0
+  ) {
+    return null;
+  }
+  const config = SCS_TIERS[tier];
+  const n = Math.max(1, Math.round(slots));
+  const fixedCost = n * (config.generatePp + config.takeoutPp);
+  if (probability >= 1 || config.rerollPp <= 0) return fixedCost;
+
+  const completionProbability = (extraRolls: number) =>
+    scsBudgetCompletionProbability(
+      tier,
+      probability,
+      n,
+      fixedCost + Math.max(0, Math.floor(extraRolls)) * config.rerollPp,
+    ) ?? 0;
+
+  if (completionProbability(0) >= confidence) return fixedCost;
+
+  let high = 1;
+  while (completionProbability(high) < confidence) {
+    high *= 2;
+    if (high > 1_000_000_000) return null;
+  }
+  let low = 0;
+  while (low + 1 < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (completionProbability(middle) >= confidence) high = middle;
+    else low = middle;
+  }
+  return fixedCost + high * config.rerollPp;
 }
 
 export function calculateScsOutcomeRangeGain(

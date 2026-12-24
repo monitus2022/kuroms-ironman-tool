@@ -132,7 +132,9 @@ export function simulateScs(
 
   const probability = accepted.size / 66;
   const expectedRollsPerTrial = slots / probability;
-  const adaptiveTrials = Math.floor(TARGET_ROLLS / Math.max(1, expectedRollsPerTrial));
+  const adaptiveTrials = Math.floor(
+    TARGET_ROLLS / Math.max(1, expectedRollsPerTrial),
+  );
   const trials = Math.max(
     1,
     Math.round(

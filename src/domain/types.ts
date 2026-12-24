@@ -119,6 +119,9 @@ export interface BossTabState {
 
 export type ScsTier = 1 | 2 | 3 | 4 | 5 | 6;
 export type ScsThresholdMode = 'value' | 'rank' | 'maxPercent';
+export type ScsBudgetMode = 'pp' | 'hours';
+export type ScsConfidenceTarget = 50 | 80 | 90 | 95;
+export type ScsAdvisorMode = 'recommend' | 'fixed';
 
 export interface ScsState {
   tier: ScsTier;
@@ -128,6 +131,15 @@ export interface ScsState {
   rankThreshold: Num;
   maxPercentThreshold: Num;
   budget: Num;
+  budgetMode: ScsBudgetMode;
+  budgetHours: Num;
+  advisorConfidence: ScsConfidenceTarget;
+  advisorMode: ScsAdvisorMode;
+  advisorTargetMode: ScsThresholdMode;
+  advisorTargetMinAttribute: number;
+  advisorTargetMinAttack: number;
+  advisorTargetRank: Num;
+  advisorTargetMaxPercent: Num;
   simPolicy: ScsThresholdMode;
   compareAMode: ScsThresholdMode;
   compareAMinAttribute: number;

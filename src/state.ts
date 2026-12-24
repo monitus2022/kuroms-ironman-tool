@@ -14,6 +14,9 @@ import type {
   DamageBonuses,
   FarmingTabState,
   Num,
+  ScsAdvisorMode,
+  ScsBudgetMode,
+  ScsConfidenceTarget,
   ScsState,
   ScsThresholdMode,
   ScsTier,
@@ -227,6 +230,15 @@ export function createDefaultState(): AppState {
       rankThreshold: 10,
       maxPercentThreshold: 100,
       budget: '',
+      budgetMode: 'pp',
+      budgetHours: '',
+      advisorConfidence: 80,
+      advisorMode: 'fixed',
+      advisorTargetMode: 'value',
+      advisorTargetMinAttribute: 20,
+      advisorTargetMinAttack: 10,
+      advisorTargetRank: 1,
+      advisorTargetMaxPercent: 100,
       simPolicy: 'rank',
       compareAMode: 'value',
       compareAMinAttribute: 17,
@@ -425,6 +437,18 @@ function normalizeScsState(
       ? Math.min(100, Math.max(0, value))
       : fallback;
   };
+  const numOrEmpty = (value: unknown, fallback: Num, min = 0): Num => {
+    if (value === '') return '';
+    return typeof value === 'number' && Number.isFinite(value) && value >= min
+      ? value
+      : fallback;
+  };
+  const parseBudgetMode = (value: unknown): ScsBudgetMode =>
+    value === 'hours' ? 'hours' : 'pp';
+  const parseConfidence = (value: unknown): ScsConfidenceTarget =>
+    value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
+  const parseAdvisorMode = (value: unknown): ScsAdvisorMode =>
+    value === 'recommend' ? 'recommend' : 'fixed';
   const legacy = parsed as
     | (Partial<ScsState> & { compareAId?: string; compareBId?: string })
     | undefined;
@@ -455,6 +479,28 @@ function normalizeScsState(
       parsed?.budget === '' || typeof parsed?.budget === 'number'
         ? parsed.budget
         : defaults.budget,
+    budgetMode: parseBudgetMode(parsed?.budgetMode),
+    budgetHours: numOrEmpty(parsed?.budgetHours, defaults.budgetHours),
+    advisorConfidence: parseConfidence(parsed?.advisorConfidence),
+    advisorMode: parseAdvisorMode(parsed?.advisorMode),
+    advisorTargetMode: parseMode(parsed?.advisorTargetMode, 'value'),
+    advisorTargetMinAttribute: clampAttr(
+      parsed?.advisorTargetMinAttribute,
+      defaults.advisorTargetMinAttribute,
+    ),
+    advisorTargetMinAttack: clampAttack(
+      parsed?.advisorTargetMinAttack,
+      defaults.advisorTargetMinAttack,
+    ),
+    advisorTargetRank: numOrEmpty(
+      parsed?.advisorTargetRank,
+      defaults.advisorTargetRank,
+      1,
+    ),
+    advisorTargetMaxPercent: clampPercent(
+      parsed?.advisorTargetMaxPercent,
+      defaults.advisorTargetMaxPercent,
+    ),
     simPolicy: parseMode(parsed?.simPolicy, 'rank'),
     compareAMode: parseMode(parsed?.compareAMode, 'value'),
     compareAMinAttribute: clampAttr(

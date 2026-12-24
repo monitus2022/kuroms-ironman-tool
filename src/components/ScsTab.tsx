@@ -22,10 +22,24 @@ import {
   SCS_TOTAL_OUTCOMES,
   scsBudgetCompletionProbability,
 } from '../domain/scs';
-import type { AppState, Num, ScsState, ScsTier, ScsThresholdMode } from '../domain/types';
+import {
+  buildScsPolicyCandidates,
+  formatScsPolicyCandidate,
+  getScsAdvisorRecommendations,
+  getScsCompletionProbabilityByAcceptedCount,
+} from '../domain/scsAdvisor';
+import type {
+  AppState,
+  Num,
+  ScsState,
+  ScsThresholdMode,
+  ScsTier,
+} from '../domain/types';
 import { formatHours, formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
+import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
+import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
 import { NumInput } from './NumInput';
 
@@ -33,6 +47,13 @@ interface ScsTabProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
 }
+
+type PinnedImpactSource =
+  | 'thresholdA'
+  | 'thresholdB'
+  | 'activeRank'
+  | 'activeValue'
+  | 'activeMaxPercent';
 
 function formatPp(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
@@ -98,6 +119,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const [showRankMarkers, setShowRankMarkers] = useState(true);
   const [showValueMarkers, setShowValueMarkers] = useState(true);
   const [showPercentMarkers, setShowPercentMarkers] = useState(true);
+  const [scsSubTab, setScsSubTab] = useState<'results' | 'deepDive'>('results');
+  const [pinnedImpactSource, setPinnedImpactSource] =
+    useState<PinnedImpactSource | null>(null);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const baselineRange = calculateDamageRange(
@@ -182,8 +206,13 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
   const maxPercentAcceptedIdSet = new Set(maxPercentAcceptedOutcomeIds);
-  const budget = toNum(scs.budget);
   const farmingPpHour = getSavedFarmingPpHour(state);
+  const budget =
+    scs.budgetMode === 'hours'
+      ? farmingPpHour > 0
+        ? toNum(scs.budgetHours) * farmingPpHour
+        : 0
+      : toNum(scs.budget);
 
   const rankedOutcomes = outcomes
     .map((outcome) => ({
@@ -207,6 +236,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
 
   const updateScs = (patch: Partial<ScsState>) => {
     setState((prev) => ({ ...prev, scs: { ...prev.scs, ...patch } }));
+  };
+  const updateCharacter = (patch: Partial<AppState['character']>) => {
+    setState((prev) => ({
+      ...prev,
+      character: { ...prev.character, ...patch },
+    }));
   };
 
   const clampAttribute = (value: number) =>
@@ -267,6 +302,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       rank,
       maxPercent,
       selectedCount: selected.length,
+      selectedOutcomes: selected,
       estimate,
       averageGain,
       averageGainValue,
@@ -355,6 +391,144 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
 
+  const policyCandidates = buildScsPolicyCandidates(
+    rankedOutcomes,
+    scs.tier,
+    slots,
+  );
+  const completionProbabilityByCount = getScsCompletionProbabilityByAcceptedCount(
+    scs.tier,
+    slots,
+    budget,
+  );
+  const advisorRecommendations = getScsAdvisorRecommendations(
+    policyCandidates,
+    completionProbabilityByCount,
+  );
+  const recommendedCandidate =
+    advisorRecommendations.find(
+      (recommendation) => recommendation.confidence === scs.advisorConfidence,
+    )?.candidate ?? null;
+  const recommendationAvailable = Boolean(
+    hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
+  );
+  const advisorImpactPolicyConfig = (() => {
+    if (scs.advisorMode === 'fixed') {
+      const targetAttribute = clampAttribute(scs.advisorTargetMinAttribute);
+      const targetAttack = clampAttack(scs.advisorTargetMinAttack);
+      const targetRank = clampRank(scs.advisorTargetRank);
+      const targetPercent = Math.min(
+        100,
+        Math.max(0, toNum(scs.advisorTargetMaxPercent)),
+      );
+      const outcomes = !hasRangeStats
+        ? []
+        : scs.advisorTargetMode === 'value'
+          ? rankedOutcomes.filter(
+              (outcome) =>
+                outcome.attribute >= targetAttribute &&
+                outcome.attack >= targetAttack,
+            )
+          : scs.advisorTargetMode === 'rank'
+            ? rankedOutcomes.slice(0, targetRank)
+            : selectOutcomesByPercentOfMax(targetPercent);
+      const label =
+        scs.advisorTargetMode === 'value'
+          ? `+${targetAttribute}/+${targetAttack} or better`
+          : scs.advisorTargetMode === 'rank'
+            ? `Top ${targetRank}`
+            : `≥ ${formatNumber(targetPercent, 2)}% of max`;
+      return {
+        source: 'advisor' as const,
+        sourceLabel: null,
+        label: `Advisor fixed target (${label})`,
+        detail: null,
+        outcomes,
+        available: outcomes.length > 0 && slots > 0,
+      };
+    }
+    const labelInfo =
+      recommendedCandidate && recommendationAvailable
+        ? formatScsPolicyCandidate(recommendedCandidate)
+        : null;
+    return {
+      source: 'advisor' as const,
+      sourceLabel: null,
+      label:
+        recommendationAvailable && labelInfo
+          ? `Advisor recommendation (${labelInfo.primary})`
+          : 'Advisor recommendation',
+      detail:
+        recommendationAvailable && labelInfo
+          ? labelInfo.detail
+          : 'Enter a valid budget, slots, and character stats, or switch the Advisor to Fixed target above.',
+      outcomes:
+        recommendationAvailable && recommendedCandidate
+          ? recommendedCandidate.acceptedOutcomes
+          : [],
+      available: Boolean(
+        recommendationAvailable && recommendedCandidate && slots > 0,
+      ),
+    };
+  })();
+
+  const pinnedImpactPolicyConfig = pinnedImpactSource
+    ? (() => {
+        if (
+          pinnedImpactSource === 'thresholdA' ||
+          pinnedImpactSource === 'thresholdB'
+        ) {
+          const isA = pinnedImpactSource === 'thresholdA';
+          const threshold = isA ? compareA : compareB;
+          return {
+            source: 'deepDive' as const,
+            sourceLabel: isA ? 'Threshold A' : 'Threshold B',
+            label: `Threshold ${isA ? 'A' : 'B'} (${compareLabel(threshold)})`,
+            detail: null,
+            outcomes: threshold.selectedOutcomes,
+            available: threshold.selectedOutcomes.length > 0,
+          };
+        }
+        if (pinnedImpactSource === 'activeRank') {
+          const outcomes = rankedOutcomes.slice(0, rankCount);
+          return {
+            source: 'deepDive' as const,
+            sourceLabel: 'Active rank',
+            label: `Active rank (Top ${rankCount})`,
+            detail: null,
+            outcomes,
+            available: outcomes.length > 0,
+          };
+        }
+        if (pinnedImpactSource === 'activeValue') {
+          const outcomes = acceptedScsOutcomes(minAttribute, minAttack);
+          return {
+            source: 'deepDive' as const,
+            sourceLabel: 'Active value',
+            label: `Active value (+${minAttribute}/+${minAttack})`,
+            detail: null,
+            outcomes,
+            available: outcomes.length > 0,
+          };
+        }
+        return {
+          source: 'deepDive' as const,
+          sourceLabel: 'Active % of max',
+          label: `Active % of max (≥ ${formatNumber(maxPercentThreshold, 2)}%)`,
+          detail: null,
+          outcomes: maxPercentOutcomes,
+          available: maxPercentOutcomes.length > 0,
+        };
+      })()
+    : null;
+  const impactPolicyConfig =
+    pinnedImpactPolicyConfig ?? advisorImpactPolicyConfig;
+  const pinImpactPolicy = (source: PinnedImpactSource) => {
+    setPinnedImpactSource(source);
+    setScsSubTab('results');
+  };
+  const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
+
   return (
     <div className="tab-content scs-tab">
       <section className="card">
@@ -391,20 +565,111 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               onValueChange={(value) => updateScs({ slots: value })}
             />
           </label>
-          <label className="field">
-            <span>PP budget (optional)</span>
-            <NumInput
-              value={scs.budget}
-              min={0}
-              step="any"
-              placeholder="e.g. 1000000"
-              onValueChange={(value) => updateScs({ budget: value })}
-            />
-          </label>
-          <div className="stat-box scs-readonly-box">
-            <span>Weapon attack multiplier</span>
-            <strong>{formatNumber(watkMultiplier, 3)}</strong>
-            <small className="stat-sub">from My Character</small>
+          <div className="field scs-budget-field">
+            <span className="field-label">Budget</span>
+            {scs.budgetMode === 'hours' ? (
+              <NumInput
+                value={scs.budgetHours}
+                min={0}
+                step="any"
+                placeholder="e.g. 2"
+                onValueChange={(value) => updateScs({ budgetHours: value })}
+              />
+            ) : (
+              <NumInput
+                value={scs.budget}
+                min={0}
+                step="any"
+                placeholder="e.g. 1000000"
+                onValueChange={(value) => updateScs({ budget: value })}
+              />
+            )}
+            <div
+              className="dpm-mode-options"
+              role="group"
+              aria-label="Budget source mode"
+            >
+              <button
+                type="button"
+                className={
+                  scs.budgetMode === 'pp'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={scs.budgetMode === 'pp'}
+                onClick={() => updateScs({ budgetMode: 'pp' })}
+              >
+                PP budget
+              </button>
+              <button
+                type="button"
+                className={
+                  scs.budgetMode === 'hours'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={scs.budgetMode === 'hours'}
+                onClick={() => updateScs({ budgetMode: 'hours' })}
+              >
+                Farming hours
+              </button>
+            </div>
+            <small className="field-note">
+              {scs.budgetMode === 'hours'
+                ? farmingPpHour > 0
+                  ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(budget)} effective budget`
+                  : 'Saved Farming Calculator PP/hour is unavailable'
+                : `Effective budget: ${budget > 0 ? formatPp(budget) : '—'}`}
+            </small>
+          </div>
+          <div className="field scs-watk-field">
+            <span className="field-label">
+              Weapon attack buffs
+              <HelpHint text="Same WATK buff checkboxes as My Character; edits here and on My Character stay in sync. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one buff slot, so if both are checked only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. The resulting multiplier applies to Power off-hand WATK exclusions and SCS attack gains. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+            </span>
+            <div className="scs-watk-body">
+              <div className="stat-box scs-readonly-box scs-watk-multiplier">
+                <span>Weapon attack multiplier</span>
+                <strong>×{formatNumber(watkMultiplier, 3)}</strong>
+                <small className="stat-sub">shared with My Character</small>
+              </div>
+              <div className="watk-buff-options">
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasEchoOfHero}
+                    onChange={(event) =>
+                      updateCharacter({ hasEchoOfHero: event.target.checked })
+                    }
+                  />
+                  <span>Echo of Hero (+4%, all jobs)</span>
+                </label>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasCallOfTheWild}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasCallOfTheWild: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>Call of the Wild (+10%, Wild Hunter &amp; Ironman)</span>
+                </label>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasEmpressPrayer}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasEmpressPrayer: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>Empress&apos;s Prayer (+4%, Dawn Warrior &amp; Ironman)</span>
+                </label>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -431,6 +696,74 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         )}
       </section>
 
+      <div className="scs-subtabs" role="tablist" aria-label="SCS Optimizer view">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={scsSubTab === 'results'}
+          className={`scs-subtab${scsSubTab === 'results' ? ' active' : ''}`}
+          onClick={() => setScsSubTab('results')}
+        >
+          <strong>Results</strong>
+          <span className="scs-subtab-subtitle">
+            Quick answer &amp; progression impact
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={scsSubTab === 'deepDive'}
+          className={`scs-subtab${scsSubTab === 'deepDive' ? ' active' : ''}`}
+          onClick={() => setScsSubTab('deepDive')}
+        >
+          <strong>Deep Dive</strong>
+          <span className="scs-subtab-subtitle">
+            Outcomes, thresholds, compare &amp; simulation
+          </span>
+        </button>
+      </div>
+
+      {scsSubTab === 'results' ? (
+        <>
+      <ScsBudgetAdvisorCard
+        scs={scs}
+        tier={scs.tier}
+        slots={slots}
+        effectiveBudget={budget}
+        farmingPpHour={farmingPpHour}
+        hasRangeStats={hasRangeStats}
+        mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
+        candidates={policyCandidates}
+        recommendations={advisorRecommendations}
+        onUpdate={updateScs}
+      />
+
+      <ScsProgressionImpactCard
+        state={state}
+        slots={slots}
+        mainStatLabel={mainStatLabel}
+        hasRangeStats={hasRangeStats}
+        policy={impactPolicyConfig}
+        onClearPin={
+          pinnedImpactSource ? clearPinnedImpactPolicy : undefined
+        }
+        onOpenDeepDive={() => setScsSubTab('deepDive')}
+      />
+
+      <ScsMarketComparisonCard
+        scs={scs}
+        slots={slots}
+        mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
+        hasRangeStats={hasRangeStats}
+        farmingPpHour={farmingPpHour}
+        onUpdate={updateScs}
+      />
+
+        </>
+      ) : (
+        <>
       <div className="scs-outcome-threshold-grid">
       <section className="card scs-outcomes-card">
         <div className="card-header">
@@ -623,7 +956,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </div>
         </div>
         <div className="form-grid two-columns">
-          <div className="scs-compare-threshold">
+          <div
+            className={`scs-compare-threshold scs-threshold-mode-${scs.compareAMode.toLowerCase()}`}
+          >
             <span className="field-label">Threshold A</span>
             <label className="field">
               <span>Threshold type</span>
@@ -702,7 +1037,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </div>
             )}
           </div>
-          <div className="scs-compare-threshold">
+          <div
+            className={`scs-compare-threshold scs-threshold-mode-${scs.compareBMode.toLowerCase()}`}
+          >
             <span className="field-label">Threshold B</span>
             <label className="field">
               <span>Threshold type</span>
@@ -783,7 +1120,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </div>
         </div>
         <div className="table-wrap">
-          <table className="scs-compare-table scs-compare-scrolls-table">
+          <table
+            className={`scs-compare-table scs-compare-scrolls-table scs-compare-a-${compareA.mode.toLowerCase()} scs-compare-b-${compareB.mode.toLowerCase()}`}
+          >
             <thead>
               <tr>
                 <th>Threshold A ({compareLabel(compareA)})</th>
@@ -910,6 +1249,28 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             </tbody>
           </table>
         </div>
+
+        <div className="scs-impact-pin-actions">
+          <span>View progression impact:</span>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={compareA.selectedCount === 0 || slots <= 0}
+            title="Open Threshold A impact on the Results tab"
+            onClick={() => pinImpactPolicy('thresholdA')}
+          >
+            Threshold A ({compareLabel(compareA)})
+          </button>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={compareB.selectedCount === 0 || slots <= 0}
+            title="Open Threshold B impact on the Results tab"
+            onClick={() => pinImpactPolicy('thresholdB')}
+          >
+            Threshold B ({compareLabel(compareB)})
+          </button>
+        </div>
       </section>
 
       <section className="card scs-active-thresholds-card">
@@ -918,14 +1279,20 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             <h2>Active Thresholds</h2>
             <HelpHint text="These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by damage range increase; threshold by value selects every roll with at least the chosen attribute and attack; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum range increase. Use Compare Two Thresholds below for detailed expected PP, budget chance, and range gain comparison." />
           </div>
-          <span className="badge">
-            {rankCount}/66 ranked · {threshold.acceptedCount}/66 value ·{' '}
-            {maxPercentAcceptedOutcomeIds.length}/66 % max
+          <span className="badge scs-active-counts">
+            <span className="scs-count-rank">{rankCount}/66 ranked</span> ·{' '}
+            <span className="scs-count-value">
+              {threshold.acceptedCount}/66 value
+            </span>{' '}
+            ·{' '}
+            <span className="scs-count-percent">
+              {maxPercentAcceptedOutcomeIds.length}/66 % max
+            </span>
           </span>
         </div>
 
         <div className="scs-threshold-controls">
-          <div className="scs-threshold-group">
+          <div className="scs-threshold-group scs-threshold-group-rank">
             <span className="field-label">Threshold by rank</span>
             <label className="field">
               <span>Top rolls out of 66</span>
@@ -938,7 +1305,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               />
             </label>
           </div>
-          <div className="scs-threshold-group">
+          <div className="scs-threshold-group scs-threshold-group-value">
             <span className="field-label">Threshold by value</span>
             <div className="scs-value-threshold-inputs">
               <label className="field">
@@ -973,7 +1340,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </label>
             </div>
           </div>
-          <div className="scs-threshold-group">
+          <div className="scs-threshold-group scs-threshold-group-maxpercent">
             <span className="field-label">Threshold by % of max</span>
             <label className="field">
               <span>Minimum % of max (20/10)</span>
@@ -991,37 +1358,99 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </div>
         </div>
 
+        <div className="scs-impact-pin-actions">
+          <span>View progression impact:</span>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={slots <= 0}
+            title="Open active rank threshold impact on the Results tab"
+            onClick={() => pinImpactPolicy('activeRank')}
+          >
+            Rank (Top {rankCount})
+          </button>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={slots <= 0}
+            title="Open active value threshold impact on the Results tab"
+            onClick={() => pinImpactPolicy('activeValue')}
+          >
+            Value (+{minAttribute}/+{minAttack})
+          </button>
+          <button
+            type="button"
+            className="scs-impact-pin-button"
+            disabled={slots <= 0 || maxPercentOutcomes.length === 0}
+            title="Open active % of max threshold impact on the Results tab"
+            onClick={() => pinImpactPolicy('activeMaxPercent')}
+          >
+            % of max (≥ {formatNumber(maxPercentThreshold, 2)}%)
+          </button>
+        </div>
+
         <div className="scs-rank-table-block">
           <h3>Scroll Combinations Ranked by Range Increase</h3>
           <div className="scs-rank-table-wrap">
             <table className="scs-rank-table">
               <thead>
                 <tr>
-                  <th>Rank</th>
-                  <th>Roll</th>
+                  <th className="scs-rank-header-rank">Rank</th>
+                  <th className="scs-rank-header-value">Roll</th>
                   <th className="num">Range increase</th>
                   <th className="num">% increase</th>
-                  <th className="num">% of max (20/10)</th>
+                  <th className="num scs-rank-header-percent">% of max (20/10)</th>
                 </tr>
               </thead>
               <tbody>
                 {rankedOutcomes.map((outcome, index) => {
                   const rank = index + 1;
-                  const selected = rank <= rankCount;
+                  const rankSelected = rank <= rankCount;
+                  const valueSelected =
+                    outcome.attribute >= minAttribute &&
+                    outcome.attack >= minAttack;
+                  const percentSelected = maxPercentAcceptedIdSet.has(outcome.id);
+                  const rowClassName = [
+                    rankSelected ? 'scs-rank-selected' : '',
+                    valueSelected ? 'scs-rank-value-selected' : '',
+                    percentSelected ? 'scs-rank-percent-selected' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
                   return (
                     <tr
                       key={outcome.id}
-                      className={selected ? 'scs-rank-selected' : undefined}
+                      className={rowClassName || undefined}
                     >
-                      <td>{rank}</td>
-                      <td>
+                      <td
+                        className={
+                          rankSelected
+                            ? 'scs-rank-cell-rank selected'
+                            : 'scs-rank-cell-rank'
+                        }
+                      >
+                        {rank}
+                      </td>
+                      <td
+                        className={
+                          valueSelected
+                            ? 'scs-rank-cell-value selected'
+                            : 'scs-rank-cell-value'
+                        }
+                      >
                         +{outcome.attribute} {mainStatLabel} / +{outcome.attack} WATK
                       </td>
                       <td className="num">+{formatNumber(outcome.rangeGain, 0)}</td>
                       <td className="num">
                         +{formatNumber(outcome.rangeGainPercent, 2)}%
                       </td>
-                      <td className="num">
+                      <td
+                        className={
+                          percentSelected
+                            ? 'num scs-rank-cell-percent selected'
+                            : 'num scs-rank-cell-percent'
+                        }
+                      >
                         {hasRangeStats && maxRangeGain > 0
                           ? `${formatNumber(relativeMaxById.get(outcome.id) ?? 0, 2)}%`
                           : '—'}
@@ -1055,16 +1484,6 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           baselineRange={baselineRange}
         />
       </div>
-
-      <ScsMarketComparisonCard
-        scs={scs}
-        slots={slots}
-        mainStatLabel={mainStatLabel}
-        outcomes={rankedOutcomes}
-        hasRangeStats={hasRangeStats}
-        farmingPpHour={farmingPpHour}
-        onUpdate={updateScs}
-      />
 
       <details className="card collapsible scs-options-collapsible">
         <summary>
@@ -1118,7 +1537,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           </table>
         </div>
         </div>
-      </details>
+      </details>        </>
+      )}
+
     </div>
   );
 }
