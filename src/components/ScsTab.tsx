@@ -704,7 +704,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           className={`scs-subtab${scsSubTab === 'results' ? ' active' : ''}`}
           onClick={() => setScsSubTab('results')}
         >
-          Results
+          <strong>Results</strong>
+          <span className="scs-subtab-subtitle">
+            Quick answer &amp; progression impact
+          </span>
         </button>
         <button
           type="button"
@@ -713,7 +716,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           className={`scs-subtab${scsSubTab === 'deepDive' ? ' active' : ''}`}
           onClick={() => setScsSubTab('deepDive')}
         >
-          Deep Dive
+          <strong>Deep Dive</strong>
+          <span className="scs-subtab-subtitle">
+            Outcomes, thresholds, compare &amp; simulation
+          </span>
         </button>
       </div>
 
