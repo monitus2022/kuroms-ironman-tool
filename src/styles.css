@@ -2907,6 +2907,46 @@ th.num {
   opacity: 0.55;
 }
 
+.json-button.scs-grid-action-button {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff7df;
+}
+
+.json-button.scs-grid-action-button:hover:not(:disabled) {
+  border-color: var(--accent-dark);
+  background: var(--accent-dark);
+}
+
+.scs-grid-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid #9ac29b;
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  background: #eef8ec;
+  color: #2f6b3a;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.scs-grid-notice .icon-button {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-color: #9ac29b;
+  background: transparent;
+  color: #2f6b3a;
+  font-size: 0.95rem;
+}
+
+.scs-grid-notice .icon-button:hover {
+  background: #e1f2dd;
+  color: #255630;
+}
+
 .scs-advisor-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

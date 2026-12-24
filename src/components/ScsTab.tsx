@@ -122,6 +122,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const [scsSubTab, setScsSubTab] = useState<'results' | 'deepDive'>('results');
   const [pinnedImpactSource, setPinnedImpactSource] =
     useState<PinnedImpactSource | null>(null);
+  const [gridNotice, setGridNotice] = useState<string | null>(null);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const baselineRange = calculateDamageRange(
@@ -528,6 +529,17 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     setScsSubTab('results');
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
+  const viewAcceptedOnGrid = (label: string) => {
+    setGridNotice(label);
+    setScsSubTab('deepDive');
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector('.scs-outcomes-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
 
   return (
     <div className="tab-content scs-tab">
@@ -737,6 +749,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         candidates={policyCandidates}
         recommendations={advisorRecommendations}
         onUpdate={updateScs}
+        onViewAcceptedOnGrid={viewAcceptedOnGrid}
       />
 
       <ScsProgressionImpactCard
@@ -764,6 +777,22 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         </>
       ) : (
         <>
+      {gridNotice && (
+        <div className="scs-grid-notice" role="status">
+          <span>
+            Showing <strong>{gridNotice}</strong> on Scroll Outcomes — matching cells
+            are marked.
+          </span>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Dismiss grid notice"
+            onClick={() => setGridNotice(null)}
+          >
+            ×
+          </button>
+        </div>
+      )}
       <div className="scs-outcome-threshold-grid">
       <section className="card scs-outcomes-card">
         <div className="card-header">

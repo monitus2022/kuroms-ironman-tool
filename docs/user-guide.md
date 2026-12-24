@@ -27,7 +27,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - The default sub-tab for quick answers.
 - **Budget & Settle Advisor:** Fixed target defaults to perfect `+20/+10`. Switch to Recommend threshold for a budget-based suggestion.
 - Set a PP budget or Farming hours in the shared Inputs card. Confidence cards show required PP and farming time for 50 / 80 / 90 / 95%.
-- **Top N by range gain** means the N outcomes with the highest estimated range gain for your saved character. Expand **View accepted rolls** under the Advisor result to see the exact combinations.
+- **Top N by range gain** means the N outcomes with the highest estimated range gain for your saved character. Expand **View accepted rolls** under the Advisor result to see the exact combinations, or click **Apply & view all viable SCS combinations** to open the colored grid in Deep Dive.
 - Progression Impact follows the Advisor; Regular Server Market Comparison checks market prices for regular servers.
 
 ## 5. SCS Optimizer: Deep Dive

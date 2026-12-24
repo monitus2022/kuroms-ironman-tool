@@ -41,6 +41,7 @@ interface ScsBudgetAdvisorCardProps {
   candidates: ScsPolicyCandidate[];
   recommendations: ScsAdvisorRecommendation[];
   onUpdate: (patch: Partial<ScsState>) => void;
+  onViewAcceptedOnGrid?: (label: string) => void;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -76,6 +77,7 @@ export function ScsBudgetAdvisorCard({
   candidates,
   recommendations,
   onUpdate,
+  onViewAcceptedOnGrid,
 }: ScsBudgetAdvisorCardProps) {
   const configuration = SCS_TIERS[tier];
   const minFillCost =
@@ -280,6 +282,11 @@ export function ScsBudgetAdvisorCard({
             ? 'rank'
             : 'percent'
         : 'value';
+  const activePolicyLabel = showFixedTarget
+    ? fixedTargetLabel
+    : showRecommendation && recommendationMeta
+      ? recommendationMeta.primary
+      : '';
 
   const renderConfidencePlanner = () => (
     <div className="scs-confidence-planner">
@@ -344,6 +351,18 @@ export function ScsBudgetAdvisorCard({
             onClick={applyRecommendation}
           >
             {fixedMode ? 'Use target' : 'Use recommendation'}
+          </button>
+          <button
+            type="button"
+            className="json-button scs-grid-action-button"
+            disabled={!showAnyTarget}
+            title="Apply this policy to Active Thresholds, open Deep Dive, and show matching cells on Scroll Outcomes"
+            onClick={() => {
+              applyRecommendation();
+              onViewAcceptedOnGrid?.(activePolicyLabel);
+            }}
+          >
+            Apply &amp; view all viable SCS combinations
           </button>
         </div>
       </div>
