@@ -121,11 +121,9 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                 </li>
                 <li>
                   <strong>Top N by range gain</strong> means the N outcomes with the highest
-                  estimated range gain for your saved character. Expand{' '}
-                  <strong>View accepted rolls</strong> under the Advisor result to see the exact
-                  combinations, or click{' '}
-                  <strong>Apply &amp; view all viable SCS combinations</strong> to open the
-                  colored grid in Deep Dive.
+                  estimated range gain for your saved character. Click{' '}
+                  <strong>Apply &amp; view all viable SCS combinations</strong> below the result
+                  to open the colored grid in Deep Dive.
                 </li>
                 <li>
                   Progression Impact follows the Advisor; Market Comparison checks regular-server

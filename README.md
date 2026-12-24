@@ -66,8 +66,8 @@ The app is a static site suitable for Cloudflare Pages:
 
 ### v2.2.0 — Leveling estimator and visual refresh
 
-- Clarified SCS Advisor recommendations with **Top N by range gain** labels and expandable **View accepted rolls** chips plus inline explanation, without needing Deep Dive
-- Added **Apply & view all viable SCS combinations** to apply the Advisor policy and jump to the marked Scroll Outcomes grid in Deep Dive with a confirmation notice
+- Clarified SCS Advisor recommendations with **Top N by range gain** labels and inline Top N explanation, without needing Deep Dive
+- Added **Apply & view all viable SCS combinations** below the Advisor result to apply the policy and jump to the marked Scroll Outcomes grid in Deep Dive with a confirmation notice
 - Added an in-app **Quick Start** guide modal covering character setup, Farming, Boss, SCS Results/Deep Dive, color meanings, and FAQ; added a matching `docs/user-guide.md`
 - Added **Leveling Estimator** to Farming Calculator using the Lv 1–300 experience table
   - Inputs current level, current EXP %, and farming duration (default 1 hour)
