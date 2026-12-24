@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.2.0  
+> **Version:** v2.2.1  
 > **Status:** Released specification
 
 The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v15`, with automatic migration from older saved schemas).
@@ -206,7 +206,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.2.0 · Updated 2026-12-24`).
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.2.1 · Updated 2026-12-24`).
 - Bottom of the webapp footer states: all game terms and related copyrights belong to Nexon, the creator of the original MapleStory.
 
 ## Persistence and visual style
