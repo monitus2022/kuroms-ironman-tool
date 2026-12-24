@@ -7,6 +7,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { MathDocsDialog } from './components/MathDocsDialog';
+import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
 import { getClassDef, getWeaponWithMultiplier } from './data/classes';
 import { calculateDamageRange, toNum } from './domain/formula';
@@ -14,7 +15,7 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.2.1';
 const APP_UPDATED = '2026-12-24';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
@@ -28,6 +29,7 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [tab, setTab] = useState<TabKey>('farming');
   const [docsOpen, setDocsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
@@ -93,6 +95,14 @@ export default function App() {
             {item.label}
           </button>
         ))}
+        <button
+          type="button"
+          className="quick-start-tab"
+          aria-haspopup="dialog"
+          onClick={() => setGuideOpen(true)}
+        >
+          Quick Start
+        </button>
       </nav>
 
       <main className="workspace">
@@ -144,6 +154,7 @@ export default function App() {
         )}
       </main>
 
+      <UserGuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
 
       <footer className="app-footer">

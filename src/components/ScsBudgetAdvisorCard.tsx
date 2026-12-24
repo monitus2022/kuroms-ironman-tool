@@ -41,6 +41,7 @@ interface ScsBudgetAdvisorCardProps {
   candidates: ScsPolicyCandidate[];
   recommendations: ScsAdvisorRecommendation[];
   onUpdate: (patch: Partial<ScsState>) => void;
+  onViewAcceptedOnGrid?: (label: string) => void;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -76,6 +77,7 @@ export function ScsBudgetAdvisorCard({
   candidates,
   recommendations,
   onUpdate,
+  onViewAcceptedOnGrid,
 }: ScsBudgetAdvisorCardProps) {
   const configuration = SCS_TIERS[tier];
   const minFillCost =
@@ -133,7 +135,7 @@ export function ScsBudgetAdvisorCard({
     scs.advisorTargetMode === 'value'
       ? `+${targetMinAttribute}/+${targetMinAttack} or better`
       : scs.advisorTargetMode === 'rank'
-        ? `Top ${targetRank}`
+        ? `Top ${targetRank} by range gain`
         : `≥ ${formatNumber(targetMaxPercent, 2)}% of max`;
   const fixedTargetCompletionProbability =
     fixedTargetStats && fixedTargetStats.probability > 0 && effectiveBudget > 0
@@ -262,6 +264,11 @@ export function ScsBudgetAdvisorCard({
     fixedTargetStats !== null
       ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} WATK`
       : '—';
+  const activePolicyLabel = showFixedTarget
+    ? fixedTargetLabel
+    : showRecommendation && recommendationMeta
+      ? recommendationMeta.primary
+      : '';
 
   const renderConfidencePlanner = () => (
     <div className="scs-confidence-planner">
@@ -311,7 +318,7 @@ export function ScsBudgetAdvisorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
-          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies (rank and % of max produce equivalent top-N sets) and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
+          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Top N means the N outcomes with the highest estimated range gain for your saved character. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
         </div>
         <div className="result-header-actions">
           <button
@@ -608,6 +615,22 @@ export function ScsBudgetAdvisorCard({
               {formatNumber(fixedTargetAverageGainPercent, 2)}% / scroll
             </small>
           </div>
+        </div>
+      )}
+
+      {showAnyTarget && (
+        <div className="scs-advisor-grid-action-row">
+          <button
+            type="button"
+            className="json-button scs-grid-action-button"
+            title="Apply this policy to Active Thresholds, open Deep Dive, and show matching cells on Scroll Outcomes"
+            onClick={() => {
+              applyRecommendation();
+              onViewAcceptedOnGrid?.(activePolicyLabel);
+            }}
+          >
+            Apply &amp; view all viable SCS combinations
+          </button>
         </div>
       )}
 

@@ -2,7 +2,7 @@
 
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and optimize Superior Chaos Scroll (SCS) rolls.
 
-**Current version: `v2.2.0`**
+**Current version: `v2.2.1`**
 
 ## Features
 
@@ -57,14 +57,28 @@ The app is a static site suitable for Cloudflare Pages:
 - [Kurobot Q&A](docs/kurobot_qa.md) — reference notes from KuroMS chatbot answers
 - [SCS optimization notes](docs/scs.md) — background on Superior Chaos Scroll optimization
 - [Requirements](docs/requirements.md) — current feature specification
+- [User guide](docs/user-guide.md) — quick start walkthrough of every tab
+- [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
 - [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
 
+### v2.2.1 — Quick Start guide and SCS Advisor clarity
+
+- Added in-app **Quick Start** guide modal with six visual sections covering setup, Farming, Boss, SCS Results/Deep Dive, color meanings, and FAQ
+- Placed **Quick Start** next to the My Character tab with a distinct green background
+- Added matching `docs/user-guide.md` and linked it from README
+- Clarified SCS Advisor recommendations with **Top N by range gain** labels and inline Top N explanation
+- Added prominent **Apply & view all viable SCS combinations** action below the Advisor result to apply the policy, open Deep Dive, scroll to Scroll Outcomes, and show a confirmation notice
+- Added `docs/player-knowledge.md` player-perspective brief for UI/UX testing
+
 ### v2.2.0 — Leveling estimator and visual refresh
 
+- Clarified SCS Advisor recommendations with **Top N by range gain** labels and inline Top N explanation, without needing Deep Dive
+- Added **Apply & view all viable SCS combinations** below the Advisor result to apply the policy and jump to the marked Scroll Outcomes grid in Deep Dive with a confirmation notice
+- Added an in-app **Quick Start** guide modal covering character setup, Farming, Boss, SCS Results/Deep Dive, color meanings, and FAQ; added a matching `docs/user-guide.md`
 - Added **Leveling Estimator** to Farming Calculator using the Lv 1–300 experience table
   - Inputs current level, current EXP %, and farming duration (default 1 hour)
   - Uses overkill-adjusted EXP / hour when available, otherwise theoretical or manual EXP / hour

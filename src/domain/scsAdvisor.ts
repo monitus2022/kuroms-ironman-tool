@@ -179,7 +179,7 @@ export function formatScsPolicyCandidate(candidate: {
     const { minAttribute, minAttack } = candidate.valueThreshold;
     const detailParts: string[] = [];
     if (candidate.rankThreshold !== null) {
-      detailParts.push(`Top ${candidate.rankThreshold}`);
+      detailParts.push(`Top ${candidate.rankThreshold} by range gain`);
     }
     detailParts.push(`≥ ${formatNumber(candidate.minPercentOfMax, 2)}% of max`);
     return {
@@ -189,7 +189,7 @@ export function formatScsPolicyCandidate(candidate: {
   }
   if (candidate.rankThreshold !== null) {
     return {
-      primary: `Top ${candidate.rankThreshold}`,
+      primary: `Top ${candidate.rankThreshold} by range gain`,
       detail: `≥ ${formatNumber(candidate.minPercentOfMax, 2)}% of max`,
     };
   }
