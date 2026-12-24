@@ -3,7 +3,7 @@
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and optimize Superior Chaos Scroll (SCS) rolls.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.2.1`**
+**Current version: `v2.3.0`**
 
 ## Features
 
@@ -68,6 +68,17 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
+### v2.3.0 — UX clarity, Advisor goals, and site links
+
+- Added **Advisor goal** modes: **Finish gear** (default, practical broad cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4), a Top 1–6 comparison table showing each row's added roll, range increase per scroll and total, and average PP per scroll and total, plus Progression Impact following the Min-Max policy
+- Fixed high-priority UX findings: unified overkill-adjusted rate basis and labels across Farming target time and SCS farming-time planning; restored exact in-game Lv 280–299 EXP requirements; inline accepted-roll chips for Top N; clearer distinction between Average PP to finish and Budget needed; and whole-cast step explanations plus zero-display cleanup in SCS Progression Impact
+- Clarified My Character: WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; removed orphan `Step 1` badge
+- Fixed visual issues: Leveling Estimator post-level-up progress legend/note and Boss 20m limit marker alignment with exact accessible meter text
+- Improved SCS workflow: **Use recommendation / Use target** shows inline confirmation; **Apply & view all viable SCS combinations** enables only the matching marker color; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots
+- Improved simulation and number clarity: removed redundant Short DPM columns; compact labels round meaningfully (`2.8b`, `3.64b`); Farming simulation uses plain-language labels with aligned median charts; SCS simulation labels finished-run stats, explains failed-run exclusion and middle 90% (P5–P95), and fixes chart labels/aria text
+- Polished remaining player-facing items: budget source toggle above labeled input; `% of max` help hints/examples; tiny nonzero chances show `<0.01%`; Deep Dive active-threshold context note; range gain per `10,000 PP`; clearer Value Threshold Options table/legend; Boss HP preview/help/missing-HP prompt; 20-minute boss milestone note
+- Added live site link `https://kuroms-ironman.pages.dev` to README, GitHub icon link in the webpage footer, and footer credit `Site made by IGN:Eclair`
+
 ### v2.2.1 — Quick Start guide and SCS Advisor clarity
 
 - Added in-app **Quick Start** guide modal with six visual sections covering setup, Farming, Boss, SCS Results/Deep Dive, color meanings, and FAQ
@@ -76,13 +87,6 @@ The app is a static site suitable for Cloudflare Pages:
 - Clarified SCS Advisor recommendations with **Top N by range gain** labels and inline Top N explanation
 - Added prominent **Apply & view all viable SCS combinations** action below the Advisor result to apply the policy, open Deep Dive, scroll to Scroll Outcomes, and show a confirmation notice
 - Added `docs/player-knowledge.md` player-perspective brief for UI/UX testing
-- Fixed high-priority UX report findings: consistent overkill-adjusted rate basis and labels across Farming target estimates and SCS farming-time planning; restored exact in-game Lv 280–299 EXP values after confirming Lv 291→292 = `323,736,017,920,234` EXP; inline accepted-roll chips for Top N recommendations; clearer distinction between average PP to finish and budget needed for a finish chance; and whole-cast step explanation with zero-display normalization in SCS Progression Impact
-- Clarified My Character WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; fixed Leveling Estimator post-level-up legend/note and aligned the Boss 20m limit marker with exact accessible meter text
-- Improved SCS workflow clarity: **Use recommendation / Use target** now shows an inline confirmation on Results; **Apply & view all viable SCS combinations** enables only the matching threshold marker color with a banner; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots instead of crammed text symbols
-- Improved simulation and number clarity: removed redundant Short DPM table columns, rounded compact labels meaningfully (e.g. `2.8b`, `3.64b`), replaced vague Farming simulation labels with plain language and aligned chart median labels, and labeled SCS simulation costs/range as finished-run stats with failed-run exclusion and middle-90% explanations
-- Added **Advisor goal** modes: **Finish gear** (default, broad practical cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4) and a comparison table showing each Top k row's added roll, range increase per scroll, total range increase, average PP per scroll, and average total PP; Progression Impact follows the Min-Max Top N policy
-- Clarified remaining UI/UX items: budget source toggle above a labeled amount input, `% of max` help hints/examples, tiny nonzero chances show `<0.01%`, Deep Dive active-threshold context note, readable range gain per `10,000 PP`, clearer Value Threshold Options table/legend and taller scroll areas, Boss HP preview/help/missing-HP prompt, and 20-minute boss milestone note in Progression Impact
-- Added the live site link `https://kuroms-ironman.pages.dev` to README and a GitHub icon link in the webpage footer pointing to the repository, with adjacent `Site made by IGN:Eclair` credit
 
 ### v2.2.0 — Leveling estimator and visual refresh
 
