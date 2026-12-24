@@ -62,6 +62,7 @@ export interface CharacterState {
   powerExDex: Num;
   powerExLuk: Num;
   powerExAttack: Num;
+  powerExAttackMultiplier: Num;
 }
 
 export interface DamageBonuses {

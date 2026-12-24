@@ -48,7 +48,7 @@ export function SkillEditor({
     skills.meterFmaCasts,
   );
   const signatureShort = mode === 'farming' ? 'MT' : 'ST';
-  const castHint = `Find casts/min from the in-game damage rank widget (F12, example below). You can enter the two meter counts and let the app calculate it, or calculate it yourself and enter Casts / min:`;
+  const castHint = `Open the in-game damage rank widget with the F12 key, then press "SWITCH" on the meter to show Skill/Casts (example below). You can enter the two meter counts and let the app calculate it, or calculate it yourself and enter Casts / min:`;
   const castFormulaDetails = (
     <div
       className="hint-formula"

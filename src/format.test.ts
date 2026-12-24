@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatSharePercent, formatShortNumber } from './format';
+import { formatHours, formatSharePercent, formatShortNumber } from './format';
 
 describe('formatShortNumber', () => {
   it('formats large numbers with short suffixes', () => {
@@ -15,6 +15,15 @@ describe('formatShortNumber', () => {
     expect(formatSharePercent(1, 3)).toBe('33.33%');
     expect(formatSharePercent(100, 100)).toBe('100%');
     expect(formatSharePercent(10, 0)).toBe('—');
+  });
+
+  it('formats estimate times under an hour as minutes', () => {
+    expect(formatHours(0.5)).toBe('30 minutes');
+    expect(formatHours(0.25)).toBe('15 minutes');
+    expect(formatHours(1 / 60)).toBe('1 minute');
+    expect(formatHours(1)).toBe('1 hour');
+    expect(formatHours(1.5)).toBe('1.5 hours');
+    expect(formatHours(null)).toBe('—');
   });
 
   it('keeps small values unchanged', () => {

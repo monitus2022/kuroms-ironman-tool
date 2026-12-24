@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOBS } from './data/mobs';
 import { createDefaultState, loadState } from './state';
 
+const V13_KEY = 'kuroms-ironman-tool-state-v13';
 const V12_KEY = 'kuroms-ironman-tool-state-v12';
 const V11_KEY = 'kuroms-ironman-tool-state-v11';
 const V10_KEY = 'kuroms-ironman-tool-state-v10';
@@ -418,11 +419,48 @@ describe('state storage', () => {
     expect(state.boss.manualDpm).toBe('');
   });
 
-  it('loads v12 state preserving empty gear lists, manual farming and boss DPM', () => {
+  it('migrates v12 state and defaults the weapon attack multiplier to 1.144', () => {
     const defaults = createDefaultState();
+    const legacyCharacter = {
+      ...defaults.character,
+      powerExAttackMultiplier: undefined,
+    };
     fakeStorage({
       [V12_KEY]: JSON.stringify({
         ...defaults,
+        character: legacyCharacter,
+      }),
+    });
+
+    const state = loadState();
+    expect(state.character.powerExAttackMultiplier).toBe(1.144);
+  });
+
+  it('restores the Ironman default when saved weapon attack multiplier is empty', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V13_KEY]: JSON.stringify({
+        ...defaults,
+        character: {
+          ...defaults.character,
+          powerExAttackMultiplier: '',
+        },
+      }),
+    });
+
+    const state = loadState();
+    expect(state.character.powerExAttackMultiplier).toBe(1.144);
+  });
+
+  it('loads v13 state preserving empty gear lists, manual DPM, and weapon attack multiplier', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V13_KEY]: JSON.stringify({
+        ...defaults,
+        character: {
+          ...defaults.character,
+          powerExAttackMultiplier: 1.25,
+        },
         bonuses: {
           ...defaults.bonuses,
           guildBossDamage: 0,
@@ -444,6 +482,7 @@ describe('state storage', () => {
     });
 
     const state = loadState();
+    expect(state.character.powerExAttackMultiplier).toBe(1.25);
     expect(state.bonuses.guildBossDamage).toBe(0);
     expect(state.bonuses.gearNormalDamage).toEqual([]);
     expect(state.bonuses.gearBossDamage).toEqual([]);
@@ -476,6 +515,7 @@ describe('state storage', () => {
     expect(state.character.powerExDex).toBe('');
     expect(state.character.powerExLuk).toBe('');
     expect(state.character.powerExAttack).toBe('');
+    expect(state.character.powerExAttackMultiplier).toBe(1.144);
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');
     expect(state.boss.dpmMode).toBe('calculate');

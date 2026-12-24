@@ -8,9 +8,11 @@ import {
 } from '../data/classes';
 import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
 import { calculateDamageRange, calculatePower, toNum } from '../domain/formula';
-import { formatNumber, formatPercent } from '../format';
+import { formatNumber } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
+
+const DEFAULT_WEAPON_ATTACK_MULTIPLIER = 1.144;
 
 interface CharacterPanelProps {
   state: AppState;
@@ -44,7 +46,12 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
     character.stats,
     classDef,
     toNum(character.weaponAttack),
-    showPowerExclusions ? toNum(character.powerExAttack) : 0,
+    showPowerExclusions
+      ? toNum(character.powerExAttack) *
+        (character.powerExAttackMultiplier === ''
+          ? DEFAULT_WEAPON_ATTACK_MULTIPLIER
+          : toNum(character.powerExAttackMultiplier))
+      : 0,
     excludedStatForPower(classDef.powerPrimary),
     excludedStatForPower(classDef.powerSecondary),
   );
@@ -171,9 +178,6 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               placeholder="e.g. 50"
               onValueChange={(value) => updateCharacter({ masteryPercent: value })}
             />
-            <small className="field-note">
-              Effective mastery: {formatPercent(range.effectiveMasteryPercent)}
-            </small>
           </label>
 
           <label className="field">
@@ -228,7 +232,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded values if your input stats/attack include them. Only the stat pair used in your class's Power formula affects the result." />
             </span>
           </div>
-          <div className="form-grid four-columns">
+          <div className="form-grid five-columns">
             <label className="field">
               <span>Excluded STR</span>
               <NumInput
@@ -267,6 +271,20 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
                 step="any"
                 placeholder="0"
                 onValueChange={(value) => updateCharacter({ powerExAttack: value })}
+              />
+            </label>
+            <label className="field power-wa-multiplier-field">
+              <span className="field-label">
+                Weapon attack multiplier
+                <HelpHint text="Multiplier from multiplicative weapon attack buffs applied to the off-hand's weapon attack contribution before subtracting it from your buffed Weapon attack. Examples: Echo of Hero (all jobs), Call of the Wild (Wild Hunter and Ironman), and Empress's Prayer (Dawn Warrior and Ironman). All are multiplicative. Ironman default: 1.10 × 1.04 = 1.144." />
+              </span>
+              <NumInput
+                value={character.powerExAttackMultiplier}
+                min={0}
+                step="any"
+                placeholder="1.144"
+                title="Ironman default: 1.10 × 1.04 = 1.144"
+                onValueChange={(value) => updateCharacter({ powerExAttackMultiplier: value })}
               />
             </label>
           </div>

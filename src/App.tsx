@@ -14,6 +14,9 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
+const APP_VERSION = '1.1.1';
+const APP_UPDATED = '2026-12-24';
+
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'farming', label: 'Farming Calculator' },
   { key: 'boss', label: 'Boss Calculator' },
@@ -140,6 +143,9 @@ export default function App() {
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
 
       <footer className="app-footer">
+        <p className="app-version">
+          KuroMS Ironman Tool v{APP_VERSION} · Updated {APP_UPDATED}
+        </p>
         <p>
           All game terms and related copyrights belong to Nexon, the creator of the original
           MapleStory.
