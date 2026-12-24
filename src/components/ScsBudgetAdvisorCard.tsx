@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   estimateScsOutcomeSet,
   estimateScsThreshold,
@@ -29,6 +30,8 @@ import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { VisualMeter } from './VisualMeter';
 
+export type ScsPolicyTone = 'rank' | 'value' | 'percent';
+
 interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
   tier: ScsTier;
@@ -42,7 +45,7 @@ interface ScsBudgetAdvisorCardProps {
   candidates: ScsPolicyCandidate[];
   recommendations: ScsAdvisorRecommendation[];
   onUpdate: (patch: Partial<ScsState>) => void;
-  onViewAcceptedOnGrid?: (label: string) => void;
+  onViewAcceptedOnGrid?: (label: string, tone: ScsPolicyTone) => void;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -81,6 +84,10 @@ export function ScsBudgetAdvisorCard({
   onUpdate,
   onViewAcceptedOnGrid,
 }: ScsBudgetAdvisorCardProps) {
+  const [applyStatus, setApplyStatus] = useState<{
+    policyLabel: string;
+    text: string;
+  } | null>(null);
   const configuration = SCS_TIERS[tier];
   const minFillCost =
     Math.max(0, slots) * (configuration.generatePp + configuration.takeoutPp);
@@ -271,6 +278,31 @@ export function ScsBudgetAdvisorCard({
     : showRecommendation && recommendationMeta
       ? recommendationMeta.primary
       : '';
+  const activePolicyTone: ScsPolicyTone | null = showFixedTarget
+    ? scs.advisorTargetMode === 'rank'
+      ? 'rank'
+      : scs.advisorTargetMode === 'maxPercent'
+        ? 'percent'
+        : 'value'
+    : showRecommendation && recommendedCandidate
+      ? recommendedCandidate.valueThreshold
+        ? 'value'
+        : recommendedCandidate.rankThreshold !== null
+          ? 'rank'
+          : 'percent'
+      : null;
+  const visibleApplyStatus =
+    applyStatus !== null && applyStatus.policyLabel === activePolicyLabel
+      ? applyStatus
+      : null;
+  const handleApplyOnly = () => {
+    if (!activePolicyLabel || !activePolicyTone) return;
+    applyRecommendation();
+    setApplyStatus({
+      policyLabel: activePolicyLabel,
+      text: `Applied ${activePolicyLabel} to Active Thresholds in Deep Dive. Use Apply & view all viable SCS combinations to open the marked grid.`,
+    });
+  };
   const acceptedRollOutcomes =
     showRecommendation &&
     recommendedCandidate &&
@@ -357,15 +389,21 @@ export function ScsBudgetAdvisorCard({
             disabled={!showAnyTarget}
             title={
               fixedMode
-                ? 'Apply the fixed target to Active Thresholds'
-                : 'Apply the recommended threshold to Active Thresholds'
+                ? 'Apply the fixed target to Deep Dive Active Thresholds (stays on Results)'
+                : 'Apply the recommended threshold to Deep Dive Active Thresholds (stays on Results)'
             }
-            onClick={applyRecommendation}
+            onClick={handleApplyOnly}
           >
             {fixedMode ? 'Use target' : 'Use recommendation'}
           </button>
         </div>
       </div>
+
+      {visibleApplyStatus && (
+        <p className="scs-advisor-apply-status" role="status">
+          {visibleApplyStatus.text}
+        </p>
+      )}
 
       <div className="scs-advisor-controls">
         <div className="stat-box scs-advisor-budget-box">
@@ -659,7 +697,9 @@ export function ScsBudgetAdvisorCard({
             title="Apply this policy to Active Thresholds, open Deep Dive, and show matching cells on Scroll Outcomes"
             onClick={() => {
               applyRecommendation();
-              onViewAcceptedOnGrid?.(activePolicyLabel);
+              if (activePolicyTone) {
+                onViewAcceptedOnGrid?.(activePolicyLabel, activePolicyTone);
+              }
             }}
           >
             Apply &amp; view all viable SCS combinations

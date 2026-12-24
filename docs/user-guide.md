@@ -34,7 +34,8 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 ## 5. SCS Optimizer: Deep Dive
 
 - Explore the 66 outcomes, active thresholds, policy comparisons, simulation, and threshold options.
-- Colors: **blue** = rank, **green** = value, **purple** = % of max.
+- Scroll Outcomes opens in **Roll (+attr/+WATK)** view by default; switch to Range increase, % increase, or % of max when needed.
+- Colors: **blue** = rank, **green** = value, **purple** = % of max. Applying a recommendation enables only its matching marker color; click legend badges to toggle others.
 - Use **View progression impact** in Compare Two Thresholds or Active Thresholds to pin a policy to the Results tab.
 
 ## 6. FAQ and reading visuals

@@ -2443,6 +2443,8 @@ th.num {
 
 .scs-outcome-cell {
   position: relative;
+  padding-top: 0.65rem;
+  padding-bottom: 0.24rem;
 }
 
 .scs-outcome-cell.accepted-percent {
@@ -2450,15 +2452,32 @@ th.num {
   box-shadow: inset 0 0 0 1px #b58dcc;
 }
 
-.scs-maxpercent-marker {
+.scs-outcome-markers {
   position: absolute;
+  top: 3px;
   right: 4px;
-  bottom: 2px;
-  color: #7a4d9c;
-  font-size: 0.62rem;
-  font-weight: 800;
-  line-height: 1;
+  display: flex;
+  gap: 2px;
   pointer-events: none;
+}
+
+.scs-cell-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(255, 253, 248, 0.85);
+}
+
+.scs-cell-dot-rank {
+  background: #3b6ea5;
+}
+
+.scs-cell-dot-value {
+  background: #4f8f5b;
+}
+
+.scs-cell-dot-percent {
+  background: #7a4d9c;
 }
 
 .scs-outcome-cell.accepted-value {
@@ -2466,30 +2485,10 @@ th.num {
   box-shadow: inset 0 0 0 1px #7aa67c;
 }
 
-.scs-outcome-cell.accepted-value::after {
-  content: '✓';
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  color: #2f6b3a;
-  font-size: 0.62rem;
-  font-weight: 800;
-}
-
 .scs-outcome-cell.accepted-rank {
   background: #eef4fc;
   outline: 2px solid #3b6ea5;
   outline-offset: -2px;
-}
-
-.scs-outcome-cell.accepted-rank::before {
-  content: '★';
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  color: #3b6ea5;
-  font-size: 0.6rem;
-  font-weight: 800;
 }
 
 .scs-outcome-cell.accepted-value.accepted-rank {
@@ -3033,6 +3032,17 @@ th.num {
 
 .scs-advisor-message {
   margin-top: 0.7rem;
+}
+
+.scs-advisor-apply-status {
+  margin: 0.65rem 0 0;
+  border: 1px solid #9ac29b;
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  background: #eef8ec;
+  color: #2f6b3a;
+  font-size: 0.77rem;
+  line-height: 1.45;
 }
 
 .scs-advisor-stats {

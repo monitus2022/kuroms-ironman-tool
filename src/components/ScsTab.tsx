@@ -35,7 +35,10 @@ import type {
 } from '../domain/types';
 import { formatHours, formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
-import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
+import {
+  ScsBudgetAdvisorCard,
+  type ScsPolicyTone,
+} from './ScsBudgetAdvisorCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
@@ -61,8 +64,8 @@ function formatPp(value: number | null | undefined): string {
 export function ScsTab({ state, setState }: ScsTabProps) {
   const { character, scs } = state;
   const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
-    'range' | 'percent' | 'maxPercent'
-  >('range');
+    'roll' | 'range' | 'percent' | 'maxPercent'
+  >('roll');
   const [hoveredOutcome, setHoveredOutcome] = useState<{
     attribute: number;
     attack: number;
@@ -73,7 +76,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const [scsSubTab, setScsSubTab] = useState<'results' | 'deepDive'>('results');
   const [pinnedImpactSource, setPinnedImpactSource] =
     useState<PinnedImpactSource | null>(null);
-  const [gridNotice, setGridNotice] = useState<string | null>(null);
+  const [gridNotice, setGridNotice] = useState<{
+    label: string;
+    tone: ScsPolicyTone;
+  } | null>(null);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const baselineRange = calculateDamageRange(
@@ -132,7 +138,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     }),
   );
   const displayedGainById =
-    outcomeDisplayMode === 'range'
+    outcomeDisplayMode === 'range' || outcomeDisplayMode === 'roll'
       ? rangeGainById
       : outcomeDisplayMode === 'percent'
         ? gainById
@@ -482,8 +488,11 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     setScsSubTab('results');
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
-  const viewAcceptedOnGrid = (label: string) => {
-    setGridNotice(label);
+  const viewAcceptedOnGrid = (label: string, tone: ScsPolicyTone) => {
+    setGridNotice({ label, tone });
+    setShowRankMarkers(tone === 'rank');
+    setShowValueMarkers(tone === 'value');
+    setShowPercentMarkers(tone === 'percent');
     setScsSubTab('deepDive');
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
@@ -735,8 +744,14 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       {gridNotice && (
         <div className="scs-grid-notice" role="status">
           <span>
-            Showing <strong>{gridNotice}</strong> on Scroll Outcomes — matching cells
-            are marked.
+            Showing <strong>{gridNotice.label}</strong> on Scroll Outcomes — only{' '}
+            {gridNotice.tone === 'rank'
+              ? 'blue rank markers'
+              : gridNotice.tone === 'value'
+                ? 'green value markers'
+                : 'purple % of max markers'}{' '}
+            are active. Other marker sets are toggled off; click their legend badges to
+            compare.
           </span>
           <button
             type="button"
@@ -753,10 +768,23 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         <div className="card-header">
           <div className="card-title">
             <h2>Scroll Outcomes</h2>
-            <HelpHint text={`Each cell shows the estimated average damage range gain for +attribute ${mainStatLabel} and +WATK on your saved character, with SCS WATK multiplied by your Weapon attack multiplier. Toggle between absolute average range increase, percent increase from your saved range, and percentage of the maximum +20/10 outcome's range increase. Cells marked with ✓ and a green outline meet the value threshold; cells with a blue outline and ★ are in the top rank threshold; cells with a purple outline and % meet the percentage-of-max threshold selected in Active Thresholds. Click any legend badge to toggle its markers on or off.`} />
+            <HelpHint text={`Each cell represents a scroll outcome on your saved character with SCS WATK multiplied by your Weapon attack multiplier. Default Roll view shows each combination as +attribute ${mainStatLabel}/+WATK. Toggle Range increase (absolute average range gain), % increase (percent increase from saved range), or % of max (20/10) (percentage of the maximum +20/10 outcome's range increase). Colored dots mark active thresholds: blue = top rank, green = value threshold, purple = % of max. Click any legend badge to toggle its markers.`} />
           </div>
           <div className="scs-outcome-header-actions">
             <div className="dpm-mode-options" role="group" aria-label="Scroll outcome display mode">
+              <button
+                type="button"
+                className={
+                  outcomeDisplayMode === 'roll'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={outcomeDisplayMode === 'roll'}
+                title={`Show rolls as +${mainStatLabel}/+WATK`}
+                onClick={() => setOutcomeDisplayMode('roll')}
+              >
+                Roll (+attr/+WATK)
+              </button>
               <button
                 type="button"
                 className={
@@ -806,7 +834,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 title="Toggle rank threshold markers on Scroll Outcomes"
                 onClick={() => setShowRankMarkers((visible) => !visible)}
               >
-                ★ Top {rankCount} by range
+                Top {rankCount} by range
               </button>
               <button
                 type="button"
@@ -815,7 +843,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 title="Toggle value threshold markers on Scroll Outcomes"
                 onClick={() => setShowValueMarkers((visible) => !visible)}
               >
-                ✓ Meets +{minAttribute}/{minAttack}
+                Meets +{minAttribute}/{minAttack}
               </button>
               <button
                 type="button"
@@ -824,7 +852,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 title="Toggle percentage-of-max threshold markers on Scroll Outcomes"
                 onClick={() => setShowPercentMarkers((visible) => !visible)}
               >
-                % ≥ {formatNumber(maxPercentThreshold, 2)}% of max
+                At least {formatNumber(maxPercentThreshold, 2)}% of max
               </button>
             </div>
           </div>
@@ -833,7 +861,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           <table className="scs-outcome-table">
             <thead>
               <tr>
-                <th>Attr \ Attack</th>
+                <th>+{mainStatLabel} \ +WATK</th>
                 {SCS_ATTACK_VALUES.map((attack) => (
                   <th
                     key={attack}
@@ -894,16 +922,24 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                       >
                         {!hasRangeStats
                           ? '—'
-                          : outcomeDisplayMode === 'range'
-                            ? `+${formatNumber(gain, 0)}`
-                            : outcomeDisplayMode === 'percent'
-                              ? `+${formatNumber(gain, 2)}%`
-                              : `${formatNumber(gain, 2)}%`}
-                        {showPercentMarkers && isPercentAccepted && (
-                          <span className="scs-maxpercent-marker" aria-hidden="true">
-                            %
-                          </span>
-                        )}
+                          : outcomeDisplayMode === 'roll'
+                            ? `+${attribute}/${attack}`
+                            : outcomeDisplayMode === 'range'
+                              ? `+${formatNumber(gain, 0)}`
+                              : outcomeDisplayMode === 'percent'
+                                ? `+${formatNumber(gain, 2)}%`
+                                : `${formatNumber(gain, 2)}%`}
+                        <span className="scs-outcome-markers" aria-hidden="true">
+                          {showRankMarkers && isRankAccepted && (
+                            <span className="scs-cell-dot scs-cell-dot-rank" />
+                          )}
+                          {showValueMarkers && isValueAccepted && (
+                            <span className="scs-cell-dot scs-cell-dot-value" />
+                          )}
+                          {showPercentMarkers && isPercentAccepted && (
+                            <span className="scs-cell-dot scs-cell-dot-percent" />
+                          )}
+                        </span>
                       </td>
                     );
                   })}

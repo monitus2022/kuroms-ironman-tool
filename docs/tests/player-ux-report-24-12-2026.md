@@ -4,7 +4,7 @@ I tested the app live as a KuroMS Ironman player through all seven requested flo
 
 ## Fix update — 2026-12-24
 
-The high-priority findings and the next medium-priority batch (My Character clarity, Leveling Estimator legend, Boss meter marker) were addressed after the test pass. Original findings are preserved below for traceability.
+The high-priority findings, the next medium-priority batch (My Character clarity, Leveling Estimator legend, Boss meter marker), and the SCS workflow batch (Apply feedback, marker isolation, grid roll labels) were addressed after the test pass. Original findings are preserved below for traceability.
 
 | Finding | Status | What changed |
 | --- | --- | --- |
@@ -18,6 +18,9 @@ The high-priority findings and the next medium-priority batch (My Character clar
 | 1.2 Medium — Missing stats/Mastery showed misleading zeros and negative Power | **Fixed** | Range now shows `—` with a prompt unless main stat, Weapon attack, and Mastery % are present; Power shows `—` unless primary stat and Weapon attack are present. Empty Mastery no longer produces a partial range. `calculatePower` clamps at `0`, so exclusions cannot display negative Power. Saved-character summary bars also show `—` until range inputs are complete. |
 | 2.5 Medium — Leveling progress bar legend contradicted `Current EXP %` | **Fixed** | Same-level runs keep the blue existing / green gained split. After one or more level-ups, the bar shows only progress on the final level (green) with a note that existing EXP from the starting level carried across the level-ups, so it no longer displays `Existing EXP 0%`. Max level shows a full 100% max-level bar. Accessible labels updated for each state. |
 | 3.1 Medium — Boss `20m limit marker` label never sat under its tick; over-limit ARIA lost magnitude | **Fixed** | Moved the marker label into its own positioned row under the meter at the actual limit-tick percentage (start/center/end alignment as needed), and removed the duplicate right-hand `20m` label while under limit. Added `aria-valuetext` with exact kill time, 20m limit, and verdict so over-limit kills retain magnitude for assistive tech. |
+| 6.1 Medium — `Use recommendation` / `Use target` appeared to do nothing | **Fixed** | Clicking the header apply action now shows an inline confirmation status on Results naming the applied policy and explaining that `Apply & view all viable SCS combinations` opens the marked grid. Button tooltip also clarifies it stays on Results. |
+| 6.2 Medium — Applying a recommendation left all three unrelated marker sets on | **Fixed** | Applying from the Advisor passes the policy tone to Deep Dive and enables only the matching marker set (rank, value, or % of max). The banner names the active color/policy and notes other marker sets are toggled off and can be re-enabled from legend badges. |
+| 6.3 Medium — Grid cells showed range-gain numbers instead of rolls and packed three symbol badges into one cell | **Fixed** | Added **Roll (+attr/+WATK)** display view as the default (e.g. `+17/10`), kept Range increase / % increase / % of max as switches, changed header to `+LUK \\ +WATK`, and replaced overlapping corner `★`/`✓`/`%` text markers with compact colored dots (blue rank, green value, purple % of max). Grid no longer appends `%` to cell text; legend badges use plain labels. |
 
 ### Additional small clarity improvements made alongside
 
@@ -29,7 +32,7 @@ The high-priority findings and the next medium-priority batch (My Character clar
 
 - **74 tests pass** across 10 test files, including saved-farming-rate basis selection, exact upper-level EXP preservation, and Power clamping at zero.
 - `npm run build` succeeds.
-- Browser verification on `http://localhost:5173`: Farming target time and SCS budget conversions use overkill-adjusted rates, Top N roll chips render, Average PP vs Budget needed copy is visible, 1-slot zero farming change shows `0 (0%)` with the whole-cast explanation, fresh My Character shows `—` prompts and pre-buff WATK conversion, Leveling Estimator post-level-up legend shows final-level progress with carried-EXP note, Boss marker label aligns with its tick at under/over 20m with exact `aria-valuetext`, no console errors, and no horizontal overflow at the tested desktop width.
+- Browser verification on `http://localhost:5173`: Farming target time and SCS budget conversions use overkill-adjusted rates, Top N roll chips render, Average PP vs Budget needed copy is visible, 1-slot zero farming change shows `0 (0%)` with the whole-cast explanation, fresh My Character shows `—` prompts and pre-buff WATK conversion, Leveling Estimator post-level-up legend shows final-level progress with carried-EXP note, Boss marker label aligns with its tick at under/over 20m with exact `aria-valuetext`, Scroll Outcomes defaults to explicit roll labels with compact colored dots, Apply & view isolates the matching marker set with a descriptive banner, Use recommendation shows inline confirmation, no console errors, and no horizontal overflow at the tested desktop width.
 - **Correction to 2.2:** Original Lv 280–299 EXP rows were restored after player confirmation of in-game Lv 291→292 = `323,736,017,920,234` EXP. Tests assert the exact upper-level values.
 
 ---

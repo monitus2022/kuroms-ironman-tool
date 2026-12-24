@@ -150,10 +150,15 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   threshold options.
                 </li>
                 <li>
+                  Scroll Outcomes opens in <strong>Roll (+attr/+WATK)</strong> view by default;
+                  switch to Range increase, % increase, or % of max when needed.
+                </li>
+                <li>
                   Color meaning:{' '}
                   <span className="guide-chip guide-chip-rank">Blue</span> rank ·{' '}
                   <span className="guide-chip guide-chip-value">Green</span> value ·{' '}
                   <span className="guide-chip guide-chip-percent">Purple</span> % of max.
+                  Applying a recommendation turns on only its matching marker color.
                 </li>
                 <li>
                   Use <strong>View progression impact</strong> on Compare Two Thresholds or Active
