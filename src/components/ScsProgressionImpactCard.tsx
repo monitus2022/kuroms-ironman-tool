@@ -28,6 +28,7 @@ interface ScsProgressionImpactCardProps {
   hasRangeStats: boolean;
   policy: ScsImpactPolicyConfig;
   onClearPin?: () => void;
+  onOpenDeepDive?: () => void;
 }
 
 function formatPp(value: number | null | undefined): string {
@@ -67,6 +68,7 @@ export function ScsProgressionImpactCard({
   hasRangeStats,
   policy,
   onClearPin,
+  onOpenDeepDive,
 }: ScsProgressionImpactCardProps) {
   const { scs } = state;
   const stats =
@@ -181,6 +183,19 @@ export function ScsProgressionImpactCard({
           </small>
         </div>
       </div>
+
+      <p className="scs-impact-explore">
+        Want to explore another threshold policy?{' '}
+        {onOpenDeepDive ? (
+          <button type="button" onClick={onOpenDeepDive}>
+            Open Deep Dive
+          </button>
+        ) : (
+          'Open Deep Dive'
+        )}{' '}
+        to inspect outcomes, active thresholds, and comparisons, then use{' '}
+        <strong>View progression impact</strong> there to pin a policy here.
+      </p>
 
       {!hasRangeStats && (
         <p className="special-rule scs-character-reminder">

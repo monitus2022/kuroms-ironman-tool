@@ -742,6 +742,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         onClearPin={
           pinnedImpactSource ? clearPinnedImpactPolicy : undefined
         }
+        onOpenDeepDive={() => setScsSubTab('deepDive')}
       />
 
       <ScsMarketComparisonCard

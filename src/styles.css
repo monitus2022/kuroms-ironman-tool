@@ -2408,6 +2408,28 @@ th.num {
   line-height: 1.5;
 }
 
+.scs-impact-explore {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.scs-impact-explore button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.scs-impact-explore button:hover {
+  color: var(--accent);
+}
+
 .scs-impact-pin-actions {
   display: flex;
   flex-wrap: wrap;
