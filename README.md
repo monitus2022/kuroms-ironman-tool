@@ -1,14 +1,15 @@
 # KuroMS Ironman Tool
 
-A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and explore future Superior Chaos Scroll optimization.
+A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and optimize Superior Chaos Scroll (SCS) rolls.
 
-**Current version: `v1.1.1`**
+**Current version: `v2.0.0`**
 
 ## Features
 
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, and estimate target completion time.
 - **Boss Calculator** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually.
+- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
@@ -59,6 +60,22 @@ The app is a static site suitable for Cloudflare Pages:
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
+
+### v2.0.0 — SCS Optimizer release
+
+- Added the full **SCS Optimizer** tab using saved character stats and Weapon attack multiplier
+- Added Scroll Outcomes heatmap with Range increase, `%` increase, and `% of max (20/10)` views, value and rank threshold markers, and clickable legend toggles
+- Added Active Thresholds controls and ranked combinations table with `% of max (20/10)`, including threshold by percentage of max with purple markers and legend toggle
+- Added **By % of max** threshold type to Compare Two Thresholds and SCS Simulation policy selector
+- Split Scroll Outcomes display-mode controls and threshold legend toggles into two rows and defaulted the percentage-of-max threshold to 100%
+- Added Compare Two Thresholds for comparing value and rank acceptance policies with PP costs, budget chance, range gain, gain per PP, and farming time
+- Added manual-run SCS Simulation with PP cost and final damage range gain distributions
+- Added Regular Server Market Comparison against self-generation cost for this roll or better
+- Added collapsible Threshold Options table sorted by expected PP per scroll
+- Replaced the manual off-hand Weapon attack multiplier with My Character WATK buff checkboxes: Echo of Hero, Call of the Wild, and Empress's Prayer (default Ironman multiplier `1.144`)
+- Applied the derived WATK multiplier to off-hand Power exclusions and SCS attack gains
+- Clarified My Character inputs as final in-game panel values after buffs and multipliers
+- Added SCS formulas and market comparison notes to documentation
 
 ### v1.1.1 — Power multiplier and UX fixes
 

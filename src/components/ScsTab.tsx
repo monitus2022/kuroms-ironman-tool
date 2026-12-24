@@ -1,20 +1,1124 @@
+import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import { getClassDef, getWeaponWithMultiplier, STAT_LABELS } from '../data/classes';
+import { MOBS } from '../data/mobs';
+import { calculateDpm, calculateMultipliers } from '../domain/calculator';
+import { calculateFarming } from '../domain/farming';
+import {
+  calculateDamageRange,
+  calculateWeaponAttackMultiplier,
+  toNum,
+} from '../domain/formula';
+import {
+  acceptedScsOutcomes,
+  allScsOutcomes,
+  calculateScsOutcomeRangeGain,
+  estimateScsOutcomeSet,
+  estimateScsThreshold,
+  filterScsOutcomesByPercentOfMax,
+  SCS_ATTACK_VALUES,
+  SCS_ATTRIBUTE_VALUES,
+  SCS_TIERS,
+  SCS_TOTAL_OUTCOMES,
+  scsBudgetCompletionProbability,
+} from '../domain/scs';
+import type { AppState, Num, ScsState, ScsTier, ScsThresholdMode } from '../domain/types';
+import { formatHours, formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
+import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
+import { ScsSimulationCard } from './ScsSimulationCard';
+import { NumInput } from './NumInput';
 
-export function ScsTab() {
+interface ScsTabProps {
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}
+
+function formatPp(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return `${formatNumber(value, 0)} PP`;
+}
+
+function getSavedFarmingPpHour(state: AppState): number {
+  const { character, bonuses, farming } = state;
+  const classDef = getClassDef(character.classKey);
+  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const range = calculateDamageRange(
+    character.stats,
+    classDef,
+    weapon.multiplier,
+    toNum(character.weaponAttack),
+    toNum(character.masteryPercent),
+  );
+  const multipliers = calculateMultipliers(
+    bonuses,
+    'farming',
+    character.critRate,
+    character.critDamage,
+  );
+  const dpm = calculateDpm(range.avg, farming.skills, multipliers, 'farming');
+  const selectedMob = MOBS.find((mob) => mob.id === farming.mobId) ?? null;
+  const isCustom = farming.mobId === 'custom' || !selectedMob;
+  const customDropRate = toNum(farming.customEtcRate);
+  const drops = isCustom
+    ? farming.customEtcName.trim() || customDropRate > 0
+      ? [
+          {
+            etcName: farming.customEtcName.trim() || 'Custom ETC',
+            dropRate: customDropRate,
+          },
+        ]
+      : []
+    : selectedMob.drops;
+  const mobHp = isCustom ? toNum(farming.customMobHp) : selectedMob.hp;
+  const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
+  const effectiveDpm =
+    farming.dpmMode === 'manual' ? toNum(farming.manualDpm) : dpm.totalDpm;
+  const farm = calculateFarming(
+    effectiveDpm,
+    mobHp,
+    toNum(farming.expRate),
+    toNum(farming.ppRate),
+    toNum(farming.etcRate),
+    drops,
+    { noPp },
+  );
+  return farm.ppPerHour > 0 && Number.isFinite(farm.ppPerHour) ? farm.ppPerHour : 0;
+}
+
+export function ScsTab({ state, setState }: ScsTabProps) {
+  const { character, scs } = state;
+  const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
+    'range' | 'percent' | 'maxPercent'
+  >('range');
+  const [hoveredOutcome, setHoveredOutcome] = useState<{
+    attribute: number;
+    attack: number;
+  } | null>(null);
+  const [showRankMarkers, setShowRankMarkers] = useState(true);
+  const [showValueMarkers, setShowValueMarkers] = useState(true);
+  const [showPercentMarkers, setShowPercentMarkers] = useState(true);
+  const classDef = getClassDef(character.classKey);
+  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const baselineRange = calculateDamageRange(
+    character.stats,
+    classDef,
+    weapon.multiplier,
+    toNum(character.weaponAttack),
+    toNum(character.masteryPercent),
+  );
+  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const hasRangeStats =
+    toNum(character.weaponAttack) > 0 &&
+    toNum(character.stats[classDef.mainStat]) > 0;
+
+  const outcomes = allScsOutcomes();
+  const outcomeGains = new Map(
+    outcomes.map((outcome) => {
+      const result = calculateScsOutcomeRangeGain(
+        character,
+        classDef,
+        weapon,
+        outcome,
+        baselineRange,
+      );
+      return [
+        outcome.id,
+        {
+          rangeGain: result.newRange.avg - baselineRange.avg,
+          rangeGainPercent: result.rangeGainPercent,
+        },
+      ];
+    }),
+  );
+  const gainById = new Map(
+    Array.from(outcomeGains.entries()).map(([id, gain]) => [id, gain.rangeGainPercent]),
+  );
+  const rangeGainById = new Map(
+    Array.from(outcomeGains.entries()).map(([id, gain]) => [id, gain.rangeGain]),
+  );
+  const maxRangeGain = Math.max(...Array.from(rangeGainById.values()));
+  const selectOutcomesByPercentOfMax = (percent: number) =>
+    hasRangeStats
+      ? filterScsOutcomesByPercentOfMax(
+          outcomes,
+          (outcome) => rangeGainById.get(outcome.id) ?? 0,
+          percent,
+        )
+      : [];
+  const relativeMaxById = new Map(
+    outcomes.map((outcome) => {
+      const gain = rangeGainById.get(outcome.id) ?? 0;
+      return [
+        outcome.id,
+        maxRangeGain > 0 ? (gain / maxRangeGain) * 100 : 0,
+      ];
+    }),
+  );
+  const displayedGainById =
+    outcomeDisplayMode === 'range'
+      ? rangeGainById
+      : outcomeDisplayMode === 'percent'
+        ? gainById
+        : relativeMaxById;
+  const maxDisplayedGain = Math.max(...Array.from(displayedGainById.values()));
+  const tierConfig = SCS_TIERS[scs.tier];
+  const slots = Math.max(0, Math.floor(toNum(scs.slots)));
+  const minAttribute = Math.min(
+    SCS_ATTRIBUTE_VALUES[SCS_ATTRIBUTE_VALUES.length - 1],
+    Math.max(SCS_ATTRIBUTE_VALUES[0], Math.round(scs.minAttribute)),
+  );
+  const minAttack = Math.min(
+    SCS_ATTACK_VALUES[SCS_ATTACK_VALUES.length - 1],
+    Math.max(SCS_ATTACK_VALUES[0], Math.round(scs.minAttack)),
+  );
+  const threshold = estimateScsThreshold(scs.tier, minAttribute, minAttack, slots);
+  const maxPercentThreshold = Math.min(
+    100,
+    Math.max(0, toNum(scs.maxPercentThreshold)),
+  );
+  const maxPercentOutcomes = selectOutcomesByPercentOfMax(maxPercentThreshold);
+  const maxPercentAcceptedOutcomeIds = maxPercentOutcomes.map(
+    (outcome) => outcome.id,
+  );
+  const maxPercentAcceptedIdSet = new Set(maxPercentAcceptedOutcomeIds);
+  const budget = toNum(scs.budget);
+  const farmingPpHour = getSavedFarmingPpHour(state);
+
+  const rankedOutcomes = outcomes
+    .map((outcome) => ({
+      ...outcome,
+      rangeGain: rangeGainById.get(outcome.id) ?? 0,
+      rangeGainPercent: gainById.get(outcome.id) ?? 0,
+    }))
+    .sort(
+      (a, b) =>
+        b.rangeGain - a.rangeGain ||
+        b.attribute - a.attribute ||
+        b.attack - a.attack,
+    );
+  const rankById = new Map(
+    rankedOutcomes.map((outcome, index) => [outcome.id, index + 1]),
+  );
+  const rankCount = Math.min(
+    SCS_TOTAL_OUTCOMES,
+    Math.max(1, Math.round(toNum(scs.rankThreshold) || 1)),
+  );
+
+  const updateScs = (patch: Partial<ScsState>) => {
+    setState((prev) => ({ ...prev, scs: { ...prev.scs, ...patch } }));
+  };
+
+  const clampAttribute = (value: number) =>
+    Math.min(
+      SCS_ATTRIBUTE_VALUES[SCS_ATTRIBUTE_VALUES.length - 1],
+      Math.max(SCS_ATTRIBUTE_VALUES[0], Math.round(value)),
+    );
+  const clampAttack = (value: number) =>
+    Math.min(
+      SCS_ATTACK_VALUES[SCS_ATTACK_VALUES.length - 1],
+      Math.max(SCS_ATTACK_VALUES[0], Math.round(value)),
+    );
+  const clampRank = (value: Num) =>
+    Math.min(SCS_TOTAL_OUTCOMES, Math.max(1, Math.round(toNum(value) || 1)));
+
+  const buildCompareThreshold = (
+    mode: ScsThresholdMode,
+    minAttrInput: number,
+    minAttInput: number,
+    rankInput: Num,
+    maxPercentInput: Num,
+  ) => {
+    const attr = clampAttribute(minAttrInput);
+    const att = clampAttack(minAttInput);
+    const rank = clampRank(rankInput);
+    const maxPercent = Math.min(100, Math.max(0, toNum(maxPercentInput)));
+    const selected =
+      mode === 'rank'
+        ? rankedOutcomes.slice(0, rank)
+        : mode === 'maxPercent'
+          ? selectOutcomesByPercentOfMax(maxPercent)
+          : acceptedScsOutcomes(attr, att);
+    const estimate = estimateScsOutcomeSet(scs.tier, selected, slots);
+    const averageGain =
+      selected.length > 0
+        ? selected.reduce((sum, outcome) => sum + (gainById.get(outcome.id) ?? 0), 0) /
+          selected.length
+        : 0;
+    const averageGainValue =
+      selected.length > 0
+        ? selected.reduce(
+            (sum, outcome) => sum + (rangeGainById.get(outcome.id) ?? 0),
+            0,
+          ) / selected.length
+        : 0;
+    const budgetProb =
+      budget > 0 && slots > 0 && estimate.probability > 0
+        ? scsBudgetCompletionProbability(scs.tier, estimate.probability, slots, budget)
+        : null;
+    const farmTime =
+      farmingPpHour > 0 && estimate.expectedTotalPp !== null && slots > 0
+        ? estimate.expectedTotalPp / farmingPpHour
+        : null;
+    return {
+      mode,
+      minAttribute: attr,
+      minAttack: att,
+      rank,
+      maxPercent,
+      selectedCount: selected.length,
+      estimate,
+      averageGain,
+      averageGainValue,
+      budgetProb,
+      farmTime,
+    };
+  };
+  const compareA = buildCompareThreshold(
+    scs.compareAMode,
+    scs.compareAMinAttribute,
+    scs.compareAMinAttack,
+    scs.compareARank,
+    scs.compareAMaxPercent,
+  );
+  const compareB = buildCompareThreshold(
+    scs.compareBMode,
+    scs.compareBMinAttribute,
+    scs.compareBMinAttack,
+    scs.compareBRank,
+    scs.compareBMaxPercent,
+  );
+  const compareLabel = (threshold: typeof compareA) =>
+    threshold.mode === 'rank'
+      ? `Top ${threshold.rank}`
+      : threshold.mode === 'maxPercent'
+        ? `≥ ${formatNumber(threshold.maxPercent, 2)}% of max`
+        : `+${threshold.minAttribute}/+${threshold.minAttack}`;
+  const formatGainPerPp = (threshold: typeof compareA) => {
+    const pp = threshold.estimate.expectedPerScrollPp;
+    if (pp === null || !(pp > 0)) return '—';
+    const formatTiny = (value: number, digits: number) => {
+      if (!Number.isFinite(value)) return '—';
+      if (value === 0) return '0';
+      if (Math.abs(value) < 0.001) {
+        return value.toFixed(8).replace(/0+$/, '').replace(/\.$/, '');
+      }
+      return formatNumber(value, digits);
+    };
+    return `+${formatTiny(threshold.averageGainValue / pp, 4)} / PP`;
+  };
+  const thresholdOptions: Array<{
+    minAttribute: number;
+    minAttack: number;
+    acceptedCount: number;
+    probability: number;
+    averageAttribute: number;
+    averageAttack: number;
+    averageGain: number;
+    expectedPerScrollPp: number | null;
+    expectedTotalPp: number | null;
+  }> = [];
+  for (const attr of SCS_ATTRIBUTE_VALUES) {
+    for (const att of SCS_ATTACK_VALUES) {
+      const estimate = estimateScsThreshold(scs.tier, attr, att, slots);
+      const acceptedOutcomes = acceptedScsOutcomes(attr, att);
+      const averageGain =
+        acceptedOutcomes.length > 0
+          ? acceptedOutcomes.reduce(
+              (sum, outcome) => sum + (gainById.get(outcome.id) ?? 0),
+              0,
+            ) / acceptedOutcomes.length
+          : 0;
+      thresholdOptions.push({
+        minAttribute: attr,
+        minAttack: att,
+        acceptedCount: estimate.acceptedCount,
+        probability: estimate.probability,
+        averageAttribute: estimate.averageAttribute,
+        averageAttack: estimate.averageAttack,
+        averageGain,
+        expectedPerScrollPp: estimate.expectedPerScrollPp,
+        expectedTotalPp: estimate.expectedTotalPp,
+      });
+    }
+  }
+  thresholdOptions.sort(
+    (a, b) =>
+      (b.expectedPerScrollPp ?? -Infinity) - (a.expectedPerScrollPp ?? -Infinity),
+  );
+
+  const mainStatLabel = STAT_LABELS[classDef.mainStat];
+  const rankAcceptedOutcomeIds = rankedOutcomes
+    .slice(0, rankCount)
+    .map((outcome) => outcome.id);
+  const valueAcceptedOutcomeIds = acceptedScsOutcomes(minAttribute, minAttack).map(
+    (outcome) => outcome.id,
+  );
+
   return (
-    <div className="tab-content">
-      <section className="card placeholder-card">
+    <div className="tab-content scs-tab">
+      <section className="card">
         <div className="card-header">
           <div className="card-title">
             <h2>SCS Optimizer</h2>
-            <HelpHint text="Base probabilities: each attribute value from +10 to +20 and each attack value from +5 to +10 has equal chance, so a perfect 20/10 roll is 1/66 (1.52%)." />
+            <HelpHint text="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 WATK, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier." />
+          </div>
+          <span className="badge">Superior Chaos Scroll</span>
+        </div>
+
+        <div className="scs-input-grid">
+          <label className="field">
+            <span>SCS tier</span>
+            <select
+              value={scs.tier}
+              onChange={(event) =>
+                updateScs({ tier: Number(event.target.value) as ScsTier })
+              }
+            >
+              {([1, 2, 3, 4, 5, 6] as ScsTier[]).map((tier) => (
+                <option key={tier} value={tier}>
+                  SCS {tier}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>Scroll slots to fill</span>
+            <NumInput
+              value={scs.slots}
+              min={0}
+              step={1}
+              onValueChange={(value) => updateScs({ slots: value })}
+            />
+          </label>
+          <label className="field">
+            <span>PP budget (optional)</span>
+            <NumInput
+              value={scs.budget}
+              min={0}
+              step="any"
+              placeholder="e.g. 1000000"
+              onValueChange={(value) => updateScs({ budget: value })}
+            />
+          </label>
+          <div className="stat-box scs-readonly-box">
+            <span>Weapon attack multiplier</span>
+            <strong>{formatNumber(watkMultiplier, 3)}</strong>
+            <small className="stat-sub">from My Character</small>
           </div>
         </div>
-        <p>
-          This section is planned for the next phase. The scroll rules and optimization inputs are not
-          available yet.
-        </p>
+
+        <div className="scs-tier-costs">
+          <div className="stat-box">
+            <span>Generate new scroll</span>
+            <strong>{formatPp(tierConfig.generatePp)}</strong>
+          </div>
+          <div className="stat-box">
+            <span>Reroll</span>
+            <strong>{formatPp(tierConfig.rerollPp)}</strong>
+          </div>
+          <div className="stat-box">
+            <span>Take out scroll</span>
+            <strong>{formatPp(tierConfig.takeoutPp)}</strong>
+          </div>
+        </div>
+
+        {!hasRangeStats && (
+          <p className="special-rule scs-character-reminder">
+            Please input your character stats and Weapon attack in My Character first so SCS
+            range increase calculations are meaningful.
+          </p>
+        )}
       </section>
+
+      <div className="scs-outcome-threshold-grid">
+      <section className="card scs-outcomes-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Scroll Outcomes</h2>
+            <HelpHint text={`Each cell shows the estimated average damage range gain for +attribute ${mainStatLabel} and +WATK on your saved character, with SCS WATK multiplied by your Weapon attack multiplier. Toggle between absolute average range increase, percent increase from your saved range, and percentage of the maximum +20/10 outcome's range increase. Cells marked with ✓ and a green outline meet the value threshold; cells with a blue outline and ★ are in the top rank threshold; cells with a purple outline and % meet the percentage-of-max threshold selected in Active Thresholds. Click any legend badge to toggle its markers on or off.`} />
+          </div>
+          <div className="scs-outcome-header-actions">
+            <div className="dpm-mode-options" role="group" aria-label="Scroll outcome display mode">
+              <button
+                type="button"
+                className={
+                  outcomeDisplayMode === 'range'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={outcomeDisplayMode === 'range'}
+                onClick={() => setOutcomeDisplayMode('range')}
+              >
+                Range increase
+              </button>
+              <button
+                type="button"
+                className={
+                  outcomeDisplayMode === 'percent'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={outcomeDisplayMode === 'percent'}
+                onClick={() => setOutcomeDisplayMode('percent')}
+              >
+                % increase
+              </button>
+              <button
+                type="button"
+                className={
+                  outcomeDisplayMode === 'maxPercent'
+                    ? 'dpm-mode-button active'
+                    : 'dpm-mode-button'
+                }
+                aria-pressed={outcomeDisplayMode === 'maxPercent'}
+                onClick={() => setOutcomeDisplayMode('maxPercent')}
+              >
+                % of max (20/10)
+              </button>
+            </div>
+            <div
+              className="scs-legend-options"
+              role="group"
+              aria-label="Scroll outcome threshold markers"
+            >
+              <button
+                type="button"
+                className={`badge scs-legend-toggle scs-rank-badge${showRankMarkers ? '' : ' inactive'}`}
+                aria-pressed={showRankMarkers}
+                title="Toggle rank threshold markers on Scroll Outcomes"
+                onClick={() => setShowRankMarkers((visible) => !visible)}
+              >
+                ★ Top {rankCount} by range
+              </button>
+              <button
+                type="button"
+                className={`badge scs-legend-toggle scs-accepted-badge${showValueMarkers ? '' : ' inactive'}`}
+                aria-pressed={showValueMarkers}
+                title="Toggle value threshold markers on Scroll Outcomes"
+                onClick={() => setShowValueMarkers((visible) => !visible)}
+              >
+                ✓ Meets +{minAttribute}/{minAttack}
+              </button>
+              <button
+                type="button"
+                className={`badge scs-legend-toggle scs-percent-badge${showPercentMarkers ? '' : ' inactive'}`}
+                aria-pressed={showPercentMarkers}
+                title="Toggle percentage-of-max threshold markers on Scroll Outcomes"
+                onClick={() => setShowPercentMarkers((visible) => !visible)}
+              >
+                % ≥ {formatNumber(maxPercentThreshold, 2)}% of max
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="table-wrap scs-outcome-wrap">
+          <table className="scs-outcome-table">
+            <thead>
+              <tr>
+                <th>Attr \ Attack</th>
+                {SCS_ATTACK_VALUES.map((attack) => (
+                  <th
+                    key={attack}
+                    className={
+                      hoveredOutcome?.attack === attack
+                        ? 'num scs-outcome-header highlighted'
+                        : 'num scs-outcome-header'
+                    }
+                  >
+                    +{attack}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {SCS_ATTRIBUTE_VALUES.map((attribute) => (
+                <tr key={attribute}>
+                  <th
+                    scope="row"
+                    className={
+                      hoveredOutcome?.attribute === attribute
+                        ? 'scs-outcome-header highlighted'
+                        : 'scs-outcome-header'
+                    }
+                  >
+                    +{attribute}
+                  </th>
+                  {SCS_ATTACK_VALUES.map((attack) => {
+                    const id = `${attribute}/${attack}`;
+                    const gain = displayedGainById.get(id) ?? 0;
+                    const isBest = hasRangeStats && gain >= maxDisplayedGain;
+                    const isHovered =
+                      hoveredOutcome?.attribute === attribute &&
+                      hoveredOutcome?.attack === attack;
+                    const isValueAccepted =
+                      attribute >= minAttribute && attack >= minAttack;
+                    const rank = rankById.get(id) ?? 0;
+                    const isRankAccepted = rank > 0 && rank <= rankCount;
+                    const isPercentAccepted = maxPercentAcceptedIdSet.has(id);
+                    return (
+                      <td
+                        key={id}
+                        className={[
+                          'num',
+                          'scs-outcome-cell',
+                          isBest ? 'best' : '',
+                          showValueMarkers && isValueAccepted ? 'accepted-value' : '',
+                          showRankMarkers && isRankAccepted ? 'accepted-rank' : '',
+                          showPercentMarkers && isPercentAccepted
+                            ? 'accepted-percent'
+                            : '',
+                          isHovered ? 'highlighted' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                        onMouseEnter={() => setHoveredOutcome({ attribute, attack })}
+                        onMouseLeave={() => setHoveredOutcome(null)}
+                      >
+                        {!hasRangeStats
+                          ? '—'
+                          : outcomeDisplayMode === 'range'
+                            ? `+${formatNumber(gain, 0)}`
+                            : outcomeDisplayMode === 'percent'
+                              ? `+${formatNumber(gain, 2)}%`
+                              : `${formatNumber(gain, 2)}%`}
+                        {showPercentMarkers && isPercentAccepted && (
+                          <span className="scs-maxpercent-marker" aria-hidden="true">
+                            %
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card scs-compare-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Compare Two Thresholds</h2>
+            <HelpHint text="Compare two acceptance thresholds: by value (minimum attribute and attack), by rank (top N scroll combinations by range increase), or by % of max (minimum percentage of the +20/10 maximum range increase). Use active thresholds sets Threshold A to the active rank threshold and Threshold B to the active value threshold." />
+          </div>
+          <div className="result-header-actions">
+            <button
+              type="button"
+              className="json-button"
+              title="Set Threshold A to active rank threshold and Threshold B to active value threshold"
+              onClick={() =>
+                updateScs({
+                  compareAMode: 'rank',
+                  compareARank: scs.rankThreshold,
+                  compareBMode: 'value',
+                  compareBMinAttribute: minAttribute,
+                  compareBMinAttack: minAttack,
+                })
+              }
+            >
+              Use active thresholds
+            </button>
+          </div>
+        </div>
+        <div className="form-grid two-columns">
+          <div className="scs-compare-threshold">
+            <span className="field-label">Threshold A</span>
+            <label className="field">
+              <span>Threshold type</span>
+              <select
+                value={scs.compareAMode}
+                onChange={(event) =>
+                  updateScs({
+                    compareAMode: event.target.value as ScsThresholdMode,
+                  })
+                }
+              >
+                <option value="value">By value</option>
+                <option value="rank">By rank</option>
+                <option value="maxPercent">By % of max</option>
+              </select>
+            </label>
+            {scs.compareAMode === 'rank' ? (
+              <label className="field">
+                <span>Top rolls out of 66</span>
+                <NumInput
+                  value={scs.compareARank}
+                  min={1}
+                  max={SCS_TOTAL_OUTCOMES}
+                  step={1}
+                  onValueChange={(value) => updateScs({ compareARank: value })}
+                />
+              </label>
+            ) : scs.compareAMode === 'maxPercent' ? (
+              <label className="field">
+                <span>Minimum % of max (20/10)</span>
+                <NumInput
+                  value={scs.compareAMaxPercent}
+                  min={0}
+                  max={100}
+                  step="any"
+                  placeholder="e.g. 100"
+                  onValueChange={(value) =>
+                    updateScs({ compareAMaxPercent: value })
+                  }
+                />
+              </label>
+            ) : (
+              <div className="form-grid two-columns">
+                <label className="field">
+                  <span>Minimum attribute</span>
+                  <select
+                    value={compareA.minAttribute}
+                    onChange={(event) =>
+                      updateScs({
+                        compareAMinAttribute: Number(event.target.value),
+                      })
+                    }
+                  >
+                    {SCS_ATTRIBUTE_VALUES.map((value) => (
+                      <option key={value} value={value}>
+                        +{value} {mainStatLabel}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Minimum attack</span>
+                  <select
+                    value={compareA.minAttack}
+                    onChange={(event) =>
+                      updateScs({ compareAMinAttack: Number(event.target.value) })
+                    }
+                  >
+                    {SCS_ATTACK_VALUES.map((value) => (
+                      <option key={value} value={value}>
+                        +{value} WATK
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+          <div className="scs-compare-threshold">
+            <span className="field-label">Threshold B</span>
+            <label className="field">
+              <span>Threshold type</span>
+              <select
+                value={scs.compareBMode}
+                onChange={(event) =>
+                  updateScs({
+                    compareBMode: event.target.value as ScsThresholdMode,
+                  })
+                }
+              >
+                <option value="value">By value</option>
+                <option value="rank">By rank</option>
+                <option value="maxPercent">By % of max</option>
+              </select>
+            </label>
+            {scs.compareBMode === 'rank' ? (
+              <label className="field">
+                <span>Top rolls out of 66</span>
+                <NumInput
+                  value={scs.compareBRank}
+                  min={1}
+                  max={SCS_TOTAL_OUTCOMES}
+                  step={1}
+                  onValueChange={(value) => updateScs({ compareBRank: value })}
+                />
+              </label>
+            ) : scs.compareBMode === 'maxPercent' ? (
+              <label className="field">
+                <span>Minimum % of max (20/10)</span>
+                <NumInput
+                  value={scs.compareBMaxPercent}
+                  min={0}
+                  max={100}
+                  step="any"
+                  placeholder="e.g. 100"
+                  onValueChange={(value) =>
+                    updateScs({ compareBMaxPercent: value })
+                  }
+                />
+              </label>
+            ) : (
+              <div className="form-grid two-columns">
+                <label className="field">
+                  <span>Minimum attribute</span>
+                  <select
+                    value={compareB.minAttribute}
+                    onChange={(event) =>
+                      updateScs({
+                        compareBMinAttribute: Number(event.target.value),
+                      })
+                    }
+                  >
+                    {SCS_ATTRIBUTE_VALUES.map((value) => (
+                      <option key={value} value={value}>
+                        +{value} {mainStatLabel}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Minimum attack</span>
+                  <select
+                    value={compareB.minAttack}
+                    onChange={(event) =>
+                      updateScs({ compareBMinAttack: Number(event.target.value) })
+                    }
+                  >
+                    {SCS_ATTACK_VALUES.map((value) => (
+                      <option key={value} value={value}>
+                        +{value} WATK
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="table-wrap">
+          <table className="scs-compare-table scs-compare-scrolls-table">
+            <thead>
+              <tr>
+                <th>Threshold A ({compareLabel(compareA)})</th>
+                <th>Metric</th>
+                <th>Threshold B ({compareLabel(compareB)})</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  {compareA.selectedCount} / {SCS_TOTAL_OUTCOMES}
+                </td>
+                <td>Accepted outcomes</td>
+                <td>
+                  {compareB.selectedCount} / {SCS_TOTAL_OUTCOMES}
+                </td>
+              </tr>
+              <tr>
+                <td>{formatPercent(compareA.estimate.probability * 100, 2)}</td>
+                <td>Accept chance per roll</td>
+                <td>{formatPercent(compareB.estimate.probability * 100, 2)}</td>
+              </tr>
+              <tr>
+                <td>
+                  {compareA.estimate.expectedRolls === null
+                    ? '—'
+                    : formatNumber(compareA.estimate.expectedRolls, 2)}
+                </td>
+                <td>Expected rolls</td>
+                <td>
+                  {compareB.estimate.expectedRolls === null
+                    ? '—'
+                    : formatNumber(compareB.estimate.expectedRolls, 2)}
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  {compareA.estimate.expectedRerolls === null
+                    ? '—'
+                    : formatNumber(compareA.estimate.expectedRerolls, 2)}
+                </td>
+                <td>Expected rerolls</td>
+                <td>
+                  {compareB.estimate.expectedRerolls === null
+                    ? '—'
+                    : formatNumber(compareB.estimate.expectedRerolls, 2)}
+                </td>
+              </tr>
+              <tr>
+                <td>{formatPp(compareA.estimate.expectedPerScrollPp)}</td>
+                <td>Expected PP / scroll</td>
+                <td>{formatPp(compareB.estimate.expectedPerScrollPp)}</td>
+              </tr>
+              <tr>
+                <td>{formatPp(compareA.estimate.expectedTotalPp)}</td>
+                <td>
+                  Expected PP for {slots} slot{slots === 1 ? '' : 's'}
+                </td>
+                <td>{formatPp(compareB.estimate.expectedTotalPp)}</td>
+              </tr>
+              <tr>
+                <td>
+                  {compareA.budgetProb === null
+                    ? '—'
+                    : formatPercent(compareA.budgetProb * 100, 2)}
+                </td>
+                <td>Chance within budget</td>
+                <td>
+                  {compareB.budgetProb === null
+                    ? '—'
+                    : formatPercent(compareB.budgetProb * 100, 2)}
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  {compareA.selectedCount > 0
+                    ? `+${formatNumber(compareA.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareA.estimate.averageAttack, 2)} WATK`
+                    : '—'}
+                </td>
+                <td>Average accepted roll</td>
+                <td>
+                  {compareB.selectedCount > 0
+                    ? `+${formatNumber(compareB.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareB.estimate.averageAttack, 2)} WATK`
+                    : '—'}
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  {compareA.selectedCount > 0
+                    ? `+${formatNumber(compareA.averageGainValue, 0)} (+${formatNumber(compareA.averageGain, 2)}%)`
+                    : '—'}
+                </td>
+                <td>Average range gain / scroll</td>
+                <td>
+                  {compareB.selectedCount > 0
+                    ? `+${formatNumber(compareB.averageGainValue, 0)} (+${formatNumber(compareB.averageGain, 2)}%)`
+                    : '—'}
+                </td>
+              </tr>
+              <tr>
+                <td>{formatGainPerPp(compareA)}</td>
+                <td>Average range gain / PP</td>
+                <td>{formatGainPerPp(compareB)}</td>
+              </tr>
+              <tr>
+                <td>
+                  {formatHours(compareA.farmTime)}
+                  {farmingPpHour > 0 && compareA.farmTime !== null && (
+                    <small className="stat-sub scs-farming-sub">
+                      {formatNumber(farmingPpHour, 2)} PP/hour
+                    </small>
+                  )}
+                </td>
+                <td>Farming time at saved PP/hour</td>
+                <td>
+                  {formatHours(compareB.farmTime)}
+                  {farmingPpHour > 0 && compareB.farmTime !== null && (
+                    <small className="stat-sub scs-farming-sub">
+                      {formatNumber(farmingPpHour, 2)} PP/hour
+                    </small>
+                  )}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="card scs-active-thresholds-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Active Thresholds</h2>
+            <HelpHint text="These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by damage range increase; threshold by value selects every roll with at least the chosen attribute and attack; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum range increase. Use Compare Two Thresholds below for detailed expected PP, budget chance, and range gain comparison." />
+          </div>
+          <span className="badge">
+            {rankCount}/66 ranked · {threshold.acceptedCount}/66 value ·{' '}
+            {maxPercentAcceptedOutcomeIds.length}/66 % max
+          </span>
+        </div>
+
+        <div className="scs-threshold-controls">
+          <div className="scs-threshold-group">
+            <span className="field-label">Threshold by rank</span>
+            <label className="field">
+              <span>Top rolls out of 66</span>
+              <NumInput
+                value={scs.rankThreshold}
+                min={1}
+                max={SCS_TOTAL_OUTCOMES}
+                step={1}
+                onValueChange={(value) => updateScs({ rankThreshold: value })}
+              />
+            </label>
+          </div>
+          <div className="scs-threshold-group">
+            <span className="field-label">Threshold by value</span>
+            <div className="scs-value-threshold-inputs">
+              <label className="field">
+                <span>Minimum attribute</span>
+                <select
+                  value={minAttribute}
+                  onChange={(event) =>
+                    updateScs({ minAttribute: Number(event.target.value) })
+                  }
+                >
+                  {SCS_ATTRIBUTE_VALUES.map((value) => (
+                    <option key={value} value={value}>
+                      +{value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Minimum attack</span>
+                <select
+                  value={minAttack}
+                  onChange={(event) =>
+                    updateScs({ minAttack: Number(event.target.value) })
+                  }
+                >
+                  {SCS_ATTACK_VALUES.map((value) => (
+                    <option key={value} value={value}>
+                      +{value}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+          <div className="scs-threshold-group">
+            <span className="field-label">Threshold by % of max</span>
+            <label className="field">
+              <span>Minimum % of max (20/10)</span>
+              <NumInput
+                value={scs.maxPercentThreshold}
+                min={0}
+                max={100}
+                step="any"
+                placeholder="e.g. 100"
+                onValueChange={(value) =>
+                  updateScs({ maxPercentThreshold: value })
+                }
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="scs-rank-table-block">
+          <h3>Scroll Combinations Ranked by Range Increase</h3>
+          <div className="scs-rank-table-wrap">
+            <table className="scs-rank-table">
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Roll</th>
+                  <th className="num">Range increase</th>
+                  <th className="num">% increase</th>
+                  <th className="num">% of max (20/10)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rankedOutcomes.map((outcome, index) => {
+                  const rank = index + 1;
+                  const selected = rank <= rankCount;
+                  return (
+                    <tr
+                      key={outcome.id}
+                      className={selected ? 'scs-rank-selected' : undefined}
+                    >
+                      <td>{rank}</td>
+                      <td>
+                        +{outcome.attribute} {mainStatLabel} / +{outcome.attack} WATK
+                      </td>
+                      <td className="num">+{formatNumber(outcome.rangeGain, 0)}</td>
+                      <td className="num">
+                        +{formatNumber(outcome.rangeGainPercent, 2)}%
+                      </td>
+                      <td className="num">
+                        {hasRangeStats && maxRangeGain > 0
+                          ? `${formatNumber(relativeMaxById.get(outcome.id) ?? 0, 2)}%`
+                          : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+        <ScsSimulationCard
+          tier={scs.tier}
+          slots={slots}
+          budget={budget}
+          policy={scs.simPolicy}
+          onPolicyChange={(simPolicy) => updateScs({ simPolicy })}
+          rankCount={rankCount}
+          minAttribute={minAttribute}
+          minAttack={minAttack}
+          rankAcceptedOutcomeIds={rankAcceptedOutcomeIds}
+          valueAcceptedOutcomeIds={valueAcceptedOutcomeIds}
+          maxPercentThreshold={maxPercentThreshold}
+          maxPercentAcceptedOutcomeIds={maxPercentAcceptedOutcomeIds}
+          character={character}
+          classDef={classDef}
+          weapon={weapon}
+          baselineRange={baselineRange}
+        />
+      </div>
+
+      <ScsMarketComparisonCard
+        scs={scs}
+        slots={slots}
+        mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
+        hasRangeStats={hasRangeStats}
+        farmingPpHour={farmingPpHour}
+        onUpdate={updateScs}
+      />
+
+      <details className="card collapsible scs-options-collapsible">
+        <summary>
+          <div className="card-title">
+            <h2>Threshold Options</h2>
+            <HelpHint text="All minimum thresholds sorted descending by expected PP per scroll, so the best/hardest thresholds appear first. Expected total uses the current slot count. If a budget is entered, affordable rows are highlighted." />
+          </div>
+          <span className="badge">All {thresholdOptions.length} thresholds</span>
+        </summary>
+        <div className="collapsible-body">
+        <div className="scs-options-wrap">
+          <table className="scs-options-table">
+            <thead>
+              <tr>
+                <th>Minimum roll</th>
+                <th className="num">Accept</th>
+                <th className="num">Avg accepted roll</th>
+                <th className="num">Avg range +%</th>
+                <th className="num">Expected PP / scroll</th>
+                <th className="num">Expected PP total</th>
+              </tr>
+            </thead>
+            <tbody>
+              {thresholdOptions.map((option) => {
+                const selected =
+                  option.minAttribute === minAttribute && option.minAttack === minAttack;
+                const affordable =
+                  budget > 0 &&
+                  option.expectedTotalPp !== null &&
+                  option.expectedTotalPp <= budget;
+                const className = [selected ? 'scs-selected-row' : '', affordable ? 'scs-affordable-row' : '']
+                  .filter(Boolean)
+                  .join(' ');
+                return (
+                  <tr key={`${option.minAttribute}/${option.minAttack}`} className={className}>
+                    <td>
+                      +{option.minAttribute} {mainStatLabel} / +{option.minAttack} WATK
+                    </td>
+                    <td className="num">{formatPercent(option.probability * 100, 2)}</td>
+                    <td className="num">
+                      +{formatNumber(option.averageAttribute, 2)} / +
+                      {formatNumber(option.averageAttack, 2)}
+                    </td>
+                    <td className="num">+{formatNumber(option.averageGain, 2)}%</td>
+                    <td className="num">{formatPp(option.expectedPerScrollPp)}</td>
+                    <td className="num">{formatPp(option.expectedTotalPp)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        </div>
+      </details>
     </div>
   );
 }

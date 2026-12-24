@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOBS } from './data/mobs';
 import { createDefaultState, loadState } from './state';
 
-const V13_KEY = 'kuroms-ironman-tool-state-v13';
+const V15_KEY = 'kuroms-ironman-tool-state-v15';
+const V14_KEY = 'kuroms-ironman-tool-state-v14';
 const V12_KEY = 'kuroms-ironman-tool-state-v12';
 const V11_KEY = 'kuroms-ironman-tool-state-v11';
 const V10_KEY = 'kuroms-ironman-tool-state-v10';
@@ -423,7 +424,11 @@ describe('state storage', () => {
     const defaults = createDefaultState();
     const legacyCharacter = {
       ...defaults.character,
+      weaponAttackMultiplier: undefined,
       powerExAttackMultiplier: undefined,
+      hasEchoOfHero: undefined,
+      hasCallOfTheWild: undefined,
+      hasEmpressPrayer: undefined,
     };
     fakeStorage({
       [V12_KEY]: JSON.stringify({
@@ -433,33 +438,62 @@ describe('state storage', () => {
     });
 
     const state = loadState();
-    expect(state.character.powerExAttackMultiplier).toBe(1.144);
+    expect(state.character.hasCallOfTheWild).toBe(true);
+    expect(state.character.hasEmpressPrayer).toBe(true);
+    expect(state.character.hasEchoOfHero).toBe(false);
   });
 
-  it('restores the Ironman default when saved weapon attack multiplier is empty', () => {
+  it('migrates v14 weaponAttackMultiplier into buff checkboxes', () => {
     const defaults = createDefaultState();
     fakeStorage({
-      [V13_KEY]: JSON.stringify({
+      [V14_KEY]: JSON.stringify({
         ...defaults,
         character: {
           ...defaults.character,
-          powerExAttackMultiplier: '',
+          hasEchoOfHero: undefined,
+          hasCallOfTheWild: undefined,
+          hasEmpressPrayer: undefined,
+          weaponAttackMultiplier: 1.1,
         },
       }),
     });
 
     const state = loadState();
-    expect(state.character.powerExAttackMultiplier).toBe(1.144);
+    expect(state.character.hasCallOfTheWild).toBe(true);
+    expect(state.character.hasEmpressPrayer).toBe(false);
+    expect(state.character.hasEchoOfHero).toBe(false);
   });
 
-  it('loads v13 state preserving empty gear lists, manual DPM, and weapon attack multiplier', () => {
+  it('loads v15 state preserving empty gear lists, manual DPM, buff checkboxes, and SCS state', () => {
     const defaults = createDefaultState();
     fakeStorage({
-      [V13_KEY]: JSON.stringify({
+      [V15_KEY]: JSON.stringify({
         ...defaults,
         character: {
           ...defaults.character,
-          powerExAttackMultiplier: 1.25,
+          hasEchoOfHero: true,
+          hasCallOfTheWild: false,
+          hasEmpressPrayer: true,
+        },
+        scs: {
+          ...defaults.scs,
+          tier: 5,
+          slots: 12,
+          minAttribute: 18,
+          minAttack: 9,
+          maxPercentThreshold: 92.5,
+          budget: 1_000_000,
+          simPolicy: 'maxPercent',
+          compareAMode: 'rank',
+          compareARank: 7,
+          compareAMaxPercent: 96,
+          compareBMode: 'value',
+          compareBMinAttribute: 19,
+          compareBMinAttack: 9,
+          compareBMaxPercent: 97,
+          marketAttribute: 19,
+          marketAttack: 9,
+          marketPrice: 250_000,
         },
         bonuses: {
           ...defaults.bonuses,
@@ -482,7 +516,26 @@ describe('state storage', () => {
     });
 
     const state = loadState();
-    expect(state.character.powerExAttackMultiplier).toBe(1.25);
+    expect(state.character.hasEchoOfHero).toBe(true);
+    expect(state.character.hasCallOfTheWild).toBe(false);
+    expect(state.character.hasEmpressPrayer).toBe(true);
+    expect(state.scs.tier).toBe(5);
+    expect(state.scs.slots).toBe(12);
+    expect(state.scs.minAttribute).toBe(18);
+    expect(state.scs.minAttack).toBe(9);
+    expect(state.scs.maxPercentThreshold).toBe(92.5);
+    expect(state.scs.budget).toBe(1_000_000);
+    expect(state.scs.simPolicy).toBe('maxPercent');
+    expect(state.scs.compareAMode).toBe('rank');
+    expect(state.scs.compareARank).toBe(7);
+    expect(state.scs.compareAMaxPercent).toBe(96);
+    expect(state.scs.compareBMode).toBe('value');
+    expect(state.scs.compareBMinAttribute).toBe(19);
+    expect(state.scs.compareBMinAttack).toBe(9);
+    expect(state.scs.compareBMaxPercent).toBe(97);
+    expect(state.scs.marketAttribute).toBe(19);
+    expect(state.scs.marketAttack).toBe(9);
+    expect(state.scs.marketPrice).toBe(250_000);
     expect(state.bonuses.guildBossDamage).toBe(0);
     expect(state.bonuses.gearNormalDamage).toEqual([]);
     expect(state.bonuses.gearBossDamage).toEqual([]);
@@ -491,6 +544,28 @@ describe('state storage', () => {
     expect(state.farming.manualDpm).toBe(202_499_258_191);
     expect(state.boss.dpmMode).toBe('manual');
     expect(state.boss.manualDpm).toBe(150_000_000_000);
+  });
+
+  it('defaults market and percentage thresholds when loading older v15 SCS state', () => {
+    const defaults = createDefaultState();
+    const legacyScs = { ...defaults.scs } as Partial<typeof defaults.scs>;
+    delete legacyScs.marketAttribute;
+    delete legacyScs.marketAttack;
+    delete legacyScs.marketPrice;
+    delete legacyScs.maxPercentThreshold;
+    delete legacyScs.compareAMaxPercent;
+    delete legacyScs.compareBMaxPercent;
+    fakeStorage({
+      [V15_KEY]: JSON.stringify({ ...defaults, scs: legacyScs }),
+    });
+
+    const state = loadState();
+    expect(state.scs.marketAttribute).toBe(17);
+    expect(state.scs.marketAttack).toBe(10);
+    expect(state.scs.marketPrice).toBe('');
+    expect(state.scs.maxPercentThreshold).toBe(100);
+    expect(state.scs.compareAMaxPercent).toBe(100);
+    expect(state.scs.compareBMaxPercent).toBe(100);
   });
 
   it('uses Hyper 1 MT/ST Reinforce, Spread Lv 2, Hyper 3 Extra Lines Lv 10, and meter counts by default', () => {
@@ -515,7 +590,21 @@ describe('state storage', () => {
     expect(state.character.powerExDex).toBe('');
     expect(state.character.powerExLuk).toBe('');
     expect(state.character.powerExAttack).toBe('');
-    expect(state.character.powerExAttackMultiplier).toBe(1.144);
+    expect(state.character.hasEchoOfHero).toBe(false);
+    expect(state.character.hasCallOfTheWild).toBe(true);
+    expect(state.character.hasEmpressPrayer).toBe(true);
+    expect(state.scs.tier).toBe(3);
+    expect(state.scs.slots).toBe(10);
+    expect(state.scs.minAttribute).toBe(20);
+    expect(state.scs.minAttack).toBe(10);
+    expect(state.scs.rankThreshold).toBe(10);
+    expect(state.scs.maxPercentThreshold).toBe(100);
+    expect(state.scs.simPolicy).toBe('rank');
+    expect(state.scs.compareAMaxPercent).toBe(100);
+    expect(state.scs.compareBMaxPercent).toBe(100);
+    expect(state.scs.marketAttribute).toBe(17);
+    expect(state.scs.marketAttack).toBe(10);
+    expect(state.scs.marketPrice).toBe('');
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');
     expect(state.boss.dpmMode).toBe('calculate');

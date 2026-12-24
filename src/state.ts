@@ -1,4 +1,10 @@
 import { getClassDef } from './data/classes';
+import {
+  CALL_OF_THE_WILD_WATK_MULTIPLIER,
+  DEFAULT_WEAPON_ATTACK_MULTIPLIER,
+  ECHO_OF_HERO_WATK_MULTIPLIER,
+  EMPRESS_PRAYER_WATK_MULTIPLIER,
+} from './domain/formula';
 import { MOBS } from './data/mobs';
 import type {
   AppState,
@@ -8,11 +14,16 @@ import type {
   DamageBonuses,
   FarmingTabState,
   Num,
+  ScsState,
+  ScsThresholdMode,
+  ScsTier,
   Skill,
   SkillSet,
 } from './domain/types';
 
-const STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
+const STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
+const V14_STORAGE_KEY = 'kuroms-ironman-tool-state-v14';
+const V13_STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
 const V12_STORAGE_KEY = 'kuroms-ironman-tool-state-v12';
 const V11_STORAGE_KEY = 'kuroms-ironman-tool-state-v11';
 const V10_STORAGE_KEY = 'kuroms-ironman-tool-state-v10';
@@ -50,6 +61,8 @@ type StoredCharacter = Partial<CharacterState> & {
   stats?: Partial<CharacterState['stats']>;
   powerExPrimary?: Num;
   powerExSecondary?: Num;
+  powerExAttackMultiplier?: Num;
+  weaponAttackMultiplier?: Num;
 };
 
 interface LegacyState {
@@ -79,6 +92,7 @@ interface StoredPartialState {
   bonuses?: Partial<DamageBonuses>;
   farming?: Partial<FarmingTabState>;
   boss?: Partial<BossTabState>;
+  scs?: Partial<ScsState>;
 }
 
 function newId(prefix: string): string {
@@ -155,7 +169,9 @@ export function createDefaultState(): AppState {
       powerExDex: '',
       powerExLuk: '',
       powerExAttack: '',
-      powerExAttackMultiplier: 1.144,
+      hasEchoOfHero: false,
+      hasCallOfTheWild: true,
+      hasEmpressPrayer: true,
     },
     bonuses: {
       hyper1MtReinforceLevel: 10,
@@ -202,6 +218,29 @@ export function createDefaultState(): AppState {
       skills: defaultBossSkills(),
       bossName: '',
       bossHp: '',
+    },
+    scs: {
+      tier: 3,
+      slots: 10,
+      minAttribute: 20,
+      minAttack: 10,
+      rankThreshold: 10,
+      maxPercentThreshold: 100,
+      budget: '',
+      simPolicy: 'rank',
+      compareAMode: 'value',
+      compareAMinAttribute: 17,
+      compareAMinAttack: 10,
+      compareARank: 10,
+      compareAMaxPercent: 100,
+      compareBMode: 'value',
+      compareBMinAttribute: 20,
+      compareBMinAttack: 8,
+      compareBRank: 10,
+      compareBMaxPercent: 100,
+      marketAttribute: 17,
+      marketAttack: 10,
+      marketPrice: '',
     },
   };
 }
@@ -267,6 +306,8 @@ function hydrateCharacter(
     stats: parsedStats,
     powerExPrimary: legacyPrimary,
     powerExSecondary: legacySecondary,
+    powerExAttackMultiplier: legacyAttackMultiplier,
+    weaponAttackMultiplier: legacyWeaponAttackMultiplier,
     ...characterRest
   } = parsed ?? {};
   const classKey = characterRest.classKey ?? defaults.classKey;
@@ -281,6 +322,54 @@ function hydrateCharacter(
     legacyFallback: Num,
   ): Num => (value !== undefined && value !== '' ? value : legacyFallback);
 
+  const hasBuffFlags =
+    typeof characterRest.hasEchoOfHero === 'boolean' ||
+    typeof characterRest.hasCallOfTheWild === 'boolean' ||
+    typeof characterRest.hasEmpressPrayer === 'boolean';
+  const buffFlags = hasBuffFlags
+    ? {
+        hasEchoOfHero: characterRest.hasEchoOfHero ?? defaults.hasEchoOfHero,
+        hasCallOfTheWild:
+          characterRest.hasCallOfTheWild ?? defaults.hasCallOfTheWild,
+        hasEmpressPrayer:
+          characterRest.hasEmpressPrayer ?? defaults.hasEmpressPrayer,
+      }
+    : (() => {
+        const raw =
+          legacyWeaponAttackMultiplier ?? legacyAttackMultiplier;
+        const value =
+          raw !== undefined && raw !== '' && Number.isFinite(Number(raw))
+            ? Number(raw)
+            : DEFAULT_WEAPON_ATTACK_MULTIPLIER;
+        const candidates = [
+          {
+            value: 1,
+            flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: false },
+          },
+          {
+            value: EMPRESS_PRAYER_WATK_MULTIPLIER,
+            flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: true },
+          },
+          {
+            value: ECHO_OF_HERO_WATK_MULTIPLIER * EMPRESS_PRAYER_WATK_MULTIPLIER,
+            flags: { hasEchoOfHero: true, hasCallOfTheWild: false, hasEmpressPrayer: true },
+          },
+          {
+            value: CALL_OF_THE_WILD_WATK_MULTIPLIER,
+            flags: { hasEchoOfHero: false, hasCallOfTheWild: true, hasEmpressPrayer: false },
+          },
+          {
+            value: DEFAULT_WEAPON_ATTACK_MULTIPLIER,
+            flags: { hasEchoOfHero: false, hasCallOfTheWild: true, hasEmpressPrayer: true },
+          },
+        ];
+        return candidates.reduce((closest, candidate) =>
+          Math.abs(candidate.value - value) < Math.abs(closest.value - value)
+            ? candidate
+            : closest,
+        ).flags;
+      })();
+
   return {
     ...defaults,
     ...characterRest,
@@ -292,11 +381,124 @@ function hydrateCharacter(
     powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),
     powerExLuk: pickExclusion(characterRest.powerExLuk, legacyExclusionFor('luk')),
     powerExAttack: characterRest.powerExAttack ?? defaults.powerExAttack,
-    powerExAttackMultiplier:
-      characterRest.powerExAttackMultiplier === undefined ||
-      characterRest.powerExAttackMultiplier === ''
-        ? defaults.powerExAttackMultiplier
-        : characterRest.powerExAttackMultiplier,
+    hasEchoOfHero: buffFlags.hasEchoOfHero,
+    hasCallOfTheWild: buffFlags.hasCallOfTheWild,
+    hasEmpressPrayer: buffFlags.hasEmpressPrayer,
+  };
+}
+
+const validOutcomeId = /^(1\d|20)\/([5-9]|10)$/;
+
+function normalizeScsState(
+  parsed: Partial<ScsState> | undefined,
+  defaults: ScsState,
+): ScsState {
+  const tierNumber = Number(parsed?.tier);
+  const tier: ScsTier =
+    [1, 2, 3, 4, 5, 6].includes(tierNumber) ? (tierNumber as ScsTier) : defaults.tier;
+  const minAttribute =
+    typeof parsed?.minAttribute === 'number' && Number.isFinite(parsed.minAttribute)
+      ? Math.min(20, Math.max(10, Math.round(parsed.minAttribute)))
+      : defaults.minAttribute;
+  const minAttack =
+    typeof parsed?.minAttack === 'number' && Number.isFinite(parsed.minAttack)
+      ? Math.min(10, Math.max(5, Math.round(parsed.minAttack)))
+      : defaults.minAttack;
+  const clampAttr = (value: unknown, fallback: number): number =>
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(20, Math.max(10, Math.round(value)))
+      : fallback;
+  const clampAttack = (value: unknown, fallback: number): number =>
+    typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(10, Math.max(5, Math.round(value)))
+      : fallback;
+  const parseMode = (
+    value: unknown,
+    fallback: ScsThresholdMode,
+  ): ScsThresholdMode =>
+    value === 'value' || value === 'rank' || value === 'maxPercent'
+      ? value
+      : fallback;
+  const clampPercent = (value: unknown, fallback: Num): Num => {
+    if (value === '') return '';
+    return typeof value === 'number' && Number.isFinite(value)
+      ? Math.min(100, Math.max(0, value))
+      : fallback;
+  };
+  const legacy = parsed as
+    | (Partial<ScsState> & { compareAId?: string; compareBId?: string })
+    | undefined;
+  const parseLegacy = (id: string | undefined) => {
+    if (!id || !validOutcomeId.test(id)) return null;
+    const [attribute, attack] = id.split('/').map(Number);
+    return { attribute, attack };
+  };
+  const legacyA = parseLegacy(legacy?.compareAId);
+  const legacyB = parseLegacy(legacy?.compareBId);
+  return {
+    tier,
+    slots:
+      parsed?.slots === '' || typeof parsed?.slots === 'number'
+        ? parsed.slots
+        : defaults.slots,
+    minAttribute,
+    minAttack,
+    rankThreshold:
+      parsed?.rankThreshold === '' || typeof parsed?.rankThreshold === 'number'
+        ? parsed.rankThreshold
+        : defaults.rankThreshold,
+    maxPercentThreshold: clampPercent(
+      parsed?.maxPercentThreshold,
+      defaults.maxPercentThreshold,
+    ),
+    budget:
+      parsed?.budget === '' || typeof parsed?.budget === 'number'
+        ? parsed.budget
+        : defaults.budget,
+    simPolicy: parseMode(parsed?.simPolicy, 'rank'),
+    compareAMode: parseMode(parsed?.compareAMode, 'value'),
+    compareAMinAttribute: clampAttr(
+      parsed?.compareAMinAttribute ?? legacyA?.attribute,
+      defaults.compareAMinAttribute,
+    ),
+    compareAMinAttack: clampAttack(
+      parsed?.compareAMinAttack ?? legacyA?.attack,
+      defaults.compareAMinAttack,
+    ),
+    compareARank:
+      parsed?.compareARank === '' || typeof parsed?.compareARank === 'number'
+        ? parsed.compareARank
+        : defaults.compareARank,
+    compareAMaxPercent: clampPercent(
+      parsed?.compareAMaxPercent,
+      defaults.compareAMaxPercent,
+    ),
+    compareBMode: parseMode(parsed?.compareBMode, 'value'),
+    compareBMinAttribute: clampAttr(
+      parsed?.compareBMinAttribute ?? legacyB?.attribute,
+      defaults.compareBMinAttribute,
+    ),
+    compareBMinAttack: clampAttack(
+      parsed?.compareBMinAttack ?? legacyB?.attack,
+      defaults.compareBMinAttack,
+    ),
+    compareBRank:
+      parsed?.compareBRank === '' || typeof parsed?.compareBRank === 'number'
+        ? parsed.compareBRank
+        : defaults.compareBRank,
+    compareBMaxPercent: clampPercent(
+      parsed?.compareBMaxPercent,
+      defaults.compareBMaxPercent,
+    ),
+    marketAttribute: clampAttr(
+      parsed?.marketAttribute,
+      defaults.marketAttribute,
+    ),
+    marketAttack: clampAttack(parsed?.marketAttack, defaults.marketAttack),
+    marketPrice:
+      parsed?.marketPrice === '' || typeof parsed?.marketPrice === 'number'
+        ? parsed.marketPrice
+        : defaults.marketPrice,
   };
 }
 
@@ -341,6 +543,7 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
           : defaults.boss.manualDpm,
       skills: normalizeSkillSet(parsed.boss?.skills, defaults.boss.skills),
     },
+    scs: normalizeScsState(parsed.scs, defaults.scs),
   };
 }
 
@@ -524,6 +727,7 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
           : defaults.boss.manualDpm,
       skills: normalizeSkillSet(legacyBoss.skills, defaults.boss.skills),
     },
+    scs: defaults.scs,
   });
 }
 
@@ -533,6 +737,16 @@ export function loadState(): AppState {
     if (currentRaw) {
       const parsed = JSON.parse(currentRaw) as StoredPartialState;
       return hydrateCurrentState(parsed);
+    }
+
+    const v14Raw = localStorage.getItem(V14_STORAGE_KEY);
+    if (v14Raw) {
+      return hydrateCurrentState(JSON.parse(v14Raw) as StoredPartialState);
+    }
+
+    const v13Raw = localStorage.getItem(V13_STORAGE_KEY);
+    if (v13Raw) {
+      return hydrateCurrentState(JSON.parse(v13Raw) as StoredPartialState);
     }
 
     const v12Raw = localStorage.getItem(V12_STORAGE_KEY);

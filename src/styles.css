@@ -669,9 +669,6 @@ button {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-.five-columns {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
 
 .field {
   display: flex;
@@ -708,6 +705,32 @@ button {
   flex-direction: column;
   gap: 0.65rem;
   min-width: 0;
+}
+
+.watk-buff-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  color: #5e402b;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.checkbox-label input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  min-width: 0;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  accent-color: var(--accent);
 }
 
 .summary-row {
@@ -979,10 +1002,6 @@ button {
   padding-top: 0.75rem;
 }
 
-.power-wa-multiplier-field .field-label {
-  flex-wrap: wrap;
-}
-
 .power-exclusions-title {
   display: flex;
   align-items: center;
@@ -1155,7 +1174,7 @@ th.num {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem 0.8rem;
-  height: 4.9rem;
+  height: 5.9rem;
 }
 
 .yield-column .etc-yield-box {
@@ -1171,7 +1190,6 @@ th.num {
   flex-wrap: nowrap;
   gap: 0.18rem;
   margin-top: 0;
-  overflow-y: auto;
 }
 
 .etc-yield-box .drop-row {
@@ -1589,7 +1607,6 @@ th.num {
   .two-columns,
   .three-columns,
   .four-columns,
-  .five-columns,
   .yield-grid {
     grid-template-columns: 1fr;
   }
@@ -1607,5 +1624,500 @@ th.num {
 @media (max-width: 430px) {
   .level-bonus-row {
     grid-template-columns: minmax(0, 1fr) 70px 56px;
+  }
+}
+
+.scs-character-reminder {
+  margin-top: 0.7rem;
+}
+
+.scs-input-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.7rem;
+}
+
+.scs-readonly-box {
+  background: var(--panel-alt);
+}
+
+.scs-tier-costs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.scs-tier-costs .stat-box {
+  padding: 0.55rem 0.7rem;
+}
+
+.scs-outcome-threshold-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  grid-template-areas:
+    "outcomes thresholds"
+    "compare simulation";
+  gap: 1rem;
+  align-items: start;
+}
+
+.scs-outcome-threshold-grid > .card {
+  min-width: 0;
+}
+
+.scs-outcome-threshold-grid > .scs-outcomes-card {
+  grid-area: outcomes;
+}
+
+.scs-outcome-threshold-grid > .scs-compare-card {
+  grid-area: compare;
+}
+
+.scs-outcome-threshold-grid > .scs-active-thresholds-card {
+  grid-area: thresholds;
+}
+
+.scs-outcome-threshold-grid > .scs-simulation-card {
+  grid-area: simulation;
+}
+
+.scs-compare-scroll,
+.scs-compare-threshold {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.scs-compare-outcome-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.scs-outcomes-card .card-header {
+  align-items: flex-start;
+}
+
+.scs-outcome-header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  max-width: 100%;
+}
+
+.scs-outcome-header-actions > .dpm-mode-options,
+.scs-legend-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+.scs-outcome-wrap {
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.scs-outcome-table {
+  width: auto;
+  table-layout: fixed;
+}
+
+.scs-outcome-table th,
+.scs-outcome-table td {
+  width: 100px;
+  min-width: 0;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.76rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scs-outcome-table th:first-child,
+.scs-outcome-table td:first-child {
+  width: 104px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.scs-outcome-cell {
+  position: relative;
+}
+
+.scs-outcome-cell.accepted-percent {
+  background: #f7f1fa;
+  box-shadow: inset 0 0 0 1px #b58dcc;
+}
+
+.scs-maxpercent-marker {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  color: #7a4d9c;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.scs-outcome-cell.accepted-value {
+  background: #f1f8ef;
+  box-shadow: inset 0 0 0 1px #7aa67c;
+}
+
+.scs-outcome-cell.accepted-value::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #2f6b3a;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.scs-outcome-cell.accepted-rank {
+  background: #eef4fc;
+  outline: 2px solid #3b6ea5;
+  outline-offset: -2px;
+}
+
+.scs-outcome-cell.accepted-rank::before {
+  content: '★';
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  color: #3b6ea5;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.scs-outcome-cell.accepted-value.accepted-rank {
+  background: #f1f8ef;
+}
+
+.scs-outcome-cell.best {
+  background: var(--gold-light);
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.scs-outcome-cell.accepted-value.best {
+  box-shadow: inset 0 0 0 1px #7aa67c;
+}
+
+.scs-accepted-badge {
+  border-color: #9ac29b;
+  background: #eef8ec;
+  color: #2f6b3a;
+}
+
+.scs-legend-toggle {
+  cursor: pointer;
+}
+
+.scs-legend-toggle:hover {
+  filter: brightness(0.98);
+}
+
+.scs-legend-toggle.inactive {
+  border-color: var(--border);
+  background: var(--panel-alt);
+  color: var(--muted);
+  opacity: 0.65;
+  text-decoration: line-through;
+}
+
+.scs-rank-badge {
+  border-color: #9bb7d9;
+  background: #eef4fc;
+  color: #2e5f95;
+}
+
+.scs-percent-badge {
+  border-color: #c8a8d9;
+  background: #f7f1fa;
+  color: #6f458c;
+}
+
+.scs-outcome-header.highlighted {
+  background: var(--gold-light);
+  color: var(--accent-dark);
+}
+
+.scs-outcome-cell.highlighted {
+  background: #fff1ec;
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.scs-threshold-inputs {
+  margin-top: 0.6rem;
+}
+
+.scs-threshold-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.6rem;
+}
+
+.scs-threshold-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.scs-value-threshold-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.scs-rank-table-block {
+  margin-top: 0.85rem;
+}
+
+.scs-rank-table-block h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.88rem;
+}
+
+.scs-rank-table-wrap {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.scs-rank-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+
+.scs-rank-table th,
+.scs-rank-table td {
+  padding: 0.4rem 0.55rem;
+  font-size: 0.78rem;
+}
+
+.scs-rank-table tr.scs-rank-selected td {
+  background: #eef4fc;
+}
+
+.scs-rank-table tr.scs-rank-selected td:first-child {
+  color: #2e5f95;
+  font-weight: 800;
+}
+
+.scs-threshold-summary-title {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.scs-threshold-summary-table td,
+.scs-threshold-summary-table th {
+  font-size: 0.78rem;
+  vertical-align: top;
+}
+
+.scs-farming-sub {
+  display: block;
+}
+
+.scs-threshold-stats {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.scs-options-collapsible > summary h2 {
+  margin: 0;
+}
+
+.scs-options-wrap {
+  max-height: 360px;
+  overflow: auto;
+  margin-top: 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.scs-options-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+}
+
+.scs-options-table tr.scs-affordable-row td:first-child {
+  color: #2f6b3a;
+  font-weight: 700;
+}
+
+.scs-options-table tr.scs-selected-row td {
+  background: var(--gold-light);
+}
+
+.scs-threshold-summary-table td:first-child {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.scs-compare-scrolls-table th,
+.scs-compare-scrolls-table td {
+  text-align: center;
+}
+
+.scs-compare-scrolls-table td:nth-child(2) {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.scs-compare-scrolls-table td:nth-child(1),
+.scs-compare-scrolls-table td:nth-child(3) {
+  font-weight: 700;
+}
+
+.scs-market-card {
+  grid-column: 1 / -1;
+}
+
+.scs-market-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+  margin-top: 0.7rem;
+}
+
+.scs-market-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.scs-market-stats .stat-box.good {
+  border-color: #9ac29b;
+  background: #eef8ec;
+}
+
+.scs-market-stats .stat-box.good strong {
+  color: #2f6b3a;
+}
+
+.scs-market-stats .stat-box.bad {
+  border-color: #e1b0a6;
+  background: #fff1ec;
+}
+
+.scs-market-stats .stat-box.bad strong {
+  color: var(--accent-dark);
+}
+
+.scs-market-verdict {
+  margin-top: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  background: var(--panel-alt);
+  color: #5b3a29;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.scs-market-verdict strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: #5b2b16;
+}
+
+.scs-market-verdict.buy {
+  border-color: #9ac29b;
+  background: #eef8ec;
+}
+
+.scs-market-verdict.buy strong {
+  color: #2f6b3a;
+}
+
+.scs-market-verdict.even {
+  border-color: #d9ad55;
+  background: var(--gold-light);
+}
+
+.scs-market-verdict.even strong {
+  color: var(--gold-dark);
+}
+
+.scs-market-verdict.self {
+  border-color: #e1b0a6;
+  background: #fff1ec;
+}
+
+.scs-market-verdict.self strong {
+  color: var(--accent-dark);
+}
+
+.scs-market-placeholder {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.scs-market-meta {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 1220px) {
+  .scs-outcome-threshold-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "outcomes"
+      "compare"
+      "thresholds"
+      "simulation";
+  }
+}
+
+@media (max-width: 900px) {
+  .scs-market-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .scs-character-reminder {
+  margin-top: 0.7rem;
+}
+
+.scs-input-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .scs-input-grid,
+  .scs-tier-costs,
+  .scs-threshold-controls,
+  .scs-value-threshold-inputs,
+  .scs-compare-outcome-inputs,
+  .scs-market-controls,
+  .scs-market-stats {
+    grid-template-columns: 1fr;
   }
 }

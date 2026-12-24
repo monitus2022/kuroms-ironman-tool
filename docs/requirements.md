@@ -1,9 +1,9 @@
 # App Requirements
 
-> **Version:** v1.1.1  
+> **Version:** v2.0.0  
 > **Status:** Released specification
 
-The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v13`, with automatic migration from older saved schemas).
+The app is a static webapp for KuroMS Ironman players with farming, boss damage, and SCS optimization tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v15`, with automatic migration from older saved schemas).
 
 ## Navigation and pages
 
@@ -25,7 +25,16 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
    - `INT` is always blocked for entry.
    - Any stat not used by the selected class is also blocked for entry.
    - Used stats show `(main)` or `(secondary)`; blocked stats show `(not used)`.
-4. Weapon attack, Mastery %, Crit rate %, Crit damage %.
+4. Weapon attack, **Weapon attack buffs** checkboxes, Mastery %, Crit rate %, Crit damage %.
+   - All stat and Weapon attack inputs are the final values shown in the in-game character panel after buffs/multipliers.
+   - Buff checkboxes:
+     - Echo of Hero (`+4%`, all jobs)
+     - Call of the Wild (`+10%`, Wild Hunter and Ironman)
+     - Empress's Prayer (`+4%`, Dawn Warrior and Ironman)
+   - Defaults: Call of the Wild checked, Empress's Prayer checked, Echo of Hero unchecked → `×1.144`.
+   - Echo of Hero and Call of the Wild share one buff slot; if both are checked, only Call of the Wild applies (higher increase).
+   - Empress's Prayer stacks multiplicatively with the active slot buff.
+   - Derived weapon attack multiplier scales all WATK-derived effects, including off-hand WATK exclusion and SCS attack gains.
 5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula.
 6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint.
 
@@ -34,7 +43,6 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
   - Base class is Thief and weapon is Dagger (Thief), or
   - Base class is Warrior and weapon is a 1H weapon (Sword/Axe/Blunt) or Dagger (non-Thief).
 - Inputs are ordered **STR, DEX, LUK, weapon attack**.
-- Add a **Weapon attack multiplier** field (default `1.144 = 1.10 × 1.04` for Ironman: Call of the Wild × Empress's Prayer). Hint examples: Echo of Hero (all jobs), Call of the Wild (Wild Hunter and Ironman), Empress's Prayer (Dawn Warrior and Ironman); all are multiplicative. The multiplier scales the excluded weapon attack contribution before subtracting it from the buffed Weapon attack input.
 - Values entered must include the off-hand's own stat/attack and the stat/attack from **that off-hand item's own set bonus** — not set bonuses from other equipment.
 - Only the stat pair used by the class's Power formula affects the result.
 - When the inputs are hidden, any previously saved exclusion values are ignored in the Power calculation.
@@ -163,11 +171,31 @@ Numeric validation applies to all numeric inputs:
 
 ## SCS Optimizer
 
-Still a placeholder. Base probabilities hint: each attribute value from `+10` to `+20` and each attack value from `+5` to `+10` has equal chance, so a perfect `20/10` roll is `1/66` (`1.52%`). Do not reference internal docs/repository in public placeholder text.
+- Uses saved My Character stats and Weapon attack multiplier; shows saved-character summary with Edit character link.
+- SCS tiers SCS 1–6 have identical roll ranges (`+10..+20` main stat × `+5..+10` WATK, 66 equally likely outcomes, 1/66 each) and differ only in PP costs:
+  - SCS 1: generate 500 PP, reroll 200 PP, take out 300 PP
+  - SCS 2: 5,000 / 5,000 / 0 PP
+  - SCS 3: 10,000 / 10,000 / 0 PP
+  - SCS 4: 15,000 / 15,000 / 0 PP
+  - SCS 5: 20,000 / 20,000 / 0 PP
+  - SCS 6: 25,000 / 25,000 / 0 PP
+- Reroll creates a new roll of both attribute and attack. Help hints explain tier rules and threshold cost assumptions instead of visible text paragraphs under section titles. Take out moves the current scroll to inventory; a new scroll must then be generated. Rerolling and taking out are always available on the current roll.
+- Scrolling is permanent on equipment; reverting requires an in-game clean-state reset item that removes all prior scroll effects. Reset cost is negligible and ignored by optimizer.
+- Always assume the player chooses main stat for SCS attribute (no RNG on stat type). SCS attack is WATK and receives the Weapon attack multiplier; main stat is added directly to the saved stat.
+- Optimizer sections:
+  - **Inputs:** tier selector, scroll slots to fill, optional PP budget, read-only Weapon attack multiplier; display current tier costs.
+  - **Scroll Outcomes:** header action controls are split across two rows (display mode row above threshold legend row) to keep the outcomes card from expanding horizontally into the Active Thresholds panel. Fixed-width 11×6 heatmap/table (narrower fixed-width columns, not full-browser width) showing estimated average damage range gain for each +attr/+WATK outcome using saved character; highlight best outcome. Cells meeting the value threshold show a green outline/checkmark; cells in the selected top-N rank threshold show a blue outline/star; cells meeting the percentage-of-max threshold show a purple outline/`%`. Header badges show all three thresholds and are clickable legend toggles to show/hide their markers respectively. Toggle views between **Range increase** (absolute average range gain, default), **% increase** (relative to saved range), and **% of max (20/10)** (each outcome's range gain divided by the maximum +20/10 outcome's range gain). No description text under the title (details live in the help hint). Hovering a cell highlights the cell and corresponding attribute/attack headers without per-cell tooltip text.
+  - **Active Thresholds:** placed beside Scroll Outcomes on sufficiently wide screens (stacked below at <=1220px). Three thresholds are active simultaneously in the same row: **Threshold by rank on the left** (input top N out of 66 outcomes), **Threshold by value in the middle** (minimum attribute 10–20 and attack 5–10), and **Threshold by % of max on the right** (minimum percentage 0–100 of the +20/10 maximum range gain, default 100%, which initially selects only the +20/10 outcome). The percentage threshold accepts outcomes whose range gain is at least that percentage of the +20/10 outcome's range gain using saved character stats; when saved stats are missing it accepts 0 outcomes. A **Scroll Combinations Ranked by Range Increase** table lists all 66 outcomes from highest to lowest range increase with rank, roll, absolute range increase, `%` increase, and `% of max (20/10)`; top N rows are highlighted. This card only controls active markers; detailed cost comparison lives in Compare Two Thresholds.
+    - When saved My Character stats are missing/zero, show a reminder rule prompting the user to input character stats and Weapon attack in My Character first; Scroll Outcomes show `—` instead of misleading `0%` range gains.
+  - **Compare Two Thresholds:** placed below Scroll Outcomes and horizontally aligned with the SCS Simulation card on wide screens. Compare two acceptance policies, each selectable as **By value** (minimum attribute/attack), **By rank** (top N of 66), or **By % of max** (minimum percentage of the +20/10 maximum range gain); includes a **Use active thresholds** button that sets A to the active rank threshold and B to the active value threshold; compare accepted outcomes, accept chance, expected rolls/rerolls, expected PP per scroll/total, budget chance, average accepted roll, average range gain/value, average absolute range gain per PP (no tiny percent shown), and farming time. Metrics show `—` when the threshold accepts 0 outcomes. Comparison table layout: Threshold A values left, metric label in middle, Threshold B values right, all text center-aligned.
+  - **SCS Simulation:** placed below Active Thresholds and horizontally aligned with Compare Two Thresholds on wide screens. Policy selector (Threshold by rank / Threshold by value / Threshold by % of max), manual **Run simulation** button; editing inputs clears results. Simulates filling all slots with generate/reroll/take-out costs and budget stopping, then shows completion probability, median/mean PP cost with P5–P95, average final damage range gain with P5–P95, cost distribution chart with budget marker, and final damage range gain distribution chart.
+  - **Regular Server Market Comparison:** full-width card below the outcomes/thresholds grid and above Threshold Options, for regular (non-Ironman) servers where SCS are tradeable. Inputs: minimum scroll attribute, minimum scroll attack, and optional market price per scroll in PP (persisted as `marketAttribute`, `marketAttack`, `marketPrice`). Compares the market price against rolling for this scroll or better (all outcomes meeting at least the selected attribute and attack). Shows market price per scroll and total for current scroll slots; self-generation cost for this roll or better with accept chance, expected rolls, total for slots, average accepted roll, and average range gain; savings/cost vs that break-even cost per scroll and over all slots; and a verdict comparing the market price with the expected self-generation cost. Range gains show `—` when saved My Character stats are missing; farming time uses saved Farming Calculator PP/hour.
+  - **Threshold Options:** collapsible `<details>` (collapsed by default) listing all 66 minimum-threshold combinations sorted descending by expected PP per scroll (best/hardest threshold first), showing accept rate, average accepted roll, average range gain, expected PP per scroll and total; budget-affordable rows highlighted, selected threshold row highlighted.
+- Manual DPM mode/farming PP integration uses saved Farming Calculator inputs; if PP/hour is zero, farming time shows `—`.
 
 ## Footer
 
-- Bottom of the webapp footer displays the latest version number and update date (currently `v1.1.1 · Updated 2026-12-24`).
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.0.0 · Updated 2026-12-24`).
 - Bottom of the webapp footer states: all game terms and related copyrights belong to Nexon, the creator of the original MapleStory.
 
 ## Persistence and visual style
