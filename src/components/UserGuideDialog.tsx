@@ -115,9 +115,15 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
               <ul>
                 <li>Default sub-tab for quick answers.</li>
                 <li>
-                  <strong>Budget &amp; Settle Advisor:</strong> Fixed target defaults to perfect{' '}
-                  <code>+20/+10</code>. Switch to Recommend threshold for a budget-based
+                  <strong>Budget &amp; Settle Advisor:</strong> <strong>Finish gear</strong> is the
+                  default and uses a broader cutoff, defaulting to <code>+16/+9 or better</code>.
+                  Switch strategy to <strong>Recommend threshold</strong> for a budget-based
                   suggestion.
+                </li>
+                <li>
+                  Toggle <strong>Min-Max chase</strong> to accept only Top 1–6 outcomes. Choose
+                  Top N (default 4) to see each Top k row's added roll, range increase per
+                  scroll/total, and average PP per scroll/total.
                 </li>
                 <li>
                   Set PP budget or Farming hours in shared Inputs. Farming time uses the saved

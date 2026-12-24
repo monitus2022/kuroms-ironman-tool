@@ -9,7 +9,7 @@ A fan-made webapp for KuroMS Ironman players: calculate estimated damage range a
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually.
-- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, recommend a threshold or evaluate a fixed target for your budget or farming time, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
+- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
@@ -77,6 +77,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Clarified My Character WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; fixed Leveling Estimator post-level-up legend/note and aligned the Boss 20m limit marker with exact accessible meter text
 - Improved SCS workflow clarity: **Use recommendation / Use target** now shows an inline confirmation on Results; **Apply & view all viable SCS combinations** enables only the matching threshold marker color with a banner; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots instead of crammed text symbols
 - Improved simulation and number clarity: removed redundant Short DPM table columns, rounded compact labels meaningfully (e.g. `2.8b`, `3.64b`), replaced vague Farming simulation labels with plain language and aligned chart median labels, and labeled SCS simulation costs/range as finished-run stats with failed-run exclusion and middle-90% explanations
+- Added **Advisor goal** modes: **Finish gear** (default, broad practical cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4) and a comparison table showing each Top k row's added roll, range increase per scroll, total range increase, average PP per scroll, and average total PP; Progression Impact follows the Min-Max Top N policy
 
 ### v2.2.0 — Leveling estimator and visual refresh
 

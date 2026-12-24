@@ -372,7 +372,24 @@ export function ScsTab({ state, setState }: ScsTabProps) {
   const recommendationAvailable = Boolean(
     hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
   );
+  const minmaxTopN = Math.min(
+    6,
+    Math.max(1, Math.round(toNum(scs.minmaxTopN) || 4)),
+  );
   const advisorImpactPolicyConfig = (() => {
+    if (scs.advisorGoal === 'minmax') {
+      const outcomes = !hasRangeStats
+        ? []
+        : rankedOutcomes.slice(0, minmaxTopN);
+      return {
+        source: 'advisor' as const,
+        sourceLabel: null,
+        label: `Advisor Min-Max chase (Top ${minmaxTopN} by range gain)`,
+        detail: `Accepts only the top ${minmaxTopN} outcome${minmaxTopN === 1 ? '' : 's'}.`,
+        outcomes,
+        available: outcomes.length > 0 && slots > 0,
+      };
+    }
     if (scs.advisorMode === 'fixed') {
       const targetAttribute = clampAttribute(scs.advisorTargetMinAttribute);
       const targetAttack = clampAttack(scs.advisorTargetMinAttack);

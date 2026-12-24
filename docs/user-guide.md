@@ -25,7 +25,8 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 ## 4. SCS Optimizer: Results
 
 - The default sub-tab for quick answers.
-- **Budget & Settle Advisor:** Fixed target defaults to perfect `+20/+10`. Switch to Recommend threshold for a budget-based suggestion.
+- **Budget & Settle Advisor:** **Finish gear** is the default goal and uses a broader acceptance cutoff, defaulting to `+16/+9 or better`. Switch strategy to Recommend threshold for a budget-based suggestion.
+- Toggle **Min-Max chase** to accept only Top 1–6 outcomes. Choose Top N (default 4) to compare each Top k row's added roll, range increase per scroll and total, average PP per scroll, and average total PP.
 - Set a PP budget or Farming hours in the shared Inputs card. Farming time uses the saved overkill-adjusted PP/hour when available, matching Farming Results.
 - **Average PP to finish** is typical spend with no budget cap. **Budget needed** cards show the minimum PP for each finish chance.
 - **Top N by range gain** means the N outcomes with the highest estimated range gain for your saved character. The Advisor lists the exact rolls as chips, and **Apply & view all viable SCS combinations** opens the colored grid in Deep Dive.

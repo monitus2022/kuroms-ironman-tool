@@ -3022,6 +3022,27 @@ th.num {
   margin-top: 0.7rem;
 }
 
+.scs-advisor-controls.single {
+  grid-template-columns: 1fr;
+}
+
+.scs-advisor-goal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin-top: 0.7rem;
+}
+
+.scs-advisor-goal-row > .field {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.scs-minmax-section {
+  margin-top: 0.8rem;
+}
+
 .scs-advisor-budget-box {
   min-height: 100%;
 }

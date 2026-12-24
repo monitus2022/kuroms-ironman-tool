@@ -486,6 +486,8 @@ describe('state storage', () => {
           budgetMode: 'hours',
           budgetHours: 2.5,
           advisorConfidence: 90,
+          advisorGoal: 'minmax',
+          minmaxTopN: 6,
           advisorMode: 'fixed',
           advisorTargetMode: 'maxPercent',
           advisorTargetMinAttribute: 18,
@@ -540,6 +542,8 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('hours');
     expect(state.scs.budgetHours).toBe(2.5);
     expect(state.scs.advisorConfidence).toBe(90);
+    expect(state.scs.advisorGoal).toBe('minmax');
+    expect(state.scs.minmaxTopN).toBe(6);
     expect(state.scs.advisorMode).toBe('fixed');
     expect(state.scs.advisorTargetMode).toBe('maxPercent');
     expect(state.scs.advisorTargetMinAttribute).toBe(18);
@@ -582,6 +586,8 @@ describe('state storage', () => {
     delete legacyScs.budgetMode;
     delete legacyScs.budgetHours;
     delete legacyScs.advisorConfidence;
+    delete legacyScs.advisorGoal;
+    delete legacyScs.minmaxTopN;
     delete legacyScs.advisorMode;
     delete legacyScs.advisorTargetMode;
     delete legacyScs.advisorTargetMinAttribute;
@@ -602,10 +608,12 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('pp');
     expect(state.scs.budgetHours).toBe('');
     expect(state.scs.advisorConfidence).toBe(80);
+    expect(state.scs.advisorGoal).toBe('finish');
+    expect(state.scs.minmaxTopN).toBe(4);
     expect(state.scs.advisorMode).toBe('fixed');
     expect(state.scs.advisorTargetMode).toBe('value');
-    expect(state.scs.advisorTargetMinAttribute).toBe(20);
-    expect(state.scs.advisorTargetMinAttack).toBe(10);
+    expect(state.scs.advisorTargetMinAttribute).toBe(16);
+    expect(state.scs.advisorTargetMinAttack).toBe(9);
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
   });
@@ -650,10 +658,12 @@ describe('state storage', () => {
     expect(state.scs.budgetMode).toBe('pp');
     expect(state.scs.budgetHours).toBe('');
     expect(state.scs.advisorConfidence).toBe(80);
+    expect(state.scs.advisorGoal).toBe('finish');
+    expect(state.scs.minmaxTopN).toBe(4);
     expect(state.scs.advisorMode).toBe('fixed');
     expect(state.scs.advisorTargetMode).toBe('value');
-    expect(state.scs.advisorTargetMinAttribute).toBe(20);
-    expect(state.scs.advisorTargetMinAttack).toBe(10);
+    expect(state.scs.advisorTargetMinAttribute).toBe(16);
+    expect(state.scs.advisorTargetMinAttack).toBe(9);
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.farming.dpmMode).toBe('calculate');
