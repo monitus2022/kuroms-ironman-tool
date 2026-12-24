@@ -201,7 +201,8 @@ Numeric validation applies to all numeric inputs:
 
 ## Footer
 
-### Visuals
+### Visuals and guide
+- Header includes a **Quick Start** guide modal and **How the math works** modal. Quick Start explains each tab, SCS Results/Deep Dive concepts, and visual colors without duplicating formulas.
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.

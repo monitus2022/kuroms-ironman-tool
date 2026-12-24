@@ -57,6 +57,7 @@ The app is a static site suitable for Cloudflare Pages:
 - [Kurobot Q&A](docs/kurobot_qa.md) — reference notes from KuroMS chatbot answers
 - [SCS optimization notes](docs/scs.md) — background on Superior Chaos Scroll optimization
 - [Requirements](docs/requirements.md) — current feature specification
+- [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
@@ -65,6 +66,7 @@ The app is a static site suitable for Cloudflare Pages:
 
 ### v2.2.0 — Leveling estimator and visual refresh
 
+- Added an in-app **Quick Start** guide modal covering character setup, Farming, Boss, SCS Results/Deep Dive, color meanings, and FAQ; added a matching `docs/user-guide.md`
 - Added **Leveling Estimator** to Farming Calculator using the Lv 1–300 experience table
   - Inputs current level, current EXP %, and farming duration (default 1 hour)
   - Uses overkill-adjusted EXP / hour when available, otherwise theoretical or manual EXP / hour

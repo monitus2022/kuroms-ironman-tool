@@ -1,0 +1,180 @@
+import { useEffect, useRef } from 'react';
+
+interface UserGuideDialogProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    closeButtonRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="docs-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        className="docs-panel guide-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="user-guide-title"
+      >
+        <div className="docs-header">
+          <div>
+            <h2 id="user-guide-title">Quick Start Guide</h2>
+            <p>A short walkthrough of each tab and how to read the results.</p>
+          </div>
+          <button
+            ref={closeButtonRef}
+            type="button"
+            className="icon-button docs-close"
+            aria-label="Close user guide"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+
+        <div className="docs-body guide-body">
+          <div className="guide-grid">
+            <section className="guide-card">
+              <h3>1. Start here</h3>
+              <ul>
+                <li>
+                  <strong>My Character:</strong> enter final in-game panel values after buffs and
+                  multipliers.
+                </li>
+                <li>
+                  Select active WATK buffs (Echo of Hero, Call of the Wild, Empress&apos;s Prayer).
+                  They stay shared between My Character and SCS.
+                </li>
+                <li>
+                  Prefer in-game numbers? Switch Farming or Boss to{' '}
+                  <strong>Let me input my DPM</strong>.
+                </li>
+                <li>All inputs save automatically in this browser.</li>
+              </ul>
+            </section>
+
+            <section className="guide-card">
+              <h3>2. Farming Calculator</h3>
+              <ul>
+                <li>Choose a mob and rates, then configure skills or enter manual DPM.</li>
+                <li>
+                  Results show DPM, kills/min (soft cap 999), and hourly EXP / PP / ETC yields.
+                </li>
+                <li>
+                  Compare theoretical vs overkill-adjusted yields; the green meter shows
+                  overkill efficiency.
+                </li>
+                <li>
+                  <strong>Leveling Estimator:</strong> enter current level, EXP %, and hours. Blue
+                  bar = existing EXP, green bar = gained EXP.
+                </li>
+              </ul>
+            </section>
+
+            <section className="guide-card">
+              <h3>3. Boss Calculator</h3>
+              <ul>
+                <li>Enter boss HP and skills, or switch to manual DPM.</li>
+                <li>Read total boss DPM and estimated kill time.</li>
+                <li>
+                  The time meter compares kill time with the 20-minute limit: green when under,
+                  warning color when over.
+                </li>
+              </ul>
+            </section>
+
+            <section className="guide-card">
+              <h3>4. SCS Optimizer: Results</h3>
+              <ul>
+                <li>Default sub-tab for quick answers.</li>
+                <li>
+                  <strong>Budget &amp; Settle Advisor:</strong> Fixed target defaults to perfect{' '}
+                  <code>+20/+10</code>. Switch to Recommend threshold for a budget-based
+                  suggestion.
+                </li>
+                <li>
+                  Set PP budget or Farming hours in shared Inputs; confidence cards show required
+                  PP and farming time for 50 / 80 / 90 / 95%.
+                </li>
+                <li>
+                  Progression Impact follows the Advisor; Market Comparison checks regular-server
+                  prices.
+                </li>
+              </ul>
+            </section>
+
+            <section className="guide-card">
+              <h3>5. SCS Optimizer: Deep Dive</h3>
+              <ul>
+                <li>
+                  Explore the 66 outcomes, active thresholds, policy comparisons, simulation, and
+                  threshold options.
+                </li>
+                <li>
+                  Color meaning:{' '}
+                  <span className="guide-chip guide-chip-rank">Blue</span> rank ·{' '}
+                  <span className="guide-chip guide-chip-value">Green</span> value ·{' '}
+                  <span className="guide-chip guide-chip-percent">Purple</span> % of max.
+                </li>
+                <li>
+                  Use <strong>View progression impact</strong> on Compare Two Thresholds or Active
+                  Thresholds to pin a policy to the Results tab.
+                </li>
+              </ul>
+            </section>
+
+            <section className="guide-card">
+              <h3>6. FAQ &amp; reading visuals</h3>
+              <ul>
+                <li>
+                  <strong>Why “—” results?</strong> Character stats, farming data, or boss inputs
+                  are missing.
+                </li>
+                <li>
+                  <strong>Theoretical vs overkill-adjusted:</strong> adjusted accounts for wasted
+                  damage on the final cast.
+                </li>
+                <li>
+                  <strong>Level-up stats:</strong> +5 main stat per level is ignored for
+                  DPM/farming because it is negligible at high levels.
+                </li>
+                <li>
+                  <strong>Simulation:</strong> runs only when you click <strong>Run simulation</strong>;
+                  editing inputs clears results.
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <p className="guide-footer-note">
+            Need formulas or assumptions? Close this guide and open{' '}
+            <strong>How the math works</strong> in the header.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

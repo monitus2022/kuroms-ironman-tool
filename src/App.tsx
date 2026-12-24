@@ -7,6 +7,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { MathDocsDialog } from './components/MathDocsDialog';
+import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
 import { getClassDef, getWeaponWithMultiplier } from './data/classes';
 import { calculateDamageRange, toNum } from './domain/formula';
@@ -28,6 +29,7 @@ export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [tab, setTab] = useState<TabKey>('farming');
   const [docsOpen, setDocsOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
@@ -74,6 +76,9 @@ export default function App() {
           <p>Damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
         </div>
         <div className="header-actions">
+          <button type="button" className="docs-button" onClick={() => setGuideOpen(true)}>
+            Quick Start
+          </button>
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
             How the math works
           </button>
@@ -144,6 +149,7 @@ export default function App() {
         )}
       </main>
 
+      <UserGuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
 
       <footer className="app-footer">
