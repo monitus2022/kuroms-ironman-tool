@@ -182,6 +182,7 @@ export default function App() {
               />
             </svg>
           </a>
+          <span className="app-footer-author">Site made by IGN:Eclair</span>
         </p>
         <p>
           All game terms and related copyrights belong to Nexon, the creator of the original

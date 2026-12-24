@@ -213,7 +213,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.2.1 · Updated 2026-12-24`), a GitHub icon link to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label/title `View source on GitHub`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.2.1 · Updated 2026-12-24`), a GitHub icon link to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label/title `View source on GitHub`) with adjacent credit text `Site made by IGN:Eclair`, and the Nexon copyright notice.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
