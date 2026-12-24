@@ -41,7 +41,6 @@ import { HelpHint } from './HelpHint';
 import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
-import { ScsSettleSimulatorCard } from './ScsSettleSimulatorCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
 import { NumInput } from './NumInput';
 
@@ -1217,21 +1216,6 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           baselineRange={baselineRange}
         />
       </div>
-
-      <ScsSettleSimulatorCard
-        scs={scs}
-        tier={scs.tier}
-        slots={slots}
-        budget={budget}
-        outcomes={rankedOutcomes}
-        hasRangeStats={hasRangeStats}
-        mainStatLabel={mainStatLabel}
-        character={character}
-        classDef={classDef}
-        weapon={weapon}
-        baselineRange={baselineRange}
-        onUpdate={updateScs}
-      />
 
       <ScsProgressionImpactCard
         state={state}

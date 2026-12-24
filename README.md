@@ -9,7 +9,7 @@ A fan-made webapp for KuroMS Ironman players: calculate estimated damage range a
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, and estimate target completion time.
 - **Boss Calculator** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually.
-- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, recommend a threshold for your budget or farming time, simulate adaptive settle-vs-reroll strategies, estimate progression impact, compare regular-server market prices against self-generation costs, and estimate farming time to fund SCS rolls.
+- **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, recommend a threshold or evaluate a fixed target for your budget or farming time, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
@@ -61,18 +61,17 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
-### v2.1.0 — Budget advisor, adaptive settle, and progression impact
+### v2.1.0 — Budget advisor, fixed targets, and progression impact
 
 - Added **Budget & Settle Advisor** with Fixed target first/default (perfect `+20/+10`) and Recommend modes, evaluating unique value/top-N policies; expected total range gain shows both absolute and total percentage increase
 - Added PP budget / Farming hours toggle using saved Farming Calculator PP/hour as the effective budget across SCS budget checks
 - Added confidence PP and farming-time planner plus two-line-header recommendation table by confidence target and Use target/Use recommendation action
 - Added same shared WATK buff checkboxes to the SCS Optimizer first panel next to the Weapon attack multiplier, synchronized with My Character
-- Added **Adaptive Settle Simulator** comparing fixed strict (+20/+10), fixed fallback (+18/+8), and adaptive remaining-budget switch strategies with partial-progress stats, median/P90 PP, and distribution charts
 - Added **SCS Progression Impact** translating average accepted rolls into range, overkill-adjusted farming DPM/KPM/PP/EXP/ETC, theoretical boss DPM/kill time, and farming payback hours
 - Added policy selector for Advisor recommendation, Threshold A/B, and active rank/value/% of max thresholds
 - Manual calculator modes show `—` with hints for progression impact
-- Persisted budget mode/hours, advisor confidence, impact policy, and adaptive strategy settings with older-v15 fallbacks
-- Added domain tests for policy candidates/recommendations, confidence budgets, adaptive simulation, and progression metrics
+- Persisted budget mode/hours, advisor confidence/goal/target, and impact policy settings with older-v15 fallbacks
+- Added domain tests for policy candidates/recommendations, confidence budgets, and progression metrics
 
 ### v2.0.0 — SCS Optimizer release
 

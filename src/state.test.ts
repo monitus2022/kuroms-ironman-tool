@@ -494,17 +494,6 @@ describe('state storage', () => {
           advisorTargetMaxPercent: 87,
           simPolicy: 'maxPercent',
           impactPolicy: 'thresholdB',
-          settleStrictMode: 'rank',
-          settleStrictMinAttribute: 16,
-          settleStrictMinAttack: 9,
-          settleStrictRank: 5,
-          settleStrictMaxPercent: 91,
-          settleFallbackMode: 'value',
-          settleFallbackMinAttribute: 14,
-          settleFallbackMinAttack: 7,
-          settleFallbackRank: 20,
-          settleFallbackMaxPercent: 70,
-          settleSwitchPercent: 40,
           compareAMode: 'rank',
           compareARank: 7,
           compareAMaxPercent: 96,
@@ -557,17 +546,6 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMaxPercent).toBe(87);
     expect(state.scs.simPolicy).toBe('maxPercent');
     expect(state.scs.impactPolicy).toBe('thresholdB');
-    expect(state.scs.settleStrictMode).toBe('rank');
-    expect(state.scs.settleStrictMinAttribute).toBe(16);
-    expect(state.scs.settleStrictMinAttack).toBe(9);
-    expect(state.scs.settleStrictRank).toBe(5);
-    expect(state.scs.settleStrictMaxPercent).toBe(91);
-    expect(state.scs.settleFallbackMode).toBe('value');
-    expect(state.scs.settleFallbackMinAttribute).toBe(14);
-    expect(state.scs.settleFallbackMinAttack).toBe(7);
-    expect(state.scs.settleFallbackRank).toBe(20);
-    expect(state.scs.settleFallbackMaxPercent).toBe(70);
-    expect(state.scs.settleSwitchPercent).toBe(40);
     expect(state.scs.compareAMode).toBe('rank');
     expect(state.scs.compareARank).toBe(7);
     expect(state.scs.compareAMaxPercent).toBe(96);
@@ -607,17 +585,6 @@ describe('state storage', () => {
     delete legacyScs.advisorTargetRank;
     delete legacyScs.advisorTargetMaxPercent;
     delete legacyScs.impactPolicy;
-    delete legacyScs.settleStrictMode;
-    delete legacyScs.settleStrictMinAttribute;
-    delete legacyScs.settleStrictMinAttack;
-    delete legacyScs.settleStrictRank;
-    delete legacyScs.settleStrictMaxPercent;
-    delete legacyScs.settleFallbackMode;
-    delete legacyScs.settleFallbackMinAttribute;
-    delete legacyScs.settleFallbackMinAttack;
-    delete legacyScs.settleFallbackRank;
-    delete legacyScs.settleFallbackMaxPercent;
-    delete legacyScs.settleSwitchPercent;
     fakeStorage({
       [V15_KEY]: JSON.stringify({ ...defaults, scs: legacyScs }),
     });
@@ -639,15 +606,6 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.scs.impactPolicy).toBe('recommendation');
-    expect(state.scs.settleStrictMode).toBe('value');
-    expect(state.scs.settleStrictMinAttribute).toBe(20);
-    expect(state.scs.settleStrictMinAttack).toBe(10);
-    expect(state.scs.settleStrictMaxPercent).toBe(100);
-    expect(state.scs.settleFallbackMode).toBe('value');
-    expect(state.scs.settleFallbackMinAttribute).toBe(18);
-    expect(state.scs.settleFallbackMinAttack).toBe(8);
-    expect(state.scs.settleFallbackMaxPercent).toBe(85);
-    expect(state.scs.settleSwitchPercent).toBe(35);
   });
 
   it('uses Hyper 1 MT/ST Reinforce, Spread Lv 2, Hyper 3 Extra Lines Lv 10, and meter counts by default', () => {
@@ -697,15 +655,6 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.scs.impactPolicy).toBe('recommendation');
-    expect(state.scs.settleStrictMode).toBe('value');
-    expect(state.scs.settleStrictMinAttribute).toBe(20);
-    expect(state.scs.settleStrictMinAttack).toBe(10);
-    expect(state.scs.settleStrictMaxPercent).toBe(100);
-    expect(state.scs.settleFallbackMode).toBe('value');
-    expect(state.scs.settleFallbackMinAttribute).toBe(18);
-    expect(state.scs.settleFallbackMinAttack).toBe(8);
-    expect(state.scs.settleFallbackMaxPercent).toBe(85);
-    expect(state.scs.settleSwitchPercent).toBe(35);
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');
     expect(state.boss.dpmMode).toBe('calculate');

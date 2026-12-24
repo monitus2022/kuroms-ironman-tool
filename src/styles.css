@@ -2197,60 +2197,6 @@ th.num {
   line-height: 1.5;
 }
 
-.scs-settle-policy-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-  align-items: start;
-  margin-top: 0.6rem;
-}
-
-.scs-settle-policy-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 0.65rem 0.75rem;
-  background: var(--panel-alt);
-  min-width: 0;
-}
-
-.scs-settle-policy-block .form-grid {
-  margin-top: 0;
-}
-
-.scs-settle-run-controls {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(160px, 0.8fr);
-  gap: 0.75rem;
-  align-items: start;
-  margin-top: 0.75rem;
-}
-
-.scs-settle-logic-box {
-  min-height: 100%;
-}
-
-.scs-settle-message {
-  margin-top: 0.7rem;
-}
-
-.scs-settle-table-wrap {
-  margin-top: 0.8rem;
-}
-
-.scs-settle-table th,
-.scs-settle-table td {
-  padding: 0.45rem 0.55rem;
-  font-size: 0.78rem;
-  vertical-align: top;
-}
-
-.scs-settle-adaptive-row td {
-  background: #eef4fc;
-}
-
 .scs-impact-controls {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
@@ -2308,7 +2254,6 @@ th.num {
 
   .scs-advisor-controls,
   .scs-advisor-objective-row,
-  .scs-settle-run-controls,
   .scs-impact-controls {
     grid-template-columns: 1fr;
   }
@@ -2316,10 +2261,6 @@ th.num {
 
 @media (max-width: 900px) {
   .scs-market-stats {
-    grid-template-columns: 1fr;
-  }
-
-  .scs-settle-policy-grid {
     grid-template-columns: 1fr;
   }
 

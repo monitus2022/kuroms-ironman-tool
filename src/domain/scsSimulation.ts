@@ -19,7 +19,6 @@ export interface ScsSimulationHistogram {
   mean: number;
   median: number;
   p5: number;
-  p90: number;
   p95: number;
   bins: ScsSimulationHistogramBin[];
 }
@@ -28,10 +27,6 @@ export interface ScsSimulationResult {
   trials: number;
   completedTrials: number;
   completionProbability: number;
-  averageFilledSlots: number;
-  averageIncompleteFilledSlots: number | null;
-  averageAcceptedAttribute: number;
-  averageAcceptedAttack: number;
   cost: ScsSimulationHistogram | null;
   rangeGainPercent: ScsSimulationHistogram | null;
 }
@@ -46,13 +41,6 @@ export interface ScsSimulationInput {
   classDef: ClassDef;
   weapon: WeaponDef;
   baselineRange: { min: number; max: number; avg: number };
-}
-
-export interface ScsAdaptiveSimulationInput
-  extends Omit<ScsSimulationInput, 'acceptedOutcomeIds'> {
-  strictAcceptedOutcomeIds: string[];
-  fallbackAcceptedOutcomeIds: string[];
-  switchAtRemainingPp: number;
 }
 
 export interface ScsSimulationOptions {
@@ -121,60 +109,37 @@ function summarize(
     mean,
     median: percentile(sorted, 0.5),
     p5: percentile(sorted, 0.05),
-    p90: percentile(sorted, 0.9),
     p95: percentile(sorted, 0.95),
     bins,
   };
 }
 
-export function getScsSimulationTrialCount(
-  acceptedCount: number,
-  slots: number,
-): number {
-  const safeSlots = Math.max(0, Math.floor(slots));
-  const safeCount = Math.min(66, Math.max(0, Math.floor(acceptedCount)));
-  if (safeSlots === 0 || safeCount === 0) return 0;
-  const probability = safeCount / 66;
-  const expectedRollsPerTrial = safeSlots / probability;
+export function simulateScs(
+  input: ScsSimulationInput,
+  options: ScsSimulationOptions = {},
+): ScsSimulationResult {
+  const slots = Math.max(0, Math.floor(input.slots));
+  const accepted = new Set(input.acceptedOutcomeIds);
+  if (slots === 0 || accepted.size === 0) {
+    return {
+      trials: 0,
+      completedTrials: 0,
+      completionProbability: 0,
+      cost: null,
+      rangeGainPercent: null,
+    };
+  }
+
+  const probability = accepted.size / 66;
+  const expectedRollsPerTrial = slots / probability;
   const adaptiveTrials = Math.floor(
     TARGET_ROLLS / Math.max(1, expectedRollsPerTrial),
   );
-  return Math.max(
-    1,
-    Math.min(MAX_TRIALS, Math.max(MIN_TRIALS, adaptiveTrials)),
-  );
-}
-
-function emptyResult(): ScsSimulationResult {
-  return {
-    trials: 0,
-    completedTrials: 0,
-    completionProbability: 0,
-    averageFilledSlots: 0,
-    averageIncompleteFilledSlots: null,
-    averageAcceptedAttribute: 0,
-    averageAcceptedAttack: 0,
-    cost: null,
-    rangeGainPercent: null,
-  };
-}
-
-type AcceptedSetResolver = (remainingBudget: number | null) => Set<string>;
-
-function runScsSimulation(
-  input: Omit<ScsSimulationInput, 'acceptedOutcomeIds'>,
-  options: ScsSimulationOptions,
-  resolveAccepted: AcceptedSetResolver,
-  acceptedCountForTrials: number,
-): ScsSimulationResult {
-  const slots = Math.max(0, Math.floor(input.slots));
-  if (slots === 0 || acceptedCountForTrials === 0) return emptyResult();
-
   const trials = Math.max(
     1,
     Math.round(
       options.trials ??
-        getScsSimulationTrialCount(acceptedCountForTrials, slots),
+        Math.min(MAX_TRIALS, Math.max(MIN_TRIALS, adaptiveTrials)),
     ),
   );
   const rng = createRng(options.seed ?? DEFAULT_SEED);
@@ -184,25 +149,17 @@ function runScsSimulation(
   const costs: number[] = [];
   const rangeGains: number[] = [];
   const budget = input.budget;
-  let totalFilledSlots = 0;
-  let incompleteTrials = 0;
-  let incompleteFilledSlots = 0;
-  let totalAcceptedAttribute = 0;
-  let totalAcceptedAttack = 0;
 
   const roll = () => {
     const attribute = 10 + Math.floor(rng() * 11);
     const attack = 5 + Math.floor(rng() * 6);
     return { attribute, attack, id: `${attribute}/${attack}` };
   };
-  const acceptedSetForCost = (spent: number) =>
-    resolveAccepted(budget > 0 ? budget - spent : null);
 
   for (let trial = 0; trial < trials; trial += 1) {
     let cost = 0;
     let totalAttribute = 0;
     let totalAttack = 0;
-    let filledSlots = 0;
     let completed = true;
 
     for (let slot = 0; slot < slots; slot += 1) {
@@ -213,7 +170,7 @@ function runScsSimulation(
       cost += config.generatePp;
 
       let outcome = roll();
-      let acceptedRoll = acceptedSetForCost(cost).has(outcome.id);
+      let acceptedRoll = accepted.has(outcome.id);
       while (!acceptedRoll) {
         if (budget > 0 && cost + config.rerollPp > budget) {
           completed = false;
@@ -221,7 +178,7 @@ function runScsSimulation(
         }
         cost += config.rerollPp;
         outcome = roll();
-        acceptedRoll = acceptedSetForCost(cost).has(outcome.id);
+        acceptedRoll = accepted.has(outcome.id);
       }
       if (!completed) break;
 
@@ -230,20 +187,11 @@ function runScsSimulation(
         break;
       }
       cost += config.takeoutPp;
-      filledSlots += 1;
       totalAttribute += outcome.attribute;
       totalAttack += outcome.attack;
     }
 
-    totalFilledSlots += filledSlots;
-    totalAcceptedAttribute += totalAttribute;
-    totalAcceptedAttack += totalAttack;
-
-    if (!completed) {
-      incompleteTrials += 1;
-      incompleteFilledSlots += filledSlots;
-      continue;
-    }
+    if (!completed) continue;
     costs.push(cost);
     const nextStats = {
       ...input.character.stats,
@@ -270,40 +218,7 @@ function runScsSimulation(
     trials,
     completedTrials: costs.length,
     completionProbability: costs.length / trials,
-    averageFilledSlots: totalFilledSlots / trials,
-    averageIncompleteFilledSlots:
-      incompleteTrials > 0 ? incompleteFilledSlots / incompleteTrials : null,
-    averageAcceptedAttribute:
-      totalFilledSlots > 0 ? totalAcceptedAttribute / totalFilledSlots : 0,
-    averageAcceptedAttack:
-      totalFilledSlots > 0 ? totalAcceptedAttack / totalFilledSlots : 0,
     cost: summarize(costs, binCount),
     rangeGainPercent: summarize(rangeGains, binCount),
   };
-}
-
-export function simulateScs(
-  input: ScsSimulationInput,
-  options: ScsSimulationOptions = {},
-): ScsSimulationResult {
-  const slots = Math.max(0, Math.floor(input.slots));
-  const accepted = new Set(input.acceptedOutcomeIds);
-  if (slots === 0 || accepted.size === 0) return emptyResult();
-  return runScsSimulation(input, options, () => accepted, accepted.size);
-}
-
-export function simulateScsAdaptive(
-  input: ScsAdaptiveSimulationInput,
-  options: ScsSimulationOptions = {},
-): ScsSimulationResult {
-  const slots = Math.max(0, Math.floor(input.slots));
-  const strict = new Set(input.strictAcceptedOutcomeIds);
-  const fallback = new Set(input.fallbackAcceptedOutcomeIds);
-  if (slots === 0 || strict.size === 0 || fallback.size === 0) {
-    return emptyResult();
-  }
-  const switchAt = input.budget > 0 ? Math.max(0, input.switchAtRemainingPp) : -1;
-  const resolve: AcceptedSetResolver = (remainingBudget) =>
-    remainingBudget !== null && remainingBudget < switchAt ? fallback : strict;
-  return runScsSimulation(input, options, resolve, strict.size);
 }

@@ -162,17 +162,6 @@ export interface ScsState {
   marketAttack: number;
   marketPrice: Num;
   impactPolicy: ScsImpactPolicySource;
-  settleStrictMode: ScsThresholdMode;
-  settleStrictMinAttribute: number;
-  settleStrictMinAttack: number;
-  settleStrictRank: Num;
-  settleStrictMaxPercent: Num;
-  settleFallbackMode: ScsThresholdMode;
-  settleFallbackMinAttribute: number;
-  settleFallbackMinAttack: number;
-  settleFallbackRank: Num;
-  settleFallbackMaxPercent: Num;
-  settleSwitchPercent: Num;
 }
 
 export interface AppState {

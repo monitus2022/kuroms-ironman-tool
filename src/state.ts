@@ -255,17 +255,6 @@ export function createDefaultState(): AppState {
       marketAttack: 10,
       marketPrice: '',
       impactPolicy: 'recommendation',
-      settleStrictMode: 'value',
-      settleStrictMinAttribute: 20,
-      settleStrictMinAttack: 10,
-      settleStrictRank: 10,
-      settleStrictMaxPercent: 100,
-      settleFallbackMode: 'value',
-      settleFallbackMinAttribute: 18,
-      settleFallbackMinAttack: 8,
-      settleFallbackRank: 30,
-      settleFallbackMaxPercent: 85,
-      settleSwitchPercent: 35,
     },
   };
 }
@@ -568,52 +557,6 @@ function normalizeScsState(
         ? parsed.marketPrice
         : defaults.marketPrice,
     impactPolicy: parseImpactPolicy(parsed?.impactPolicy),
-    settleStrictMode: parseMode(
-      parsed?.settleStrictMode,
-      defaults.settleStrictMode,
-    ),
-    settleStrictMinAttribute: clampAttr(
-      parsed?.settleStrictMinAttribute,
-      defaults.settleStrictMinAttribute,
-    ),
-    settleStrictMinAttack: clampAttack(
-      parsed?.settleStrictMinAttack,
-      defaults.settleStrictMinAttack,
-    ),
-    settleStrictRank: numOrEmpty(
-      parsed?.settleStrictRank,
-      defaults.settleStrictRank,
-      1,
-    ),
-    settleStrictMaxPercent: clampPercent(
-      parsed?.settleStrictMaxPercent,
-      defaults.settleStrictMaxPercent,
-    ),
-    settleFallbackMode: parseMode(
-      parsed?.settleFallbackMode,
-      defaults.settleFallbackMode,
-    ),
-    settleFallbackMinAttribute: clampAttr(
-      parsed?.settleFallbackMinAttribute,
-      defaults.settleFallbackMinAttribute,
-    ),
-    settleFallbackMinAttack: clampAttack(
-      parsed?.settleFallbackMinAttack,
-      defaults.settleFallbackMinAttack,
-    ),
-    settleFallbackRank: numOrEmpty(
-      parsed?.settleFallbackRank,
-      defaults.settleFallbackRank,
-      1,
-    ),
-    settleFallbackMaxPercent: clampPercent(
-      parsed?.settleFallbackMaxPercent,
-      defaults.settleFallbackMaxPercent,
-    ),
-    settleSwitchPercent: clampPercent(
-      parsed?.settleSwitchPercent,
-      defaults.settleSwitchPercent,
-    ),
   };
 }
 

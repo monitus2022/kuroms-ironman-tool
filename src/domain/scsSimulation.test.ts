@@ -3,7 +3,7 @@ import { createDefaultState } from '../state';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import { calculateDamageRange, toNum } from './formula';
 import { allScsOutcomes, outcomeId } from './scs';
-import { simulateScs, simulateScsAdaptive } from './scsSimulation';
+import { simulateScs } from './scsSimulation';
 
 function setup() {
   const state = createDefaultState();
@@ -68,43 +68,5 @@ describe('SCS simulation', () => {
     expect(result.completedTrials).toBe(0);
     expect(result.completionProbability).toBe(0);
     expect(result.cost).toBeNull();
-    expect(result.averageFilledSlots).toBe(0);
-    expect(result.averageIncompleteFilledSlots).toBe(0);
-  });
-
-  it('simulates adaptive fallback when remaining budget drops below the switch threshold', () => {
-    const { state, classDef, weapon, baselineRange } = setup();
-    const allIds = allScsOutcomes().map((outcome) => outcome.id);
-    const baseInput = {
-      tier: 3 as const,
-      slots: 2,
-      budget: 50_000,
-      character: state.character,
-      classDef,
-      weapon,
-      baselineRange,
-    };
-    const strictResult = simulateScs(
-      { ...baseInput, acceptedOutcomeIds: [outcomeId(20, 10)] },
-      { trials: 200, seed: 7 },
-    );
-    const adaptiveResult = simulateScsAdaptive(
-      {
-        ...baseInput,
-        strictAcceptedOutcomeIds: [outcomeId(20, 10)],
-        fallbackAcceptedOutcomeIds: allIds,
-        switchAtRemainingPp: 25_000,
-      },
-      { trials: 200, seed: 7 },
-    );
-    expect(adaptiveResult.trials).toBe(200);
-    expect(adaptiveResult.completionProbability).toBe(1);
-    expect(adaptiveResult.averageFilledSlots).toBe(2);
-    expect(adaptiveResult.averageIncompleteFilledSlots).toBeNull();
-    expect(adaptiveResult.averageAcceptedAttribute).toBeGreaterThan(0);
-    expect(adaptiveResult.averageAcceptedAttack).toBeGreaterThan(0);
-    expect(adaptiveResult.completionProbability).toBeGreaterThan(
-      strictResult.completionProbability,
-    );
   });
 });
