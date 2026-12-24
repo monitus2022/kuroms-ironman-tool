@@ -224,6 +224,22 @@ Assumptions and limitations:
 - Manual in-game DPM mode uses the user-entered DPM directly and does not apply this adjustment.
 
 
+## Leveling estimator
+
+The Leveling Estimator uses level EXP requirements from Lv 1 to 300 (v83 exact Lv 1–200, documented ~7.3% interpolated curve for Lv 201–279, exact Lv 280–299).
+
+Inputs: current level `L`, current EXP percentage `p` (`0–100`), and farming duration `h` in hours. Gained EXP is:
+
+```text
+gained_exp = exp_per_hour × h
+progress = exp_to_next(L) × (p / 100) + gained_exp
+```
+
+While `progress >= exp_to_next(current_level)` and `current_level < 300`, subtract `exp_to_next(current_level)` and increment the level. Final EXP percentage is `progress / exp_to_next(final_level) × 100`; Lv 300 is capped as max level. At 100% current EXP the level advances immediately.
+
+`exp_per_hour` uses the overkill-adjusted estimate when available in Calculate DPM mode, otherwise theoretical/manual EXP / hour. Level-ups increase main stat by 5 per level, but the estimator ignores DPM/farming gain from level-up stats because it is negligible at high levels.
+
+
 ## Power calculation
 
 An estimated value shown on character to demonstrate the "power level" of a character. It has no relationship with the actual damage a character can deal. The formula is:

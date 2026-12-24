@@ -2,18 +2,18 @@
 
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and optimize Superior Chaos Scroll (SCS) rolls.
 
-**Current version: `v2.1.0`**
+**Current version: `v2.2.0`**
 
 ## Features
 
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
-- **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, and estimate target completion time.
+- **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually.
 - **SCS Optimizer** — compare roll outcomes, analyze thresholds by rank, value, and percentage of max, compare two thresholds, recommend a threshold or evaluate a fixed target for your budget or farming time, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
-- **Responsive UI** — light cream/red/gold theme with clickable/hover help hints.
+- **Responsive UI** — light cream/red/gold theme with clickable/hover help hints, DPM contribution bars, progress meters, and charts for faster scanning.
 
 ## Tech Stack
 
@@ -57,9 +57,30 @@ The app is a static site suitable for Cloudflare Pages:
 - [Kurobot Q&A](docs/kurobot_qa.md) — reference notes from KuroMS chatbot answers
 - [SCS optimization notes](docs/scs.md) — background on Superior Chaos Scroll optimization
 - [Requirements](docs/requirements.md) — current feature specification
+- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve)
+- [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
+
+### v2.2.0 — Leveling estimator and visual refresh
+
+- Added **Leveling Estimator** to Farming Calculator using the Lv 1–300 experience table
+  - Inputs current level, current EXP %, and farming duration (default 1 hour)
+  - Uses overkill-adjusted EXP / hour when available, otherwise theoretical or manual EXP / hour
+  - Shows total EXP gained, levels gained, final level, final EXP %, remaining EXP to next level, and 1-hour projection when duration differs from 1
+  - Carries EXP across multiple level-ups and caps at Lv 300
+  - Progress bar splits existing EXP (blue) and gained EXP (green) with legend
+  - Notes that level-up +5 main stat DPM/farming gain is ignored as negligible at high levels
+- Added `docs/experience.csv` and experience table documentation
+- Added visual refresh to reduce text-heavy scanning:
+  - DPM contribution bar charts in Farming and Boss Results
+  - Overkill efficiency meter
+  - Boss kill-time meter against the 20-minute limit with limit marker
+  - Character used-stat distribution bars
+  - SCS completion-chance meters and confidence planner card grid
+- Replaced Budget & Settle Advisor's wide confidence table with compact responsive confidence cards
+- Persisted leveling inputs with older-v15 state fallbacks
 
 ### v2.1.0 — Budget advisor, fixed targets, and progression impact
 

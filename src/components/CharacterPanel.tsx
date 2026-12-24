@@ -88,6 +88,12 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
     if (classDef.secondaryStats.includes(statKey)) return 'secondary';
     return 'not used';
   };
+  const maxUsedStat = Math.max(
+    1,
+    ...statOrder
+      .filter((statKey) => !isStatBlocked(statKey))
+      .map((statKey) => toNum(character.stats[statKey])),
+  );
   const estimateHint =
     'Estimated value: in-game display may differ slightly because of rounding/truncation differences in the formula.';
 
@@ -263,6 +269,27 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               <HelpHint text={estimateHint} />
             </span>
             <strong>{formatNumber(power, 0)}</strong>
+          </div>
+          <div className="char-stat-bars" aria-label="Used stat distribution">
+            {statOrder
+              .filter((statKey) => !isStatBlocked(statKey))
+              .map((statKey) => {
+                const value = toNum(character.stats[statKey]);
+                const width =
+                  value > 0 ? Math.max(3, (value / maxUsedStat) * 100) : 0;
+                return (
+                  <div className="char-stat-bar-row" key={statKey}>
+                    <span>{STAT_LABELS[statKey]}</span>
+                    <div className="char-stat-bar-track">
+                      <div
+                        className={`char-stat-bar-fill char-stat-${statKey}`}
+                        style={{ width: `${width}%` }}
+                      />
+                    </div>
+                    <strong>{formatNumber(value, 0)}</strong>
+                  </div>
+                );
+              })}
           </div>
         </div>
       </div>

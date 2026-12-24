@@ -214,6 +214,9 @@ export function createDefaultState(): AppState {
       targetMetric: 'pp',
       targetDropIndex: 0,
       targetAmount: '',
+      levelingCurrentLevel: '',
+      levelingExpPercent: 0,
+      levelingHours: 1,
     },
     boss: {
       dpmMode: 'calculate',

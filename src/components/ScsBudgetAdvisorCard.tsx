@@ -27,6 +27,7 @@ import type {
 import { formatHours, formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
+import { VisualMeter } from './VisualMeter';
 
 interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
@@ -195,6 +196,10 @@ export function ScsBudgetAdvisorCard({
       confidence / 100,
     ),
   }));
+  const maxConfidencePp = Math.max(
+    1,
+    ...confidenceRows.map((row) => row.pp ?? 0),
+  );
 
   let budgetMessage: string | null = null;
   let budgetMessageIsHint = false;
@@ -257,6 +262,49 @@ export function ScsBudgetAdvisorCard({
     fixedTargetStats !== null
       ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} WATK`
       : '—';
+
+  const renderConfidencePlanner = () => (
+    <div className="scs-confidence-planner">
+      <div className="scs-confidence-heading">
+        <span>PP &amp; farming time for {confidencePolicyLabel}</span>
+        <HelpHint text="Minimum PP budget for at least this chance to fill all scroll slots under the selected policy. Uses the exact negative-binomial distribution and rounds up to the tier's reroll-cost increment. Farming time uses saved Farming Calculator PP/hour." />
+      </div>
+      <div className="scs-confidence-cards">
+        {confidenceRows.map((row) => {
+          const withinBudget =
+            hasBudget && row.pp !== null && row.pp <= effectiveBudget;
+          return (
+            <div
+              className={`stat-box scs-confidence-card${withinBudget ? ' within-budget' : ''}`}
+              key={row.confidence}
+            >
+              <span>{row.confidence}% finish chance</span>
+              <strong>{formatPp(row.pp)}</strong>
+              {row.pp !== null && (
+                <VisualMeter
+                  className="visual-meter-sm"
+                  value={(row.pp / maxConfidencePp) * 100}
+                  tone={
+                    !hasBudget
+                      ? 'blue'
+                      : withinBudget
+                        ? 'green'
+                        : 'warning'
+                  }
+                  label={`Required PP for ${row.confidence}% chance`}
+                />
+              )}
+              <small className="stat-sub">
+                {row.pp !== null && farmingPpHour > 0
+                  ? formatHours(row.pp / farmingPpHour)
+                  : 'Farming time —'}
+              </small>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   return (
     <section className="card scs-advisor-card">
@@ -474,6 +522,12 @@ export function ScsBudgetAdvisorCard({
               {formatPercent(recommendedCandidate.estimate.probability * 100, 2)}{' '}
               per roll
             </small>
+            <VisualMeter
+              className="visual-meter-sm"
+              value={selectedRecommendation.completionProbability * 100}
+              tone="green"
+              label="Completion chance within budget"
+            />
           </div>
           <div className="stat-box">
             <span>Expected PP for {slots} slot{slots === 1 ? '' : 's'}</span>
@@ -524,6 +578,14 @@ export function ScsBudgetAdvisorCard({
                 ? `${formatNumber(fixedTargetStats.expectedRolls, 2)} expected rolls / scroll`
                 : 'no accepted outcomes'}
             </small>
+            {fixedTargetCompletionProbability !== null && (
+              <VisualMeter
+                className="visual-meter-sm"
+                value={fixedTargetCompletionProbability * 100}
+                tone="green"
+                label="Completion chance within budget"
+              />
+            )}
           </div>
           <div className="stat-box">
             <span>Expected PP for {slots} slot{slots === 1 ? '' : 's'}</span>
@@ -549,10 +611,8 @@ export function ScsBudgetAdvisorCard({
         </div>
       )}
 
-      <div
-        className={`scs-advisor-tables${showRecommendation ? '' : ' single'}`}
-      >
-        {showRecommendation && (
+      {showRecommendation ? (
+        <div className="scs-advisor-tables">
           <div className="table-wrap">
             <table className="scs-advisor-table scs-advisor-recommendations-table">
               <thead>
@@ -637,45 +697,11 @@ export function ScsBudgetAdvisorCard({
               </tbody>
             </table>
           </div>
-        )}
-
-        <div className="table-wrap">
-          <table className="scs-advisor-table scs-advisor-confidence-table">
-            <thead>
-              <tr>
-                <th>
-                  Finish chance for {confidencePolicyLabel}
-                  <HelpHint text="Minimum PP budget for at least this chance to fill all scroll slots under the selected policy. Uses the exact negative-binomial distribution and rounds up to the tier's reroll-cost increment. Farming time uses saved Farming Calculator PP/hour." />
-                </th>
-                <th className="num">
-                  Required
-                  <br />
-                  PP
-                </th>
-                <th className="num">
-                  Farming
-                  <br />
-                  time
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {confidenceRows.map((row) => (
-                <tr key={row.confidence}>
-                  <td>{row.confidence}% chance</td>
-                  <td className="num">{formatPp(row.pp)}</td>
-                  <td className="num">
-                    {row.pp !== null && farmingPpHour > 0
-                      ? formatHours(row.pp / farmingPpHour)
-                      : '—'}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {renderConfidencePlanner()}
         </div>
-      </div>
-
+      ) : (
+        renderConfidencePlanner()
+      )}
       <p className="scs-advisor-meta">
         Effective budget:{' '}
         {hoursMode
