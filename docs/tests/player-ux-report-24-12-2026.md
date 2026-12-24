@@ -4,7 +4,7 @@ I tested the app live as a KuroMS Ironman player through all seven requested flo
 
 ## Fix update — 2026-12-24
 
-The high-priority findings in this report were addressed after the test pass. Original findings are preserved below for traceability.
+The high-priority findings and the next medium-priority batch (My Character clarity, Leveling Estimator legend, Boss meter marker) were addressed after the test pass. Original findings are preserved below for traceability.
 
 | Finding | Status | What changed |
 | --- | --- | --- |
@@ -14,6 +14,10 @@ The high-priority findings in this report were addressed after the test pass. Or
 | 5.1 High — Top N recommendation did not show concrete rolls | **Fixed** | Added inline `+attr/+attack` accepted-roll chips under the Advisor result (not collapsed), e.g. Top 9 lists all 9 rolls to keep. Fixed-target rank mode also lists its accepted rolls. Existing Apply & view navigates to the grid. |
 | 5.2 High — Expected PP, budget tables, and confidence cards looked contradictory | **Fixed (clarity)** | Renamed metrics to **Average PP to finish** (typical spend with no budget cap) vs **Budget needed** (minimum PP for each finish chance). Added an explainer that each confidence row chooses a different policy and may exceed its target chance, plus planner note and updated column headings/help text. The differing numbers remain by design but are now explicitly distinguished. |
 | 5.3 High — Progression Impact showed identical farming gains and `-0%` | **Fixed (explanation + formatting)** | Normalized near-zero changes so displays show `0 (0%)` / `0%` instead of `-0`. Added an inline warning when farming rates are unchanged explaining whole-cast overkill steps, and clarified why payback can differ across policies with the same farming gain. |
+| 1.1 Medium — WATK buff checkboxes appeared broken; excluded WATK was buffed twice relative to instructions | **Fixed (clarity + transparency)** | Clarified that the Weapon attack input is the final panel value and already includes buffs, so buff checkboxes do not change Range directly; they set the multiplier for raw/pre-buff off-hand WATK exclusions and SCS gains. Renamed the field `Excluded weapon attack (pre-buff)` and added a live conversion note (`raw × multiplier = subtracted WATK`). |
+| 1.2 Medium — Missing stats/Mastery showed misleading zeros and negative Power | **Fixed** | Range now shows `—` with a prompt unless main stat, Weapon attack, and Mastery % are present; Power shows `—` unless primary stat and Weapon attack are present. Empty Mastery no longer produces a partial range. `calculatePower` clamps at `0`, so exclusions cannot display negative Power. Saved-character summary bars also show `—` until range inputs are complete. |
+| 2.5 Medium — Leveling progress bar legend contradicted `Current EXP %` | **Fixed** | Same-level runs keep the blue existing / green gained split. After one or more level-ups, the bar shows only progress on the final level (green) with a note that existing EXP from the starting level carried across the level-ups, so it no longer displays `Existing EXP 0%`. Max level shows a full 100% max-level bar. Accessible labels updated for each state. |
+| 3.1 Medium — Boss `20m limit marker` label never sat under its tick; over-limit ARIA lost magnitude | **Fixed** | Moved the marker label into its own positioned row under the meter at the actual limit-tick percentage (start/center/end alignment as needed), and removed the duplicate right-hand `20m` label while under limit. Added `aria-valuetext` with exact kill time, 20m limit, and verdict so over-limit kills retain magnitude for assistive tech. |
 
 ### Additional small clarity improvements made alongside
 
@@ -23,10 +27,10 @@ The high-priority findings in this report were addressed after the test pass. Or
 
 ### Validation after fixes
 
-- **73 tests pass** across 10 test files, including new tests for smooth upper-level EXP progression and saved-farming-rate basis selection.
+- **74 tests pass** across 10 test files, including saved-farming-rate basis selection, exact upper-level EXP preservation, and Power clamping at zero.
 - `npm run build` succeeds.
-- Browser verification on `http://localhost:5173`: Farming target time and SCS budget conversions use overkill-adjusted rates, Top N roll chips render, Average PP vs Budget needed copy is visible, 1-slot zero farming change shows `0 (0%)` with the whole-cast explanation, no console errors, and no horizontal overflow at the tested desktop width.
-- **Correction to 2.2:** Original Lv 280–299 EXP rows were restored after player confirmation of in-game Lv 291→292 = `323,736,017,920,234` EXP. 73 tests pass with assertions for the exact upper-level values.
+- Browser verification on `http://localhost:5173`: Farming target time and SCS budget conversions use overkill-adjusted rates, Top N roll chips render, Average PP vs Budget needed copy is visible, 1-slot zero farming change shows `0 (0%)` with the whole-cast explanation, fresh My Character shows `—` prompts and pre-buff WATK conversion, Leveling Estimator post-level-up legend shows final-level progress with carried-EXP note, Boss marker label aligns with its tick at under/over 20m with exact `aria-valuetext`, no console errors, and no horizontal overflow at the tested desktop width.
+- **Correction to 2.2:** Original Lv 280–299 EXP rows were restored after player confirmation of in-game Lv 291→292 = `323,736,017,920,234` EXP. Tests assert the exact upper-level values.
 
 ---
 

@@ -27,6 +27,7 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
    - Used stats show `(main)` or `(secondary)`; blocked stats show `(not used)`.
 4. Weapon attack, **Weapon attack buffs** checkboxes, Mastery %, Crit rate %, Crit damage %.
    - All stat and Weapon attack inputs are the final values shown in the in-game character panel after buffs/multipliers.
+   - The WATK buff checkboxes do not change Range directly because the final panel Weapon attack already includes buffs; they derive the multiplier used to convert raw/pre-buff off-hand WATK exclusions and to scale SCS attack gains.
    - Buff checkboxes:
      - Echo of Hero (`+4%`, all jobs)
      - Call of the Wild (`+10%`, Wild Hunter and Ironman)
@@ -35,8 +36,8 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
    - Echo of Hero and Call of the Wild share one buff slot; if both are checked, only Call of the Wild applies (higher increase).
    - Empress's Prayer stacks multiplicatively with the active slot buff.
    - Derived weapon attack multiplier scales all WATK-derived effects, including off-hand WATK exclusion and SCS attack gains.
-5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula.
-6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint.
+5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula. If main stat, Weapon attack, or Mastery % is missing/zero, display `—` with a prompt instead of misleading `0 - 0` or partial-minimum values.
+6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint. If primary stat or Weapon attack is missing/zero, display `—` with a prompt; clamp calculated Power at `0` so exclusions cannot display negative Power.
 
 ### Power off-hand exclusions
 - Optional off-hand exclusion inputs appear only when:
@@ -44,6 +45,7 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
   - Base class is Warrior and weapon is a 1H weapon (Sword/Axe/Blunt) or Dagger (non-Thief).
 - Inputs are ordered **STR, DEX, LUK, weapon attack**.
 - Values entered must include the off-hand's own stat/attack and the stat/attack from **that off-hand item's own set bonus** — not set bonuses from other equipment.
+- Excluded weapon attack is entered as the raw/pre-buff off-hand value; the UI shows the conversion `raw × active WATK multiplier = subtracted WATK` before subtracting it from the final panel Weapon attack. The input is labeled `Excluded weapon attack (pre-buff)`.
 - Only the stat pair used by the class's Power formula affects the result.
 - When the inputs are hidden, any previously saved exclusion values are ignored in the Power calculation.
 
@@ -151,7 +153,7 @@ Numeric validation applies to all numeric inputs:
 - **DPM contribution visual chart:** horizontal color-coded bars for each skill and the Hyper 3 extra line, with `% of total` and short DPM labels.
 - **Overkill efficiency meter:** visual bar in the overkill-adjusted panel showing efficiency alongside the percentage badge.
 - Display Total DPM, kills/min (soft cap 999), kills/hour, EXP/hour, PP/hour, ETC drops/hour table, and target estimator (metric/ETC item/target amount → estimated time shown in minutes when under 1 hour, otherwise in hours). Target estimator uses the same overkill-adjusted rates as the comparison table when available (manual/theoretical fallback), and visibly labels the active rate basis.
-- **Leveling Estimator:** card below Farming Results. Includes a visual level-progress meter showing current level/EXP% to final level/EXP% with a levels-gained pill; the meter splits existing EXP (blue) and gained EXP (green) with a legend. Inputs current level (`1–300`), current EXP % (`0–100`), and farming duration in hours (default `1`). Uses overkill-adjusted EXP / hour when available in Calculate DPM mode, otherwise theoretical or manual EXP / hour. Converts current EXP % to EXP with the current level's `exp_to_next`, adds `EXP / hour × duration`, carries over across multiple levels, and handles the level 300 cap. Shows total EXP gained, levels gained, final level, final EXP % (or Max level), EXP remaining to next level, and a 1-hour projection line when duration differs from 1. Uses the Lv 1–300 experience table (v83 exact Lv 1–200, estimated ~7.3% curve Lv 201–279, exact in-game Lv 280–299). Persists `levelingCurrentLevel`, `levelingExpPercent`, and `levelingHours`. Displays a note that level-ups grant `+5` main stat per level but the resulting DPM/farming gain is ignored as negligible at high levels.
+- **Leveling Estimator:** card below Farming Results. Includes a visual level-progress meter showing current level/EXP% to final level/EXP% with a levels-gained pill; when no level is gained the meter splits existing EXP (blue) and gained EXP (green) with a legend, while after one or more level-ups the meter shows progress on the final level (green) with a note that existing EXP from the starting level carried across the level-ups; max level shows a full 100% bar. Accessible meter labels reflect these cases. Inputs current level (`1–300`), current EXP % (`0–100`), and farming duration in hours (default `1`). Uses overkill-adjusted EXP / hour when available in Calculate DPM mode, otherwise theoretical or manual EXP / hour. Converts current EXP % to EXP with the current level's `exp_to_next`, adds `EXP / hour × duration`, carries over across multiple levels, and handles the level 300 cap. Shows total EXP gained, levels gained, final level, final EXP % (or Max level), EXP remaining to next level, and a 1-hour projection line when duration differs from 1. Uses the Lv 1–300 experience table (v83 exact Lv 1–200, estimated ~7.3% curve Lv 201–279, exact in-game Lv 280–299). Persists `levelingCurrentLevel`, `levelingExpPercent`, and `levelingHours`. Displays a note that level-ups grant `+5` main stat per level but the resulting DPM/farming gain is ignored as negligible at high levels.
 - In Calculate DPM mode, show an **Overkill-adjusted estimate** panel when mob HP is valid. It assumes every skill hits maximum targets and estimates overkill from each skill's per-target damage per cast: `castsToKill = ceil(mobHP / perTargetCastDamage)` and `efficiency = mobHP / (castsToKill × perTargetCastDamage)`. Show efficiency % and the adjusted values in the comparison table, with a help hint explaining the formula and assumptions. Manual DPM mode uses in-game DPM and does not show this estimate.
 - Short number format uses truncated integer units: `t`, `b`, `m`, `k` for trillions/billions/millions/thousands; values below 1000 remain unchanged.
 
@@ -167,7 +169,7 @@ Numeric validation applies to all numeric inputs:
 - Boss mode selector at top: **Calculate DPM** (default) or **"Let me input my DPM"**.
 - **Calculate DPM:** page order **Skills** → **Boss input** (Boss name optional, Boss HP) → **Boss Results**.
 - **Let me input my DPM:** hides character summary and Skills; page order **Boss input** → **Boss Results**, with Manual DPM input inside Boss Results. Boss Results use manual DPM for total boss DPM, estimated kill time, and 20m limit comparison; skill breakdown table and simulation are hidden.
-- Boss Results includes DPM table (Skill, Type, Damage/cast, Casts/min, DPM, Short DPM, `% of total`), DPM contribution horizontal bar chart, total boss DPM, estimated kill time with a visual kill-time meter against the 20-minute limit (marker at 20m, green under / warning over), and DPM distribution simulation (same manual-run behavior and short DPM display).
+- Boss Results includes DPM table (Skill, Type, Damage/cast, Casts/min, DPM, Short DPM, `% of total`), DPM contribution horizontal bar chart, total boss DPM, estimated kill time with a visual kill-time meter against the 20-minute limit (marker at 20m, green under / warning over; the `20m limit` label is positioned under its actual marker tick, and meter accessibility exposes exact kill time/limit verdict via `aria-valuetext`), and DPM distribution simulation (same manual-run behavior and short DPM display).
 - All skill target counts are forced to 1; Boss Damage replaces Normal Damage.
 - Boss kill time = `(boss HP / total DPM) × 60` seconds; show `—` if invalid/zero.
 - Compare estimated kill time against the standard **20-minute boss time limit** (most KuroMS bosses): show Under/Over/At the 20m limit with the time difference, or a neutral 20m-limit note when kill time cannot be calculated.

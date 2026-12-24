@@ -892,8 +892,33 @@ button {
   color: var(--accent-dark);
 }
 
+.boss-time-marker-row {
+  position: relative;
+  height: 1rem;
+  margin-top: 0.25rem;
+}
+
+.boss-time-marker-label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.boss-time-marker-label.align-end {
+  transform: translateX(-100%);
+}
+
+.boss-time-marker-label.align-start {
+  transform: translateX(0);
+}
+
 .boss-time-visual-foot {
-  margin-top: 0.3rem;
+  margin-top: 0.1rem;
   color: var(--muted);
   font-size: 0.68rem;
 }
@@ -983,6 +1008,12 @@ button {
 
 .leveling-dot-gained {
   background: linear-gradient(90deg, #4f8f5b, #8cc495);
+}
+
+.leveling-bar-legend .leveling-bar-note {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .scs-confidence-planner {
@@ -1223,6 +1254,12 @@ button {
   color: var(--accent-dark);
   font-size: 1.05rem;
   overflow-wrap: anywhere;
+}
+
+.summary-row .summary-hint {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 .level-bonus-list {
@@ -1472,6 +1509,13 @@ button {
   font-size: 0.85rem;
   font-weight: 700;
   color: #6b3f26;
+}
+
+.power-exclusions-note {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
 }
 
 .table-wrap {

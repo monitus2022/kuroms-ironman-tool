@@ -5,7 +5,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 ## 1. Start here
 
 - **My Character:** enter the final in-game character panel values after buffs and multipliers.
-- Select active WATK buffs: Echo of Hero, Call of the Wild, and Empress's Prayer. These are shared across My Character and SCS Optimizer.
+- Select active WATK buffs: Echo of Hero, Call of the Wild, and Empress's Prayer. These are shared across My Character and SCS Optimizer. Final panel WATK already includes buffs; the multiplier is used for raw off-hand WATK exclusions and SCS attack gains.
 - Prefer in-game numbers? Switch Farming or Boss to **Let me input my DPM**.
 - All inputs save automatically in this browser.
 
@@ -14,7 +14,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - Choose a mob and rates, then configure skills or enter manual DPM.
 - Results show DPM, kills/min (soft cap 999), and hourly EXP / PP / ETC yields.
 - Compare theoretical vs overkill-adjusted yields; the green meter shows overkill efficiency. Target time and Leveling Estimator use the overkill-adjusted rate when available.
-- **Leveling Estimator:** enter current level, current EXP %, and farming duration. The progress bar shows existing EXP in blue and gained EXP in green.
+- **Leveling Estimator:** enter current level, current EXP %, and farming duration. The progress bar shows existing EXP in blue and gained EXP in green; after level-ups it shows progress on the final level.
 
 ## 3. Boss Calculator
 

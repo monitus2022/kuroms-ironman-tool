@@ -4,7 +4,7 @@ import type { FarmingTabState, Num } from '../domain/types';
 import { formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
-import { VisualMeter } from './VisualMeter';
+import { VisualMeter, type VisualMeterSegment } from './VisualMeter';
 
 interface LevelingEstimatorCardProps {
   currentLevel: Num;
@@ -53,18 +53,59 @@ export function LevelingEstimatorCard({
           EXPERIENCE_TABLE,
         )
       : null;
+  const leveledUp =
+    result !== null && result.finalLevel > result.startLevel;
   const existingShare = result
-    ? result.maxLevelReached
+    ? result.maxLevelReached || leveledUp
       ? 0
-      : result.finalLevel === result.startLevel
-        ? Math.min(result.startExpPercent, result.finalExpPercent)
-        : 0
+      : Math.min(result.startExpPercent, result.finalExpPercent)
     : 0;
   const gainedShare = result
     ? result.maxLevelReached
       ? 100
       : Math.max(0, result.finalExpPercent - existingShare)
     : 0;
+  const progressSegments: VisualMeterSegment[] = result
+    ? result.maxLevelReached
+      ? [
+          {
+            value: 100,
+            tone: 'green',
+            label: 'Maximum level reached',
+          },
+        ]
+      : leveledUp
+        ? [
+            {
+              value: gainedShare,
+              tone: 'green',
+              label: `Gained EXP on final level ${formatNumber(gainedShare, 2)}%`,
+            },
+          ]
+        : [
+            ...(existingShare > 0
+              ? [
+                  {
+                    value: existingShare,
+                    tone: 'blue' as const,
+                    label: `Existing EXP ${formatNumber(existingShare, 2)}%`,
+                  },
+                ]
+              : []),
+            {
+              value: gainedShare,
+              tone: 'green',
+              label: `Gained EXP ${formatNumber(gainedShare, 2)}%`,
+            },
+          ]
+    : [];
+  const progressLabel = result
+    ? result.maxLevelReached
+      ? 'Maximum level reached: 100%'
+      : leveledUp
+        ? `Final Lv ${result.finalLevel} EXP progress: ${formatNumber(result.finalExpPercent, 2)}% gained from farming`
+        : `Final EXP progress: ${formatNumber(existingShare, 2)}% existing and ${formatNumber(gainedShare, 2)}% gained`
+    : '';
 
   const placeholder = !hasRate
     ? 'Enter Farming Calculator data above to get a positive EXP / hour.'
@@ -154,29 +195,44 @@ export function LevelingEstimatorCard({
               </div>
             </div>
             <VisualMeter
-              segments={[
-                {
-                  value: existingShare,
-                  tone: 'blue',
-                  label: `Existing EXP ${formatNumber(existingShare, 2)}%`,
-                },
-                {
-                  value: gainedShare,
-                  tone: 'green',
-                  label: `Gained EXP ${formatNumber(gainedShare, 2)}%`,
-                },
-              ]}
-              label={`Final EXP progress: ${formatNumber(existingShare, 2)}% existing and ${formatNumber(gainedShare, 2)}% gained`}
+              segments={progressSegments}
+              label={progressLabel}
             />
             <div className="leveling-bar-legend">
-              <span>
-                <i className="leveling-dot leveling-dot-existing" />
-                Existing EXP {formatNumber(existingShare, 2)}%
-              </span>
-              <span>
-                <i className="leveling-dot leveling-dot-gained" />
-                Gained EXP {formatNumber(gainedShare, 2)}%
-              </span>
+              {result.maxLevelReached ? (
+                <span>
+                  <i className="leveling-dot leveling-dot-gained" />
+                  Maximum level reached — 100%
+                </span>
+              ) : leveledUp ? (
+                <>
+                  <span>
+                    <i className="leveling-dot leveling-dot-gained" />
+                    Gained EXP on final Lv {result.finalLevel}:{' '}
+                    {formatNumber(result.finalExpPercent, 2)}%
+                  </span>
+                  <span className="leveling-bar-note">
+                    Existing EXP from Lv {result.startLevel} (
+                    {formatNumber(result.startExpPercent, 2)}%) carried across{' '}
+                    {result.levelsGained} level-up
+                    {result.levelsGained === 1 ? '' : 's'}; the bar shows progress on the
+                    final level.
+                  </span>
+                </>
+              ) : (
+                <>
+                  {existingShare > 0 && (
+                    <span>
+                      <i className="leveling-dot leveling-dot-existing" />
+                      Existing EXP {formatNumber(existingShare, 2)}%
+                    </span>
+                  )}
+                  <span>
+                    <i className="leveling-dot leveling-dot-gained" />
+                    Gained EXP {formatNumber(gainedShare, 2)}%
+                  </span>
+                </>
+              )}
             </div>
           </div>
 

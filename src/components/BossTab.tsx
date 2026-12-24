@@ -61,6 +61,14 @@ export function BossTab({ state, setState }: BossTabProps) {
       : 0;
   const timeLimitMarker =
     timeScaleMax !== null ? (BOSS_TIME_LIMIT_SECONDS / timeScaleMax) * 100 : 100;
+  const markerLabelClass =
+    timeLimitMarker >= 85
+      ? 'boss-time-marker-label align-end'
+      : timeLimitMarker <= 15
+        ? 'boss-time-marker-label align-start'
+        : 'boss-time-marker-label';
+  const isOverTimeLimit =
+    killTime !== null && killTime > BOSS_TIME_LIMIT_SECONDS + 0.5;
   const timeLimitNote =
     killTime === null || limitDeltaSeconds === null
       ? 'Most KuroMS bosses have a 20m kill time limit.'
@@ -228,11 +236,23 @@ export function BossTab({ state, setState }: BossTabProps) {
               marker={timeLimitMarker}
               tone={timeLimitClass === 'over' ? 'warning' : 'green'}
               label="Boss kill time relative to 20 minute limit"
+              valueText={`Kill time ${formatDurationSeconds(killTime)}. 20 minute limit. ${timeLimitNote}`}
             />
+            <div className="boss-time-marker-row">
+              <span
+                className={markerLabelClass}
+                style={{ left: `${timeLimitMarker}%` }}
+              >
+                20m limit marker
+              </span>
+            </div>
             <div className="boss-time-visual-foot">
               <span>0m</span>
-              <span>20m limit marker</span>
-              <span>{formatDurationSeconds(timeScaleMax)}</span>
+              {isOverTimeLimit ? (
+                <span>{formatDurationSeconds(timeScaleMax)}</span>
+              ) : (
+                <span />
+              )}
             </div>
           </div>
         )}

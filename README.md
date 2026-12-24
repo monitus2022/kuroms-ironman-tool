@@ -74,6 +74,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Added prominent **Apply & view all viable SCS combinations** action below the Advisor result to apply the policy, open Deep Dive, scroll to Scroll Outcomes, and show a confirmation notice
 - Added `docs/player-knowledge.md` player-perspective brief for UI/UX testing
 - Fixed high-priority UX report findings: consistent overkill-adjusted rate basis and labels across Farming target estimates and SCS farming-time planning; restored exact in-game Lv 280–299 EXP values after confirming Lv 291→292 = `323,736,017,920,234` EXP; inline accepted-roll chips for Top N recommendations; clearer distinction between average PP to finish and budget needed for a finish chance; and whole-cast step explanation with zero-display normalization in SCS Progression Impact
+- Clarified My Character WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; fixed Leveling Estimator post-level-up legend/note and aligned the Boss 20m limit marker with exact accessible meter text
 
 ### v2.2.0 — Leveling estimator and visual refresh
 

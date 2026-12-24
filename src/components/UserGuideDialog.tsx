@@ -66,7 +66,9 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                 </li>
                 <li>
                   Select active WATK buffs (Echo of Hero, Call of the Wild, Empress&apos;s Prayer).
-                  They stay shared between My Character and SCS.
+                  They stay shared between My Character and SCS. Final panel WATK already includes
+                  buffs; the multiplier is used for raw off-hand WATK exclusions and SCS attack
+                  gains.
                 </li>
                 <li>
                   Prefer in-game numbers? Switch Farming or Boss to{' '}
@@ -90,7 +92,8 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                 </li>
                 <li>
                   <strong>Leveling Estimator:</strong> enter current level, EXP %, and hours. Blue
-                  bar = existing EXP, green bar = gained EXP.
+                  bar = existing EXP, green bar = gained EXP; after level-ups the bar shows
+                  progress on the final level.
                 </li>
               </ul>
             </section>

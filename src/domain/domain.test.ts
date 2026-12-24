@@ -62,6 +62,18 @@ describe('damage formula', () => {
     expect(power).toBe(208_572);
   });
 
+  it('clamps Power at zero when exclusions exceed entered values', () => {
+    const power = calculatePower(
+      { str: 0, dex: 20, int: 0, luk: 100 },
+      thief,
+      100,
+      100,
+      100,
+      20,
+    );
+    expect(power).toBe(0);
+  });
+
   it('allows off-hand exclusion inputs only for supported class/weapon pairs', () => {
     expect(allowsPowerOffHandExclusions('thief', 'thief-dagger')).toBe(true);
     expect(allowsPowerOffHandExclusions('thief', 'thief-claw')).toBe(false);

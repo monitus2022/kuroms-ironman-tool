@@ -80,7 +80,10 @@ export function calculatePower(
 ): number {
   const primary = toNum(stats[classDef.powerPrimary]) - excludedPrimary;
   const secondary = toNum(stats[classDef.powerSecondary]) - excludedSecondary;
-  return Math.trunc(25 * (weaponAttack - excludedAttack) + 5 * primary + secondary);
+  return Math.max(
+    0,
+    Math.trunc(25 * (weaponAttack - excludedAttack) + 5 * primary + secondary),
+  );
 }
 
 export function effectiveCritMultiplier(critRatePercent: number, critDamagePercent: number): number {
