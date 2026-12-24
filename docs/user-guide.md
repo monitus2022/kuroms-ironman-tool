@@ -13,7 +13,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 
 - Choose a mob and rates, then configure skills or enter manual DPM.
 - Results show DPM, kills/min (soft cap 999), and hourly EXP / PP / ETC yields.
-- Compare theoretical vs overkill-adjusted yields; the green meter shows overkill efficiency.
+- Compare theoretical vs overkill-adjusted yields; the green meter shows overkill efficiency. Target time and Leveling Estimator use the overkill-adjusted rate when available.
 - **Leveling Estimator:** enter current level, current EXP %, and farming duration. The progress bar shows existing EXP in blue and gained EXP in green.
 
 ## 3. Boss Calculator
@@ -26,9 +26,10 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 
 - The default sub-tab for quick answers.
 - **Budget & Settle Advisor:** Fixed target defaults to perfect `+20/+10`. Switch to Recommend threshold for a budget-based suggestion.
-- Set a PP budget or Farming hours in the shared Inputs card. Confidence cards show required PP and farming time for 50 / 80 / 90 / 95%.
-- **Top N by range gain** means the N outcomes with the highest estimated range gain for your saved character. Click **Apply & view all viable SCS combinations** below the result to open the colored grid in Deep Dive.
-- Progression Impact follows the Advisor; Regular Server Market Comparison checks market prices for regular servers.
+- Set a PP budget or Farming hours in the shared Inputs card. Farming time uses the saved overkill-adjusted PP/hour when available, matching Farming Results.
+- **Average PP to finish** is typical spend with no budget cap. **Budget needed** cards show the minimum PP for each finish chance.
+- **Top N by range gain** means the N outcomes with the highest estimated range gain for your saved character. The Advisor lists the exact rolls as chips, and **Apply & view all viable SCS combinations** opens the colored grid in Deep Dive.
+- Progression Impact follows the Advisor; Regular Server Market Comparison checks market prices for regular servers. Overkill-adjusted farming changes in whole-cast steps, so a scroll upgrade can leave farming rates unchanged.
 
 ## 5. SCS Optimizer: Deep Dive
 

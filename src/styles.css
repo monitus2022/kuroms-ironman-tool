@@ -1004,6 +1004,13 @@ button {
   font-weight: 700;
 }
 
+.scs-planner-note {
+  margin: 0.3rem 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
 .scs-confidence-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1687,6 +1694,18 @@ th.num {
   margin-top: 1rem;
   border-top: 1px solid var(--border);
   padding-top: 0.9rem;
+}
+
+.target-panel-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.target-panel-heading h3 {
+  margin: 0;
 }
 
 .target-result {
@@ -2866,6 +2885,52 @@ th.num {
   margin-top: 0.75rem;
 }
 
+.scs-advisor-explainer {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.scs-advisor-rolls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  background: var(--panel-alt);
+}
+
+.scs-advisor-rolls-label {
+  color: #5b2b16;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.scs-roll-chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.scs-roll-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.scs-roll-chip-rank {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
+}
+
 .scs-grid-notice {
   display: flex;
   align-items: center;
@@ -3006,6 +3071,14 @@ th.num {
   color: var(--muted);
   font-size: 0.8rem;
   line-height: 1.5;
+}
+
+.scs-impact-step-note {
+  border: 1px solid #d8b35f;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  background: #fff6dd;
+  color: #6c3d16;
 }
 
 .scs-impact-explore {

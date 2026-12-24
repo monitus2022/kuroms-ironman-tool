@@ -81,7 +81,7 @@ export function LevelingEstimatorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Leveling Estimator</h2>
-          <HelpHint text="Uses the level 1–300 EXP table (Lv 201–279 are estimated from the documented ~7.3% curve). Enter current level, current EXP %, and farming duration. Total EXP gained = EXP / hour × duration, carried over across multiple level-ups. Uses overkill-adjusted EXP / hour when available in Calculate DPM mode; otherwise uses theoretical or manual EXP / hour. Level-ups grant +5 main stat, but DPM/farming gain from level-up stats is ignored because it is negligible at high levels." />
+          <HelpHint text="Uses the level 1–300 EXP table (Lv 1–200 exact v83; Lv 201–299 estimated from a smooth ~7.3% per-level curve). Enter current level, current EXP %, and farming duration. Total EXP gained = EXP / hour × duration, carried over across multiple level-ups. Uses overkill-adjusted EXP / hour when available in Calculate DPM mode; otherwise uses theoretical or manual EXP / hour. Level-ups grant +5 main stat, but DPM/farming gain from level-up stats is ignored because it is negligible at high levels." />
         </div>
         <span className="badge">Level 1–300</span>
       </div>

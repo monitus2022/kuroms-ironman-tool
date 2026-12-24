@@ -35,6 +35,7 @@ interface ScsBudgetAdvisorCardProps {
   slots: number;
   effectiveBudget: number;
   farmingPpHour: number;
+  farmingRateLabel: string;
   hasRangeStats: boolean;
   mainStatLabel: string;
   outcomes: ScsOutcomeWithRange[];
@@ -71,6 +72,7 @@ export function ScsBudgetAdvisorCard({
   slots,
   effectiveBudget,
   farmingPpHour,
+  farmingRateLabel,
   hasRangeStats,
   mainStatLabel,
   outcomes,
@@ -269,13 +271,41 @@ export function ScsBudgetAdvisorCard({
     : showRecommendation && recommendationMeta
       ? recommendationMeta.primary
       : '';
+  const acceptedRollOutcomes =
+    showRecommendation &&
+    recommendedCandidate &&
+    recommendedCandidate.rankThreshold !== null
+      ? [...recommendedCandidate.acceptedOutcomes].sort(
+          (a, b) =>
+            b.rangeGain - a.rangeGain ||
+            b.attribute - a.attribute ||
+            b.attack - a.attack,
+        )
+      : showFixedTarget && scs.advisorTargetMode === 'rank'
+        ? [...fixedTargetOutcomes].sort(
+            (a, b) =>
+              b.rangeGain - a.rangeGain ||
+              b.attribute - a.attribute ||
+              b.attack - a.attack,
+          )
+        : [];
+  const acceptedRollLabel = showRecommendation
+    ? `Settle for any of these ${acceptedRollOutcomes.length} rolls:`
+    : `Top ${targetRank} accepts any of these rolls:`;
 
   const renderConfidencePlanner = () => (
     <div className="scs-confidence-planner">
       <div className="scs-confidence-heading">
-        <span>PP &amp; farming time for {confidencePolicyLabel}</span>
-        <HelpHint text="Minimum PP budget for at least this chance to fill all scroll slots under the selected policy. Uses the exact negative-binomial distribution and rounds up to the tier's reroll-cost increment. Farming time uses saved Farming Calculator PP/hour." />
+        <span>Budget needed for {confidencePolicyLabel}</span>
+        <HelpHint text="Minimum PP budget needed for at least each chance to finish all slots under the selected policy. This is budget needed for a chance to finish, not average spend. Uses the exact completion probability and rounds up to the tier's reroll-cost increment. Farming time uses the saved Farming Calculator PP/hour." />
       </div>
+      <p className="scs-planner-note">
+        Minimum budget to reach each finish chance — not average spend. Farming time
+        uses {farmingRateLabel} PP/hour
+        {farmingPpHour > 0
+          ? ` (${formatNumber(farmingPpHour, 2)} PP/hour).`
+          : '.'}
+      </p>
       <div className="scs-confidence-cards">
         {confidenceRows.map((row) => {
           const withinBudget =
@@ -285,7 +315,7 @@ export function ScsBudgetAdvisorCard({
               className={`stat-box scs-confidence-card${withinBudget ? ' within-budget' : ''}`}
               key={row.confidence}
             >
-              <span>{row.confidence}% finish chance</span>
+              <span>{row.confidence}% chance to finish</span>
               <strong>{formatPp(row.pp)}</strong>
               {row.pp !== null && (
                 <VisualMeter
@@ -318,7 +348,7 @@ export function ScsBudgetAdvisorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
-          <HelpHint text="Fixed target is the default: it lets you chase a specific threshold, such as +20/+10, and shows its completion chance within budget plus confidence PP/farming-time costs. Recommend threshold mode evaluates all unique value and rank acceptance policies and recommends the policy with the highest expected total range gain meeting your completion-confidence target within the effective budget. Top N means the N outcomes with the highest estimated range gain for your saved character. Completion probability uses the exact negative-binomial distribution for N accepted scrolls; required PP is rounded up to tier reroll-cost increments. Use applies the target to Active Thresholds." />
+          <HelpHint text="Fixed target: choose a threshold such as +20/+10 and see your chance to finish all slots within budget plus the budget needed for each finish chance. Recommend threshold: within your budget, picks the threshold with the highest average range gain that meets your confidence target. Top N by range gain means the N rolls with the largest estimated range gain for your saved character. Average PP is typical long-run spend for accepted rolls with no budget cap; budget planner values are minimum budgets needed for a chosen chance to finish. Use applies the target to Active Thresholds." />
         </div>
         <div className="result-header-actions">
           <button
@@ -339,12 +369,12 @@ export function ScsBudgetAdvisorCard({
 
       <div className="scs-advisor-controls">
         <div className="stat-box scs-advisor-budget-box">
-          <span>Effective budget (from Inputs)</span>
+          <span>Budget from Inputs</span>
           <strong>{hasBudget ? formatPp(effectiveBudget) : '—'}</strong>
           <small className="stat-sub">
             {hoursMode
               ? farmingPpHour > 0
-                ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h = ${formatPp(effectiveBudget)}`
+                ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel}) = ${formatPp(effectiveBudget)}`
                 : 'Saved Farming Calculator PP/hour is unavailable'
               : hasBudget
                 ? `${slots} slot${slots === 1 ? '' : 's'} to fill`
@@ -371,7 +401,8 @@ export function ScsBudgetAdvisorCard({
             ))}
           </select>
           <small className="field-note">
-            Used by Recommend mode; confidence planner always lists all levels.
+            Used by Recommend threshold mode. The budget planner below shows 50 / 80 /
+            90 / 95% finish chances for the selected target.
           </small>
         </label>
       </div>
@@ -537,18 +568,19 @@ export function ScsBudgetAdvisorCard({
             />
           </div>
           <div className="stat-box">
-            <span>Expected PP for {slots} slot{slots === 1 ? '' : 's'}</span>
+            <span>Average PP to finish {slots} slot{slots === 1 ? '' : 's'}</span>
             <strong>{formatPp(recommendedCandidate.estimate.expectedTotalPp)}</strong>
             <small className="stat-sub">
               {formatPp(recommendedCandidate.estimate.expectedPerScrollPp)} per scroll
+              · average with no budget cap
               {farmingPpHour > 0 &&
               recommendedCandidate.estimate.expectedTotalPp !== null
-                ? ` · ${formatHours(recommendedCandidate.estimate.expectedTotalPp / farmingPpHour)}`
+                ? ` · ${formatHours(recommendedCandidate.estimate.expectedTotalPp / farmingPpHour)} at ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel})`
                 : ''}
             </small>
           </div>
           <div className="stat-box">
-            <span>Expected total range gain</span>
+            <span>Average total range gain</span>
             <strong>
               +{formatNumber(recommendedCandidate.totalGainValue, 0)} (+
               {formatNumber(recommendedCandidate.totalGainPercent, 2)}%)
@@ -595,17 +627,18 @@ export function ScsBudgetAdvisorCard({
             )}
           </div>
           <div className="stat-box">
-            <span>Expected PP for {slots} slot{slots === 1 ? '' : 's'}</span>
+            <span>Average PP to finish {slots} slot{slots === 1 ? '' : 's'}</span>
             <strong>{formatPp(fixedTargetStats.expectedTotalPp)}</strong>
             <small className="stat-sub">
-              {formatPp(fixedTargetStats.expectedPerScrollPp)} per scroll
+              {formatPp(fixedTargetStats.expectedPerScrollPp)} per scroll · average
+              with no budget cap
               {farmingPpHour > 0 && fixedTargetStats.expectedTotalPp !== null
-                ? ` · ${formatHours(fixedTargetStats.expectedTotalPp / farmingPpHour)}`
+                ? ` · ${formatHours(fixedTargetStats.expectedTotalPp / farmingPpHour)} at ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel})`
                 : ''}
             </small>
           </div>
           <div className="stat-box">
-            <span>Expected total range gain</span>
+            <span>Average total range gain</span>
             <strong>
               +{formatNumber(fixedTargetAverageGainValue * slots, 0)} (+
               {formatNumber(fixedTargetAverageGainPercent * slots, 2)}%)
@@ -634,9 +667,33 @@ export function ScsBudgetAdvisorCard({
         </div>
       )}
 
+      {acceptedRollOutcomes.length > 0 && (
+        <div className="scs-advisor-rolls">
+          <span className="scs-advisor-rolls-label">{acceptedRollLabel}</span>
+          <div className="scs-roll-chip-grid">
+            {acceptedRollOutcomes.map((outcome) => (
+              <span
+                key={outcome.id}
+                className="scs-roll-chip scs-roll-chip-rank"
+                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} WATK`}
+              >
+                +{outcome.attribute}/{outcome.attack}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {showRecommendation ? (
         <div className="scs-advisor-tables">
-          <div className="table-wrap">
+          <div>
+            <p className="scs-advisor-explainer">
+              Each confidence row picks a different threshold. A lower confidence
+              target can choose a rarer, higher-gain threshold, so its chance within
+              budget can exceed the target and its average PP can be higher. The
+              planner shows the budget needed for the selected threshold.
+            </p>
+            <div className="table-wrap">
             <table className="scs-advisor-table scs-advisor-recommendations-table">
               <thead>
                 <tr>
@@ -656,17 +713,17 @@ export function ScsBudgetAdvisorCard({
                     rolls
                   </th>
                   <th className="num">
-                    Completion
+                    Chance
                     <br />
-                    chance
+                    within budget
                   </th>
                   <th className="num">
-                    Expected
+                    Average PP
                     <br />
-                    total PP
+                    to finish
                   </th>
                   <th className="num">
-                    Expected total
+                    Average total
                     <br />
                     range gain
                   </th>
@@ -719,6 +776,7 @@ export function ScsBudgetAdvisorCard({
                 })}
               </tbody>
             </table>
+            </div>
           </div>
           {renderConfidencePlanner()}
         </div>
@@ -726,10 +784,10 @@ export function ScsBudgetAdvisorCard({
         renderConfidencePlanner()
       )}
       <p className="scs-advisor-meta">
-        Effective budget:{' '}
+        Budget used:{' '}
         {hoursMode
           ? farmingPpHour > 0
-            ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h = ${formatPp(effectiveBudget)}`
+            ? `${formatNumber(hoursValue, 2)} h × ${formatNumber(farmingPpHour, 2)} PP/h (${farmingRateLabel}) = ${formatPp(effectiveBudget)}`
             : '—'
           : formatPp(effectiveBudget)}{' '}
         · {fixedMode ? 'fixed target mode' : 'recommend mode'} ·{' '}

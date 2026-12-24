@@ -18,12 +18,33 @@ describe('experience table and leveling progress', () => {
       expToNext: 1_697_021_059,
     });
     expect(EXPERIENCE_TABLE[200]?.level).toBe(201);
-    expect(EXPERIENCE_TABLE[279]?.expToNext).toBe(1_802_242_880_412);
+    expect(EXPERIENCE_TABLE[279]).toMatchObject({
+      level: 280,
+      expToNext: 486_093_018_889,
+      source: 'estimated_7.3pct',
+    });
+    expect(EXPERIENCE_TABLE[298]).toMatchObject({
+      level: 299,
+      expToNext: 1_863_560_881_469,
+    });
     expect(EXPERIENCE_TABLE[299]).toMatchObject({
       level: 300,
       expToNext: null,
     });
     expect(parseExperienceCsv('level,exp_to_next,cumulative_exp,source\n1,15,15,x')).toHaveLength(1);
+  });
+
+  it('keeps upper-level EXP requirements on a smooth monotonic curve', () => {
+    for (let index = 278; index < 298; index += 1) {
+      const current = EXPERIENCE_TABLE[index].expToNext!;
+      const next = EXPERIENCE_TABLE[index + 1].expToNext!;
+      const ratio = next / current;
+      expect(ratio).toBeGreaterThan(1.07);
+      expect(ratio).toBeLessThan(1.076);
+      expect(EXPERIENCE_TABLE[index + 1].cumulativeExp).toBeGreaterThan(
+        EXPERIENCE_TABLE[index].cumulativeExp,
+      );
+    }
   });
 
   it('carries excess EXP across multiple levels', () => {
@@ -80,7 +101,7 @@ describe('experience table and leveling progress', () => {
     expect(max?.finalExpPercent).toBe(0);
 
     const reachedMax = calculateLevelProgress(
-      { currentLevel: 299, currentExpPercent: 0, gainedExp: 1_737_759_854_037_637 },
+      { currentLevel: 299, currentExpPercent: 0, gainedExp: 1_863_560_881_469 },
       EXPERIENCE_TABLE,
     );
     expect(reachedMax?.finalLevel).toBe(300);

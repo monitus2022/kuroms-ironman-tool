@@ -93,18 +93,24 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     setState((prev) => ({ ...prev, farming: { ...prev.farming, ...patch } }));
   };
 
+  const showOverkillEstimate = !isQuickFarming && mobHp > 0 && dpm.totalDpm > 0;
+  const targetFarm = showOverkillEstimate ? adjustedFarm : farm;
+  const targetRateBasis = showOverkillEstimate
+    ? 'overkill-adjusted'
+    : isQuickFarming
+      ? 'manual DPM'
+      : 'theoretical';
   const safeDropIndex = Math.min(
     Math.max(farming.targetDropIndex, 0),
     Math.max(drops.length - 1, 0),
   );
   const targetRate =
     farming.targetMetric === 'exp'
-      ? farm.expPerHour
+      ? targetFarm.expPerHour
       : farming.targetMetric === 'pp'
-        ? farm.ppPerHour
-        : (farm.etcPerHour[safeDropIndex]?.perHour ?? 0);
+        ? targetFarm.ppPerHour
+        : (targetFarm.etcPerHour[safeDropIndex]?.perHour ?? 0);
   const targetHours = estimateHours(toNum(farming.targetAmount), targetRate);
-  const showOverkillEstimate = !isQuickFarming && mobHp > 0 && dpm.totalDpm > 0;
   const levelingExpPerHour = showOverkillEstimate
     ? adjustedFarm.expPerHour
     : farm.expPerHour;
@@ -502,7 +508,13 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
         )}
 
         <div className="target-panel">
-          <h3>Target estimator</h3>
+          <div className="target-panel-heading">
+            <h3>Target estimator</h3>
+            <HelpHint
+              text={`Uses ${targetRateBasis} rates from Farming Results above so target hours match the same farming estimate as the leveling projection. Overkill-adjusted rates account for wasted damage on the final cast against the selected mob.`}
+            />
+            <span className="badge">{targetRateBasis}</span>
+          </div>
           <div className="form-grid three-columns">
             <label className="field">
               <span>Target metric</span>
@@ -546,7 +558,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
             </label>
           </div>
           <div className="target-result">
-            <span>Estimated time</span>
+            <span>Estimated time ({targetRateBasis})</span>
             <strong>{formatHours(targetHours)}</strong>
           </div>
         </div>

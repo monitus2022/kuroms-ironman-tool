@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { getClassDef, getWeaponWithMultiplier, STAT_LABELS } from '../data/classes';
-import { MOBS } from '../data/mobs';
-import { calculateDpm, calculateMultipliers } from '../domain/calculator';
-import { calculateFarming } from '../domain/farming';
+import { getSavedFarmingRate } from '../domain/farmingRate';
 import {
   calculateDamageRange,
   calculateWeaponAttackMultiplier,
@@ -58,53 +56,6 @@ type PinnedImpactSource =
 function formatPp(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
   return `${formatNumber(value, 0)} PP`;
-}
-
-function getSavedFarmingPpHour(state: AppState): number {
-  const { character, bonuses, farming } = state;
-  const classDef = getClassDef(character.classKey);
-  const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-  const range = calculateDamageRange(
-    character.stats,
-    classDef,
-    weapon.multiplier,
-    toNum(character.weaponAttack),
-    toNum(character.masteryPercent),
-  );
-  const multipliers = calculateMultipliers(
-    bonuses,
-    'farming',
-    character.critRate,
-    character.critDamage,
-  );
-  const dpm = calculateDpm(range.avg, farming.skills, multipliers, 'farming');
-  const selectedMob = MOBS.find((mob) => mob.id === farming.mobId) ?? null;
-  const isCustom = farming.mobId === 'custom' || !selectedMob;
-  const customDropRate = toNum(farming.customEtcRate);
-  const drops = isCustom
-    ? farming.customEtcName.trim() || customDropRate > 0
-      ? [
-          {
-            etcName: farming.customEtcName.trim() || 'Custom ETC',
-            dropRate: customDropRate,
-          },
-        ]
-      : []
-    : selectedMob.drops;
-  const mobHp = isCustom ? toNum(farming.customMobHp) : selectedMob.hp;
-  const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
-  const effectiveDpm =
-    farming.dpmMode === 'manual' ? toNum(farming.manualDpm) : dpm.totalDpm;
-  const farm = calculateFarming(
-    effectiveDpm,
-    mobHp,
-    toNum(farming.expRate),
-    toNum(farming.ppRate),
-    toNum(farming.etcRate),
-    drops,
-    { noPp },
-  );
-  return farm.ppPerHour > 0 && Number.isFinite(farm.ppPerHour) ? farm.ppPerHour : 0;
 }
 
 export function ScsTab({ state, setState }: ScsTabProps) {
@@ -207,7 +158,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
   const maxPercentAcceptedIdSet = new Set(maxPercentAcceptedOutcomeIds);
-  const farmingPpHour = getSavedFarmingPpHour(state);
+  const savedFarmingRate = getSavedFarmingRate(state);
+  const farmingPpHour = savedFarmingRate.ppPerHour;
+  const farmingRateLabel = savedFarmingRate.label;
   const budget =
     scs.budgetMode === 'hours'
       ? farmingPpHour > 0
@@ -629,7 +582,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             <small className="field-note">
               {scs.budgetMode === 'hours'
                 ? farmingPpHour > 0
-                  ? `× ${formatNumber(farmingPpHour, 2)} PP/hour = ${formatPp(budget)} effective budget`
+                  ? `× ${formatNumber(farmingPpHour, 2)} PP/hour (${farmingRateLabel}) = ${formatPp(budget)} effective budget`
                   : 'Saved Farming Calculator PP/hour is unavailable'
                 : `Effective budget: ${budget > 0 ? formatPp(budget) : '—'}`}
             </small>
@@ -743,6 +696,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         slots={slots}
         effectiveBudget={budget}
         farmingPpHour={farmingPpHour}
+        farmingRateLabel={farmingRateLabel}
         hasRangeStats={hasRangeStats}
         mainStatLabel={mainStatLabel}
         outcomes={rankedOutcomes}
@@ -771,6 +725,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         outcomes={rankedOutcomes}
         hasRangeStats={hasRangeStats}
         farmingPpHour={farmingPpHour}
+        farmingRateLabel={farmingRateLabel}
         onUpdate={updateScs}
       />
 
@@ -1261,7 +1216,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                   {formatHours(compareA.farmTime)}
                   {farmingPpHour > 0 && compareA.farmTime !== null && (
                     <small className="stat-sub scs-farming-sub">
-                      {formatNumber(farmingPpHour, 2)} PP/hour
+                      {formatNumber(farmingPpHour, 2)} PP/hour ({farmingRateLabel})
                     </small>
                   )}
                 </td>
@@ -1270,7 +1225,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                   {formatHours(compareB.farmTime)}
                   {farmingPpHour > 0 && compareB.farmTime !== null && (
                     <small className="stat-sub scs-farming-sub">
-                      {formatNumber(farmingPpHour, 2)} PP/hour
+                      {formatNumber(farmingPpHour, 2)} PP/hour ({farmingRateLabel})
                     </small>
                   )}
                 </td>

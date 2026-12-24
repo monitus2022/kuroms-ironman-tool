@@ -59,7 +59,7 @@ The app is a static site suitable for Cloudflare Pages:
 - [Requirements](docs/requirements.md) — current feature specification
 - [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
-- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve)
+- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–299 estimated from the ~7.3% curve)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
@@ -73,6 +73,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Clarified SCS Advisor recommendations with **Top N by range gain** labels and inline Top N explanation
 - Added prominent **Apply & view all viable SCS combinations** action below the Advisor result to apply the policy, open Deep Dive, scroll to Scroll Outcomes, and show a confirmation notice
 - Added `docs/player-knowledge.md` player-perspective brief for UI/UX testing
+- Fixed high-priority UX report findings: consistent overkill-adjusted rate basis and labels across Farming target estimates and SCS farming-time planning; smooth estimated Lv 201–299 EXP curve; inline accepted-roll chips for Top N recommendations; clearer distinction between average PP to finish and budget needed for a finish chance; and whole-cast step explanation with zero-display normalization in SCS Progression Impact
 
 ### v2.2.0 — Leveling estimator and visual refresh
 

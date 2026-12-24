@@ -85,7 +85,8 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                 </li>
                 <li>
                   Compare theoretical vs overkill-adjusted yields; the green meter shows
-                  overkill efficiency.
+                  overkill efficiency. Target time and Leveling Estimator use the
+                  overkill-adjusted rate when available.
                 </li>
                 <li>
                   <strong>Leveling Estimator:</strong> enter current level, EXP %, and hours. Blue
@@ -116,18 +117,24 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   suggestion.
                 </li>
                 <li>
-                  Set PP budget or Farming hours in shared Inputs; confidence cards show required PP and
-                  farming time for 50 / 80 / 90 / 95%.
+                  Set PP budget or Farming hours in shared Inputs. Farming time uses the saved
+                  overkill-adjusted PP/hour when available, matching Farming Results.
+                </li>
+                <li>
+                  <strong>Average PP to finish</strong> is typical spend with no budget cap.{' '}
+                  <strong>Budget needed</strong> cards show the minimum PP for each finish
+                  chance.
                 </li>
                 <li>
                   <strong>Top N by range gain</strong> means the N outcomes with the highest
-                  estimated range gain for your saved character. Click{' '}
-                  <strong>Apply &amp; view all viable SCS combinations</strong> below the result
-                  to open the colored grid in Deep Dive.
+                  estimated range gain for your saved character. The Advisor lists the exact
+                  rolls as chips, and <strong>Apply &amp; view all viable SCS combinations</strong>{' '}
+                  opens the colored grid in Deep Dive.
                 </li>
                 <li>
                   Progression Impact follows the Advisor; Market Comparison checks regular-server
-                  prices.
+                  prices. Overkill-adjusted farming changes in whole-cast steps, so a scroll
+                  upgrade can leave farming rates unchanged.
                 </li>
               </ul>
             </section>

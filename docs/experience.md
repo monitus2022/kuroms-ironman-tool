@@ -1,36 +1,19 @@
-Q: What is the experience table for KuroMS from lv1 to 300?
+# KuroMS Experience Table
 
-A: There is no official full Lv 1 to 300 EXP table page on the website right now, but here is how the curve breaks down:
-- **Lv 1 to 200:** Standard v83 EXP table (Lv 199 -> 200 is ~1.61B; Lv 200 -> 201 is ~1.70B).
-- **Lv 201 to 279:** Smooth ~7.3% increase per level (1.82B at Lv 201 up to 452.9B at Lv 279).
-- **Lv 280 to 290:** 1.80T (Lv 280), 2.34T to 2.44T (Lv 281 to 285), and 5.41T to 5.63T (Lv 286 to 290).
-- **Lv 291 to 299 (to Lv 300):** 323.7T (291), 356.1T (292), 391.7T (293), 430.9T (294), 870.4T (295), 957.4T (296), 1.05Q (297), 1.16Q (298), and 1.74Q (299 -> 300).
-If you need the exact number for a specific level between 1 and 300, feel free to ask!
+There is no official full Lv 1 to 300 EXP table page on the KuroMS website. The bundled `experience.csv` uses this curve:
 
----
+- **Lv 1 to 200:** Standard v83 EXP table (Lv 200 → 201 is `1,697,021,059`).
+- **Lv 201 to 299:** Estimated smooth ~7.3% increase per level from Lv 201 (`1,820,000,000`) through Lv 299 (`1,863,560,881,469`). This avoids large discontinuities in the upper levels and is labeled `estimated_7.3pct` in the CSV.
+- **Lv 300:** Maximum level; no further EXP requirement.
 
-- Lv 280: `1,802,242,880,412`
-- Lv 281: `2,342,915,744,535`
-- Lv 282: `2,366,344,901,980`
-- Lv 283: `2,390,008,350,999`
-- Lv 284: `2,413,908,434,508`
-- Lv 285: `2,438,047,518,853`
-- Lv 286: `5,412,465,491,853`
-- Lv 287: `5,466,590,146,771`
-- Lv 288: `5,521,256,048,238`
-- Lv 289: `5,576,468,608,720`
-- Lv 290: `5,632,233,294,807`
+Selected upper-level values:
 
-- Lv 290 -> 291: `5,632,233,294,807`
-- Lv 291 -> 292: `323,736,017,920,234`
-- Lv 292 -> 293: `356,109,619,712,257`
-- Lv 293 -> 294: `391,720,581,683,483`
-- Lv 294 -> 295: `430,892,639,851,831`
-- Lv 295 -> 296: `870,403,132,500,699`
-- Lv 296 -> 297: `957,443,445,750,769`
-- Lv 297 -> 298: `1,053,187,790,325,845`
-- Lv 298 -> 299: `1,158,506,569,358,425`
-- Lv 299 -> 300: `1,737,759,854,037,637`
+- Lv 279: `452,900,000,000`
+- Lv 280: `486,093,018,889`
+- Lv 290: `986,029,745,145`
+- Lv 299 → 300: `1,863,560,881,469`
+
+If exact KuroMS Lv 280–299 values are confirmed later, replace the estimated rows in `experience.csv` and keep the displayed source note accurate.
 
 ---
 
