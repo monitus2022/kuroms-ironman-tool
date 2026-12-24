@@ -27,12 +27,15 @@ import type {
   ScsThresholdMode,
   ScsTier,
 } from '../domain/types';
-import { formatHours, formatNumber, formatPercent } from '../format';
+import { formatHours, formatNumber, formatProbabilityPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { VisualMeter } from './VisualMeter';
 
 export type ScsPolicyTone = 'rank' | 'value' | 'percent';
+
+const MAX_PERCENT_HELP =
+  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 WATK) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
@@ -627,7 +630,10 @@ export function ScsBudgetAdvisorCard({
               </label>
             ) : scs.advisorTargetMode === 'maxPercent' ? (
               <label className="field">
-                <span>Minimum % of max (20/10)</span>
+                <span>
+                  Minimum % of max (20/10)
+                  <HelpHint text={MAX_PERCENT_HELP} />
+                </span>
                 <NumInput
                   value={scs.advisorTargetMaxPercent}
                   min={0}
@@ -712,14 +718,11 @@ export function ScsBudgetAdvisorCard({
           <div className="stat-box">
             <span>Completion chance within budget</span>
             <strong>
-              {formatPercent(
-                selectedRecommendation.completionProbability * 100,
-                2,
-              )}
+              {formatProbabilityPercent(selectedRecommendation.completionProbability)}
             </strong>
             <small className="stat-sub">
               Target ≥ {scs.advisorConfidence}% ·{' '}
-              {formatPercent(recommendedCandidate.estimate.probability * 100, 2)}{' '}
+              {formatProbabilityPercent(recommendedCandidate.estimate.probability)}{' '}
               per roll
             </small>
             <VisualMeter
@@ -771,10 +774,10 @@ export function ScsBudgetAdvisorCard({
             <strong>
               {fixedTargetCompletionProbability === null
                 ? '—'
-                : formatPercent(fixedTargetCompletionProbability * 100, 2)}
+                : formatProbabilityPercent(fixedTargetCompletionProbability)}
             </strong>
             <small className="stat-sub">
-              {formatPercent(fixedTargetStats.probability * 100, 2)} per roll ·{' '}
+              {formatProbabilityPercent(fixedTargetStats.probability)} per roll ·{' '}
               {fixedTargetStats.expectedRolls !== null
                 ? `${formatNumber(fixedTargetStats.expectedRolls, 2)} expected rolls / scroll`
                 : 'no accepted outcomes'}
@@ -1006,10 +1009,7 @@ export function ScsBudgetAdvisorCard({
                         {recommendation.candidate.acceptedCount}/66
                       </td>
                       <td className="num">
-                        {formatPercent(
-                          recommendation.completionProbability * 100,
-                          2,
-                        )}
+                        {formatProbabilityPercent(recommendation.completionProbability)}
                       </td>
                       <td className="num">
                         {formatPp(

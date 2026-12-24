@@ -18,8 +18,8 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 
 ## 3. Boss Calculator
 
-- Enter boss HP and skills, or switch to manual DPM.
-- Read total boss DPM and estimated kill time.
+- Enter boss HP and skills, or switch to manual DPM. Boss HP accepts digits and shows a comma-formatted total HP preview below the field.
+- Read total boss DPM and estimated kill time; if Boss HP is missing, the result prompts you to enter it.
 - The kill-time meter compares against the 20-minute limit: green when under, warning color when over.
 
 ## 4. SCS Optimizer: Results
@@ -27,7 +27,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - The default sub-tab for quick answers.
 - **Budget & Settle Advisor:** **Finish gear** is the default goal and uses a broader acceptance cutoff, defaulting to `+16/+9 or better`. Switch strategy to Recommend threshold for a budget-based suggestion.
 - Toggle **Min-Max chase** to accept only Top 1–6 outcomes. Choose Top N (default 4) to compare each Top k row's added roll, range increase per scroll and total, average PP per scroll, and average total PP.
-- Set a PP budget or Farming hours in the shared Inputs card. Farming time uses the saved overkill-adjusted PP/hour when available, matching Farming Results.
+- Choose a PP budget or Farming hours in shared Inputs; the source toggle sits above the labeled amount input. Farming time uses the saved overkill-adjusted PP/hour when available, matching Farming Results.
 - **Average PP to finish** is typical spend with no budget cap. **Budget needed** cards show the minimum PP for each finish chance.
 - **Top N by range gain** means the N outcomes with the highest estimated range gain for your saved character. The Advisor lists the exact rolls as chips, and **Apply & view all viable SCS combinations** opens the colored grid in Deep Dive.
 - Progression Impact follows the Advisor; Regular Server Market Comparison checks market prices for regular servers. Overkill-adjusted farming changes in whole-cast steps, so a scroll upgrade can leave farming rates unchanged.
@@ -37,6 +37,9 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - Explore the 66 outcomes, active thresholds, policy comparisons, simulation, and threshold options.
 - Scroll Outcomes opens in **Roll (+attr/+WATK)** view by default; switch to Range increase, % increase, or % of max when needed.
 - Colors: **blue** = rank, **green** = value, **purple** = % of max. Applying a recommendation enables only its matching marker color; click legend badges to toggle others.
+- Active Thresholds only control colored grid markers; Compare Two Thresholds, SCS Simulation, and Progression Impact each keep their own selected policy.
+- Compare Two Thresholds shows range gain per 10,000 PP and includes the input budget amount in budget-chance labels.
+- **Value Threshold Options** lists all 66 value thresholds; gold row = active value threshold, green left border = average total within budget.
 - Use **View progression impact** in Compare Two Thresholds or Active Thresholds to pin a policy to the Results tab.
 
 ## 6. FAQ and reading visuals

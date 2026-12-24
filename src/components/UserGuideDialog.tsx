@@ -101,7 +101,10 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
             <section className="guide-card">
               <h3>3. Boss Calculator</h3>
               <ul>
-                <li>Enter boss HP and skills, or switch to manual DPM.</li>
+                <li>
+                  Enter boss HP and skills, or switch to manual DPM. Boss HP shows a
+                  comma-formatted total HP preview and prompts if missing.
+                </li>
                 <li>Read total boss DPM and estimated kill time.</li>
                 <li>
                   The time meter compares kill time with the 20-minute limit: green when under,
@@ -126,8 +129,9 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   scroll/total, and average PP per scroll/total.
                 </li>
                 <li>
-                  Set PP budget or Farming hours in shared Inputs. Farming time uses the saved
-                  overkill-adjusted PP/hour when available, matching Farming Results.
+                  Choose a PP budget or Farming hours in shared Inputs; the source toggle sits
+                  above the labeled amount field. Farming time uses the saved overkill-adjusted
+                  PP/hour when available.
                 </li>
                 <li>
                   <strong>Average PP to finish</strong> is typical spend with no budget cap.{' '}

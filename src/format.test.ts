@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatHours, formatSharePercent, formatShortNumber } from './format';
+import {
+  formatHours,
+  formatProbabilityPercent,
+  formatSharePercent,
+  formatShortNumber,
+} from './format';
 
 describe('formatShortNumber', () => {
   it('formats large numbers with short suffixes', () => {
@@ -19,6 +24,14 @@ describe('formatShortNumber', () => {
     expect(formatSharePercent(1, 3)).toBe('33.33%');
     expect(formatSharePercent(100, 100)).toBe('100%');
     expect(formatSharePercent(10, 0)).toBe('—');
+  });
+
+  it('shows tiny nonzero probabilities as <0.01% instead of flat 0%', () => {
+    expect(formatProbabilityPercent(0)).toBe('0%');
+    expect(formatProbabilityPercent(0.00001)).toBe('<0.01%');
+    expect(formatProbabilityPercent(0.009)).toBe('0.9%');
+    expect(formatProbabilityPercent(0.5)).toBe('50%');
+    expect(formatProbabilityPercent(null)).toBe('—');
   });
 
   it('formats estimate times under an hour as minutes', () => {

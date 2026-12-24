@@ -510,6 +510,21 @@ button {
   font-weight: 700;
 }
 
+.app-footer-links {
+  margin-bottom: 0.25rem !important;
+}
+
+.app-footer a {
+  color: var(--accent-dark);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-footer a:hover {
+  color: var(--accent);
+}
+
 .card-title {
   display: flex;
   align-items: center;
@@ -2266,6 +2281,11 @@ th.num {
   font-size: 0.75rem;
 }
 
+.scs-budget-value-field > span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
 .scs-subtabs {
   display: flex;
   flex-wrap: wrap;
@@ -2660,7 +2680,7 @@ th.num {
 }
 
 .scs-rank-table-wrap {
-  max-height: 220px;
+  max-height: 360px;
   overflow: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -2743,11 +2763,15 @@ th.num {
 }
 
 .scs-options-wrap {
-  max-height: 360px;
+  max-height: 480px;
   overflow: auto;
-  margin-top: 0.7rem;
+  margin-top: 0.55rem;
   border: 1px solid var(--border);
   border-radius: 10px;
+}
+
+.scs-options-legend {
+  margin: 0.55rem 0 0;
 }
 
 .scs-options-table th {
@@ -2758,6 +2782,7 @@ th.num {
 }
 
 .scs-options-table tr.scs-affordable-row td:first-child {
+  border-left: 3px solid #4f8f5b;
   color: #2f6b3a;
   font-weight: 700;
 }
@@ -3014,6 +3039,17 @@ th.num {
   color: #255630;
 }
 
+.scs-deepdive-context-note {
+  margin: 0 0 0.65rem;
+  border: 1px solid #d8b35f;
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  background: #fff6dd;
+  color: #5e402b;
+  font-size: 0.77rem;
+  line-height: 1.45;
+}
+
 .scs-advisor-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3165,6 +3201,15 @@ th.num {
   padding: 0.55rem 0.7rem;
   background: #fff6dd;
   color: #6c3d16;
+}
+
+.scs-impact-milestone-note {
+  border: 1px solid #9ac29b;
+  border-radius: 10px;
+  padding: 0.55rem 0.7rem;
+  background: #eef8ec;
+  color: #2f6b3a;
+  font-weight: 700;
 }
 
 .scs-impact-explore {

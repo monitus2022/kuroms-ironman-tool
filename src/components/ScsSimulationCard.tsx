@@ -7,7 +7,7 @@ import type {
   ScsTier,
   WeaponDef,
 } from '../domain/types';
-import { formatNumber, formatPercent } from '../format';
+import { formatNumber, formatProbabilityPercent } from '../format';
 import { HelpHint } from './HelpHint';
 
 interface ScsSimulationCardProps {
@@ -347,7 +347,7 @@ export function ScsSimulationCard({
           <div className="result-grid scs-sim-stats">
             <div className="stat-box accent">
               <span>Completed within budget</span>
-              <strong>{formatPercent(simulation.completionProbability * 100, 2)}</strong>
+              <strong>{formatProbabilityPercent(simulation.completionProbability)}</strong>
               <small className="stat-sub">
                 {simulation.completedTrials} / {simulation.trials} simulated trials
               </small>

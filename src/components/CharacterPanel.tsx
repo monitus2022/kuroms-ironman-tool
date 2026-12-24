@@ -114,7 +114,6 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
           <h2>Character</h2>
           <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers." />
         </div>
-        <span className="badge">Step 1</span>
       </div>
 
       <div className="form-grid two-columns">

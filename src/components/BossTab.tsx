@@ -11,6 +11,7 @@ import {
 } from '../format';
 import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
+import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
@@ -42,7 +43,10 @@ export function BossTab({ state, setState }: BossTabProps) {
   const dpm = calculateDpm(range.avg, boss.skills, multipliers, 'boss');
   const isManualDpm = boss.dpmMode === 'manual';
   const effectiveDpm = isManualDpm ? toNum(boss.manualDpm) : dpm.totalDpm;
-  const killTime = estimateKillTimeSeconds(toNum(boss.bossHp), effectiveDpm);
+  const bossHpValue = toNum(boss.bossHp);
+  const missingBossHp = !(bossHpValue > 0);
+  const missingDpm = !(effectiveDpm > 0);
+  const killTime = estimateKillTimeSeconds(bossHpValue, effectiveDpm);
   const limitDeltaSeconds =
     killTime === null ? null : killTime - BOSS_TIME_LIMIT_SECONDS;
   const timeLimitClass =
@@ -69,7 +73,11 @@ export function BossTab({ state, setState }: BossTabProps) {
     killTime !== null && killTime > BOSS_TIME_LIMIT_SECONDS + 0.5;
   const timeLimitNote =
     killTime === null || limitDeltaSeconds === null
-      ? 'Most KuroMS bosses have a 20m kill time limit.'
+      ? missingBossHp
+        ? 'Enter Boss HP in the Boss section above to estimate kill time.'
+        : missingDpm
+          ? 'Enter valid DPM from skills or Manual DPM to estimate kill time.'
+          : 'Standard KuroMS boss kill time limit: 20 minutes.'
       : Math.abs(limitDeltaSeconds) <= 0.5
         ? 'At the 20m boss kill time limit'
         : limitDeltaSeconds > 0
@@ -97,23 +105,31 @@ export function BossTab({ state, setState }: BossTabProps) {
         </div>
         <div className="form-grid two-columns">
           <label className="field">
-            <span>Boss name (optional)</span>
+            <span>Boss name (optional label)</span>
             <input
               type="text"
               value={boss.bossName}
-              placeholder="Boss"
+              placeholder="e.g. Zakum"
               onChange={(event) => updateBoss({ bossName: event.target.value })}
             />
           </label>
           <label className="field">
-            <span>Boss HP</span>
+            <span>
+              Boss HP
+              <HelpHint text="Enter the boss's total HP in digits. Example: 5000000000 = 5B HP. Commas are added in the preview below. The estimate depends on the HP you enter; custom KuroMS bosses may differ." />
+            </span>
             <NumInput
               value={boss.bossHp}
               min={0}
               step="any"
-              placeholder="Enter boss HP"
+              placeholder="e.g. 5000000000"
               onValueChange={(value) => updateBoss({ bossHp: value })}
             />
+            <small className="field-note">
+              {bossHpValue > 0
+                ? `${formatNumber(bossHpValue, 0)} total HP`
+                : 'Enter digits only; commas are added in this preview.'}
+            </small>
           </label>
         </div>
       </section>

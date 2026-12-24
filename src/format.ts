@@ -36,6 +36,21 @@ export function formatPercent(value: number, maximumFractionDigits = 2): string 
   return `${formatNumber(value, maximumFractionDigits)}%`;
 }
 
+export function formatProbabilityPercent(
+  probability: number | null | undefined,
+  maximumFractionDigits = 2,
+): string {
+  if (
+    probability === null ||
+    probability === undefined ||
+    !Number.isFinite(probability)
+  ) {
+    return '—';
+  }
+  if (probability > 0 && probability * 100 < 0.005) return '<0.01%';
+  return formatPercent(probability * 100, maximumFractionDigits);
+}
+
 export function formatHours(hours: number | null): string {
   if (hours === null || !Number.isFinite(hours)) return '—';
   if (hours < 1) {

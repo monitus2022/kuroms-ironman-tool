@@ -2,6 +2,7 @@
 
 A fan-made webapp for KuroMS Ironman players: calculate estimated damage range and Power, model farming yield, estimate boss kill time, simulate DPM, and optimize Superior Chaos Scroll (SCS) rolls.
 
+**Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
 **Current version: `v2.2.1`**
 
 ## Features
@@ -44,6 +45,8 @@ Open the local URL printed by Vite.
 
 ## Deployment
 
+Live site: [https://kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)
+
 The app is a static site suitable for Cloudflare Pages:
 
 - **Build command:** `npm run build`
@@ -78,6 +81,8 @@ The app is a static site suitable for Cloudflare Pages:
 - Improved SCS workflow clarity: **Use recommendation / Use target** now shows an inline confirmation on Results; **Apply & view all viable SCS combinations** enables only the matching threshold marker color with a banner; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots instead of crammed text symbols
 - Improved simulation and number clarity: removed redundant Short DPM table columns, rounded compact labels meaningfully (e.g. `2.8b`, `3.64b`), replaced vague Farming simulation labels with plain language and aligned chart median labels, and labeled SCS simulation costs/range as finished-run stats with failed-run exclusion and middle-90% explanations
 - Added **Advisor goal** modes: **Finish gear** (default, broad practical cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4) and a comparison table showing each Top k row's added roll, range increase per scroll, total range increase, average PP per scroll, and average total PP; Progression Impact follows the Min-Max Top N policy
+- Clarified remaining UI/UX items: budget source toggle above a labeled amount input, `% of max` help hints/examples, tiny nonzero chances show `<0.01%`, Deep Dive active-threshold context note, readable range gain per `10,000 PP`, clearer Value Threshold Options table/legend and taller scroll areas, Boss HP preview/help/missing-HP prompt, and 20-minute boss milestone note in Progression Impact
+- Added the live site link `https://kuroms-ironman.pages.dev` to README and a **View source on GitHub** link in the webpage footer
 
 ### v2.2.0 — Leveling estimator and visual refresh
 

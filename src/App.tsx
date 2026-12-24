@@ -161,6 +161,15 @@ export default function App() {
         <p className="app-version">
           KuroMS Ironman Tool v{APP_VERSION} · Updated {APP_UPDATED}
         </p>
+        <p className="app-footer-links">
+          <a
+            href="https://github.com/monitus2022/kuroms-ironman-tool"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            View source on GitHub
+          </a>
+        </p>
         <p>
           All game terms and related copyrights belong to Nexon, the creator of the original
           MapleStory.

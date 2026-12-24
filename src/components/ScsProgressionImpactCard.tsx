@@ -143,6 +143,15 @@ export function ScsProgressionImpactCard({
     boss.next.killTimeSeconds !== null
       ? boss.current.killTimeSeconds - boss.next.killTimeSeconds
       : null;
+  const bossLimitCrossed = Boolean(
+    boss?.current &&
+      boss.next &&
+      boss.current.killTimeSeconds !== null &&
+      boss.next.killTimeSeconds !== null &&
+      boss.current.killTimeSeconds > 20 * 60 &&
+      boss.next.killTimeSeconds <= 20 * 60,
+  );
+  const bossName = state.boss.bossName.trim();
   const hasProgression = metrics !== null && hasRangeStats && policy.available;
 
   const farmingHint = farming?.reason
@@ -285,6 +294,16 @@ export function ScsProgressionImpactCard({
                 </small>
               </div>
             </div>
+
+            {bossLimitCrossed && boss?.current && boss.next && (
+              <p className="scs-impact-note scs-impact-milestone-note">
+                Boss milestone: {bossName ? `${bossName} ` : 'Boss kill time '}
+                drops below the 20-minute limit ({formatDurationSeconds(
+                  boss.current.killTimeSeconds,
+                )}{' '}
+                → {formatDurationSeconds(boss.next.killTimeSeconds)})!
+              </p>
+            )}
 
             {farmingUnchanged && (
               <p className="scs-impact-note scs-impact-step-note">
