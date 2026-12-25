@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.3.0`**
+**Current version: `v2.4.0`**
 
 ## Features
 
@@ -67,6 +67,16 @@ The app is a static site suitable for Cloudflare Pages:
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
+
+### v2.4.0 — SCS-first Roll Checker, Watt reference, and UI polish
+
+- Made **SCS Optimizer** the first tab and default landing page; header now leads with SCS planning; gave **My Character** a distinct blue tab style
+- Added **Roll Checker** to SCS Results: choose `+attr/+Watt`, see take/pass verdict against current plan, rank out of 66, range increase, and difference vs perfect `+20/+10`; footer link jumps to the full 66-outcome table in Deep Dive
+- Added **Watt-to-main-stat Reference** card with `1 SCS Watt ≈ X main stat`, range gain per `+1` main stat / SCS Watt, and Farming/Boss DPM gains from saved rotations
+- Renamed user-facing `WATK` / `Watk` terminology to **Watt** across the app and documentation
+- Applied Deep Dive threshold colors through Results: blue rank/top roll, green value threshold, purple `% of max` across Roll Checker policy, Advisor summary/chips/rows, and Progression Impact
+- Added **Beta** tag to the Boss Calculator tab
+- Simplified Quick Start to a concise SCS-first four-step guide and updated `docs/user-guide.md`
 
 ### v2.3.0 — UX clarity, Advisor goals, and site links
 
