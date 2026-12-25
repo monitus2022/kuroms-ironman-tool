@@ -23,6 +23,6 @@ Four steps to plan your SCS rolls. Formulas and assumptions live in **How the ma
 
 ## 4. Inspect and refine
 
-- **Deep Dive** opens in Roll view. Colors: **blue** = rank/top roll, **green** = value, **purple** = % of max.
+- **Deep Dive** opens in Range increase view. Colors: **blue** = rank/top roll, **green** = value, **purple** = % of max.
 - Compare thresholds or simulate, then use **View progression impact** to pin a policy to Results.
 - Farming and Boss are optional support calculators; Boss is labeled **Beta**.

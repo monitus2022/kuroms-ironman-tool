@@ -116,7 +116,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
               <h3>4. Inspect and refine</h3>
               <ul>
                 <li>
-                  <strong>Deep Dive</strong> opens in Roll view. Colors:{' '}
+                  <strong>Deep Dive</strong> opens in Range increase view. Colors:{' '}
                   <span className="guide-chip guide-chip-rank">Blue</span> rank / top roll ·{' '}
                   <span className="guide-chip guide-chip-value">Green</span> value ·{' '}
                   <span className="guide-chip guide-chip-percent">Purple</span> % of max.

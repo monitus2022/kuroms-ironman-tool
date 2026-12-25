@@ -72,6 +72,7 @@ The app is a static site suitable for Cloudflare Pages:
 
 - Updated Roll Checker's **View full 66-outcome table in Deep Dive** link to switch to Deep Dive and scroll to the **Results / Deep Dive tab switcher** (showing the active Deep Dive tab) instead of jumping directly to Scroll Outcomes
 - Added footer contact info with a Discord icon linking to `nostalgiaday` (`https://discord.com/users/nostalgiaday`), labeled `Contact: nostalgiaday`
+- Removed the redundant Roll (+attr/+Watt) display toggle from Scroll Outcomes in Deep Dive and made **Range increase** the default view
 
 ### v2.4.1 — First-time character setup onboarding
 
