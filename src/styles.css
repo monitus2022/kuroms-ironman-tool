@@ -141,12 +141,36 @@ button {
 }
 
 .tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 0.55rem 1rem;
   background: #fffdf8;
   color: #5b3a29;
   font-weight: 600;
+}
+
+.tab-tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #d8b35f;
+  border-radius: 999px;
+  padding: 0.1rem 0.32rem;
+  background: #fff6dd;
+  color: #7a4d1f;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tab.active .tab-tag {
+  border-color: rgba(255, 247, 223, 0.45);
+  background: rgba(255, 247, 223, 0.18);
+  color: #fff7df;
 }
 
 .tab:hover {

@@ -99,7 +99,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
             </section>
 
             <section className="guide-card">
-              <h3>3. Boss Calculator</h3>
+              <h3>3. Boss Calculator (Beta)</h3>
               <ul>
                 <li>
                   Enter boss HP and skills, or switch to manual DPM. Boss HP shows a

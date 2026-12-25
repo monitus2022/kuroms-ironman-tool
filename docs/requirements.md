@@ -11,7 +11,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 
 1. **SCS Optimizer** (default)
 2. **Farming Calculator**
-3. **Boss Calculator**
+3. **Boss Calculator** (Beta tag on tab button — single-target formula not yet extensively tested in-game)
 4. **My Character**
 
 **Quick Start** remains next to My Character. Farming and Boss remain available as secondary tools; SCS Optimizer opens first on fresh loads.
@@ -165,7 +165,9 @@ Numeric validation applies to all numeric inputs:
 - Simulation rolls each damage line uniformly between range min/max, rolls crits independently using crit rate/damage, uses Hyper 3 extra-line rate, and handles fractional casts/min probabilistically so the average matches expected DPM.
 - Shows formula expected DPM, average simulated DPM vs formula expected, median result (P50), middle 90% of runs (P5–P95), lowest/highest, variation (std. dev.), trial count, and SVG distribution curve. Labels explain that random damage/crit rolls cause sampled averages to differ slightly from formula expected; chart axis labels identify Min/Median/Max and the median label is aligned with its dashed line.
 
-## Boss Calculator
+## Boss Calculator (Beta)
+
+- The Boss Calculator tab button displays a **Beta** tag because the single-target formula has not been tested extensively in-game yet.
 
 - In Calculate DPM mode, show the saved-character summary bar with **Edit character** link at top.
 - Boss mode selector at top: **Calculate DPM** (default) or **"Let me input my DPM"**.

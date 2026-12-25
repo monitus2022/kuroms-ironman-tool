@@ -18,7 +18,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - Compare theoretical vs overkill-adjusted yields; the green meter shows overkill efficiency. Target time and Leveling Estimator use the overkill-adjusted rate when available.
 - **Leveling Estimator:** enter current level, current EXP %, and farming duration. The progress bar shows existing EXP in blue and gained EXP in green; after level-ups it shows progress on the final level.
 
-## 3. Boss Calculator
+## 3. Boss Calculator (Beta)
 
 - Enter boss HP and skills, or switch to manual DPM. Boss HP accepts digits and shows a comma-formatted total HP preview below the field.
 - Read total boss DPM and estimated kill time; if Boss HP is missing, the result prompts you to enter it.

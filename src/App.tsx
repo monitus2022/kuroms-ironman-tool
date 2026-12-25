@@ -18,10 +18,10 @@ import { loadState, saveState } from './state';
 const APP_VERSION = '2.3.0';
 const APP_UPDATED = '2026-12-25';
 
-const TABS: Array<{ key: TabKey; label: string }> = [
+const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator' },
-  { key: 'boss', label: 'Boss Calculator' },
+  { key: 'boss', label: 'Boss Calculator', tag: 'Beta' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -90,9 +90,11 @@ export default function App() {
             key={item.key}
             type="button"
             className={tab === item.key ? 'tab active' : 'tab'}
+            aria-label={item.tag ? `${item.label} (${item.tag})` : undefined}
             onClick={() => setTab(item.key)}
           >
             {item.label}
+            {item.tag && <span className="tab-tag">{item.tag}</span>}
           </button>
         ))}
         <button
