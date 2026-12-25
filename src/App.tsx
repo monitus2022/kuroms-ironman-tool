@@ -89,7 +89,13 @@ export default function App() {
           <button
             key={item.key}
             type="button"
-            className={tab === item.key ? 'tab active' : 'tab'}
+            className={[
+              'tab',
+              tab === item.key ? 'active' : '',
+              item.key === 'character' ? 'my-character-tab' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
             aria-label={item.tag ? `${item.label} (${item.tag})` : undefined}
             onClick={() => setTab(item.key)}
           >

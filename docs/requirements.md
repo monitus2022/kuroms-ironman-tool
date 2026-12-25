@@ -14,7 +14,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 3. **Boss Calculator** (Beta tag on tab button — single-target formula not yet extensively tested in-game)
 4. **My Character**
 
-**Quick Start** remains next to My Character. Farming and Boss remain available as secondary tools; SCS Optimizer opens first on fresh loads.
+**Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming and Boss remain available as secondary tools; SCS Optimizer opens first on fresh loads.
 
 Skills/rotations belong to the calculator tabs because farming and boss rotations are different. Stored Character data is shared by Farming (Calculate DPM mode) and Boss calculations.
 
@@ -215,7 +215,7 @@ Numeric validation applies to all numeric inputs:
 ## Footer
 
 ### Visuals and guide
-- **Quick Start** button sits next to the **My Character** tab in the navigation with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a concise SCS-first four-step guide: set character, check roll, choose what to accept, inspect/refine in Deep Dive; it avoids long explanations and does not duplicate formulas.
+- **Quick Start** button sits next to the **My Character** tab in the navigation (which has a distinct blue tab-button style) with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a concise SCS-first four-step guide: set character, check roll, choose what to accept, inspect/refine in Deep Dive; it avoids long explanations and does not duplicate formulas.
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.

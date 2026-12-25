@@ -184,6 +184,24 @@ button {
   color: #fff7df;
 }
 
+.my-character-tab {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
+}
+
+.my-character-tab:hover {
+  border-color: #7097c4;
+  background: #e2eefb;
+}
+
+.my-character-tab.active {
+  border-color: var(--scs-rank-accent);
+  background: linear-gradient(135deg, #2e5f95, #3e79b5);
+  color: #f4f9ff;
+  box-shadow: 0 4px 12px rgba(46, 95, 149, 0.24);
+}
+
 .quick-start-tab {
   border: 1px solid #255630;
   border-radius: 999px;
