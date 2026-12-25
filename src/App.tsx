@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BossTab } from './components/BossTab';
+import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
 import { CharacterPanel } from './components/CharacterPanel';
 import { CopySimulationInputButton } from './components/CopySimulationInputButton';
 import { CharacterSummaryBar } from './components/CharacterSummaryBar';
@@ -15,7 +16,7 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.4.1';
 const APP_UPDATED = '2026-12-25';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
@@ -33,6 +34,12 @@ export default function App() {
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
+  const needsCharacterSetup =
+    tab === 'scs' ||
+    (tab === 'farming' && farmingDpmMode === 'calculate') ||
+    (tab === 'boss' && bossDpmMode === 'calculate');
+  const showCharacterOnboarding =
+    tab !== 'character' && needsCharacterSetup && !state.character.setupComplete;
   const calculatorMode: Mode | null =
     tab === 'boss' ? 'boss' : tab === 'farming' ? 'farming' : null;
   const simulationInput = (() => {
@@ -114,6 +121,10 @@ export default function App() {
       </nav>
 
       <main className="workspace">
+        {showCharacterOnboarding && (
+          <CharacterOnboardingCard state={state} setState={setState} />
+        )}
+
         {tab === 'character' && (
           <>
             <CharacterPanel state={state} setState={setState} />
@@ -129,7 +140,7 @@ export default function App() {
               helpText={'Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input my DPM" hides character inputs and uses the DPM you enter manually from the game.'}
               onChange={setFarmingDpmMode}
             />
-            {farmingDpmMode === 'calculate' && (
+            {farmingDpmMode === 'calculate' && !showCharacterOnboarding && (
               <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
             )}
           </>
@@ -143,13 +154,13 @@ export default function App() {
               helpText={'Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input my DPM" hides character inputs and Skills and uses the DPM you enter manually from the game.'}
               onChange={setBossDpmMode}
             />
-            {bossDpmMode === 'calculate' && (
+            {bossDpmMode === 'calculate' && !showCharacterOnboarding && (
               <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
             )}
           </>
         )}
 
-        {tab === 'scs' && (
+        {tab === 'scs' && !showCharacterOnboarding && (
           <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
         )}
 

@@ -306,6 +306,49 @@ button {
   background: var(--panel-alt);
 }
 
+.character-onboarding-card {
+  margin-bottom: 1rem;
+  border-color: #d8b35f;
+  background: linear-gradient(135deg, #fffdf8, #fff7e8);
+}
+
+.character-onboarding-intro {
+  margin: 0 0 0.65rem;
+  color: #5e402b;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.character-onboarding-fields {
+  margin-top: 0;
+}
+
+.character-onboarding-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.65rem;
+}
+
+.character-onboarding-footer .field-note {
+  flex: 1 1 260px;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.character-onboarding-footer .character-onboarding-missing {
+  color: #8a4b16;
+  font-weight: 700;
+}
+
+.character-onboarding-submit {
+  flex: 0 0 auto;
+}
+
 .saved-character-info {
   display: flex;
   flex-direction: column;

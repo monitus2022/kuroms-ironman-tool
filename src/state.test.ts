@@ -578,6 +578,32 @@ describe('state storage', () => {
     expect(state.boss.manualDpm).toBe(150_000_000_000);
   });
 
+  it('derives character setup completion for older saves and preserves explicit flags', () => {
+    const defaults = createDefaultState();
+    const filledCharacter = {
+      ...defaults.character,
+      stats: { ...defaults.character.stats, luk: 1000 },
+      weaponAttack: 600,
+      masteryPercent: 95,
+    };
+    const { setupComplete: _ignored, ...legacyFilled } = filledCharacter;
+    fakeStorage({
+      [V15_KEY]: JSON.stringify({
+        ...defaults,
+        character: legacyFilled,
+      }),
+    });
+    expect(loadState().character.setupComplete).toBe(true);
+
+    fakeStorage({
+      [V15_KEY]: JSON.stringify({
+        ...defaults,
+        character: { ...filledCharacter, setupComplete: false },
+      }),
+    });
+    expect(loadState().character.setupComplete).toBe(false);
+  });
+
   it('defaults market and percentage thresholds when loading older v15 SCS state', () => {
     const defaults = createDefaultState();
     const legacyScs = { ...defaults.scs } as Partial<typeof defaults.scs>;
@@ -651,6 +677,7 @@ describe('state storage', () => {
     expect(state.character.hasEchoOfHero).toBe(false);
     expect(state.character.hasCallOfTheWild).toBe(true);
     expect(state.character.hasEmpressPrayer).toBe(true);
+    expect(state.character.setupComplete).toBe(false);
     expect(state.scs.tier).toBe(3);
     expect(state.scs.slots).toBe(10);
     expect(state.scs.minAttribute).toBe(20);

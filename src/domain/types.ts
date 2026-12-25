@@ -53,6 +53,7 @@ export type Mode = 'farming' | 'boss';
 export interface CharacterState {
   classKey: ClassKey;
   weaponId: string;
+  setupComplete: boolean;
   stats: Stats;
   weaponAttack: Num;
   masteryPercent: Num;
