@@ -225,7 +225,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.4.1 · Updated 2026-12-25`), the credit text `Site made by IGN:Eclair`, and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.4.1 · Updated 2026-12-25`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
 - Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
