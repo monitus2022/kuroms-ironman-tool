@@ -97,18 +97,7 @@ export function RollCheckerCard({
           <h2>Should I take this roll?</h2>
           <HelpHint text="Pick the roll currently shown in the scroll window. Compares it with your current Finish gear or Min-Max chase policy, ranks it among all 66 outcomes for your saved character, and shows its range increase compared with the perfect +20/+10 roll. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
         </div>
-        <div className="result-header-actions roll-checker-header-actions">
-          <span className="badge">Roll checker</span>
-          {onOpenOutcomesTable && (
-            <button
-              type="button"
-              className="roll-checker-table-link"
-              onClick={onOpenOutcomesTable}
-            >
-              View full 66-outcome table in Deep Dive
-            </button>
-          )}
-        </div>
+        <span className="badge">Roll checker</span>
       </div>
 
       <div className="scs-roll-checker-controls">
@@ -189,6 +178,18 @@ export function RollCheckerCard({
             <strong>{percentOfMaxText} of perfect</strong>
             <small className="stat-sub">{perfectDifferenceText}</small>
           </div>
+        </div>
+      )}
+
+      {onOpenOutcomesTable && (
+        <div className="roll-checker-footer">
+          <button
+            type="button"
+            className="roll-checker-table-link"
+            onClick={onOpenOutcomesTable}
+          >
+            View full 66-outcome table in Deep Dive
+          </button>
         </div>
       )}
     </section>

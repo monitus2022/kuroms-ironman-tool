@@ -3264,9 +3264,12 @@ th.num {
   color: #8a4b16;
 }
 
-.roll-checker-header-actions {
-  flex-wrap: wrap;
+.roll-checker-footer {
+  display: flex;
   justify-content: flex-end;
+  margin-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.55rem;
 }
 
 .roll-checker-table-link {
