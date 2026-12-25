@@ -1,9 +1,9 @@
 import { getClassDef } from './data/classes';
 import {
-  CALL_OF_THE_WILD_WATK_MULTIPLIER,
+  CALL_OF_THE_WILD_WATT_MULTIPLIER,
   DEFAULT_WEAPON_ATTACK_MULTIPLIER,
-  ECHO_OF_HERO_WATK_MULTIPLIER,
-  EMPRESS_PRAYER_WATK_MULTIPLIER,
+  ECHO_OF_HERO_WATT_MULTIPLIER,
+  EMPRESS_PRAYER_WATT_MULTIPLIER,
 } from './domain/formula';
 import { MOBS } from './data/mobs';
 import type {
@@ -245,6 +245,8 @@ export function createDefaultState(): AppState {
       advisorTargetMinAttack: 9,
       advisorTargetRank: 1,
       advisorTargetMaxPercent: 100,
+      rollCheckAttribute: 20,
+      rollCheckAttack: 9,
       simPolicy: 'rank',
       compareAMode: 'value',
       compareAMinAttribute: 17,
@@ -365,15 +367,15 @@ function hydrateCharacter(
             flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: false },
           },
           {
-            value: EMPRESS_PRAYER_WATK_MULTIPLIER,
+            value: EMPRESS_PRAYER_WATT_MULTIPLIER,
             flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: true },
           },
           {
-            value: ECHO_OF_HERO_WATK_MULTIPLIER * EMPRESS_PRAYER_WATK_MULTIPLIER,
+            value: ECHO_OF_HERO_WATT_MULTIPLIER * EMPRESS_PRAYER_WATT_MULTIPLIER,
             flags: { hasEchoOfHero: true, hasCallOfTheWild: false, hasEmpressPrayer: true },
           },
           {
-            value: CALL_OF_THE_WILD_WATK_MULTIPLIER,
+            value: CALL_OF_THE_WILD_WATT_MULTIPLIER,
             flags: { hasEchoOfHero: false, hasCallOfTheWild: true, hasEmpressPrayer: false },
           },
           {
@@ -520,6 +522,16 @@ function normalizeScsState(
       parsed?.advisorTargetMaxPercent,
       defaults.advisorTargetMaxPercent,
     ),
+    rollCheckAttribute:
+      typeof parsed?.rollCheckAttribute === 'number' &&
+      Number.isFinite(parsed.rollCheckAttribute)
+        ? Math.min(20, Math.max(10, Math.round(parsed.rollCheckAttribute)))
+        : defaults.rollCheckAttribute,
+    rollCheckAttack:
+      typeof parsed?.rollCheckAttack === 'number' &&
+      Number.isFinite(parsed.rollCheckAttack)
+        ? Math.min(10, Math.max(5, Math.round(parsed.rollCheckAttack)))
+        : defaults.rollCheckAttack,
     simPolicy: parseMode(parsed?.simPolicy, 'rank'),
     compareAMode: parseMode(parsed?.compareAMode, 'value'),
     compareAMinAttribute: clampAttr(

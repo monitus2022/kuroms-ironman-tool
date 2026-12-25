@@ -20,6 +20,7 @@ export interface ScsImpactPolicyConfig {
   available: boolean;
   source: 'advisor' | 'deepDive';
   sourceLabel: string | null;
+  tone: 'rank' | 'value' | 'percent';
 }
 
 interface ScsProgressionImpactCardProps {
@@ -188,7 +189,7 @@ export function ScsProgressionImpactCard({
       </div>
 
       <div className="scs-impact-controls">
-        <div className="stat-box scs-impact-policy-box">
+        <div className={`stat-box scs-impact-policy-box scs-tone-${policy.tone}`}>
           <span>
             {policy.source === 'deepDive'
               ? `Pinned policy from Deep Dive${policy.sourceLabel ? ` · ${policy.sourceLabel}` : ''}`
@@ -198,7 +199,7 @@ export function ScsProgressionImpactCard({
           <small className="stat-sub">
             {policy.detail ? `${policy.detail} · ` : ''}
             {stats
-              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} WATK · Expected total ${formatPp(stats.expectedTotalPp)}`
+              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} Watt · Expected total ${formatPp(stats.expectedTotalPp)}`
               : 'Change the target or budget in Budget & Settle Advisor above.'}
           </small>
           <small className="stat-sub">

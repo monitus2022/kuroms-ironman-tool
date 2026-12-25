@@ -35,7 +35,7 @@ import { VisualMeter } from './VisualMeter';
 export type ScsPolicyTone = 'rank' | 'value' | 'percent';
 
 const MAX_PERCENT_HELP =
-  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 WATK) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
+  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 Watt) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
@@ -311,7 +311,7 @@ export function ScsBudgetAdvisorCard({
   const selectedConfidenceLabel = `${scs.advisorConfidence}%`;
   const fixedTargetAvgRoll =
     fixedTargetStats !== null
-      ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} WATK`
+      ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} Watt`
       : '—';
   const activePolicyLabel =
     showMinmax && selectedMinmaxRow
@@ -428,7 +428,11 @@ export function ScsBudgetAdvisorCard({
   );
 
   return (
-    <section className="card scs-advisor-card">
+    <section
+      className={`card scs-advisor-card${
+        activePolicyTone ? ` scs-tone-${activePolicyTone}` : ''
+      }`}
+    >
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
@@ -462,6 +466,21 @@ export function ScsBudgetAdvisorCard({
           {visibleApplyStatus.text}
         </p>
       )}
+
+      <p className="scs-policy-color-legend" aria-label="SCS threshold color legend">
+        <span>
+          <i className="scs-policy-color-dot scs-policy-color-dot-rank" />
+          Blue = rank / top roll
+        </span>
+        <span>
+          <i className="scs-policy-color-dot scs-policy-color-dot-value" />
+          Green = value threshold
+        </span>
+        <span>
+          <i className="scs-policy-color-dot scs-policy-color-dot-percent" />
+          Purple = % of max
+        </span>
+      </p>
 
       <div
         className={
@@ -676,7 +695,7 @@ export function ScsBudgetAdvisorCard({
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} WATK
+                        +{value} Watt
                       </option>
                     ))}
                   </select>
@@ -706,7 +725,7 @@ export function ScsBudgetAdvisorCard({
         recommendedCandidate &&
         recommendationMeta && (
         <div className="result-grid scs-advisor-stats">
-          <div className="stat-box accent">
+          <div className="stat-box accent scs-policy-summary-box">
             <span>Recommended threshold ({selectedConfidenceLabel} target)</span>
             <strong>{recommendationMeta.primary}</strong>
             <small className="stat-sub">
@@ -753,7 +772,7 @@ export function ScsBudgetAdvisorCard({
             <small className="stat-sub">
               Avg roll +{formatNumber(recommendedCandidate.estimate.averageAttribute, 2)}{' '}
               {mainStatLabel} / +
-              {formatNumber(recommendedCandidate.estimate.averageAttack, 2)} WATK ·{' '}
+              {formatNumber(recommendedCandidate.estimate.averageAttack, 2)} Watt ·{' '}
               {formatNumber(recommendedCandidate.averageGainPercent, 2)}% / scroll
             </small>
           </div>
@@ -762,7 +781,7 @@ export function ScsBudgetAdvisorCard({
 
       {showFixedTarget && fixedTargetStats && (
         <div className="result-grid scs-advisor-stats">
-          <div className="stat-box accent">
+          <div className="stat-box accent scs-policy-summary-box">
             <span>Fixed target threshold</span>
             <strong>{fixedTargetLabel}</strong>
             <small className="stat-sub">
@@ -872,7 +891,7 @@ export function ScsBudgetAdvisorCard({
                     <td>
                       <span
                         className="scs-roll-chip scs-roll-chip-rank"
-                        title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} WATK`}
+                        title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} Watt`}
                       >
                         +{row.addedOutcome.attribute}/{row.addedOutcome.attack}
                       </span>
@@ -929,8 +948,8 @@ export function ScsBudgetAdvisorCard({
             {acceptedRollOutcomes.map((outcome) => (
               <span
                 key={outcome.id}
-                className="scs-roll-chip scs-roll-chip-rank"
-                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} WATK`}
+                className={`scs-roll-chip scs-roll-chip-${activePolicyTone ?? 'rank'}`}
+                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} Watt`}
               >
                 +{outcome.attribute}/{outcome.attack}
               </span>

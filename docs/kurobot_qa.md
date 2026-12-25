@@ -43,7 +43,7 @@ Q: How does mastery % work, my shadower's mastery should be base 20% + passive 5
 A: Here is the full single-cast damage flow (per hit line, summed across all lines of the skill):
 
 **1. Base Range (Stats & Weapon Attack)**
-- Physical: `BaseMax = ceil((WeaponMult × MainStat + SecondaryStat) / 100 × TotalWATK)` *(Claw / Thief Dagger `3.6` with LUK main & STR+DEX secondary; Bow `3.4`, Crossbow/Gun `3.6` with DEX main; 1H `4.2`, 2H `4.6`, Knuckle `4.8`, Spear/Polearm `5.0` with STR main)*.
+- Physical: `BaseMax = ceil((WeaponMult × MainStat + SecondaryStat) / 100 × TotalWatt)` *(Claw / Thief Dagger `3.6` with LUK main & STR+DEX secondary; Bow `3.4`, Crossbow/Gun `3.6` with DEX main; 1H `4.2`, 2H `4.6`, Knuckle `4.8`, Spear/Polearm `5.0` with STR main)*.
 - Each line rolls `r` between `BaseMin` (scaled by mastery) and `BaseMax`. *(Magicians use the server's INT/MATK base formula instead.)*
 
 **2. Skill %, Level, Defense, Crit & Pre-Server Multipliers (per line)**
@@ -66,8 +66,8 @@ A: Three things cause `Min / Max` not to equal `70%`:
 1. **Base mastery is 10%, not 20%:** the formula is `Mastery% = 10 + 5 × masteryNode`. For Shadower, max Lv 20 **Dagger Mastery** has `masteryNode = 8`, which gives **50% mastery** (`10 + 5 × 8`), not 70%.
 2. **The `× 0.9` factor:** effective mastery is `f = Mastery% × 0.9` (so `50%` mastery gives `f = 0.45`, and even `70%` mastery would give `f = 0.63`).
 3. **Secondary stats aren't reduced by `f`:**
-   - `Max = trunc((3.6 × LUK + STR + DEX) × WATK / 100)`
-   - `Min = trunc((3.6 × LUK × f + STR + DEX) × WATK / 100)`
+   - `Max = trunc((3.6 × LUK + STR + DEX) × Watt / 100)`
+   - `Min = trunc((3.6 × LUK × f + STR + DEX) × Watt / 100)`
    Because `STR + DEX` stays unscaled, your displayed `Min / Max` sits slightly above `45%`.
 
 ---
@@ -129,11 +129,11 @@ Q: So let's say I want to find out the impact of main attribute (e.g. Luk) and w
 A: Yes — for individual worn equipment pieces:
 - **Gear stat (e.g. LUK on an equip):** flat addition (not multiplied by Monkey Warrior). *(Only completed gear **set bonuses** sit in the folded stat-window field.)*
 - **Gear Weapon ATT:** multiplied by **Empress's Prayer (+4%)** and **Call of the Wild (+10%)** (~**×1.144** combined).
-- In the damage formula both total stat and total WATK scale damage linearly (`stat × WATK`), so `+1%` total stat equals `+1%` total WATK — gear WATK simply gets multiplied further by those `% WATK` buffs.
+- In the damage formula both total stat and total Watt scale damage linearly (`stat × Watt`), so `+1%` total stat equals `+1%` total Watt — gear Watt simply gets multiplied further by those `% Watt` buffs.
 
 ---
 
 Here is the in-game Character Info **Power** formula:
 - **Formula:** `Power = 25 × Attack + 5 × Primary Stat + Secondary Stat`
-- **Attack:** total WATK for physical classes, or equipped + set + buff + Blessing MATK for magic classes (INT isn't double-counted inside MATK).
+- **Attack:** total Watt for physical classes, or equipped + set + buff + Blessing MATK for magic classes (INT isn't double-counted inside MATK).
 - **Stats by class family:** Warriors/Brawlers (`STR / DEX`), Archers/Gunslingers/Mechanics (`DEX / STR`), Thieves/Phantoms/Xenon (`LUK / DEX`), Mages (`INT / LUK`). Off-hand Shields and Kataras are excluded from the Power display (actual combat damage is unaffected).

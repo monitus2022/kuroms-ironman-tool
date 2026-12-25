@@ -146,6 +146,8 @@ export interface ScsState {
   advisorTargetMinAttack: number;
   advisorTargetRank: Num;
   advisorTargetMaxPercent: Num;
+  rollCheckAttribute: number;
+  rollCheckAttack: number;
   simPolicy: ScsThresholdMode;
   compareAMode: ScsThresholdMode;
   compareAMinAttribute: number;

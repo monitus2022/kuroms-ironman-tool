@@ -33,8 +33,10 @@ import type {
   ScsThresholdMode,
   ScsTier,
 } from '../domain/types';
+import { calculateWatkStatReference } from '../domain/scsRatios';
 import { formatHours, formatNumber, formatProbabilityPercent } from '../format';
 import { HelpHint } from './HelpHint';
+import { RollCheckerCard } from './RollCheckerCard';
 import {
   ScsBudgetAdvisorCard,
   type ScsPolicyTone,
@@ -42,6 +44,7 @@ import {
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
+import { StatWatkRatioCard } from './StatWatkRatioCard';
 import { NumInput } from './NumInput';
 
 interface ScsTabProps {
@@ -50,7 +53,7 @@ interface ScsTabProps {
 }
 
 const MAX_PERCENT_HELP =
-  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 WATK) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
+  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 Watt) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 type PinnedImpactSource =
   | 'thresholdA'
@@ -384,6 +387,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         detail: `Accepts only the top ${minmaxTopN} outcome${minmaxTopN === 1 ? '' : 's'}.`,
         outcomes,
         available: outcomes.length > 0 && slots > 0,
+        tone: 'rank' as const,
       };
     }
     if (scs.advisorMode === 'fixed') {
@@ -418,6 +422,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         detail: null,
         outcomes,
         available: outcomes.length > 0 && slots > 0,
+        tone:
+          scs.advisorTargetMode === 'rank'
+            ? ('rank' as const)
+            : scs.advisorTargetMode === 'maxPercent'
+              ? ('percent' as const)
+              : ('value' as const),
       };
     }
     const labelInfo =
@@ -442,6 +452,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       available: Boolean(
         recommendationAvailable && recommendedCandidate && slots > 0,
       ),
+      tone: recommendedCandidate?.valueThreshold
+        ? ('value' as const)
+        : recommendedCandidate?.rankThreshold !== null &&
+            recommendedCandidate?.rankThreshold !== undefined
+          ? ('rank' as const)
+          : ('percent' as const),
     };
   })();
 
@@ -460,6 +476,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             detail: null,
             outcomes: threshold.selectedOutcomes,
             available: threshold.selectedOutcomes.length > 0,
+            tone:
+              threshold.mode === 'rank'
+                ? ('rank' as const)
+                : threshold.mode === 'maxPercent'
+                  ? ('percent' as const)
+                  : ('value' as const),
           };
         }
         if (pinnedImpactSource === 'activeRank') {
@@ -471,6 +493,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             detail: null,
             outcomes,
             available: outcomes.length > 0,
+            tone: 'rank' as const,
           };
         }
         if (pinnedImpactSource === 'activeValue') {
@@ -482,6 +505,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             detail: null,
             outcomes,
             available: outcomes.length > 0,
+            tone: 'value' as const,
           };
         }
         return {
@@ -491,6 +515,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           detail: null,
           outcomes: maxPercentOutcomes,
           available: maxPercentOutcomes.length > 0,
+          tone: 'percent' as const,
         };
       })()
     : null;
@@ -501,6 +526,16 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     setScsSubTab('results');
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
+  const openOutcomesTable = () => {
+    setScsSubTab('deepDive');
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector('.scs-outcomes-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
   const viewAcceptedOnGrid = (label: string, tone: ScsPolicyTone) => {
     setGridNotice({ label, tone });
     setShowRankMarkers(tone === 'rank');
@@ -516,13 +551,39 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     });
   };
 
+  const rollCheckAttribute = Math.min(
+    20,
+    Math.max(10, Math.round(scs.rollCheckAttribute || 20)),
+  );
+  const rollCheckAttack = Math.min(
+    10,
+    Math.max(5, Math.round(scs.rollCheckAttack || 9)),
+  );
+  const rollCheckOutcomeId = `${rollCheckAttribute}/${rollCheckAttack}`;
+  const rollCheckGain = outcomeGains.get(rollCheckOutcomeId) ?? {
+    rangeGain: 0,
+    rangeGainPercent: 0,
+  };
+  const rollCheckRank = hasRangeStats
+    ? rankById.get(rollCheckOutcomeId) ?? null
+    : null;
+  const rollCheckPolicyAcceptedIds = new Set(
+    advisorImpactPolicyConfig.outcomes.map((outcome) => outcome.id),
+  );
+  const rollCheckPolicyAccepts = advisorImpactPolicyConfig.available
+    ? rollCheckPolicyAcceptedIds.has(rollCheckOutcomeId)
+    : null;
+  const rollCheckPercentOfMax =
+    maxRangeGain > 0 ? (rollCheckGain.rangeGain / maxRangeGain) * 100 : 0;
+  const watkStatReference = calculateWatkStatReference(state);
+
   return (
     <div className="tab-content scs-tab">
       <section className="card">
         <div className="card-header">
           <div className="card-title">
             <h2>SCS Optimizer</h2>
-            <HelpHint text="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 WATK, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier." />
+            <HelpHint text="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 Watt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier." />
           </div>
           <span className="badge">Superior Chaos Scroll</span>
         </div>
@@ -621,7 +682,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           <div className="field scs-watk-field">
             <span className="field-label">
               Weapon attack buffs
-              <HelpHint text="Same WATK buff checkboxes as My Character; edits here and on My Character stay in sync. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one buff slot, so if both are checked only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. The resulting multiplier applies to Power off-hand WATK exclusions and SCS attack gains. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+              <HelpHint text="Same Watt buff checkboxes as My Character; edits here and on My Character stay in sync. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one buff slot, so if both are checked only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. The resulting multiplier applies to Power off-hand Watt exclusions and SCS attack gains. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
             </span>
             <div className="scs-watk-body">
               <div className="stat-box scs-readonly-box scs-watk-multiplier">
@@ -721,6 +782,30 @@ export function ScsTab({ state, setState }: ScsTabProps) {
 
       {scsSubTab === 'results' ? (
         <>
+      <div className="scs-quick-tools-grid">
+        <RollCheckerCard
+          mainStatLabel={mainStatLabel}
+          checkedAttribute={rollCheckAttribute}
+          checkedAttack={rollCheckAttack}
+          hasRangeStats={hasRangeStats}
+          policyLabel={advisorImpactPolicyConfig.label}
+          policyTone={advisorImpactPolicyConfig.tone}
+          policyAvailable={advisorImpactPolicyConfig.available}
+          policyAccepts={rollCheckPolicyAccepts}
+          rank={rollCheckRank}
+          rangeGain={rollCheckGain.rangeGain}
+          rangeGainPercent={rollCheckGain.rangeGainPercent}
+          percentOfMax={rollCheckPercentOfMax}
+          perfectRangeGain={maxRangeGain}
+          onOpenOutcomesTable={openOutcomesTable}
+          onChange={(patch) => updateScs(patch)}
+        />
+        <StatWatkRatioCard
+          mainStatLabel={mainStatLabel}
+          reference={watkStatReference}
+        />
+      </div>
+
       <ScsBudgetAdvisorCard
         scs={scs}
         tier={scs.tier}
@@ -795,7 +880,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         <div className="card-header">
           <div className="card-title">
             <h2>Scroll Outcomes</h2>
-            <HelpHint text={`Each cell represents a scroll outcome on your saved character with SCS WATK multiplied by your Weapon attack multiplier. Default Roll view shows each combination as +attribute ${mainStatLabel}/+WATK. Toggle Range increase (absolute average range gain), % increase (percent increase from saved range), or % of max (20/10) (percentage of the maximum +20/10 outcome's range increase). Colored dots mark active thresholds: blue = top rank, green = value threshold, purple = % of max. Click any legend badge to toggle its markers.`} />
+            <HelpHint text={`Each cell represents a scroll outcome on your saved character with SCS Watt multiplied by your Weapon attack multiplier. Default Roll view shows each combination as +attribute ${mainStatLabel}/+Watt. Toggle Range increase (absolute average range gain), % increase (percent increase from saved range), or % of max (20/10) (percentage of the maximum +20/10 outcome's range increase). Colored dots mark active thresholds: blue = top rank, green = value threshold, purple = % of max. Click any legend badge to toggle its markers.`} />
           </div>
           <div className="scs-outcome-header-actions">
             <div className="dpm-mode-options" role="group" aria-label="Scroll outcome display mode">
@@ -807,10 +892,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                     : 'dpm-mode-button'
                 }
                 aria-pressed={outcomeDisplayMode === 'roll'}
-                title={`Show rolls as +${mainStatLabel}/+WATK`}
+                title={`Show rolls as +${mainStatLabel}/+Watt`}
                 onClick={() => setOutcomeDisplayMode('roll')}
               >
-                Roll (+attr/+WATK)
+                Roll (+attr/+Watt)
               </button>
               <button
                 type="button"
@@ -888,7 +973,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           <table className="scs-outcome-table">
             <thead>
               <tr>
-                <th>+{mainStatLabel} \ +WATK</th>
+                <th>+{mainStatLabel} \ +Watt</th>
                 {SCS_ATTACK_VALUES.map((attack) => (
                   <th
                     key={attack}
@@ -1079,7 +1164,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} WATK
+                        +{value} Watt
                       </option>
                     ))}
                   </select>
@@ -1163,7 +1248,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} WATK
+                        +{value} Watt
                       </option>
                     ))}
                   </select>
@@ -1255,13 +1340,13 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               <tr>
                 <td>
                   {compareA.selectedCount > 0
-                    ? `+${formatNumber(compareA.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareA.estimate.averageAttack, 2)} WATK`
+                    ? `+${formatNumber(compareA.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareA.estimate.averageAttack, 2)} Watt`
                     : '—'}
                 </td>
                 <td>Average accepted roll</td>
                 <td>
                   {compareB.selectedCount > 0
-                    ? `+${formatNumber(compareB.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareB.estimate.averageAttack, 2)} WATK`
+                    ? `+${formatNumber(compareB.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareB.estimate.averageAttack, 2)} Watt`
                     : '—'}
                 </td>
               </tr>
@@ -1500,7 +1585,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                             : 'scs-rank-cell-value'
                         }
                       >
-                        +{outcome.attribute} {mainStatLabel} / +{outcome.attack} WATK
+                        +{outcome.attribute} {mainStatLabel} / +{outcome.attack} Watt
                       </td>
                       <td className="num">+{formatNumber(outcome.rangeGain, 0)}</td>
                       <td className="num">
@@ -1564,9 +1649,9 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           <table className="scs-options-table">
             <thead>
               <tr>
-                <th>Minimum roll (+stat/+WATK)</th>
+                <th>Minimum roll (+stat/+Watt)</th>
                 <th className="num">Accept chance</th>
-                <th className="num">Avg accepted roll (+stat/+WATK)</th>
+                <th className="num">Avg accepted roll (+stat/+Watt)</th>
                 <th className="num">Avg range +% / scroll</th>
                 <th className="num">Avg PP / scroll</th>
                 <th className="num">Avg PP total</th>
@@ -1586,7 +1671,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                 return (
                   <tr key={`${option.minAttribute}/${option.minAttack}`} className={className}>
                     <td>
-                      +{option.minAttribute} {mainStatLabel} / +{option.minAttack} WATK
+                      +{option.minAttribute} {mainStatLabel} / +{option.minAttack} Watt
                     </td>
                     <td className="num">{formatProbabilityPercent(option.probability)}</td>
                     <td className="num">

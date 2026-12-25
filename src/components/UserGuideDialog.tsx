@@ -42,7 +42,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
         <div className="docs-header">
           <div>
             <h2 id="user-guide-title">Quick Start Guide</h2>
-            <p>A short walkthrough of each tab and how to read the results.</p>
+            <p>Four steps to plan your SCS rolls.</p>
           </div>
           <button
             ref={closeButtonRef}
@@ -58,145 +58,72 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
         <div className="docs-body guide-body">
           <div className="guide-grid">
             <section className="guide-card">
-              <h3>1. Start here</h3>
+              <h3>1. Set your character</h3>
               <ul>
                 <li>
-                  <strong>My Character:</strong> enter final in-game panel values after buffs and
-                  multipliers.
+                  Enter final in-game panel stats, Weapon attack, Mastery %, and Crit values in{' '}
+                  <strong>My Character</strong>.
                 </li>
-                <li>
-                  Select active WATK buffs (Echo of Hero, Call of the Wild, Empress&apos;s Prayer).
-                  They stay shared between My Character and SCS. Final panel WATK already includes
-                  buffs; the multiplier is used for raw off-hand WATK exclusions and SCS attack
-                  gains.
-                </li>
-                <li>
-                  Prefer in-game numbers? Switch Farming or Boss to{' '}
-                  <strong>Let me input my DPM</strong>.
-                </li>
+                <li>Select active Watt buffs; they are shared with SCS Optimizer.</li>
                 <li>All inputs save automatically in this browser.</li>
               </ul>
             </section>
 
             <section className="guide-card">
-              <h3>2. Farming Calculator</h3>
+              <h3>2. Check your roll</h3>
               <ul>
-                <li>Choose a mob and rates, then configure skills or enter manual DPM.</li>
                 <li>
-                  Results show DPM, kills/min (soft cap 999), and hourly EXP / PP / ETC yields.
+                  In <strong>SCS Optimizer → Results</strong>, choose the roll in{' '}
+                  <strong>Roll Checker</strong> for the take/pass verdict, rank out of 66, and
+                  gain vs perfect <code>+20/+10</code>.
                 </li>
                 <li>
-                  Compare theoretical vs overkill-adjusted yields; the green meter shows
-                  overkill efficiency. Target time and Leveling Estimator use the
-                  overkill-adjusted rate when available.
+                  Use <strong>Watt-to-stat Reference</strong> for{' '}
+                  <code>1 SCS Watt ≈ X main stat</code> and DPM gains from saved rotations.
                 </li>
                 <li>
-                  <strong>Leveling Estimator:</strong> enter current level, EXP %, and hours. Blue
-                  bar = existing EXP, green bar = gained EXP; after level-ups the bar shows
-                  progress on the final level.
+                  Click <strong>View full 66-outcome table in Deep Dive</strong> to jump to the
+                  complete grid.
                 </li>
               </ul>
             </section>
 
             <section className="guide-card">
-              <h3>3. Boss Calculator</h3>
+              <h3>3. Choose what to accept</h3>
               <ul>
                 <li>
-                  Enter boss HP and skills, or switch to manual DPM. Boss HP shows a
-                  comma-formatted total HP preview and prompts if missing.
+                  <strong>Finish gear</strong> is the default and uses a broad cutoff (
+                  <code>+16/+9 or better</code>); switch to <strong>Recommend threshold</strong>{' '}
+                  for budget-based advice.
                 </li>
-                <li>Read total boss DPM and estimated kill time.</li>
                 <li>
-                  The time meter compares kill time with the 20-minute limit: green when under,
-                  warning color when over.
+                  <strong>Min-Max chase</strong> accepts only Top <code>1–6</code> outcomes
+                  (default <code>4</code>) and compares range increase and average PP for each
+                  Top k.
+                </li>
+                <li>
+                  Set a PP budget or Farming hours, then click{' '}
+                  <strong>Apply &amp; view all viable SCS combinations</strong> to mark the grid.
                 </li>
               </ul>
             </section>
 
             <section className="guide-card">
-              <h3>4. SCS Optimizer: Results</h3>
-              <ul>
-                <li>Default sub-tab for quick answers.</li>
-                <li>
-                  <strong>Budget &amp; Settle Advisor:</strong> <strong>Finish gear</strong> is the
-                  default and uses a broader cutoff, defaulting to <code>+16/+9 or better</code>.
-                  Switch strategy to <strong>Recommend threshold</strong> for a budget-based
-                  suggestion.
-                </li>
-                <li>
-                  Toggle <strong>Min-Max chase</strong> to accept only Top 1–6 outcomes. Choose
-                  Top N (default 4) to see each Top k row's added roll, range increase per
-                  scroll/total, and average PP per scroll/total.
-                </li>
-                <li>
-                  Choose a PP budget or Farming hours in shared Inputs; the source toggle sits
-                  above the labeled amount field. Farming time uses the saved overkill-adjusted
-                  PP/hour when available.
-                </li>
-                <li>
-                  <strong>Average PP to finish</strong> is typical spend with no budget cap.{' '}
-                  <strong>Budget needed</strong> cards show the minimum PP for each finish
-                  chance.
-                </li>
-                <li>
-                  <strong>Top N by range gain</strong> means the N outcomes with the highest
-                  estimated range gain for your saved character. The Advisor lists the exact
-                  rolls as chips, and <strong>Apply &amp; view all viable SCS combinations</strong>{' '}
-                  opens the colored grid in Deep Dive.
-                </li>
-                <li>
-                  Progression Impact follows the Advisor; Market Comparison checks regular-server
-                  prices. Overkill-adjusted farming changes in whole-cast steps, so a scroll
-                  upgrade can leave farming rates unchanged.
-                </li>
-              </ul>
-            </section>
-
-            <section className="guide-card">
-              <h3>5. SCS Optimizer: Deep Dive</h3>
+              <h3>4. Inspect and refine</h3>
               <ul>
                 <li>
-                  Explore the 66 outcomes, active thresholds, policy comparisons, simulation, and
-                  threshold options.
-                </li>
-                <li>
-                  Scroll Outcomes opens in <strong>Roll (+attr/+WATK)</strong> view by default;
-                  switch to Range increase, % increase, or % of max when needed.
-                </li>
-                <li>
-                  Color meaning:{' '}
-                  <span className="guide-chip guide-chip-rank">Blue</span> rank ·{' '}
+                  <strong>Deep Dive</strong> opens in Roll view. Colors:{' '}
+                  <span className="guide-chip guide-chip-rank">Blue</span> rank / top roll ·{' '}
                   <span className="guide-chip guide-chip-value">Green</span> value ·{' '}
                   <span className="guide-chip guide-chip-percent">Purple</span> % of max.
-                  Applying a recommendation turns on only its matching marker color.
                 </li>
                 <li>
-                  Use <strong>View progression impact</strong> on Compare Two Thresholds or Active
-                  Thresholds to pin a policy to the Results tab.
-                </li>
-              </ul>
-            </section>
-
-            <section className="guide-card">
-              <h3>6. FAQ &amp; reading visuals</h3>
-              <ul>
-                <li>
-                  <strong>Why “—” results?</strong> Character stats, farming data, or boss inputs
-                  are missing.
+                  Compare thresholds or simulate, then use{' '}
+                  <strong>View progression impact</strong> to pin a policy to Results.
                 </li>
                 <li>
-                  <strong>Theoretical vs overkill-adjusted:</strong> adjusted accounts for wasted
-                  damage on the final cast.
-                </li>
-                <li>
-                  <strong>Level-up stats:</strong> +5 main stat per level is ignored for
-                  DPM/farming because it is negligible at high levels.
-                </li>
-                <li>
-                  <strong>Simulation:</strong> runs only when you click <strong>Run simulation</strong>;
-                  editing inputs clears results. Farming DPM shows formula expected vs sampled
-                  average, median, and middle 90% range (P5–P95). SCS simulation notes that cost
-                  and range stats include finished runs only.
+                  Farming and Boss are optional support calculators; Boss is labeled{' '}
+                  <strong>Beta</strong>.
                 </li>
               </ul>
             </section>

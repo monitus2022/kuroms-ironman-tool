@@ -70,6 +70,30 @@ damage_avg = (damage_max + damage_min) / 2
 From the formula, a minimum and maximum value of base damage can be calculated for a character based on its stat. The average value of damage can be used in further steps to calculate actual damage dealt using other multipliers.
 
 
+## Watt-to-Stat Reference Ratio
+
+The Watt-to-stat reference panel uses the marginal slope of average estimated range at the saved character's current stats. `Watt` means Weapon attack.
+
+```text
+effective_mastery_fraction = mastery_percent * 0.9 / 100
+main_coefficient = weapon_multiplier * (1 + effective_mastery_fraction) / 2
+
+range_per_main_stat = main_coefficient * panel_Watt / 100
+range_per_panel_Watt =
+  (main_stat * main_coefficient + secondary_stats) / 100
+range_per_SCS_Watt =
+  range_per_panel_Watt * watt_buff_multiplier
+
+main_stat_per_SCS_Watt =
+  range_per_SCS_Watt / range_per_main_stat
+```
+
+- `secondary_stats` is the class's secondary attribute sum (for example, STR + DEX for Thief).
+- `watt_buff_multiplier` is the combined Echo of Hero / Call of the Wild / Empress's Prayer multiplier from the shared Watt buff checkboxes.
+- Because DPM is linear in average range, a saved rotation's marginal DPM gain for either +1 main stat or +1 SCS Watt is:
+  `rotation_DPM * marginal_range_gain / current_average_range`.
+- The ratio is an approximate marginal reference; Roll Checker, Advisor, and Scroll Outcomes calculate exact discrete average-range gains for each of the 66 outcomes.
+
 ## Factors contributing to actual damage dealt per skill cast
 
 There are a lot of factors contributing to actual damage dealt. The general buckets are:
@@ -117,13 +141,13 @@ Note: all values in this section are subject to change with patches, but the con
 Some buffs do not add flat stats/attack; they scale existing stats or weapon attack. The order matters when calculating total stats and weapon attack for the damage formula.
 
 - **Maple Warrior and Monkey Warrior:** scale only base AP stats in principle. For Monkey Warrior (+25% all stat at Lv.50), due to server implementation, certain non-equipment stat bonuses are folded into the base-stat field and are also scaled in the stat window: gear set bonuses, Hyper Stats/passives, Legion blocks, Link Skills, Guild Skills, Citizenship, Princess No Effect, Couple buffs, and weekday Badge bonus. Regular worn gear, class passives, and active stat buffs (e.g. Maple Magic) are excluded.
-- **Echo of Hero (+4% WATK, all jobs):** shares a buff slot with Call of the Wild; if both are active, only the stronger Call of the Wild applies.
-- **Empress's Prayer (+4% WATK):** applies first to gear, gear set bonuses, passives, Hyper/Legion/Link/Guild ATT, before active ATT buffs such as potions or Rage.
-- **Call of the Wild (+10% WATK, Wild Hunter and Ironman):** applies after Empress's Prayer and active ATT buffs, so it scales gear, set bonuses, passives, the Empress's Prayer bonus, and active ATT buffs. Only Blessing of the Fairy and projectile ATT (stars/arrows/bullets) are added after it.
-- With both Empress's Prayer and Call of the Wild, equipment WATK is multiplied by approximately `1.04 * 1.10 = 1.144` (×1.144 combined).
-- Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment WATK and receives these same WATK multipliers, following the scaling order above (with the same Blessing/projectile exceptions).
+- **Echo of Hero (+4% Watt, all jobs):** shares a buff slot with Call of the Wild; if both are active, only the stronger Call of the Wild applies.
+- **Empress's Prayer (+4% Watt):** applies first to gear, gear set bonuses, passives, Hyper/Legion/Link/Guild ATT, before active ATT buffs such as potions or Rage.
+- **Call of the Wild (+10% Watt, Wild Hunter and Ironman):** applies after Empress's Prayer and active ATT buffs, so it scales gear, set bonuses, passives, the Empress's Prayer bonus, and active ATT buffs. Only Blessing of the Fairy and projectile ATT (stars/arrows/bullets) are added after it.
+- With both Empress's Prayer and Call of the Wild, equipment Watt is multiplied by approximately `1.04 * 1.10 = 1.144` (×1.144 combined).
+- Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment Watt and receives these same Watt multipliers, following the scaling order above (with the same Blessing/projectile exceptions).
 
-In the damage formula, total stat and total weapon attack are multiplied together (`stat * WATK`), so +1% total stat and +1% total WATK give the same relative increase in damage. However, gear WATK is scaled further by the % WATK buffs above, making WATK on gear worth more than its raw value.
+In the damage formula, total stat and total weapon attack are multiplied together (`stat * Watt`), so +1% total stat and +1% total Watt give the same relative increase in damage. However, gear Watt is scaled further by the % Watt buffs above, making Watt on gear worth more than its raw value.
 
 ## Damage Per Minute (DPM) calculation
 
@@ -263,7 +287,7 @@ For Thieves, Power uses LUK and DEX only, while the damage range formula uses LU
 
 Use the value after accounting for all active buffs and potions.
 
-Note: either weapon attack or magic attack works as the `attack` value. Off-hand Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. If multiplicative WATK buffs are active (for example Echo of Hero, Call of the Wild, or Empress's Prayer), multiply the excluded weapon attack by the combined WATK multiplier before subtracting it from the buffed Weapon attack input. The Ironman default is `1.10 × 1.04 = 1.144` (Call of the Wild × Empress's Prayer). The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
+Note: either weapon attack or magic attack works as the `attack` value. Off-hand Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. If multiplicative Watt buffs are active (for example Echo of Hero, Call of the Wild, or Empress's Prayer), multiply the excluded weapon attack by the combined Watt multiplier before subtracting it from the buffed Weapon attack input. The Ironman default is `1.10 × 1.04 = 1.144` (Call of the Wild × Empress's Prayer). The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
 
 ## Extra info: hyper skills and hyper stats
 
