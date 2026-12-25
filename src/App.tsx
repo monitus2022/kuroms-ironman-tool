@@ -19,15 +19,15 @@ const APP_VERSION = '2.3.0';
 const APP_UPDATED = '2026-12-25';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
+  { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator' },
   { key: 'boss', label: 'Boss Calculator' },
-  { key: 'scs', label: 'SCS Optimizer' },
   { key: 'character', label: 'My Character' },
 ];
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
-  const [tab, setTab] = useState<TabKey>('farming');
+  const [tab, setTab] = useState<TabKey>('scs');
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
 
@@ -73,7 +73,7 @@ export default function App() {
       <header className="app-header">
         <div>
           <h1>KuroMS Ironman Tool</h1>
-          <p>Damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
+          <p>SCS scroll planning, damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
         </div>
         <div className="header-actions">
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>

@@ -3103,6 +3103,99 @@ th.num {
   margin-top: 0.8rem;
 }
 
+.scs-quick-tools-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: stretch;
+}
+
+.scs-roll-checker-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 0.65rem;
+  align-items: end;
+  margin-top: 0.7rem;
+}
+
+.scs-roll-policy-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  background: var(--panel-alt);
+}
+
+.scs-roll-policy-box strong {
+  color: #5b2b16;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.scs-roll-checker-stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.roll-verdict-accepted {
+  border-color: #9ac29b;
+  background: #eef8ec;
+}
+
+.roll-verdict-accepted strong {
+  color: #2f6b3a;
+}
+
+.roll-verdict-rejected {
+  border-color: #d8a35f;
+  background: #fff4df;
+}
+
+.roll-verdict-rejected strong {
+  color: #8a4b16;
+}
+
+.scs-ratio-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  margin-top: 0.7rem;
+  border: 1px solid #d8b35f;
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  background: linear-gradient(135deg, #fff6dd, #faf0d3);
+}
+
+.scs-ratio-hero > span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.scs-ratio-hero strong {
+  color: var(--accent-dark);
+  font-size: 1.22rem;
+  line-height: 1.2;
+}
+
+.scs-ratio-hero small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.scs-ratio-stats {
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+  margin-top: 0.6rem;
+}
+
+.scs-ratio-stats .stat-box {
+  padding: 0.5rem 0.65rem;
+}
+
 .scs-advisor-budget-box {
   min-height: 100%;
 }
@@ -3335,6 +3428,11 @@ th.num {
 }
 
 @media (max-width: 900px) {
+  .scs-quick-tools-grid,
+  .scs-roll-checker-controls {
+    grid-template-columns: 1fr;
+  }
+
   .scs-market-stats {
     grid-template-columns: 1fr;
   }

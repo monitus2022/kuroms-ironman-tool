@@ -494,6 +494,8 @@ describe('state storage', () => {
           advisorTargetMinAttack: 9,
           advisorTargetRank: 3,
           advisorTargetMaxPercent: 87,
+          rollCheckAttribute: 18,
+          rollCheckAttack: 8,
           simPolicy: 'maxPercent',
           compareAMode: 'rank',
           compareARank: 7,
@@ -550,6 +552,8 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMinAttack).toBe(9);
     expect(state.scs.advisorTargetRank).toBe(3);
     expect(state.scs.advisorTargetMaxPercent).toBe(87);
+    expect(state.scs.rollCheckAttribute).toBe(18);
+    expect(state.scs.rollCheckAttack).toBe(8);
     expect(state.scs.simPolicy).toBe('maxPercent');
     expect(state.scs.compareAMode).toBe('rank');
     expect(state.scs.compareARank).toBe(7);
@@ -594,6 +598,8 @@ describe('state storage', () => {
     delete legacyScs.advisorTargetMinAttack;
     delete legacyScs.advisorTargetRank;
     delete legacyScs.advisorTargetMaxPercent;
+    delete legacyScs.rollCheckAttribute;
+    delete legacyScs.rollCheckAttack;
     fakeStorage({
       [V15_KEY]: JSON.stringify({ ...defaults, scs: legacyScs }),
     });
@@ -616,6 +622,8 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMinAttack).toBe(9);
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
+    expect(state.scs.rollCheckAttribute).toBe(20);
+    expect(state.scs.rollCheckAttack).toBe(9);
   });
 
   it('uses Hyper 1 MT/ST Reinforce, Spread Lv 2, Hyper 3 Extra Lines Lv 10, and meter counts by default', () => {
@@ -666,6 +674,8 @@ describe('state storage', () => {
     expect(state.scs.advisorTargetMinAttack).toBe(9);
     expect(state.scs.advisorTargetRank).toBe(1);
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
+    expect(state.scs.rollCheckAttribute).toBe(20);
+    expect(state.scs.rollCheckAttack).toBe(9);
     expect(state.farming.dpmMode).toBe('calculate');
     expect(state.farming.manualDpm).toBe('');
     expect(state.farming.levelingCurrentLevel).toBe('');

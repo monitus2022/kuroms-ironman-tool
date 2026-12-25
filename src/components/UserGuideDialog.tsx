@@ -116,7 +116,17 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
             <section className="guide-card">
               <h3>4. SCS Optimizer: Results</h3>
               <ul>
-                <li>Default sub-tab for quick answers.</li>
+                <li>SCS Optimizer is the default landing tab; Results is the quick-answer sub-tab.</li>
+                <li>
+                  <strong>Roll Checker:</strong> choose a roll's attribute and WATK to see
+                  take/pass vs your current policy, rank out of 66, range increase, and how it
+                  compares with perfect <code>+20/+10</code>.
+                </li>
+                <li>
+                  <strong>WATK-to-stat Reference:</strong> shows{' '}
+                  <code>1 SCS WATK ≈ X main stat</code> plus range gain per +1 main stat and
+                  SCS WATK.
+                </li>
                 <li>
                   <strong>Budget &amp; Settle Advisor:</strong> <strong>Finish gear</strong> is the
                   default and uses a broader cutoff, defaulting to <code>+16/+9 or better</code>.

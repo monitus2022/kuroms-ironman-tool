@@ -33,8 +33,10 @@ import type {
   ScsThresholdMode,
   ScsTier,
 } from '../domain/types';
+import { calculateWatkStatReference } from '../domain/scsRatios';
 import { formatHours, formatNumber, formatProbabilityPercent } from '../format';
 import { HelpHint } from './HelpHint';
+import { RollCheckerCard } from './RollCheckerCard';
 import {
   ScsBudgetAdvisorCard,
   type ScsPolicyTone,
@@ -42,6 +44,7 @@ import {
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
+import { StatWatkRatioCard } from './StatWatkRatioCard';
 import { NumInput } from './NumInput';
 
 interface ScsTabProps {
@@ -516,6 +519,32 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     });
   };
 
+  const rollCheckAttribute = Math.min(
+    20,
+    Math.max(10, Math.round(scs.rollCheckAttribute || 20)),
+  );
+  const rollCheckAttack = Math.min(
+    10,
+    Math.max(5, Math.round(scs.rollCheckAttack || 9)),
+  );
+  const rollCheckOutcomeId = `${rollCheckAttribute}/${rollCheckAttack}`;
+  const rollCheckGain = outcomeGains.get(rollCheckOutcomeId) ?? {
+    rangeGain: 0,
+    rangeGainPercent: 0,
+  };
+  const rollCheckRank = hasRangeStats
+    ? rankById.get(rollCheckOutcomeId) ?? null
+    : null;
+  const rollCheckPolicyAcceptedIds = new Set(
+    advisorImpactPolicyConfig.outcomes.map((outcome) => outcome.id),
+  );
+  const rollCheckPolicyAccepts = advisorImpactPolicyConfig.available
+    ? rollCheckPolicyAcceptedIds.has(rollCheckOutcomeId)
+    : null;
+  const rollCheckPercentOfMax =
+    maxRangeGain > 0 ? (rollCheckGain.rangeGain / maxRangeGain) * 100 : 0;
+  const watkStatReference = calculateWatkStatReference(state);
+
   return (
     <div className="tab-content scs-tab">
       <section className="card">
@@ -721,6 +750,28 @@ export function ScsTab({ state, setState }: ScsTabProps) {
 
       {scsSubTab === 'results' ? (
         <>
+      <div className="scs-quick-tools-grid">
+        <RollCheckerCard
+          mainStatLabel={mainStatLabel}
+          checkedAttribute={rollCheckAttribute}
+          checkedAttack={rollCheckAttack}
+          hasRangeStats={hasRangeStats}
+          policyLabel={advisorImpactPolicyConfig.label}
+          policyAvailable={advisorImpactPolicyConfig.available}
+          policyAccepts={rollCheckPolicyAccepts}
+          rank={rollCheckRank}
+          rangeGain={rollCheckGain.rangeGain}
+          rangeGainPercent={rollCheckGain.rangeGainPercent}
+          percentOfMax={rollCheckPercentOfMax}
+          perfectRangeGain={maxRangeGain}
+          onChange={(patch) => updateScs(patch)}
+        />
+        <StatWatkRatioCard
+          mainStatLabel={mainStatLabel}
+          reference={watkStatReference}
+        />
+      </div>
+
       <ScsBudgetAdvisorCard
         scs={scs}
         tier={scs.tier}

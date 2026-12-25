@@ -245,6 +245,8 @@ export function createDefaultState(): AppState {
       advisorTargetMinAttack: 9,
       advisorTargetRank: 1,
       advisorTargetMaxPercent: 100,
+      rollCheckAttribute: 20,
+      rollCheckAttack: 9,
       simPolicy: 'rank',
       compareAMode: 'value',
       compareAMinAttribute: 17,
@@ -520,6 +522,16 @@ function normalizeScsState(
       parsed?.advisorTargetMaxPercent,
       defaults.advisorTargetMaxPercent,
     ),
+    rollCheckAttribute:
+      typeof parsed?.rollCheckAttribute === 'number' &&
+      Number.isFinite(parsed.rollCheckAttribute)
+        ? Math.min(20, Math.max(10, Math.round(parsed.rollCheckAttribute)))
+        : defaults.rollCheckAttribute,
+    rollCheckAttack:
+      typeof parsed?.rollCheckAttack === 'number' &&
+      Number.isFinite(parsed.rollCheckAttack)
+        ? Math.min(10, Math.max(5, Math.round(parsed.rollCheckAttack)))
+        : defaults.rollCheckAttack,
     simPolicy: parseMode(parsed?.simPolicy, 'rank'),
     compareAMode: parseMode(parsed?.compareAMode, 'value'),
     compareAMinAttribute: clampAttr(

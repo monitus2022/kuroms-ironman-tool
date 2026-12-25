@@ -4,6 +4,8 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 
 ## 1. Start here
 
+- **SCS Optimizer** opens first by default. The **Roll Checker** card answers “Should I take this roll?”: choose the roll's attribute and WATK to see take/pass verdict against your current policy, rank out of 66, range increase, and difference from perfect `+20/+10`.
+- **WATK-to-stat Reference** shows `1 SCS WATK ≈ X main stat`, plus range gained per +1 main stat and per +1 SCS WATK, using your saved character stats, mastery, weapon multiplier, and WATK buffs.
 - **My Character:** enter the final in-game character panel values after buffs and multipliers.
 - Select active WATK buffs: Echo of Hero, Call of the Wild, and Empress's Prayer. These are shared across My Character and SCS Optimizer. Final panel WATK already includes buffs; the multiplier is used for raw off-hand WATK exclusions and SCS attack gains.
 - Prefer in-game numbers? Switch Farming or Boss to **Let me input my DPM**.
@@ -24,7 +26,9 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 
 ## 4. SCS Optimizer: Results
 
-- The default sub-tab for quick answers.
+- The default sub-tab and landing tab for quick answers.
+- **Roll Checker:** choose the roll's main attribute and WATK to check take/pass verdict vs current policy, rank/66, range increase, and difference vs perfect `+20/+10`.
+- **WATK-to-stat Reference:** shows `1 SCS WATK ≈ X main stat` plus range gained per +1 main stat / SCS WATK.
 - **Budget & Settle Advisor:** **Finish gear** is the default goal and uses a broader acceptance cutoff, defaulting to `+16/+9 or better`. Switch strategy to Recommend threshold for a budget-based suggestion.
 - Toggle **Min-Max chase** to accept only Top 1–6 outcomes. Choose Top N (default 4) to compare each Top k row's added roll, range increase per scroll and total, average PP per scroll, and average total PP.
 - Choose a PP budget or Farming hours in shared Inputs; the source toggle sits above the labeled amount input. Farming time uses the saved overkill-adjusted PP/hour when available, matching Farming Results.
