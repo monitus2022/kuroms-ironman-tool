@@ -16,6 +16,12 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 
 **Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming and Boss remain available as secondary tools; SCS Optimizer opens first on fresh loads.
 
+### First-time character onboarding
+- Until the character has been submitted for the first time (`character.setupComplete = false`), a **Set up your character first** card appears at the top of SCS Optimizer and of Farming/Boss when they are in Calculate DPM mode.
+- The inline card shows Base class, Weapon, used stat fields, Weapon attack (final panel), and Mastery %. **Save character & continue** is disabled until main stat, Weapon attack, and Mastery % are greater than zero.
+- Submitting sets `setupComplete = true`, removes the card, reveals the normal saved-character summary, and immediately updates calculators. Crit, bonuses, Watt buffs, Power exclusions, and later edits remain available in **My Character**.
+- On loading older saved state without `setupComplete`, filled essential fields infer `true` (so existing users are not interrupted); fresh/empty state defaults to `false`. An explicit saved boolean is preserved.
+
 Skills/rotations belong to the calculator tabs because farming and boss rotations are different. Stored Character data is shared by Farming (Calculate DPM mode) and Boss calculations.
 
 ## My Character page

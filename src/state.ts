@@ -4,6 +4,7 @@ import {
   DEFAULT_WEAPON_ATTACK_MULTIPLIER,
   ECHO_OF_HERO_WATT_MULTIPLIER,
   EMPRESS_PRAYER_WATT_MULTIPLIER,
+  toNum,
 } from './domain/formula';
 import { MOBS } from './data/mobs';
 import type {
@@ -23,6 +24,7 @@ import type {
   ScsTier,
   Skill,
   SkillSet,
+  Stats,
 } from './domain/types';
 
 const STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
@@ -164,6 +166,7 @@ export function createDefaultState(): AppState {
     character: {
       classKey: 'thief',
       weaponId: 'thief-dagger',
+      setupComplete: false,
       stats: { str: '', dex: '', int: '', luk: '' },
       weaponAttack: '',
       masteryPercent: '',
@@ -390,13 +393,23 @@ function hydrateCharacter(
         ).flags;
       })();
 
+  const stats: Stats = {
+    ...defaults.stats,
+    ...(parsedStats ?? {}),
+  };
+  const derivedSetupComplete =
+    toNum(stats[classDef.mainStat]) > 0 &&
+    toNum(characterRest.weaponAttack ?? defaults.weaponAttack) > 0 &&
+    toNum(characterRest.masteryPercent ?? defaults.masteryPercent) > 0;
+
   return {
     ...defaults,
     ...characterRest,
-    stats: {
-      ...defaults.stats,
-      ...(parsedStats ?? {}),
-    },
+    setupComplete:
+      typeof characterRest.setupComplete === 'boolean'
+        ? characterRest.setupComplete
+        : derivedSetupComplete,
+    stats,
     powerExStr: pickExclusion(characterRest.powerExStr, legacyExclusionFor('str')),
     powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),
     powerExLuk: pickExclusion(characterRest.powerExLuk, legacyExclusionFor('luk')),

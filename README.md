@@ -71,6 +71,7 @@ The app is a static site suitable for Cloudflare Pages:
 ### v2.4.0 — SCS-first Roll Checker, Watt reference, and UI polish
 
 - Made **SCS Optimizer** the first tab and default landing page; header now leads with SCS planning; gave **My Character** a distinct blue tab style
+- Added first-time **Set up your character first** onboarding card at the top of SCS (and calculate-mode Farming/Boss) when essential character fields are missing; submitting once hides it permanently and My Character remains editable
 - Added **Roll Checker** to SCS Results: choose `+attr/+Watt`, see take/pass verdict against current plan, rank out of 66, range increase, and difference vs perfect `+20/+10`; footer link jumps to the full 66-outcome table in Deep Dive
 - Added **Watt-to-main-stat Reference** card with `1 SCS Watt ≈ X main stat`, range gain per `+1` main stat / SCS Watt, and Farming/Boss DPM gains from saved rotations
 - Expanded **How the math works** with the Watt-to-stat ratio formulas and marginal rotation DPM scaling
