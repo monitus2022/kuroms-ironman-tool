@@ -83,7 +83,7 @@ Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. U
 - Final Damage: `Hyperburn title, Empress weapon`
 
 ### Help and documentation UI
-- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas.
+- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas, including the Watt-to-stat reference ratio and marginal DPM scaling for saved rotations.
 - Help hints (`?`) open on both hover and click; clicking pins them, clicking outside or pressing `Escape` closes them.
 - Hints with examples can show an image; the casts/min hint shows `assets/mt_count.png` as an example of the in-game damage statistic widget.
 - Public UI copy must not reference the repository or internal documentation files.
@@ -219,8 +219,8 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.4.0 · Updated 2026-12-25`), a GitHub icon link to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label/title `View source on GitHub`) with adjacent credit text `Site made by IGN:Eclair`, and the Nexon copyright notice.
-- Main README links the live website at `https://kuroms-ironman.pages.dev`.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.4.0 · Updated 2026-12-25`), the credit text `Site made by IGN:Eclair`, and the Nexon copyright notice.
+- Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
 

@@ -70,6 +70,30 @@ damage_avg = (damage_max + damage_min) / 2
 From the formula, a minimum and maximum value of base damage can be calculated for a character based on its stat. The average value of damage can be used in further steps to calculate actual damage dealt using other multipliers.
 
 
+## Watt-to-Stat Reference Ratio
+
+The Watt-to-stat reference panel uses the marginal slope of average estimated range at the saved character's current stats. `Watt` means Weapon attack.
+
+```text
+effective_mastery_fraction = mastery_percent * 0.9 / 100
+main_coefficient = weapon_multiplier * (1 + effective_mastery_fraction) / 2
+
+range_per_main_stat = main_coefficient * panel_Watt / 100
+range_per_panel_Watt =
+  (main_stat * main_coefficient + secondary_stats) / 100
+range_per_SCS_Watt =
+  range_per_panel_Watt * watt_buff_multiplier
+
+main_stat_per_SCS_Watt =
+  range_per_SCS_Watt / range_per_main_stat
+```
+
+- `secondary_stats` is the class's secondary attribute sum (for example, STR + DEX for Thief).
+- `watt_buff_multiplier` is the combined Echo of Hero / Call of the Wild / Empress's Prayer multiplier from the shared Watt buff checkboxes.
+- Because DPM is linear in average range, a saved rotation's marginal DPM gain for either +1 main stat or +1 SCS Watt is:
+  `rotation_DPM * marginal_range_gain / current_average_range`.
+- The ratio is an approximate marginal reference; Roll Checker, Advisor, and Scroll Outcomes calculate exact discrete average-range gains for each of the 66 outcomes.
+
 ## Factors contributing to actual damage dealt per skill cast
 
 There are a lot of factors contributing to actual damage dealt. The general buckets are:

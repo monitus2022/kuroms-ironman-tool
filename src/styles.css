@@ -556,7 +556,6 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
   margin: 0.35rem 0 0.4rem !important;
 }
 
@@ -564,31 +563,6 @@ button {
   color: #5b2b16;
   font-size: 0.74rem;
   font-weight: 700;
-}
-
-.app-footer a.app-footer-github-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--panel-alt);
-  color: #5b2b16;
-  text-decoration: none;
-}
-
-.app-footer a.app-footer-github-link:hover {
-  border-color: #d8b35f;
-  background: #fff6dd;
-  color: var(--accent-dark);
-}
-
-.app-footer-github-icon {
-  display: block;
-  width: 1.1rem;
-  height: 1.1rem;
 }
 
 .card-title {

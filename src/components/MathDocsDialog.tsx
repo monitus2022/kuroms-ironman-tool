@@ -65,6 +65,48 @@ average range = (min + max) / 2`}</pre>
           </section>
 
           <section className="docs-section">
+            <h3>Watt-to-stat reference ratio</h3>
+            <p>
+              The reference panel uses the marginal slope of the average damage-range formula at
+              your saved stats. <strong>Watt</strong> means Weapon attack.
+            </p>
+            <pre className="formula-block">{`effective_mastery_fraction = mastery % × 0.9 / 100
+main_coefficient = weapon multiplier × (1 + effective_mastery_fraction) / 2
+
+range per +1 main stat = main_coefficient × panel Watt / 100
+range per +1 panel Watt =
+  (main stat × main_coefficient + secondary stats) / 100
+range per +1 SCS Watt =
+  range per +1 panel Watt × active Watt buff multiplier
+
+1 SCS Watt ≈
+  range per +1 SCS Watt / range per +1 main stat  main stat`}</pre>
+            <ul>
+              <li>
+                Secondary stats are the class&apos;s actual secondary stat sum (for example
+                STR + DEX for Thief).
+              </li>
+              <li>
+                The active Watt buff multiplier is the same Echo of Hero / Call of the Wild /
+                Empress&apos;s Prayer multiplier shown in Inputs.
+              </li>
+              <li>
+                If Farming or Boss has a saved rotation in Calculate DPM mode, DPM scales
+                linearly with average range:
+                <br />
+                <strong>
+                  DPM gain = current rotation DPM × marginal range gain / current average range
+                </strong>
+                . This is shown separately for +1 main stat and +1 SCS Watt.
+              </li>
+              <li>
+                This ratio is an approximate marginal reference at current stats; Roll Checker
+                and Scroll Outcomes use exact discrete average-range results for each roll.
+              </li>
+            </ul>
+          </section>
+
+          <section className="docs-section">
             <h3>Damage per skill</h3>
             <pre className="formula-block">{`damage per cast = average range × skill damage % × hits × targets × crit × Final Damage × Normal/Boss Damage × Hyper 3 Final Damage × Hyper 1 MT/ST Reinforce × Job skills`}</pre>
             <ul>

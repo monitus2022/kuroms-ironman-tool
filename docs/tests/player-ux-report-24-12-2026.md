@@ -44,7 +44,7 @@ The high-priority findings, the next medium-priority batch (My Character clarity
 
 - **76 tests pass** across 10 test files, including saved-farming-rate basis selection, exact upper-level EXP preservation, Power clamping at zero, Min-Max row calculations, and `<0.01%` probability formatting.
 - `npm run build` succeeds.
-- Browser verification on `http://localhost:5173`: footer renders a GitHub icon link to the repository with accessible label `View source on GitHub`; README includes live site `https://kuroms-ironman.pages.dev`; budget toggle sits above the labeled input; missing Boss HP shows direct prompt and formatted preview appears; tiny nonzero completion chance renders `<0.01%`; Deep Dive context note, Value Threshold Options labels/legend, and per-10,000-PP compare row render; all earlier verified fixes remain; no console errors or horizontal overflow at the tested desktop width.
+- Browser verification on `http://localhost:5173`: footer renders the IGN:Eclair credit (GitHub link later removed for public release); README includes live site `https://kuroms-ironman.pages.dev`; budget toggle sits above the labeled input; missing Boss HP shows direct prompt and formatted preview appears; tiny nonzero completion chance renders `<0.01%`; Deep Dive context note, Value Threshold Options labels/legend, and per-10,000-PP compare row render; all earlier verified fixes remain; no console errors or horizontal overflow at the tested desktop width.
 - **Correction to 2.2:** Original Lv 280–299 EXP rows were restored after player confirmation of in-game Lv 291→292 = `323,736,017,920,234` EXP. Tests assert the exact upper-level values.
 
 ---
