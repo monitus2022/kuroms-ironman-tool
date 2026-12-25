@@ -68,7 +68,7 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
-### v2.4.2 — Roll Checker link behavior and Discord contact
+### v2.4.2 — Roll Checker link, Scroll Outcomes default, and Discord contact
 
 - Updated Roll Checker's **View full 66-outcome table in Deep Dive** link to switch to Deep Dive and scroll to the **Results / Deep Dive tab switcher** (showing the active Deep Dive tab) instead of jumping directly to Scroll Outcomes
 - Added footer contact info with a Discord icon linking to `nostalgiaday` (`https://discord.com/users/nostalgiaday`), labeled `Contact: nostalgiaday`
