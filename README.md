@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.4.1`**
+**Current version: `v2.4.2`**
 
 ## Features
 
@@ -68,13 +68,17 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
+### v2.4.2 — Roll Checker link behavior and Discord contact
+
+- Updated Roll Checker's **View full 66-outcome table in Deep Dive** link to switch to Deep Dive and scroll to the **Results / Deep Dive tab switcher** (showing the active Deep Dive tab) instead of jumping directly to Scroll Outcomes
+- Added footer contact info with a Discord icon linking to `nostalgiaday` (`https://discord.com/users/nostalgiaday`), labeled `Contact: nostalgiaday`
+
 ### v2.4.1 — First-time character setup onboarding
 
 - Added the first-time **Set up your character first** card at the top of SCS Optimizer and calculate-mode Farming/Boss whenever essential character fields are missing
 - Inline form collects class, weapon, used stats, final-panel Weapon attack, and Mastery %; **Save character & continue** stays disabled until main stat, Weapon attack, and Mastery % are valid
 - Submitting sets persisted `character.setupComplete`, hides the card, reveals the saved-character summary, updates results immediately, and keeps all values editable in My Character
 - Existing saves with essential fields filled infer completion automatically so current users are not interrupted; explicit saved `setupComplete` values are preserved
-- Added footer contact info with a Discord icon linking to `nostalgiaday` (`https://discord.com/users/nostalgiaday`)
 
 ### v2.4.0 — SCS-first Roll Checker, Watt reference, and UI polish
 
