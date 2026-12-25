@@ -29,6 +29,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 - The default sub-tab and landing tab for quick answers.
 - **Roll Checker:** choose the roll's main attribute and WATK to check take/pass verdict vs current policy, rank/66, range increase, and difference vs perfect `+20/+10`.
 - **WATK-to-stat Reference:** shows `1 SCS WATK ≈ X main stat` plus range gained per +1 main stat / SCS WATK.
+- **Color coding:** blue = rank/top roll, green = value threshold, purple = % of max. The same colors tint the Roll Checker policy box, Advisor threshold box/chips/selected rows, and Progression Impact policy box.
 - **Budget & Settle Advisor:** **Finish gear** is the default goal and uses a broader acceptance cutoff, defaulting to `+16/+9 or better`. Switch strategy to Recommend threshold for a budget-based suggestion.
 - Toggle **Min-Max chase** to accept only Top 1–6 outcomes. Choose Top N (default 4) to compare each Top k row's added roll, range increase per scroll and total, average PP per scroll, and average total PP.
 - Choose a PP budget or Farming hours in shared Inputs; the source toggle sits above the labeled amount input. Farming time uses the saved overkill-adjusted PP/hour when available, matching Farming Results.

@@ -12,6 +12,7 @@ interface RollCheckerCardProps {
   checkedAttack: number;
   hasRangeStats: boolean;
   policyLabel: string;
+  policyTone: 'rank' | 'value' | 'percent';
   policyAvailable: boolean;
   policyAccepts: boolean | null;
   rank: number | null;
@@ -31,6 +32,7 @@ export function RollCheckerCard({
   checkedAttack,
   hasRangeStats,
   policyLabel,
+  policyTone,
   policyAvailable,
   policyAccepts,
   rank,
@@ -129,7 +131,7 @@ export function RollCheckerCard({
             ))}
           </select>
         </label>
-        <div className="scs-roll-policy-box">
+        <div className={`scs-roll-policy-box scs-tone-${policyTone}`}>
           <span className="field-label">Checking against</span>
           <strong>{policyLabel}</strong>
         </div>

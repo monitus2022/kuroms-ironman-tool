@@ -428,7 +428,11 @@ export function ScsBudgetAdvisorCard({
   );
 
   return (
-    <section className="card scs-advisor-card">
+    <section
+      className={`card scs-advisor-card${
+        activePolicyTone ? ` scs-tone-${activePolicyTone}` : ''
+      }`}
+    >
       <div className="card-header">
         <div className="card-title">
           <h2>Budget &amp; Settle Advisor</h2>
@@ -462,6 +466,21 @@ export function ScsBudgetAdvisorCard({
           {visibleApplyStatus.text}
         </p>
       )}
+
+      <p className="scs-policy-color-legend" aria-label="SCS threshold color legend">
+        <span>
+          <i className="scs-policy-color-dot scs-policy-color-dot-rank" />
+          Blue = rank / top roll
+        </span>
+        <span>
+          <i className="scs-policy-color-dot scs-policy-color-dot-value" />
+          Green = value threshold
+        </span>
+        <span>
+          <i className="scs-policy-color-dot scs-policy-color-dot-percent" />
+          Purple = % of max
+        </span>
+      </p>
 
       <div
         className={
@@ -706,7 +725,7 @@ export function ScsBudgetAdvisorCard({
         recommendedCandidate &&
         recommendationMeta && (
         <div className="result-grid scs-advisor-stats">
-          <div className="stat-box accent">
+          <div className="stat-box accent scs-policy-summary-box">
             <span>Recommended threshold ({selectedConfidenceLabel} target)</span>
             <strong>{recommendationMeta.primary}</strong>
             <small className="stat-sub">
@@ -762,7 +781,7 @@ export function ScsBudgetAdvisorCard({
 
       {showFixedTarget && fixedTargetStats && (
         <div className="result-grid scs-advisor-stats">
-          <div className="stat-box accent">
+          <div className="stat-box accent scs-policy-summary-box">
             <span>Fixed target threshold</span>
             <strong>{fixedTargetLabel}</strong>
             <small className="stat-sub">
@@ -929,7 +948,7 @@ export function ScsBudgetAdvisorCard({
             {acceptedRollOutcomes.map((outcome) => (
               <span
                 key={outcome.id}
-                className="scs-roll-chip scs-roll-chip-rank"
+                className={`scs-roll-chip scs-roll-chip-${activePolicyTone ?? 'rank'}`}
                 title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} WATK`}
               >
                 +{outcome.attribute}/{outcome.attack}

@@ -387,6 +387,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         detail: `Accepts only the top ${minmaxTopN} outcome${minmaxTopN === 1 ? '' : 's'}.`,
         outcomes,
         available: outcomes.length > 0 && slots > 0,
+        tone: 'rank' as const,
       };
     }
     if (scs.advisorMode === 'fixed') {
@@ -421,6 +422,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         detail: null,
         outcomes,
         available: outcomes.length > 0 && slots > 0,
+        tone:
+          scs.advisorTargetMode === 'rank'
+            ? ('rank' as const)
+            : scs.advisorTargetMode === 'maxPercent'
+              ? ('percent' as const)
+              : ('value' as const),
       };
     }
     const labelInfo =
@@ -445,6 +452,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       available: Boolean(
         recommendationAvailable && recommendedCandidate && slots > 0,
       ),
+      tone: recommendedCandidate?.valueThreshold
+        ? ('value' as const)
+        : recommendedCandidate?.rankThreshold !== null &&
+            recommendedCandidate?.rankThreshold !== undefined
+          ? ('rank' as const)
+          : ('percent' as const),
     };
   })();
 
@@ -463,6 +476,12 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             detail: null,
             outcomes: threshold.selectedOutcomes,
             available: threshold.selectedOutcomes.length > 0,
+            tone:
+              threshold.mode === 'rank'
+                ? ('rank' as const)
+                : threshold.mode === 'maxPercent'
+                  ? ('percent' as const)
+                  : ('value' as const),
           };
         }
         if (pinnedImpactSource === 'activeRank') {
@@ -474,6 +493,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             detail: null,
             outcomes,
             available: outcomes.length > 0,
+            tone: 'rank' as const,
           };
         }
         if (pinnedImpactSource === 'activeValue') {
@@ -485,6 +505,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             detail: null,
             outcomes,
             available: outcomes.length > 0,
+            tone: 'value' as const,
           };
         }
         return {
@@ -494,6 +515,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           detail: null,
           outcomes: maxPercentOutcomes,
           available: maxPercentOutcomes.length > 0,
+          tone: 'percent' as const,
         };
       })()
     : null;
@@ -757,6 +779,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           checkedAttack={rollCheckAttack}
           hasRangeStats={hasRangeStats}
           policyLabel={advisorImpactPolicyConfig.label}
+          policyTone={advisorImpactPolicyConfig.tone}
           policyAvailable={advisorImpactPolicyConfig.available}
           policyAccepts={rollCheckPolicyAccepts}
           rank={rollCheckRank}

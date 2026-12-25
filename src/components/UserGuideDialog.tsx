@@ -128,6 +128,12 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   SCS WATK.
                 </li>
                 <li>
+                  Results uses the same threshold colors as Deep Dive: blue = rank/top roll,
+                  green = value threshold, purple = % of max. These tint the Roll Checker
+                  policy box, Advisor threshold box/chips/selected rows, and Progression Impact
+                  policy box.
+                </li>
+                <li>
                   <strong>Budget &amp; Settle Advisor:</strong> <strong>Finish gear</strong> is the
                   default and uses a broader cutoff, defaulting to <code>+16/+9 or better</code>.
                   Switch strategy to <strong>Recommend threshold</strong> for a budget-based

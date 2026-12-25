@@ -20,6 +20,7 @@ export interface ScsImpactPolicyConfig {
   available: boolean;
   source: 'advisor' | 'deepDive';
   sourceLabel: string | null;
+  tone: 'rank' | 'value' | 'percent';
 }
 
 interface ScsProgressionImpactCardProps {
@@ -188,7 +189,7 @@ export function ScsProgressionImpactCard({
       </div>
 
       <div className="scs-impact-controls">
-        <div className="stat-box scs-impact-policy-box">
+        <div className={`stat-box scs-impact-policy-box scs-tone-${policy.tone}`}>
           <span>
             {policy.source === 'deepDive'
               ? `Pinned policy from Deep Dive${policy.sourceLabel ? ` · ${policy.sourceLabel}` : ''}`
