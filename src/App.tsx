@@ -8,6 +8,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { MathDocsDialog } from './components/MathDocsDialog';
+import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
 import { getClassDef, getWeaponWithMultiplier } from './data/classes';
@@ -128,6 +129,7 @@ export default function App() {
         {tab === 'character' && (
           <>
             <CharacterPanel state={state} setState={setState} />
+            <RangeQuickCalculatorCard state={state} setState={setState} />
             <DamageBonusesPanel state={state} setState={setState} />
           </>
         )}

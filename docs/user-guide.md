@@ -4,8 +4,9 @@ Four steps to plan your SCS rolls. Formulas and assumptions live in **How the ma
 
 ## 1. Set your character
 
-- Enter final in-game panel stats, Weapon attack, Mastery %, and Crit values in **My Character**.
-- If you start on SCS or another calculator with empty essentials, save the inline **Set up your character first** card once; it then stays out of the way and remains editable in My Character.
+- Enter final in-game panel stats, Weapon attack, Mastery %, Crit rate %, and Crit damage % in **My Character**.
+- If you start on SCS or another calculator with empty essentials, save the inline **Set up your character first** card once; these fields are required there too, then it stays out of the way and remains editable in My Character.
+- In My Character, use the **Quick Range Calculator** to test a `+main stat` and `+pre-buff Watt` increase; active Watt buffs are applied and you see the new min–max range plus average gain.
 - Select active Watt buffs; they are shared with SCS Optimizer.
 - All inputs save automatically in this browser.
 

@@ -59,6 +59,8 @@ export interface CharacterState {
   masteryPercent: Num;
   critRate: Num;
   critDamage: Num;
+  quickAddAttribute: Num;
+  quickAddWatt: Num;
   powerExStr: Num;
   powerExDex: Num;
   powerExLuk: Num;

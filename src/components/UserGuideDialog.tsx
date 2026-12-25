@@ -61,12 +61,17 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
               <h3>1. Set your character</h3>
               <ul>
                 <li>
-                  Enter final in-game panel stats, Weapon attack, Mastery %, and Crit values in{' '}
-                  <strong>My Character</strong>.
+                  Enter final in-game panel stats, Weapon attack, Mastery %, Crit rate %, and Crit
+                  damage % in <strong>My Character</strong>.
                 </li>
                 <li>
                   First time on SCS? Complete the <strong>Set up your character first</strong>{' '}
-                  card once; it then disappears and remains editable in My Character.
+                  card once (same essential fields); it then disappears and remains editable in
+                  My Character.
+                </li>
+                <li>
+                  Use <strong>Quick Range Calculator</strong> in My Character to test a main-stat
+                  and Watt increase; active Watt buffs apply and you see the new range.
                 </li>
                 <li>Select active Watt buffs; they are shared with SCS Optimizer.</li>
                 <li>All inputs save automatically in this browser.</li>

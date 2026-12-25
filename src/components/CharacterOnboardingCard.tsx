@@ -24,8 +24,14 @@ export function CharacterOnboardingCard({
   const mainStatValue = toNum(character.stats[classDef.mainStat]);
   const weaponAttackValue = toNum(character.weaponAttack);
   const masteryValue = toNum(character.masteryPercent);
+  const critRateValue = toNum(character.critRate);
+  const critDamageValue = toNum(character.critDamage);
   const isReady =
-    mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
+    mainStatValue > 0 &&
+    weaponAttackValue > 0 &&
+    masteryValue > 0 &&
+    critRateValue > 0 &&
+    critDamageValue > 0;
 
   const updateCharacter = (patch: Partial<AppState['character']>) => {
     setState((prev) => ({ ...prev, character: { ...prev.character, ...patch } }));
@@ -155,6 +161,31 @@ export function CharacterOnboardingCard({
               }
             />
           </label>
+
+          <label className="field">
+            <span>Crit rate %</span>
+            <NumInput
+              value={character.critRate}
+              min={0}
+              max={100}
+              step="any"
+              placeholder="e.g. 90"
+              onValueChange={(value) => updateCharacter({ critRate: value })}
+            />
+          </label>
+
+          <label className="field">
+            <span>Crit damage %</span>
+            <NumInput
+              value={character.critDamage}
+              min={0}
+              step="any"
+              placeholder="e.g. 85"
+              onValueChange={(value) =>
+                updateCharacter({ critDamage: value })
+              }
+            />
+          </label>
         </div>
 
         <div className="character-onboarding-footer">
@@ -166,8 +197,8 @@ export function CharacterOnboardingCard({
             }
           >
             {isReady
-              ? 'Ready to save. Crit, bonuses, Watt buffs, and Power exclusions can be edited later in My Character.'
-              : 'Enter main stat, Weapon attack, and Mastery % to continue. Crit, bonuses, Watt buffs, and Power exclusions are in My Character.'}
+              ? 'Ready to save. Bonuses, Watt buffs, and Power exclusions can be edited later in My Character.'
+              : 'Enter main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % to continue. Bonuses, Watt buffs, and Power exclusions are in My Character.'}
           </p>
           <button
             type="submit"

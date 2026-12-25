@@ -349,6 +349,26 @@ button {
   flex: 0 0 auto;
 }
 
+.range-quick-calculator-card {
+  margin-bottom: 1rem;
+}
+
+.range-quick-controls {
+  margin-top: 0.7rem;
+}
+
+.range-quick-note {
+  margin: 0.6rem 0 0;
+}
+
+.range-quick-stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.range-quick-stats .stat-box strong {
+  overflow-wrap: anywhere;
+}
+
 .saved-character-info {
   display: flex;
   flex-direction: column;

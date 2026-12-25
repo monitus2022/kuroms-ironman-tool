@@ -18,9 +18,15 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 
 ### First-time character onboarding
 - Until the character has been submitted for the first time (`character.setupComplete = false`), a **Set up your character first** card appears at the top of SCS Optimizer and of Farming/Boss when they are in Calculate DPM mode.
-- The inline card shows Base class, Weapon, used stat fields, Weapon attack (final panel), and Mastery %. **Save character & continue** is disabled until main stat, Weapon attack, and Mastery % are greater than zero.
-- Submitting sets `setupComplete = true`, removes the card, reveals the normal saved-character summary, and immediately updates calculators. Crit, bonuses, Watt buffs, Power exclusions, and later edits remain available in **My Character**.
-- On loading older saved state without `setupComplete`, filled essential fields infer `true` (so existing users are not interrupted); fresh/empty state defaults to `false`. An explicit saved boolean is preserved.
+- Tests main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % as essential; **Save character & continue** is disabled until all are greater than zero (Crit rate capped at 100).
+- The inline card shows Base class, Weapon, used stat fields, Weapon attack (final panel), Mastery %, Crit rate %, and Crit damage %.
+- Submitting sets `setupComplete = true`, removes the card, reveals the normal saved-character summary, and immediately updates calculators. Bonuses, Watt buffs, Power exclusions, and later edits remain available in **My Character**.
+- On loading older saved state without `setupComplete`, filled essential fields (main stat, Weapon attack, Mastery %, Crit rate %, Crit damage %) infer `true` (so existing users are not interrupted); fresh/empty state defaults to `false`. An explicit saved boolean is preserved.
+
+### Quick Range Calculator
+- Card in **My Character** immediately below Character: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
+- Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
+- Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
 
 Skills/rotations belong to the calculator tabs because farming and boss rotations are different. Stored Character data is shared by Farming (Calculate DPM mode) and Boss calculations.
 

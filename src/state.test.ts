@@ -585,6 +585,8 @@ describe('state storage', () => {
       stats: { ...defaults.character.stats, luk: 1000 },
       weaponAttack: 600,
       masteryPercent: 95,
+      critRate: 90,
+      critDamage: 85,
     };
     const { setupComplete: _ignored, ...legacyFilled } = filledCharacter;
     fakeStorage({
@@ -594,6 +596,14 @@ describe('state storage', () => {
       }),
     });
     expect(loadState().character.setupComplete).toBe(true);
+
+    fakeStorage({
+      [V15_KEY]: JSON.stringify({
+        ...defaults,
+        character: { ...legacyFilled, critRate: '' },
+      }),
+    });
+    expect(loadState().character.setupComplete).toBe(false);
 
     fakeStorage({
       [V15_KEY]: JSON.stringify({
@@ -678,6 +688,8 @@ describe('state storage', () => {
     expect(state.character.hasCallOfTheWild).toBe(true);
     expect(state.character.hasEmpressPrayer).toBe(true);
     expect(state.character.setupComplete).toBe(false);
+    expect(state.character.quickAddAttribute).toBe('');
+    expect(state.character.quickAddWatt).toBe('');
     expect(state.scs.tier).toBe(3);
     expect(state.scs.slots).toBe(10);
     expect(state.scs.minAttribute).toBe(20);
