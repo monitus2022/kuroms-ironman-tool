@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.4.0`**
+**Current version: `v2.4.1`**
 
 ## Features
 
@@ -68,10 +68,16 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
+### v2.4.1 — First-time character setup onboarding
+
+- Added the first-time **Set up your character first** card at the top of SCS Optimizer and calculate-mode Farming/Boss whenever essential character fields are missing
+- Inline form collects class, weapon, used stats, final-panel Weapon attack, and Mastery %; **Save character & continue** stays disabled until main stat, Weapon attack, and Mastery % are valid
+- Submitting sets persisted `character.setupComplete`, hides the card, reveals the saved-character summary, updates results immediately, and keeps all values editable in My Character
+- Existing saves with essential fields filled infer completion automatically so current users are not interrupted; explicit saved `setupComplete` values are preserved
+
 ### v2.4.0 — SCS-first Roll Checker, Watt reference, and UI polish
 
 - Made **SCS Optimizer** the first tab and default landing page; header now leads with SCS planning; gave **My Character** a distinct blue tab style
-- Added first-time **Set up your character first** onboarding card at the top of SCS (and calculate-mode Farming/Boss) when essential character fields are missing; submitting once hides it permanently and My Character remains editable
 - Added **Roll Checker** to SCS Results: choose `+attr/+Watt`, see take/pass verdict against current plan, rank out of 66, range increase, and difference vs perfect `+20/+10`; footer link jumps to the full 66-outcome table in Deep Dive
 - Added **Watt-to-main-stat Reference** card with `1 SCS Watt ≈ X main stat`, range gain per `+1` main stat / SCS Watt, and Farming/Boss DPM gains from saved rotations
 - Expanded **How the math works** with the Watt-to-stat ratio formulas and marginal rotation DPM scaling
