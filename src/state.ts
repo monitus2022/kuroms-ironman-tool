@@ -1,9 +1,9 @@
 import { getClassDef } from './data/classes';
 import {
-  CALL_OF_THE_WILD_WATK_MULTIPLIER,
+  CALL_OF_THE_WILD_WATT_MULTIPLIER,
   DEFAULT_WEAPON_ATTACK_MULTIPLIER,
-  ECHO_OF_HERO_WATK_MULTIPLIER,
-  EMPRESS_PRAYER_WATK_MULTIPLIER,
+  ECHO_OF_HERO_WATT_MULTIPLIER,
+  EMPRESS_PRAYER_WATT_MULTIPLIER,
 } from './domain/formula';
 import { MOBS } from './data/mobs';
 import type {
@@ -367,15 +367,15 @@ function hydrateCharacter(
             flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: false },
           },
           {
-            value: EMPRESS_PRAYER_WATK_MULTIPLIER,
+            value: EMPRESS_PRAYER_WATT_MULTIPLIER,
             flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: true },
           },
           {
-            value: ECHO_OF_HERO_WATK_MULTIPLIER * EMPRESS_PRAYER_WATK_MULTIPLIER,
+            value: ECHO_OF_HERO_WATT_MULTIPLIER * EMPRESS_PRAYER_WATT_MULTIPLIER,
             flags: { hasEchoOfHero: true, hasCallOfTheWild: false, hasEmpressPrayer: true },
           },
           {
-            value: CALL_OF_THE_WILD_WATK_MULTIPLIER,
+            value: CALL_OF_THE_WILD_WATT_MULTIPLIER,
             flags: { hasEchoOfHero: false, hasCallOfTheWild: true, hasEmpressPrayer: false },
           },
           {
