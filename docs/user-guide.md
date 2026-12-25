@@ -13,7 +13,7 @@ Four steps to plan your SCS rolls. Formulas and assumptions live in **How the ma
 
 - In **SCS Optimizer → Results**, choose the roll in **Roll Checker** for the take/pass verdict, rank out of 66, and gain vs perfect `+20/+10`.
 - Use **Watt-to-stat Reference** for `1 SCS Watt ≈ X main stat` and DPM gains from saved Farming/Boss rotations.
-- Click **View full 66-outcome table in Deep Dive** to jump to the complete grid.
+- Click **View full 66-outcome table in Deep Dive** to open Deep Dive and see the active tab.
 
 ## 3. Choose what to accept
 

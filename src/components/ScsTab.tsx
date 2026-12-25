@@ -531,7 +531,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document
-          .querySelector('.scs-outcomes-card')
+          .querySelector('.scs-subtabs')
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
