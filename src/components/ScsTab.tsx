@@ -526,6 +526,16 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     setScsSubTab('results');
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
+  const openOutcomesTable = () => {
+    setScsSubTab('deepDive');
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector('.scs-outcomes-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  };
   const viewAcceptedOnGrid = (label: string, tone: ScsPolicyTone) => {
     setGridNotice({ label, tone });
     setShowRankMarkers(tone === 'rank');
@@ -787,6 +797,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
           rangeGainPercent={rollCheckGain.rangeGainPercent}
           percentOfMax={rollCheckPercentOfMax}
           perfectRangeGain={maxRangeGain}
+          onOpenOutcomesTable={openOutcomesTable}
           onChange={(patch) => updateScs(patch)}
         />
         <StatWatkRatioCard

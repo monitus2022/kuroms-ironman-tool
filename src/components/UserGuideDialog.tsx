@@ -81,6 +81,10 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   Use <strong>Watt-to-stat Reference</strong> for{' '}
                   <code>1 SCS Watt ≈ X main stat</code> and DPM gains from saved rotations.
                 </li>
+                <li>
+                  Click <strong>View full 66-outcome table in Deep Dive</strong> to jump to the
+                  complete grid.
+                </li>
               </ul>
             </section>
 
