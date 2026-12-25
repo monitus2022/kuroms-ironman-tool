@@ -74,6 +74,16 @@ describe('damage formula', () => {
     expect(power).toBe(0);
   });
 
+  it('lists only the available KuroMS Bowman weapons', () => {
+    expect(getClassDef('bowman').weapons.map((weapon) => weapon.name)).toEqual([
+      'Bow',
+      'Crossbow',
+    ]);
+    expect(
+      getWeaponWithMultiplier('bowman', 'bowman-ancient-bow').id,
+    ).toBe('bowman-bow');
+  });
+
   it('allows off-hand exclusion inputs only for supported class/weapon pairs', () => {
     expect(allowsPowerOffHandExclusions('thief', 'thief-dagger')).toBe(true);
     expect(allowsPowerOffHandExclusions('thief', 'thief-claw')).toBe(false);

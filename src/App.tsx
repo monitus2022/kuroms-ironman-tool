@@ -17,8 +17,8 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '2.4.2';
-const APP_UPDATED = '2026-12-25';
+const APP_VERSION = '2.4.3';
+const APP_UPDATED = '2026-12-26';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },
@@ -123,7 +123,15 @@ export default function App() {
 
       <main className="workspace">
         {showCharacterOnboarding && (
-          <CharacterOnboardingCard state={state} setState={setState} />
+          <CharacterOnboardingCard
+            state={state}
+            setState={setState}
+            badgeLabel={
+              tab === 'scs'
+                ? 'Required for SCS'
+                : 'Character stats required for DPM'
+            }
+          />
         )}
 
         {tab === 'character' && (

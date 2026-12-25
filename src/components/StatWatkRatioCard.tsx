@@ -29,7 +29,7 @@ export function StatWatkRatioCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Watt-to-{mainStatLabel} Reference</h2>
-          <HelpHint text="Approximate marginal tradeoff at your saved character's current stats. Uses the average damage-range formula including weapon multiplier, effective mastery, secondary stats, current Watt, and active Watt buff multiplier. 1 SCS Watt means +1 Watt after the Watt buff multiplier. If Farming or Boss Calculator has a saved rotation in Calculate DPM mode, the table also shows the marginal DPM gain from +1 main stat and +1 SCS Watt. Actual roll comparisons can differ slightly from rounding; use the Roll Checker or grid for exact values." />
+          <HelpHint text="Approximate tradeoff at your saved character's current stats. Uses the average damage-range formula including weapon multiplier, effective mastery, secondary stats, current Watt, and active Watt buff multiplier. 1 SCS Watt is pre-buff Watt from the scroll; your active Watt buff multiplier is applied before adding it to your final panel Weapon attack. If Farming or Boss Calculator has a saved rotation in Calculate DPM mode, the table also shows the approximate DPM gain from +1 main stat and +1 SCS Watt. Actual roll comparisons can differ slightly from rounding; use the Roll Checker or grid for exact values." />
         </div>
       </div>
 
@@ -101,8 +101,8 @@ export function StatWatkRatioCard({
             {reciprocal !== null
               ? `${formatNumber(reciprocal, 2)} Watt`
               : '—'}{' '}
-            · Approximate marginal reference at your current stats; exact roll results
-            are in the Roll Checker above.
+            · Approximate reference at your current stats; exact roll results are in
+            the Roll Checker above.
           </p>
           {(!hasFarmingDpm || !hasBossDpm) && (
             <p className="sim-meta">

@@ -54,7 +54,6 @@ damage_avg = (damage_max + damage_min) / 2
 | Polearm | Warrior | 5.0 |
 | Dagger (non-Thief) | Warrior | 4.0 |
 | Bow | Bowman | 3.4 |
-| Ancient Bow | Bowman | 3.4 |
 | Crossbow | Bowman | 3.6 |
 | Claw | Thief | 3.6 |
 | Dagger (Thief) | Thief | 3.6 |

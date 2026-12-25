@@ -3277,6 +3277,27 @@ th.num {
   margin-top: 0.8rem;
 }
 
+.scs-minmax-summary {
+  margin-bottom: 0.8rem;
+}
+
+.scs-minmax-rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.2rem;
+}
+
+.scs-minmax-rank .stat-sub {
+  display: inline;
+}
+
+.scs-confidence-target-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  background: #f4efe3;
+}
+
 .scs-quick-tools-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);

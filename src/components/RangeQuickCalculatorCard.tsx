@@ -68,7 +68,7 @@ export function RangeQuickCalculatorCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Quick Range Calculator</h2>
-          <HelpHint text={`Tests a what-if increase on top of your saved character. Attribute increase adds directly to ${mainStatLabel}. Watt increase is treated as pre-buff gear/SCS Watt and is multiplied by your active Watt buff multiplier before adding to final-panel Weapon attack. For a single SCS roll, Roll Checker in SCS Optimizer also checks it against your current Settle policy.`} />
+          <HelpHint text={`Tests a what-if increase on top of your saved character. Attribute increase adds directly to ${mainStatLabel}. Watt increase is treated as pre-buff gear/SCS Watt and is multiplied by your active Watt buff multiplier before adding to final-panel Weapon attack. For a single SCS roll, Roll Checker in SCS Optimizer also checks it against your current Finish gear / Min-Max chase policy.`} />
         </div>
         <span className="badge">What-if</span>
       </div>

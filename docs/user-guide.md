@@ -19,7 +19,7 @@ Four steps to plan your SCS rolls. Formulas and assumptions live in **How the ma
 ## 3. Choose what to accept
 
 - **Finish gear** is the default and uses a broad cutoff (`+16/+9 or better`); switch to **Recommend threshold** for budget-based advice.
-- **Min-Max chase** accepts only Top `1–6` outcomes (default `4`) and compares range increase and average PP for each Top k.
+- **Min-Max chase** accepts only Top `1–6` outcomes (default `4`), shows completion chance within budget for the selected Top N, and compares projected range increase with average PP for each Top k.
 - Set a PP budget or Farming hours, then click **Apply & view all viable SCS combinations** to mark the grid.
 
 ## 4. Inspect and refine

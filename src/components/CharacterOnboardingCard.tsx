@@ -12,11 +12,13 @@ import { NumInput } from './NumInput';
 interface CharacterOnboardingCardProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  badgeLabel: string;
 }
 
 export function CharacterOnboardingCard({
   state,
   setState,
+  badgeLabel,
 }: CharacterOnboardingCardProps) {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
@@ -65,6 +67,8 @@ export function CharacterOnboardingCard({
     if (classDef.secondaryStats.includes(statKey)) return 'secondary';
     return 'not used';
   };
+  const statPlaceholder = (statKey: StatKey) =>
+    statKey === classDef.mainStat ? 'e.g. 2500' : 'e.g. 400';
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -81,7 +85,7 @@ export function CharacterOnboardingCard({
         <div className="card-title">
           <h2>Set up your character first</h2>
         </div>
-        <span className="badge">Required for SCS</span>
+        <span className="badge">{badgeLabel}</span>
       </div>
       <p className="character-onboarding-intro">
         Enter your final in-game panel values once. After saving, you can still edit
@@ -125,45 +129,51 @@ export function CharacterOnboardingCard({
           {visibleStats.map((statKey) => (
             <label className="field" key={statKey}>
               <span>
-                {STAT_LABELS[statKey]} ({statRoleLabel(statKey)})
+                {STAT_LABELS[statKey]} ({statRoleLabel(statKey)}
+                {statKey === classDef.mainStat ? ', required' : ''})
               </span>
               <NumInput
                 value={character.stats[statKey]}
                 min={0}
                 step="any"
-                placeholder="0"
+                placeholder={statPlaceholder(statKey)}
                 onValueChange={(value) => updateStat(statKey, value)}
               />
             </label>
           ))}
 
           <label className="field">
-            <span>Weapon attack (final panel)</span>
+            <span>Weapon attack (final panel, required)</span>
             <NumInput
               value={character.weaponAttack}
               min={0}
               step="any"
-              placeholder="0"
+              placeholder="e.g. 600"
               onValueChange={(value) => updateCharacter({ weaponAttack: value })}
             />
           </label>
 
           <label className="field">
-            <span>Mastery %</span>
+            <span>Mastery % (required)</span>
             <NumInput
               value={character.masteryPercent}
               min={0}
               max={100}
               step="any"
               placeholder="e.g. 50"
+              aria-label="Mastery %"
+              aria-describedby="onboarding-mastery-note"
               onValueChange={(value) =>
                 updateCharacter({ masteryPercent: value })
               }
             />
+            <small id="onboarding-mastery-note" className="field-note">
+              Enter panel Mastery %; effective mastery ×0.9 is applied automatically.
+            </small>
           </label>
 
           <label className="field">
-            <span>Crit rate %</span>
+            <span>Crit rate % (required)</span>
             <NumInput
               value={character.critRate}
               min={0}
@@ -175,7 +185,7 @@ export function CharacterOnboardingCard({
           </label>
 
           <label className="field">
-            <span>Crit damage %</span>
+            <span>Crit damage % (required)</span>
             <NumInput
               value={character.critDamage}
               min={0}

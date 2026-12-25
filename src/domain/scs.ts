@@ -317,3 +317,52 @@ export function calculateScsOutcomeRangeGain(
     baselineRange.avg > 0 ? (newRange.avg / baselineRange.avg - 1) * 100 : 0;
   return { newRange, rangeGainPercent };
 }
+
+export interface ScsProjectedRange {
+  nextRange: RangeResult;
+  addedMainStat: number;
+  addedWeaponAttack: number;
+  rangeGainValue: number;
+  rangeGainPercent: number;
+}
+
+/**
+ * Applies an accepted-roll average to every scroll slot together and
+ * recalculates final range. Used consistently by Advisor totals and
+ * Progression Impact.
+ */
+export function calculateProjectedScsRange(
+  character: CharacterState,
+  classDef: ClassDef,
+  weapon: WeaponDef,
+  baselineRange: RangeResult,
+  averageAttribute: number,
+  averageAttack: number,
+  slots: number,
+): ScsProjectedRange {
+  const safeSlots = Math.max(0, slots);
+  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const addedMainStat = Math.max(0, averageAttribute) * safeSlots;
+  const addedWeaponAttack =
+    Math.max(0, averageAttack) * safeSlots * watkMultiplier;
+  const nextStats = {
+    ...character.stats,
+    [classDef.mainStat]:
+      toNum(character.stats[classDef.mainStat]) + addedMainStat,
+  };
+  const nextRange = calculateDamageRange(
+    nextStats,
+    classDef,
+    weapon.multiplier,
+    toNum(character.weaponAttack) + addedWeaponAttack,
+    toNum(character.masteryPercent),
+  );
+  return {
+    nextRange,
+    addedMainStat,
+    addedWeaponAttack,
+    rangeGainValue: nextRange.avg - baselineRange.avg,
+    rangeGainPercent:
+      baselineRange.avg > 0 ? (nextRange.avg / baselineRange.avg - 1) * 100 : 0,
+  };
+}
