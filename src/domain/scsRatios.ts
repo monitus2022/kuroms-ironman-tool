@@ -1,18 +1,49 @@
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
-import { calculateWeaponAttackMultiplier, sumStats, toNum } from './formula';
-import type { AppState } from './types';
+import { calculateDpm, calculateMultipliers } from './calculator';
+import {
+  calculateDamageRange,
+  calculateWeaponAttackMultiplier,
+  sumStats,
+  toNum,
+} from './formula';
+import type { AppState, Mode } from './types';
 
 export interface WatkStatReference {
   mainStatPerScsWatk: number;
   rangePerMainStat: number;
   rangePerScsWatk: number;
   watkMultiplier: number;
+  farmingDpmPerMainStat: number | null;
+  farmingDpmPerScsWatk: number | null;
+  bossDpmPerMainStat: number | null;
+  bossDpmPerScsWatk: number | null;
+}
+
+function rotationDpm(
+  state: AppState,
+  mode: Mode,
+  averageRange: number,
+): number | null {
+  const tab = mode === 'farming' ? state.farming : state.boss;
+  if (tab.dpmMode !== 'calculate') return null;
+  const multipliers = calculateMultipliers(
+    state.bonuses,
+    mode,
+    state.character.critRate,
+    state.character.critDamage,
+  );
+  const dpm = calculateDpm(averageRange, tab.skills, multipliers, mode);
+  return dpm.totalDpm > 0 && Number.isFinite(dpm.totalDpm)
+    ? dpm.totalDpm
+    : null;
 }
 
 /**
- * Marginal WATK-to-main-stat reference at the saved character's current
+ * Marginal Watt-to-main-stat reference at the saved character's current
  * stats. Uses the average damage-range formula (max/min midpoint), including
- * mastery, weapon multiplier, secondary stats, and active WATK buffs.
+ * mastery, weapon multiplier, secondary stats, and active Watt buffs. When a
+ * saved Farming or Boss rotation produces DPM, also returns marginal DPM gains
+ * for +1 main stat and +1 SCS Watt.
  */
 export function calculateWatkStatReference(
   state: AppState,
@@ -41,10 +72,33 @@ export function calculateWatkStatReference(
   ) {
     return null;
   }
+
+  const baseRange = calculateDamageRange(
+    character.stats,
+    classDef,
+    weapon.multiplier,
+    weaponAttack,
+    masteryPercent,
+  );
+  const dpmGainsForMode = (mode: Mode) => {
+    const dpm = rotationDpm(state, mode, baseRange.avg);
+    if (dpm === null || !(baseRange.avg > 0)) return { main: null, watt: null };
+    return {
+      main: dpm * (rangePerMainStat / baseRange.avg),
+      watt: dpm * (rangePerScsWatk / baseRange.avg),
+    };
+  };
+  const farmingGains = dpmGainsForMode('farming');
+  const bossGains = dpmGainsForMode('boss');
+
   return {
     mainStatPerScsWatk,
     rangePerMainStat,
     rangePerScsWatk,
     watkMultiplier,
+    farmingDpmPerMainStat: farmingGains.main,
+    farmingDpmPerScsWatk: farmingGains.watt,
+    bossDpmPerMainStat: bossGains.main,
+    bossDpmPerScsWatk: bossGains.watt,
   };
 }

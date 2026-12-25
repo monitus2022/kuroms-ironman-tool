@@ -3286,6 +3286,28 @@ th.num {
   padding: 0.5rem 0.65rem;
 }
 
+.scs-ratio-gain-wrap {
+  margin-top: 0.55rem;
+}
+
+.scs-ratio-gain-table th,
+.scs-ratio-gain-table td {
+  padding: 0.42rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.scs-ratio-gain-table th:first-child,
+.scs-ratio-gain-table td:first-child {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.scs-ratio-gain-table td:not(:first-child) {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
 .scs-advisor-budget-box {
   min-height: 100%;
 }

@@ -117,7 +117,7 @@ export function RollCheckerCard({
           </select>
         </label>
         <label className="field">
-          <span>Roll WATK</span>
+          <span>Roll Watt</span>
           <select
             value={checkedAttack}
             onChange={(event) =>
@@ -126,7 +126,7 @@ export function RollCheckerCard({
           >
             {SCS_ATTACK_VALUES.map((value) => (
               <option key={value} value={value}>
-                +{value} WATK
+                +{value} Watt
               </option>
             ))}
           </select>

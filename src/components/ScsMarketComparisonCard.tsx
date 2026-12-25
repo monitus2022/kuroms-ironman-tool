@@ -161,7 +161,7 @@ export function ScsMarketComparisonCard({
           >
             {SCS_ATTACK_VALUES.map((value) => (
               <option key={value} value={value}>
-                +{value} WATK
+                +{value} Watt
               </option>
             ))}
           </select>
@@ -200,7 +200,7 @@ export function ScsMarketComparisonCard({
           </small>
           <small className="stat-sub">
             Avg accepted +{formatNumber(selfGenEstimate.averageAttribute, 2)}{' '}
-            {mainStatLabel} / +{formatNumber(selfGenEstimate.averageAttack, 2)} WATK
+            {mainStatLabel} / +{formatNumber(selfGenEstimate.averageAttack, 2)} Watt
           </small>
         </div>
         <div className={`stat-box ${differenceClass}`.trim()}>

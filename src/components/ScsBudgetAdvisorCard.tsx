@@ -35,7 +35,7 @@ import { VisualMeter } from './VisualMeter';
 export type ScsPolicyTone = 'rank' | 'value' | 'percent';
 
 const MAX_PERCENT_HELP =
-  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 WATK) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
+  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 Watt) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
@@ -311,7 +311,7 @@ export function ScsBudgetAdvisorCard({
   const selectedConfidenceLabel = `${scs.advisorConfidence}%`;
   const fixedTargetAvgRoll =
     fixedTargetStats !== null
-      ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} WATK`
+      ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} Watt`
       : '—';
   const activePolicyLabel =
     showMinmax && selectedMinmaxRow
@@ -695,7 +695,7 @@ export function ScsBudgetAdvisorCard({
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} WATK
+                        +{value} Watt
                       </option>
                     ))}
                   </select>
@@ -772,7 +772,7 @@ export function ScsBudgetAdvisorCard({
             <small className="stat-sub">
               Avg roll +{formatNumber(recommendedCandidate.estimate.averageAttribute, 2)}{' '}
               {mainStatLabel} / +
-              {formatNumber(recommendedCandidate.estimate.averageAttack, 2)} WATK ·{' '}
+              {formatNumber(recommendedCandidate.estimate.averageAttack, 2)} Watt ·{' '}
               {formatNumber(recommendedCandidate.averageGainPercent, 2)}% / scroll
             </small>
           </div>
@@ -891,7 +891,7 @@ export function ScsBudgetAdvisorCard({
                     <td>
                       <span
                         className="scs-roll-chip scs-roll-chip-rank"
-                        title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} WATK`}
+                        title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} Watt`}
                       >
                         +{row.addedOutcome.attribute}/{row.addedOutcome.attack}
                       </span>
@@ -949,7 +949,7 @@ export function ScsBudgetAdvisorCard({
               <span
                 key={outcome.id}
                 className={`scs-roll-chip scs-roll-chip-${activePolicyTone ?? 'rank'}`}
-                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} WATK`}
+                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} Watt`}
               >
                 +{outcome.attribute}/{outcome.attack}
               </span>

@@ -199,7 +199,7 @@ export function ScsProgressionImpactCard({
           <small className="stat-sub">
             {policy.detail ? `${policy.detail} · ` : ''}
             {stats
-              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} WATK · Expected total ${formatPp(stats.expectedTotalPp)}`
+              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} Watt · Expected total ${formatPp(stats.expectedTotalPp)}`
               : 'Change the target or budget in Budget & Settle Advisor above.'}
           </small>
           <small className="stat-sub">

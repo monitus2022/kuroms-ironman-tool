@@ -184,7 +184,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
           <div className="field watk-buff-field">
             <span className="field-label">
               Weapon attack buffs
-              <HelpHint text="Select active multiplicative WATK buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+              <HelpHint text="Select active multiplicative Watt buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
             </span>
             <div className="watk-buff-options">
               <label className="checkbox-label">
@@ -219,8 +219,8 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               </label>
             </div>
             <small className="field-note">
-              Final panel WATK already includes buffs · multiplier ×
-              {formatNumber(weaponAttackMultiplier, 3)} is used for raw off-hand WATK
+              Final panel Watt already includes buffs · multiplier ×
+              {formatNumber(weaponAttackMultiplier, 3)} is used for raw off-hand Watt
               exclusions and SCS gains.
             </small>
           </div>
@@ -322,7 +322,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
           <div className="power-exclusions-title">
             <span className="field-label">
               Power calculation: off-hand &amp; its set bonus exclusions (optional)
-              <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded stat values if your input stats include them. Enter excluded weapon attack as the raw/pre-buff off-hand value; active WATK buffs multiply it before subtracting it from your final panel Weapon attack. Only the stat pair used in your class's Power formula affects the result." />
+              <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded stat values if your input stats include them. Enter excluded weapon attack as the raw/pre-buff off-hand value; active Watt buffs multiply it before subtracting it from your final panel Weapon attack. Only the stat pair used in your class's Power formula affects the result." />
             </span>
           </div>
           <div className="form-grid four-columns">
@@ -368,7 +368,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
             </label>
           </div>
           <p className="power-exclusions-note">
-            Excluded WATK is entered pre-buff: {formatNumber(excludedWeaponAttackRaw, 2)} ×{' '}
+            Excluded Watt is entered pre-buff: {formatNumber(excludedWeaponAttackRaw, 2)} ×{' '}
             {formatNumber(weaponAttackMultiplier, 3)} ={' '}
             {formatNumber(excludedWeaponAttackBuffed, 2)} subtracted from your final panel
             Weapon attack for Power only.

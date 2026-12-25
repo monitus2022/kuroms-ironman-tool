@@ -4,10 +4,10 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 
 ## 1. Start here
 
-- **SCS Optimizer** opens first by default. The **Roll Checker** card answers “Should I take this roll?”: choose the roll's attribute and WATK to see take/pass verdict against your current policy, rank out of 66, range increase, and difference from perfect `+20/+10`.
-- **WATK-to-stat Reference** shows `1 SCS WATK ≈ X main stat`, plus range gained per +1 main stat and per +1 SCS WATK, using your saved character stats, mastery, weapon multiplier, and WATK buffs.
+- **SCS Optimizer** opens first by default. The **Roll Checker** card answers “Should I take this roll?”: choose the roll's attribute and Watt to see take/pass verdict against your current policy, rank out of 66, range increase, and difference from perfect `+20/+10`.
+- **Watt-to-stat Reference** shows `1 SCS Watt ≈ X main stat` and compares `+1 main stat` vs `+1 SCS Watt` for range gain using your saved character stats, mastery, weapon multiplier, and Watt buffs. If you have a saved Farming and/or Boss rotation, it also shows each rotation's DPM gain per `+1 main stat` and `+1 SCS Watt`.
 - **My Character:** enter the final in-game character panel values after buffs and multipliers.
-- Select active WATK buffs: Echo of Hero, Call of the Wild, and Empress's Prayer. These are shared across My Character and SCS Optimizer. Final panel WATK already includes buffs; the multiplier is used for raw off-hand WATK exclusions and SCS attack gains.
+- Select active Watt buffs: Echo of Hero, Call of the Wild, and Empress's Prayer. These are shared across My Character and SCS Optimizer. Final panel Watt already includes buffs; the multiplier is used for raw off-hand Watt exclusions and SCS attack gains.
 - Prefer in-game numbers? Switch Farming or Boss to **Let me input my DPM**.
 - All inputs save automatically in this browser.
 
@@ -27,8 +27,8 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 ## 4. SCS Optimizer: Results
 
 - The default sub-tab and landing tab for quick answers.
-- **Roll Checker:** choose the roll's main attribute and WATK to check take/pass verdict vs current policy, rank/66, range increase, and difference vs perfect `+20/+10`.
-- **WATK-to-stat Reference:** shows `1 SCS WATK ≈ X main stat` plus range gained per +1 main stat / SCS WATK.
+- **Roll Checker:** choose the roll's main attribute and Watt to check take/pass verdict vs current policy, rank/66, range increase, and difference vs perfect `+20/+10`.
+- **Watt-to-stat Reference:** shows `1 SCS Watt ≈ X main stat` plus range gain per +1 main stat / SCS Watt. Saved Farming and Boss rotations also add their DPM gain per +1 main stat and +1 SCS Watt.
 - **Color coding:** blue = rank/top roll, green = value threshold, purple = % of max. The same colors tint the Roll Checker policy box, Advisor threshold box/chips/selected rows, and Progression Impact policy box.
 - **Budget & Settle Advisor:** **Finish gear** is the default goal and uses a broader acceptance cutoff, defaulting to `+16/+9 or better`. Switch strategy to Recommend threshold for a budget-based suggestion.
 - Toggle **Min-Max chase** to accept only Top 1–6 outcomes. Choose Top N (default 4) to compare each Top k row's added roll, range increase per scroll and total, average PP per scroll, and average total PP.
@@ -40,7 +40,7 @@ A short walkthrough of the KuroMS Ironman Tool. Formulas and assumptions live in
 ## 5. SCS Optimizer: Deep Dive
 
 - Explore the 66 outcomes, active thresholds, policy comparisons, simulation, and threshold options.
-- Scroll Outcomes opens in **Roll (+attr/+WATK)** view by default; switch to Range increase, % increase, or % of max when needed.
+- Scroll Outcomes opens in **Roll (+attr/+Watt)** view by default; switch to Range increase, % increase, or % of max when needed.
 - Colors: **blue** = rank, **green** = value, **purple** = % of max. Applying a recommendation enables only its matching marker color; click legend badges to toggle others.
 - Active Thresholds only control colored grid markers; Compare Two Thresholds, SCS Simulation, and Progression Impact each keep their own selected policy.
 - Compare Two Thresholds shows range gain per 10,000 PP and includes the input budget amount in budget-chance labels.

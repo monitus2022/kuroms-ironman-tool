@@ -1,6 +1,6 @@
 # KuroMS Ironman Tool
 
-A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference WATK-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
+A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
 **Current version: `v2.3.0`**
@@ -10,7 +10,7 @@ A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scro
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator (Beta)** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually. Single-target formula is still in beta.
-- **SCS Optimizer** — default landing tab. Results applies the Deep Dive blue/green/purple threshold color coding (blue rank/top roll, green value threshold, purple % of max) across Roll Checker, Advisor threshold summary/chips/rows, and Progression Impact. Check any roll with **Roll Checker** (verdict, rank, gain vs perfect +20/+10), see a **WATK-to-main-stat reference ratio**, compare roll outcomes, analyze thresholds by rank/value/% of max, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
+- **SCS Optimizer** — default landing tab. Results applies the Deep Dive blue/green/purple threshold color coding (blue rank/top roll, green value threshold, purple % of max) across Roll Checker, Advisor threshold summary/chips/rows, and Progression Impact. Check any roll with **Roll Checker** (verdict, rank, gain vs perfect +20/+10), see a **Watt-to-main-stat reference ratio** with marginal DPM gains from saved Farming/Boss rotations, compare roll outcomes, analyze thresholds by rank/value/% of max, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
@@ -72,9 +72,9 @@ The app is a static site suitable for Cloudflare Pages:
 
 - Added **Advisor goal** modes: **Finish gear** (default, practical broad cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4), a Top 1–6 comparison table showing each row's added roll, range increase per scroll and total, and average PP per scroll and total, plus Progression Impact following the Min-Max policy
 - Fixed high-priority UX findings: unified overkill-adjusted rate basis and labels across Farming target time and SCS farming-time planning; restored exact in-game Lv 280–299 EXP requirements; inline accepted-roll chips for Top N; clearer distinction between Average PP to finish and Budget needed; and whole-cast step explanations plus zero-display cleanup in SCS Progression Impact
-- Clarified My Character: WATK buff scope and pre-buff off-hand WATK exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; removed orphan `Step 1` badge
+- Clarified My Character: Watt buff scope and pre-buff off-hand Watt exclusions with live conversion note; missing inputs now show `—` with prompts and Power clamps at `0`; removed orphan `Step 1` badge
 - Fixed visual issues: Leveling Estimator post-level-up progress legend/note and Boss 20m limit marker alignment with exact accessible meter text
-- Improved SCS workflow: **Use recommendation / Use target** shows inline confirmation; **Apply & view all viable SCS combinations** enables only the matching marker color; Scroll Outcomes defaults to explicit roll labels (`+attr/+WATK`) with compact colored corner dots
+- Improved SCS workflow: **Use recommendation / Use target** shows inline confirmation; **Apply & view all viable SCS combinations** enables only the matching marker color; Scroll Outcomes defaults to explicit roll labels (`+attr/+Watt`) with compact colored corner dots
 - Improved simulation and number clarity: removed redundant Short DPM columns; compact labels round meaningfully (`2.8b`, `3.64b`); Farming simulation uses plain-language labels with aligned median charts; SCS simulation labels finished-run stats, explains failed-run exclusion and middle 90% (P5–P95), and fixes chart labels/aria text
 - Polished remaining player-facing items: budget source toggle above labeled input; `% of max` help hints/examples; tiny nonzero chances show `<0.01%`; Deep Dive active-threshold context note; range gain per `10,000 PP`; clearer Value Threshold Options table/legend; Boss HP preview/help/missing-HP prompt; 20-minute boss milestone note
 - Added live site link `https://kuroms-ironman.pages.dev` to README, GitHub icon link in the webpage footer, and footer credit `Site made by IGN:Eclair`
@@ -115,7 +115,7 @@ The app is a static site suitable for Cloudflare Pages:
 - Added **Budget & Settle Advisor** with Fixed target first/default (perfect `+20/+10`) and Recommend modes, evaluating unique value/top-N policies; expected total range gain shows both absolute and total percentage increase
 - Added PP budget / Farming hours toggle using saved Farming Calculator PP/hour as the effective budget across SCS budget checks
 - Added confidence PP and farming-time planner plus two-line-header recommendation table by confidence target and Use target/Use recommendation action
-- Added same shared WATK buff checkboxes to the SCS Optimizer first panel next to the Weapon attack multiplier, synchronized with My Character
+- Added same shared Watt buff checkboxes to the SCS Optimizer first panel next to the Weapon attack multiplier, synchronized with My Character
 - Split SCS Optimizer into **Results** (default: Budget & Settle Advisor, Progression Impact, Market Comparison) and **Deep Dive** (Scroll Outcomes, Active Thresholds, Compare Two Thresholds, SCS Simulation, Threshold Options) sub-tabs below shared Inputs; moved the PP budget / Farming hours source toggle into shared Inputs
 - Added **SCS Progression Impact** translating average accepted rolls into range, overkill-adjusted farming DPM/KPM/PP/EXP/ETC, theoretical boss DPM/kill time, and farming payback hours
 - SCS Progression Impact automatically follows the current Budget & Settle Advisor fixed target or recommendation; Deep Dive Compare/Active Thresholds add `View progression impact` pin buttons that open the pinned policy on Results with a `Follow Advisor` reset
@@ -135,14 +135,14 @@ The app is a static site suitable for Cloudflare Pages:
 - Added manual-run SCS Simulation with PP cost and final damage range gain distributions
 - Added Regular Server Market Comparison against self-generation cost for this roll or better
 - Added collapsible Threshold Options table sorted by expected PP per scroll
-- Replaced the manual off-hand Weapon attack multiplier with My Character WATK buff checkboxes: Echo of Hero, Call of the Wild, and Empress's Prayer (default Ironman multiplier `1.144`)
-- Applied the derived WATK multiplier to off-hand Power exclusions and SCS attack gains
+- Replaced the manual off-hand Weapon attack multiplier with My Character Watt buff checkboxes: Echo of Hero, Call of the Wild, and Empress's Prayer (default Ironman multiplier `1.144`)
+- Applied the derived Watt multiplier to off-hand Power exclusions and SCS attack gains
 - Clarified My Character inputs as final in-game panel values after buffs and multipliers
 - Added SCS formulas and market comparison notes to documentation
 
 ### v1.1.1 — Power multiplier and UX fixes
 
-- Added Weapon attack multiplier to Power off-hand exclusions with Ironman default `1.144` and WATK buff examples
+- Added Weapon attack multiplier to Power off-hand exclusions with Ironman default `1.144` and Watt buff examples
 - Placed all five off-hand exclusion fields in one row
 - Updated Casts/min hint to explain opening the meter with F12 and pressing SWITCH
 - Target estimator now shows minutes when estimated time is under 1 hour

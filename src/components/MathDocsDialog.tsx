@@ -59,8 +59,8 @@ export function MathDocsDialog({ open, onClose }: MathDocsDialogProps) {
           <section className="docs-section">
             <h3>Damage range</h3>
             <pre className="formula-block">{`effective mastery = mastery % × 0.9
-damage min = (main stat × weapon multiplier × effective mastery + secondary stats) × WATK / 100
-damage max = (main stat × weapon multiplier + secondary stats) × WATK / 100
+damage min = (main stat × weapon multiplier × effective mastery + secondary stats) × Watt / 100
+damage max = (main stat × weapon multiplier + secondary stats) × Watt / 100
 average range = (min + max) / 2`}</pre>
           </section>
 

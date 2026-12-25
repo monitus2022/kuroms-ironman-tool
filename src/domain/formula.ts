@@ -1,10 +1,10 @@
 import type { ClassDef, Num, Stats } from './types';
 
-export const ECHO_OF_HERO_WATK_MULTIPLIER = 1.04;
-export const CALL_OF_THE_WILD_WATK_MULTIPLIER = 1.1;
-export const EMPRESS_PRAYER_WATK_MULTIPLIER = 1.04;
+export const ECHO_OF_HERO_Watt_MULTIPLIER = 1.04;
+export const CALL_OF_THE_WILD_Watt_MULTIPLIER = 1.1;
+export const EMPRESS_PRAYER_Watt_MULTIPLIER = 1.04;
 export const DEFAULT_WEAPON_ATTACK_MULTIPLIER =
-  CALL_OF_THE_WILD_WATK_MULTIPLIER * EMPRESS_PRAYER_WATK_MULTIPLIER;
+  CALL_OF_THE_WILD_Watt_MULTIPLIER * EMPRESS_PRAYER_Watt_MULTIPLIER;
 
 export interface WeaponAttackBuffFlags {
   hasEchoOfHero: boolean;
@@ -19,12 +19,12 @@ export function calculateWeaponAttackMultiplier(
   >,
 ): number {
   const primaryBuff = flags.hasCallOfTheWild
-    ? CALL_OF_THE_WILD_WATK_MULTIPLIER
+    ? CALL_OF_THE_WILD_Watt_MULTIPLIER
     : flags.hasEchoOfHero
-      ? ECHO_OF_HERO_WATK_MULTIPLIER
+      ? ECHO_OF_HERO_Watt_MULTIPLIER
       : 1;
   const empressBuff = flags.hasEmpressPrayer
-    ? EMPRESS_PRAYER_WATK_MULTIPLIER
+    ? EMPRESS_PRAYER_Watt_MULTIPLIER
     : 1;
   return primaryBuff * empressBuff;
 }

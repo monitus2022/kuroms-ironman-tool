@@ -65,9 +65,9 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   multipliers.
                 </li>
                 <li>
-                  Select active WATK buffs (Echo of Hero, Call of the Wild, Empress&apos;s Prayer).
-                  They stay shared between My Character and SCS. Final panel WATK already includes
-                  buffs; the multiplier is used for raw off-hand WATK exclusions and SCS attack
+                  Select active Watt buffs (Echo of Hero, Call of the Wild, Empress&apos;s Prayer).
+                  They stay shared between My Character and SCS. Final panel Watt already includes
+                  buffs; the multiplier is used for raw off-hand Watt exclusions and SCS attack
                   gains.
                 </li>
                 <li>
@@ -118,14 +118,15 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
               <ul>
                 <li>SCS Optimizer is the default landing tab; Results is the quick-answer sub-tab.</li>
                 <li>
-                  <strong>Roll Checker:</strong> choose a roll's attribute and WATK to see
+                  <strong>Roll Checker:</strong> choose a roll's attribute and Watt to see
                   take/pass vs your current policy, rank out of 66, range increase, and how it
                   compares with perfect <code>+20/+10</code>.
                 </li>
                 <li>
-                  <strong>WATK-to-stat Reference:</strong> shows{' '}
-                  <code>1 SCS WATK ≈ X main stat</code> plus range gain per +1 main stat and
-                  SCS WATK.
+                  <strong>Watt-to-stat Reference:</strong> shows{' '}
+                  <code>1 SCS Watt ≈ X main stat</code> and compares +1 main stat vs +1 SCS
+                  Watt for range gain. Saved Farming and Boss rotations also add their DPM gain
+                  per +1 main stat and +1 SCS Watt.
                 </li>
                 <li>
                   Results uses the same threshold colors as Deep Dive: blue = rank/top roll,
@@ -176,7 +177,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   threshold options.
                 </li>
                 <li>
-                  Scroll Outcomes opens in <strong>Roll (+attr/+WATK)</strong> view by default;
+                  Scroll Outcomes opens in <strong>Roll (+attr/+Watt)</strong> view by default;
                   switch to Range increase, % increase, or % of max when needed.
                 </li>
                 <li>

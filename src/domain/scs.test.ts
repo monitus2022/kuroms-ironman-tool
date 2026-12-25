@@ -91,7 +91,7 @@ describe('SCS optimizer domain', () => {
     expect(scsRequiredBudgetForConfidence(1, 0.5, 1, 1)).toBeNull();
   });
 
-  it('calculates damage range gain using main stat and WATK multiplier', () => {
+  it('calculates damage range gain using main stat and Watt multiplier', () => {
     const state = createDefaultState();
     state.character.stats = { str: 0, dex: 300, int: 0, luk: 1000 };
     state.character.weaponAttack = 100;
