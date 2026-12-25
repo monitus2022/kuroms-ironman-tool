@@ -597,8 +597,10 @@ button {
 
 .app-footer-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0.3rem 0.45rem;
   margin: 0.35rem 0 0.4rem !important;
 }
 
@@ -606,6 +608,33 @@ button {
   color: #5b2b16;
   font-size: 0.74rem;
   font-weight: 700;
+}
+
+.app-footer-separator {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+
+.app-footer a.app-footer-discord-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #4752c4;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.app-footer a.app-footer-discord-link:hover {
+  color: #5865f2;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-footer-discord-icon {
+  display: block;
+  width: 1rem;
+  height: 1rem;
 }
 
 .card-title {

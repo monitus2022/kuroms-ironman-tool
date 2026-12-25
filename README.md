@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.4.1`**
+**Current version: `v2.4.2`**
 
 ## Features
 
@@ -67,6 +67,12 @@ The app is a static site suitable for Cloudflare Pages:
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
+
+### v2.4.2 — Roll Checker link, Scroll Outcomes default, and Discord contact
+
+- Updated Roll Checker's **View full 66-outcome table in Deep Dive** link to switch to Deep Dive and scroll to the **Results / Deep Dive tab switcher** (showing the active Deep Dive tab) instead of jumping directly to Scroll Outcomes
+- Added footer contact info with a Discord icon linking to `nostalgiaday` (`https://discord.com/users/nostalgiaday`), labeled `Contact: nostalgiaday`
+- Removed the redundant Roll (+attr/+Watt) display toggle from Scroll Outcomes in Deep Dive and made **Range increase** the default view
 
 ### v2.4.1 — First-time character setup onboarding
 

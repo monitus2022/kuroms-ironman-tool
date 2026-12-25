@@ -86,8 +86,8 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
                   <code>1 SCS Watt ≈ X main stat</code> and DPM gains from saved rotations.
                 </li>
                 <li>
-                  Click <strong>View full 66-outcome table in Deep Dive</strong> to jump to the
-                  complete grid.
+                  Click <strong>View full 66-outcome table in Deep Dive</strong> to open
+                  Deep Dive and show its active tab.
                 </li>
               </ul>
             </section>
@@ -116,7 +116,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
               <h3>4. Inspect and refine</h3>
               <ul>
                 <li>
-                  <strong>Deep Dive</strong> opens in Roll view. Colors:{' '}
+                  <strong>Deep Dive</strong> opens in Range increase view. Colors:{' '}
                   <span className="guide-chip guide-chip-rank">Blue</span> rank / top roll ·{' '}
                   <span className="guide-chip guide-chip-value">Green</span> value ·{' '}
                   <span className="guide-chip guide-chip-percent">Purple</span> % of max.

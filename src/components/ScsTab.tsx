@@ -70,8 +70,8 @@ function formatPp(value: number | null | undefined): string {
 export function ScsTab({ state, setState }: ScsTabProps) {
   const { character, scs } = state;
   const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
-    'roll' | 'range' | 'percent' | 'maxPercent'
-  >('roll');
+    'range' | 'percent' | 'maxPercent'
+  >('range');
   const [hoveredOutcome, setHoveredOutcome] = useState<{
     attribute: number;
     attack: number;
@@ -144,7 +144,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     }),
   );
   const displayedGainById =
-    outcomeDisplayMode === 'range' || outcomeDisplayMode === 'roll'
+    outcomeDisplayMode === 'range'
       ? rangeGainById
       : outcomeDisplayMode === 'percent'
         ? gainById
@@ -531,7 +531,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document
-          .querySelector('.scs-outcomes-card')
+          .querySelector('.scs-subtabs')
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
@@ -880,23 +880,10 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         <div className="card-header">
           <div className="card-title">
             <h2>Scroll Outcomes</h2>
-            <HelpHint text={`Each cell represents a scroll outcome on your saved character with SCS Watt multiplied by your Weapon attack multiplier. Default Roll view shows each combination as +attribute ${mainStatLabel}/+Watt. Toggle Range increase (absolute average range gain), % increase (percent increase from saved range), or % of max (20/10) (percentage of the maximum +20/10 outcome's range increase). Colored dots mark active thresholds: blue = top rank, green = value threshold, purple = % of max. Click any legend badge to toggle its markers.`} />
+            <HelpHint text={`Each cell shows the estimated average damage range increase for +attribute ${mainStatLabel} and +Watt on your saved character, with SCS Watt multiplied by your Weapon attack multiplier. Default view is Range increase (absolute average range gain); toggle % increase (percent increase from saved range) or % of max (20/10) (percentage of the maximum +20/10 outcome's range increase). Colored dots mark active thresholds: blue = top rank, green = value threshold, purple = % of max. Click any legend badge to toggle its markers.`} />
           </div>
           <div className="scs-outcome-header-actions">
             <div className="dpm-mode-options" role="group" aria-label="Scroll outcome display mode">
-              <button
-                type="button"
-                className={
-                  outcomeDisplayMode === 'roll'
-                    ? 'dpm-mode-button active'
-                    : 'dpm-mode-button'
-                }
-                aria-pressed={outcomeDisplayMode === 'roll'}
-                title={`Show rolls as +${mainStatLabel}/+Watt`}
-                onClick={() => setOutcomeDisplayMode('roll')}
-              >
-                Roll (+attr/+Watt)
-              </button>
               <button
                 type="button"
                 className={
@@ -1034,13 +1021,11 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                       >
                         {!hasRangeStats
                           ? '—'
-                          : outcomeDisplayMode === 'roll'
-                            ? `+${attribute}/${attack}`
-                            : outcomeDisplayMode === 'range'
-                              ? `+${formatNumber(gain, 0)}`
-                              : outcomeDisplayMode === 'percent'
-                                ? `+${formatNumber(gain, 2)}%`
-                                : `${formatNumber(gain, 2)}%`}
+                          : outcomeDisplayMode === 'range'
+                            ? `+${formatNumber(gain, 0)}`
+                            : outcomeDisplayMode === 'percent'
+                              ? `+${formatNumber(gain, 2)}%`
+                              : `${formatNumber(gain, 2)}%`}
                         <span className="scs-outcome-markers" aria-hidden="true">
                           {showRankMarkers && isRankAccepted && (
                             <span className="scs-cell-dot scs-cell-dot-rank" />
