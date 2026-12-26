@@ -1,9 +1,9 @@
 # App Requirements
 
-> **Version:** v2.4.3  
+> **Version:** v2.5.0
 > **Status:** Released specification
 
-The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v15`, with automatic migration from older saved schemas).
+The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v16`, with automatic migration from older saved schemas).
 
 ## Navigation and pages
 
@@ -12,9 +12,10 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 1. **SCS Optimizer** (default)
 2. **Farming Calculator**
 3. **Boss Calculator** (Beta tag on tab button — single-target formula not yet extensively tested in-game)
-4. **My Character**
+4. **Character Info**
+5. **My Character**
 
-**Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming and Boss remain available as secondary tools; SCS Optimizer opens first on fresh loads.
+**Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming, Boss, and Character Info remain secondary tools; SCS Optimizer opens first on fresh loads.
 
 ### First-time character onboarding
 - Until the character has been submitted for the first time (`character.setupComplete = false`), a **Set up your character first** card appears at the top of SCS Optimizer and of Farming/Boss when they are in Calculate DPM mode.
@@ -27,6 +28,14 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 - Card in **My Character** immediately below Character: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
+
+### Character Info page
+- Dedicated **Character Info** tab for a read-only public KuroMS character lookup by IGN. The IGN input persists as `characterInfo.ign` in `localStorage` (schema v16 with v15 fallback); a saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes.
+- Fetches the public character card from `https://playkuro.com/api/rankings/card/by-name/<URL-encoded IGN>` on explicit submit (or persisted-IGN auto-load). Handles empty IGN, 404 not found, timeout, network/server failures, and unexpected responses with inline messages; the lookup tab never changes My Character or calculator results.
+- Shows profile and progression summary: name, level/max level, mapped job name, guild/map when provided, EXP progress/remaining, fame/rank, Ironman bosses killed/deaths/start date, playtime, average EXP/day, estimated days to max level, last full week EXP, created date, and card generated timestamp.
+- Shows character-card stats (STR, DEX, INT, LUK, Max HP, Max MP) as supplied by the API, with a visible note that they are card values rather than values derived from equipment.
+- Shows equipped gear as responsive item cards with item name, slot label (including numbered duplicate slots), non-zero item stats (using **Watt** for `watk`), upgrades, remaining slots, hammers, gems, and item level. Cosmetic and pet items appear in collapsed sections.
+- Equipment item stats are item-only and exclude skill buffs, passives, set effects, and other bonuses. The page never sums equipment stats into final character stats and never imports or overwrites My Character, because those omitted effects mean item totals need not match actual in-game stats.
 
 Skills/rotations belong to the calculator tabs because farming and boss rotations are different. Stored Character data is shared by Farming (Calculate DPM mode) and Boss calculations.
 
@@ -231,11 +240,11 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.4.3 · Updated 2026-12-26`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.5.0 · Updated 2026-12-26`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
 - Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
 
-- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, selected mob, cast mode, manual DPM/mode, and character/off-hand values.
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, selected mob, cast mode, manual DPM/mode, character/off-hand values, and the Character Info IGN.
 - Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.

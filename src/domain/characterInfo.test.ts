@@ -1,0 +1,179 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  CharacterInfoLookupError,
+  fetchCharacterInfo,
+  formatCharacterPlaytime,
+  getCharacterJobLabel,
+  getEquipmentSlotLabel,
+  getEquipmentStatEntries,
+} from './characterInfo';
+
+function minimalPayload() {
+  return {
+    id: 30395,
+    name: 'EclairFarron',
+    level: 292,
+    exp: 48_804_214_521_798,
+    expToNext: 356_109_619_712_257,
+    expRemaining: 307_305_405_190_459,
+    expPercent: 13.7,
+    maxLevel: 300,
+    job: 422,
+    gender: 1,
+    fame: 54,
+    rank: 444,
+    guildName: 'Ironman',
+    mapName: 'Free Market Entrance',
+    created: '2026-12-15',
+    generatedAt: '2026-12-26T07:58:49.006Z',
+    stats: {
+      str: 4,
+      dex: 4,
+      int: 4,
+      luk: 1478,
+      maxhp: 76534,
+      maxmp: 99000,
+    },
+    ironman: {
+      mode: 2,
+      deaths: 0,
+      bossesKilled: 104,
+      playtimeMs: 621846128,
+      startDate: '2026-12-15',
+    },
+    grinding: {
+      avgPerDay: 11_581_593_242_935,
+      etaDays: 27,
+      lastFullWeekExp: 81_071_152_700_547,
+    },
+    equipment: {
+      gear: [
+        {
+          position: -11,
+          itemId: 1332130,
+          name: 'Raven Horn Baselard',
+          slot: 'weapon',
+          slotIndex: null,
+          layer: 'gear',
+          group: 'gear',
+          cosmetic: false,
+          stats: { str: 32, luk: 148, watk: 316, matk: 30 },
+          upgrades: 13,
+          slotsLeft: 0,
+          hammers: 2,
+          itemLevel: 8,
+          gems: 0,
+        },
+      ],
+      cosmetic: [],
+      pet: [],
+    },
+  };
+}
+
+describe('Character Info lookup domain', () => {
+  it('fetches a card by trimmed and URL-encoded IGN and normalizes gear', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify(minimalPayload()), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    const card = await fetchCharacterInfo('  Eclair Farron  ', { fetchImpl });
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      'https://playkuro.com/api/rankings/card/by-name/Eclair%20Farron',
+      expect.objectContaining({
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      }),
+    );
+    expect(card.name).toBe('EclairFarron');
+    expect(card.level).toBe(292);
+    expect(card.job).toBe(422);
+    expect(card.stats.luk).toBe(1478);
+    expect(card.ironman.bossesKilled).toBe(104);
+    expect(card.equipment.gear).toHaveLength(1);
+    expect(card.equipment.gear[0]).toMatchObject({
+      name: 'Raven Horn Baselard',
+      slot: 'weapon',
+      upgrades: 13,
+      hammers: 2,
+      stats: { luk: 148, watk: 316 },
+    });
+  });
+
+  it('distinguishes missing characters from network and invalid responses', async () => {
+    const notFound = vi.fn(async () =>
+      new Response(JSON.stringify({ msg: 'Player not found' }), {
+        status: 404,
+      }),
+    );
+    await expect(
+      fetchCharacterInfo('NotARealIgn', { fetchImpl: notFound }),
+    ).rejects.toMatchObject({
+      kind: 'not-found',
+      status: 404,
+    });
+
+    const network = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    await expect(
+      fetchCharacterInfo('EclairFarron', { fetchImpl: network }),
+    ).rejects.toBeInstanceOf(CharacterInfoLookupError);
+
+    const invalid = vi.fn(async () =>
+      new Response(JSON.stringify({ msg: 'unexpected' }), { status: 200 }),
+    );
+    await expect(
+      fetchCharacterInfo('EclairFarron', { fetchImpl: invalid }),
+    ).rejects.toMatchObject({ kind: 'invalid' });
+  });
+
+  it('rejects empty IGNs without making a request and times out stalled lookups', async () => {
+    const fetchImpl = vi.fn();
+    await expect(
+      fetchCharacterInfo('   ', { fetchImpl }),
+    ).rejects.toMatchObject({ kind: 'empty' });
+    expect(fetchImpl).not.toHaveBeenCalled();
+
+    const stalled = vi.fn(
+      (_url: string | URL | Request, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          );
+        }),
+    );
+    await expect(
+      fetchCharacterInfo('EclairFarron', {
+        fetchImpl: stalled as typeof fetch,
+        timeoutMs: 5,
+      }),
+    ).rejects.toMatchObject({ kind: 'timeout' });
+  });
+
+  it('formats job, slot, equipment stat, and playtime labels', () => {
+    expect(getCharacterJobLabel(422)).toBe('Shadower');
+    expect(getCharacterJobLabel(999)).toBe('Job 999');
+    expect(getEquipmentSlotLabel('ring', 2)).toBe('Ring #2');
+    expect(getEquipmentSlotLabel('faceAcc', null)).toBe('Face Accessory');
+    expect(
+      getEquipmentStatEntries({
+        luk: 148,
+        watk: 316,
+        hp: 0,
+        critDamage: 35,
+        customStat: 5,
+      }),
+    ).toEqual([
+      { key: 'luk', label: 'LUK', value: 148 },
+      { key: 'watk', label: 'Watt', value: 316 },
+      { key: 'critDamage', label: 'Crit damage', value: 35 },
+      { key: 'customStat', label: 'Custom Stat', value: 5 },
+    ]);
+    expect(formatCharacterPlaytime(621_846_128)).toBe('172h 44m');
+    expect(formatCharacterPlaytime(null)).toBe('—');
+  });
+});

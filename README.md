@@ -3,11 +3,12 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.4.3`**
+**Current version: `v2.5.0`**
 
 ## Features
 
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
+- **Character Info** — read-only public KuroMS character lookup by IGN: profile/EXP, Ironman and grinding summary, character-card stats, and equipped gear item stats. Equipment stats are item-only and are never summed into final character stats or copied into My Character.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator (Beta)** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually. Single-target formula is still in beta.
 - **SCS Optimizer** — default landing tab. Results applies the Deep Dive blue/green/purple threshold color coding (blue rank/top roll, green value threshold, purple % of max) across Roll Checker, Advisor threshold summary/chips/rows, and Progression Impact. Check any roll with **Roll Checker** (verdict, rank, gain vs perfect +20/+10), see a **Watt-to-main-stat reference ratio** with approximate DPM gains from saved Farming/Boss rotations, compare roll outcomes, analyze thresholds by rank/value/% of max, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
@@ -68,8 +69,10 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Versioning
 
-### v2.4.3 — Quick Range Calculator, Round 2 UX fixes, and weapon cleanup
+### v2.5.0 — Character Info lookup, Quick Range Calculator, and Round 2 UX fixes
 
+- Added **Character Info** tab for read-only public KuroMS character lookup by IGN: persisted last IGN, profile/EXP, Ironman and grinding summary, character-card stats, and equipped gear with item-only stats, slot labels, upgrades, slots/hammers/gems, plus collapsible cosmetic and pet items
+- Character Info warns that equipment stats exclude skill buffs, passives, and set effects, so it never sums gear into final character stats or overwrites My Character; failed lookups, timeouts, and missing players show inline errors
 - Added **Quick Range Calculator** to My Character for persistent `+main stat` and `+pre-buff Watt` what-if tests, including live buff conversion, current/new min–max range, and average range gain
 - Tightened first-time character setup to require **Mastery %, Crit rate %, and Crit damage %** in addition to main stat and Weapon attack, with consistent placeholders, required labels, a Mastery ×0.9 hint, and context-aware SCS/DPM badges
 - Fixed Round 2 UX findings: Min-Max now shows **Completion chance within budget** for the selected Top N and per-row chance; Advisor totals now match **SCS Progression Impact** using one projected multi-slot range calculation; Watt Reference and math help clarify pre-buff SCS Watt with a plain-language DPM example
