@@ -63,6 +63,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - V: Lotus, Scrapyard, and Black Heaven Deck items only
   - VI: Damien and Dark World Tree items only
   - Note: Superior Gollux Pendant has `8 + 2` slots (confirmed in-game) and uses its dedicated Advanced Gollux Scroll (`+12 Watt/Matt` per slot), so its max Scrolled is `10 × 12 = 120` (matching the BiS sheet).
+  - Slot note: Evolution Lab Master (1142513), Evolution Pendant (1122441), and Mark of Naricain (1122440) have `10` fixed slots, cannot be hammered, and have no absorption (they are not boss drops); their scroll maximum uses `10` slots, not `12`.
 
 ## Crafting RNG
 

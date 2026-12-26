@@ -138,6 +138,20 @@ describe('gear progression audit', () => {
     expect(golluxPendant?.unfused.matk).toBe(197);
   });
 
+  it('uses fixed 10-slot totals for no-hammer Evolution and Naricain accessories', () => {
+    const medal = getGearItemPrimeValues('1142513', 'luk');
+    expect(medal?.unfused.luk).toBe(266);
+    expect(medal?.unfused.watk).toBe(162);
+
+    const evolutionPendant = getGearItemPrimeValues('1122441', 'luk');
+    expect(evolutionPendant?.unfused.luk).toBe(274);
+    expect(evolutionPendant?.unfused.watk).toBe(161);
+
+    const mark = getGearItemPrimeValues('1122440', 'luk');
+    expect(mark?.unfused.luk).toBe(269);
+    expect(mark?.unfused.watk).toBe(170);
+  });
+
   it('computes fused prime for an Empress item from a Von Leon donor', () => {
     const prime = getGearItemPrimeValues('1072485', 'str');
     expect(prime?.fusible).toBe(true);

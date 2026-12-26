@@ -483,6 +483,13 @@ function mainStatForWeaponScroll(item: ItemReference, characterMainStat: GearSta
   );
 }
 
+// These items have 10 fixed upgrade slots and cannot use Golden Hammers.
+const NO_HAMMER_ITEM_IDS = new Set([
+  '1122440', // Mark of Naricain
+  '1122441', // Evolution Pendant
+  '1142513', // Evolution Lab Master
+]);
+
 function scrollingMaxForStat(
   item: ItemReference,
   key: GearStatKey,
@@ -492,7 +499,8 @@ function scrollingMaxForStat(
 ): number {
   const tuc = item.tuc ?? 0;
   if (tuc <= 0) return 0;
-  const slots = tuc + 2;
+  const hammerSlots = NO_HAMMER_ITEM_IDS.has(item.itemId) ? 0 : 2;
+  const slots = tuc + hammerSlots;
   const setIds = new Set(sets.map((set) => set.id));
   const mainStat = mainStatForWeaponScroll(item, characterMainStat);
   const isAllStat = key === 'str' || key === 'dex' || key === 'int' || key === 'luk';
