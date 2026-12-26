@@ -200,6 +200,20 @@ describe('gear progression audit', () => {
     ]);
   });
 
+  it('calculates gear percentile between absolute base minimum and prime', () => {
+    const audit = auditGearItem(
+      gearItem(1142513, 'Evolution Lab Master', 'medal', {
+        dex: 47,
+        luk: 232,
+        watk: 142,
+      }),
+      'luk',
+      'Medal',
+    );
+    expect(audit.percentileUnfused).toBeCloseTo(418 / 484 * 100, 5);
+    expect(audit.percentileFused).toBeNull();
+  });
+
   it('creates an audit gap from current stats to prime', () => {
     const audit = auditGearItem(
       gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {

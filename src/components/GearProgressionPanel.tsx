@@ -8,7 +8,7 @@ import {
   type GearAuditStat,
   type GearStatColumn,
 } from '../domain/gearProgression';
-import { formatNumber } from '../format';
+import { formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
 
@@ -81,6 +81,7 @@ type GearSortKey =
   | 'item'
   | 'fused'
   | 'rawGap'
+  | 'percentile'
   | `stat:${GearStatColumn['key']}`;
 
 interface GearSortState {
@@ -93,6 +94,7 @@ interface GearAuditRow {
   key: string;
   selectedFused: boolean;
   rawGap: number | null;
+  percentile: number | null;
 }
 
 function defaultSortDirection(key: GearSortKey): 'asc' | 'desc' {
@@ -136,6 +138,9 @@ function compareAuditRows(
   } else if (sort.key === 'rawGap') {
     aValue = a.rawGap;
     bValue = b.rawGap;
+  } else if (sort.key === 'percentile') {
+    aValue = a.percentile;
+    bValue = b.percentile;
   } else {
     const statKey = sort.key.slice('stat:'.length) as GearStatColumn['key'];
     aValue = rowStatGap(a, statKey);
@@ -279,6 +284,15 @@ function GearAuditHeaderRow({
         className="num"
         interactive={interactive}
       />
+      <GearSortHeader
+        sortKey="percentile"
+        sort={sort}
+        onSort={onSort}
+        label="Gear %"
+        legend="min 0 · prime 100"
+        className="num"
+        interactive={interactive}
+      />
     </tr>
   );
 }
@@ -317,6 +331,9 @@ function GearAuditTable({
       key,
       selectedFused,
       rawGap: selectedRawGap(item, selectedFused),
+      percentile: selectedFused
+        ? item.percentileFused
+        : item.percentileUnfused,
     };
   });
   const sortedRows = sort
@@ -328,7 +345,10 @@ function GearAuditTable({
     sort?.direction ?? '',
     sortedRows.length,
     sortedRows
-      .map((row) => `${row.key}:${row.selectedFused ? 1 : 0}:${row.rawGap ?? 'x'}`)
+      .map(
+        (row) =>
+          `${row.key}:${row.selectedFused ? 1 : 0}:${row.rawGap ?? 'x'}:${row.percentile ?? 'x'}`,
+      )
       .join('|'),
   ].join(';');
   const stickyOverlay = useStickyTableHeader(
@@ -342,7 +362,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text="Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range. The Raw gap column sums the positive missing points across the shown stats for the selected unfused or fused prime, matching the remake/buy suggestions above. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only." />
+          <HelpHint text="Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range. The Raw gap column sums the positive missing points across the shown stats for the selected unfused or fused prime, matching the remake/buy suggestions above. Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only." />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -356,7 +376,7 @@ function GearAuditTable({
             />
           </thead>
           <tbody>
-            {sortedRows.map(({ item, key, selectedFused, rawGap }) => (
+            {sortedRows.map(({ item, key, selectedFused, rawGap, percentile }) => (
               <tr key={key} className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
                 <th className="gear-slot-cell" scope="row">
                   {item.slotLabel}
@@ -405,6 +425,12 @@ function GearAuditTable({
                 )}
                 <td className={`num gear-raw-gap-cell ${gapClassName(rawGap)}`}>
                   {rawGap === null ? '—' : formatGap(rawGap)}
+                </td>
+                <td
+                  className="num gear-percentile-cell"
+                  title="Current summed stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%)"
+                >
+                  {percentile === null ? '—' : formatPercent(percentile, 1)}
                 </td>
               </tr>
             ))}

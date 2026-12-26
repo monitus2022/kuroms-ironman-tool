@@ -285,6 +285,8 @@ export interface AuditedGearItem {
   stats: GearAuditStat[];
   rawGapUnfused: number | null;
   rawGapFused: number | null;
+  percentileUnfused: number | null;
+  percentileFused: number | null;
   currentSummary: string;
 }
 
@@ -794,6 +796,33 @@ function formatCurrentSummary(
   return parts.length > 0 ? parts.join(' · ') : 'No relevant stats';
 }
 
+function gearPercentile(
+  stats: GearAuditStat[],
+  selectedFused: boolean,
+): number | null {
+  if (stats.length === 0) return null;
+  let currentTotal = 0;
+  let minTotal = 0;
+  let primeTotal = 0;
+  for (const stat of stats) {
+    const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
+    if (stat.baseMin === null || prime === null) return null;
+    currentTotal += stat.current;
+    minTotal += stat.baseMin;
+    primeTotal += prime;
+  }
+  if (primeTotal <= minTotal) {
+    return currentTotal >= primeTotal ? 100 : 0;
+  }
+  return Math.max(
+    0,
+    Math.min(
+      100,
+      ((currentTotal - minTotal) / (primeTotal - minTotal)) * 100,
+    ),
+  );
+}
+
 export function auditGearItem(
   gearItem: CharacterInfoCard['equipment']['gear'][number],
   characterMainStat: GearStatKey,
@@ -819,6 +848,8 @@ export function auditGearItem(
       stats: [],
       rawGapUnfused: null,
       rawGapFused: null,
+      percentileUnfused: null,
+      percentileFused: null,
       currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
     };
   }
@@ -875,6 +906,8 @@ export function auditGearItem(
     stats,
     rawGapUnfused,
     rawGapFused,
+    percentileUnfused: gearPercentile(stats, false),
+    percentileFused: gearPercentile(stats, true),
     currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
   };
 }
