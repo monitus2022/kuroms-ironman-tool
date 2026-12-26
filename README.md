@@ -63,9 +63,9 @@ The app is a static site suitable for Cloudflare Pages:
 - [Requirements](docs/requirements.md) — current feature specification
 - [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
-- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
+- [Experience table](data/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
-- [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
+- [Mob data](data/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
 
@@ -138,7 +138,7 @@ The app is a static site suitable for Cloudflare Pages:
   - Carries EXP across multiple level-ups and caps at Lv 300
   - Progress bar splits existing EXP (blue) and gained EXP (green) with legend
   - Notes that level-up +5 main stat DPM/farming gain is ignored as negligible at high levels
-- Added `docs/experience.csv` and experience table documentation
+- Added `data/experience.csv` and experience table documentation
 - Added visual refresh to reduce text-heavy scanning:
   - DPM contribution bar charts in Farming and Boss Results
   - Overkill efficiency meter
