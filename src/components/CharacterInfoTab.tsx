@@ -714,7 +714,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
       <section className="card character-info-search-card">
         <div className="card-header">
           <div className="card-title">
-            <h2>Character Info</h2>
+            <h2>Character Lookup</h2>
             <HelpHint text="Looks up a public KuroMS character card by IGN. This page is read-only and never changes your saved My Character stats or calculator results. The saved IGN is remembered in this browser." />
           </div>
           <span className="badge">KuroMS Lookup</span>

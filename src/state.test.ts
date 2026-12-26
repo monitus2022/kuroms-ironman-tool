@@ -465,7 +465,7 @@ describe('state storage', () => {
     expect(state.character.hasEchoOfHero).toBe(false);
   });
 
-  it('persists the Character Info IGN in v16 and defaults it for older saves', () => {
+  it('persists the Character Lookup IGN in v16 and defaults it for older saves', () => {
     const defaults = createDefaultState();
     fakeStorage({
       [V16_KEY]: JSON.stringify({

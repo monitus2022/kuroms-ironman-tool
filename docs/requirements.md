@@ -12,10 +12,10 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 1. **SCS Optimizer** (default)
 2. **Farming Calculator**
 3. **Boss Calculator** (Beta tag on tab button — single-target formula not yet extensively tested in-game)
-4. **Character Info**
+4. **Character Lookup**
 5. **My Character**
 
-**Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming, Boss, and Character Info remain secondary tools; SCS Optimizer opens first on fresh loads.
+**Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming, Boss, and Character Lookup remain secondary tools; SCS Optimizer opens first on fresh loads.
 
 ### First-time character onboarding
 - Until the character has been submitted for the first time (`character.setupComplete = false`), a **Set up your character first** card appears at the top of SCS Optimizer and of Farming/Boss when they are in Calculate DPM mode.
@@ -29,8 +29,8 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
 
-### Character Info page
-- Dedicated **Character Info** tab for a read-only public KuroMS character lookup by IGN. The IGN input persists as `characterInfo.ign` in `localStorage` (schema v16 with v15 fallback); a saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes.
+### Character Lookup page
+- Dedicated **Character Lookup** tab for a read-only public KuroMS character lookup by IGN. The IGN input persists as `characterInfo.ign` in `localStorage` (schema v16 with v15 fallback); a saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes.
 - Fetches the public character card from `https://playkuro.com/api/rankings/card/by-name/<URL-encoded IGN>` on explicit submit (or persisted-IGN auto-load). Handles empty IGN, 404 not found, timeout, network/server failures, and unexpected responses with inline messages; the lookup tab never changes My Character or calculator results.
 - Shows profile and progression summary: name, level/max level, mapped job name, guild/map when provided, EXP progress/remaining, fame/rank, Ironman bosses killed/deaths/start date, playtime, average EXP/day, estimated days to max level, last full week EXP, created date, and card generated timestamp.
 - The equipment table starts with a highlighted **Character** row showing the character-card name and base stats (STR, DEX, INT, LUK); this row is shown as supplied by the API and is excluded from the equipment total.
@@ -246,6 +246,6 @@ Numeric validation applies to all numeric inputs:
 
 ## Persistence and visual style
 
-- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, selected mob, cast mode, manual DPM/mode, character/off-hand values, and the Character Info IGN.
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, selected mob, cast mode, manual DPM/mode, character/off-hand values, and the Character Lookup IGN.
 - Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.

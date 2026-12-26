@@ -74,7 +74,7 @@ function minimalPayload() {
   };
 }
 
-describe('Character Info lookup domain', () => {
+describe('Character Lookup domain', () => {
   it('fetches a card by trimmed and URL-encoded IGN and normalizes gear', async () => {
     const fetchImpl = vi.fn(async () =>
       new Response(JSON.stringify(minimalPayload()), {

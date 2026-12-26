@@ -25,7 +25,7 @@ const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator' },
   { key: 'boss', label: 'Boss Calculator', tag: 'Beta' },
-  { key: 'characterInfo', label: 'Character Info' },
+  { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'character', label: 'My Character' },
 ];
 
