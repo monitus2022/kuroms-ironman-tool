@@ -5,6 +5,7 @@ import {
   fetchCharacterInfo,
   formatCharacterGeneratedAt,
   formatCharacterPlaytime,
+  formatEquipmentStatLabel,
   getCharacterJobLabel,
   getEquipmentSlotLabel,
   getEquipmentStatColumns,
@@ -132,16 +133,22 @@ function EquipmentStatTable({
   rows,
   columns,
   totals,
+  characterRow,
 }: {
   rows: EquipmentTableRow[];
   columns: Array<{ key: string; label: string }>;
   totals: Record<string, number>;
+  characterRow: {
+    name: string;
+    meta: string;
+    stats: Record<string, number | null>;
+  };
 }) {
   return (
     <div className="table-wrap character-info-stat-table-wrap">
       <table
         className="character-info-stat-table"
-        aria-label="Equipment item stats"
+        aria-label="Character and equipment item stats"
       >
         <thead>
           <tr>
@@ -156,6 +163,30 @@ function EquipmentStatTable({
           </tr>
         </thead>
         <tbody>
+          <tr className="character-info-character-row">
+            <th className="character-info-slot-cell" scope="row">
+              Character
+            </th>
+            <th className="character-info-item-cell" scope="row">
+              <span>{characterRow.name}</span>
+              {characterRow.meta && (
+                <span className="character-info-item-meta">
+                  {' '}
+                  ({characterRow.meta})
+                </span>
+              )}
+            </th>
+            {columns.map((column) => {
+              const value = characterRow.stats[column.key];
+              return (
+                <td className="num" key={column.key}>
+                  {value === null || value === undefined
+                    ? '—'
+                    : formatNumber(value, 2)}
+                </td>
+              );
+            })}
+          </tr>
           {rows.map((row, index) => {
             const metaSuffix = getEquipmentMetaSuffix(row.item);
             return (
@@ -236,9 +267,19 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
     ...cosmeticStatRows,
     ...petStatRows,
   ];
-  const statColumns = getEquipmentStatColumns(
+  const equipmentColumns = getEquipmentStatColumns(
     statTableRows.map((row) => row.item),
   );
+  const characterColumnKeys = ['str', 'dex', 'int', 'luk'];
+  const statColumns = [
+    ...characterColumnKeys.map((key) => ({
+      key,
+      label: formatEquipmentStatLabel(key),
+    })),
+    ...equipmentColumns.filter(
+      (column) => !characterColumnKeys.includes(column.key),
+    ),
+  ];
   const statTotals: Record<string, number> = {};
   for (const column of statColumns) {
     statTotals[column.key] = statTableRows.reduce(
@@ -246,6 +287,22 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
       0,
     );
   }
+  const characterStats: Record<string, number | null> = {
+    str: card.stats.str,
+    dex: card.stats.dex,
+    int: card.stats.int,
+    luk: card.stats.luk,
+  };
+  const characterMeta = [
+    card.stats.maxHp !== null
+      ? `Max HP ${formatNumber(card.stats.maxHp, 0)}`
+      : null,
+    card.stats.maxMp !== null
+      ? `Max MP ${formatNumber(card.stats.maxMp, 0)}`
+      : null,
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' · ');
 
   return (
     <>
@@ -366,52 +423,11 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
         </p>
       </section>
 
-      <section className="card">
-        <div className="card-header">
-          <div className="card-title">
-            <h2>Character Stats</h2>
-            <HelpHint text="These are the stat values supplied by the public KuroMS character card, shown as-is. Equipment item stats below are item-only: skill buffs, passives, set effects, and other bonuses are not included, so do not add equipment stats up as your final character panel." />
-          </div>
-          <span className="badge">From character card</span>
-        </div>
-        <div className="result-grid character-info-base-stats">
-          <div className="stat-box">
-            <span>STR</span>
-            <strong>{formatNullableNumber(card.stats.str)}</strong>
-          </div>
-          <div className="stat-box">
-            <span>DEX</span>
-            <strong>{formatNullableNumber(card.stats.dex)}</strong>
-          </div>
-          <div className="stat-box">
-            <span>INT</span>
-            <strong>{formatNullableNumber(card.stats.int)}</strong>
-          </div>
-          <div className="stat-box">
-            <span>LUK</span>
-            <strong>{formatNullableNumber(card.stats.luk)}</strong>
-          </div>
-          <div className="stat-box">
-            <span>Max HP</span>
-            <strong>{formatNullableNumber(card.stats.maxHp)}</strong>
-          </div>
-          <div className="stat-box">
-            <span>Max MP</span>
-            <strong>{formatNullableNumber(card.stats.maxMp)}</strong>
-          </div>
-        </div>
-        <p className="character-info-caution">
-          Equipment stats below are item-only. Skill buffs, passives, set bonuses,
-          and other effects are not included, so equipment stats do not add up to
-          final character stats.
-        </p>
-      </section>
-
       <section className="card character-info-equipment-card">
         <div className="card-header">
           <div className="card-title">
             <h2>Equipment &amp; Item Stats</h2>
-            <HelpHint text="One table combines equipped gear plus cosmetic and pet items that have stats. Rows show slot, item name, compact enhancement details, and item stats; the total row sums those item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
+            <HelpHint text="The first row shows the character-card base stats and Max HP/MP; it is not part of the equipment total. Equipment rows combine gear plus cosmetic and pet items with displayed stats, showing slot, single-line item name with compact (+upgrades, lv.itemLevel), and item stats. The total row sums equipment item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
           </div>
           <span className="badge">
             {statTableRows.length} item{statTableRows.length === 1 ? '' : 's'} in
@@ -430,11 +446,17 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
               rows={statTableRows}
               columns={statColumns}
               totals={statTotals}
+              characterRow={{
+                name: card.name,
+                meta: characterMeta,
+                stats: characterStats,
+              }}
             />
             <p className="character-info-sum-note">
-              Equipment stat total sums item stats only. Skill buffs, passives,
-              set bonuses, and other effects are not included, so it does not
-              equal final character panel stats.
+              The Character row shows public character-card stats. Equipment
+              stat total sums equipment item stats only and excludes the
+              character row, skill buffs, passives, set bonuses, and other
+              effects, so it does not equal final character panel stats.
             </p>
           </>
         ) : (
