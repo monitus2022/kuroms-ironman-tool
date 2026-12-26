@@ -33,7 +33,7 @@
       "fromSet": "von-leon",
       "toSet": "empress",
       "transferPercent": 20,
-      "rounding": "floor",
+      "rounding": "nearest",
       "destroySource": true,
       "maxUsesPerItem": 1,
       "slotMapping": {
@@ -54,7 +54,7 @@
       "toSet": "tyrant",
       "allowedSourceSlots": ["gloves", "shoes", "cape"],
       "transferPercent": 20,
-      "rounding": "floor",
+      "rounding": "nearest",
       "destroySource": true,
       "maxUsesPerItem": 1,
       "slotMapping": {
@@ -70,7 +70,7 @@
       "fromSet": "empress",
       "toSet": "cra",
       "transferPercent": 20,
-      "rounding": "floor",
+      "rounding": "nearest",
       "destroySource": true,
       "maxUsesPerItem": 1,
       "slotMapping": {

@@ -175,7 +175,7 @@ Explicit superior eligibility because KuroDB has no reliable superior tag.
 
 ### `curated/fusing.json`
 
-Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `floor` rounding and destroys the source item.
+Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `nearest` rounding and destroys the source item.
 
 ```json
 {
@@ -192,7 +192,7 @@ Set membership and deterministic fusion transitions. Fusing transfers 20% (curre
       "fromSet": "von-leon",
       "toSet": "empress",
       "transferPercent": 20,
-      "rounding": "floor",
+      "rounding": "nearest",
       "destroySource": true,
       "maxUsesPerItem": 1,
       "slotMapping": { "hat": "hat", "top": "top", "bottom": "bottom" },
@@ -238,6 +238,7 @@ Manual boss grouping, order, difficulty, and key drops. Store only the boss/mob 
 
 For deterministic fusing:
 
-- Maximum value: `floor(sourceFinalStat × transferPercent / 100)`
-- Average with floor rounding is not always exactly `floor(average × transferPercent / 100)`; derive from the source distribution where exact average output is needed.
-- Fusion chains compose previous RNG layers, so calculations should preserve the progression chain rather than flattening to base stats.
+- Value: `round(sourceFinalStat × transferPercent / 100)` using nearest-integer rounding (`.2`/`.4` down, `.6`/`.8` up; `20%` examples: `202 -> 40`, `203 -> 41`, `204 -> 41`)
+- Average with nearest rounding is not always exactly `round(average × transferPercent / 100)`; derive from the source distribution where exact average output is needed.
+- Fusion chains compose previous RNG layers, so calculations must preserve the progression chain rather than flattening to base stats.
+- The same rounding applies across all tier fusions: Von Leon -> Empress, Empress -> Tyrant / CRA / Fafnir, Tyrant -> AbsoLab, Fafnir -> AbsoLab.

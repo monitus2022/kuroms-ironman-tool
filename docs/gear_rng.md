@@ -78,6 +78,16 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
 - Weapon and non-weapon crafting use different advanced gems:
   - Weapons use 1 from diamond and saphhire, 1 Black and 1 from Power/Wisdom/Dex/Luk
   - Non-weapons use 1 Black, 1 from Power/Wisdom/Dex/Luk, and 1 dark
+- A normal (non-superior) **Production Stimulator** can also be used while crafting with `Maker`:
+  - Rolls a positive-only bonus on every non-zero stat of the crafted equip (applied after Maker crystals/gems, so stats added by crystals can also roll):
+    - STR, DEX, INT, LUK, Watt, Matt, Accuracy, Avoidability, Jump: `+0 to +2` each
+    - Weapon DEF, Magic DEF, MaxHP, MaxMP: `+0 to +5` each
+  - Stats that are `0` (and Speed) are unchanged
+  - No fail chance; only adds a small meso fee, and never causes a Maker craft to fail
+- BiS sheet `Stim/Gems` reconciliation:
+  - Crafted non-weapon max W.Att = Black Crystal `+3` + Production Stimulator `+2` = `5` (matches armor `Stim/Gems = 5`)
+  - Crafted weapon max W.Att = Diamond `+3` + Black Crystal `+3` + Production Stimulator `+2` = `8` (matches weapon `Stim/Gems = 8`)
+  - Superior slots (`S.Stim/Gems`) max W.Att = `14`, tracked separately
 
 ## Leveling RNG
 
@@ -129,7 +139,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 - **Standard boss gear:** max **4 absorbs** (`4 × +2 W.Att max = 8`): Chaos Zakum Helmet, Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace, Enraged Zakum Belt.
 - **Von Leon accessories:** max **5 absorbs** confirmed in-game (`5 × +2 W.Att max = 10`): Ifia's Earrings, Ifia's Ring.
 - **Superior / late-game gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt, Heliseum shoulder.
-- **Other items showing `12` absorb with no superior gem slots:** Cygnus ring, Empress shoulder. All Empress items are not superior, including crafted and dropped items.
+- **Other non-superior items with `12` absorb (`4 absorbs × +3 W.Att max`):** Cygnus Kohinoor Ring, Lionheart Battle Shoulder. All Empress items are not superior, including crafted and dropped items.
 - **Sheet-derived early counts:** Golden Flower Ring `3`, Figurine totems `3` (totals `6` at max `+2`). Figurines confirmed in-game as 3 absorbs: Beodog, Mansa, Adler, Billy Figurine.
 - **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem.
 - **Not in current progression:** PRT rings, Balrog Shoulder, Pink Holy Cup.
@@ -137,6 +147,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 ## Superior items RNG
 
 - Since a point of progressions, almost all gears obtained will be "superior". Superior items have 5 special slots:
+- Superior start point: **boss gear from Arkarium onward**; **non-boss gear from Crusader's Zeal Ring onward**. All gear onward is assumed superior (all Empress items are not superior).
   1. Superior Stimulator: +(2-4) Watt, Matt and all stats
   2. Superior Diamond / Sapphire: +5 Watt / +5 Matt, chosen by player
   3. Superior Black Crystal: +(3-5) Watt and Matt
@@ -149,10 +160,15 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 ## Fusing
 
 - Crafted gear sets can be "fused" to gear set in the next progression step to grant more stats
-- 20% of all stats, Watt and Matt (Rounded down integer) will be transferred, old gear will be destroyed. In-game uses floor rounding (BiS spreadsheets may show rounded-to-nearest values).
+- 20% of all stats, Watt and Matt will be transferred, rounded to the nearest integer (`.2`/`.4` round down, `.6`/`.8` round up; e.g. `202 -> 40`, `203 -> 41`, `204 -> 41`). Old gear will be destroyed
+- The same nearest-integer rounding applies across all tier fusions: Von Leon -> Empress, Empress -> Tyrant / CRA / Fafnir, Tyrant -> AbsoLab, Fafnir -> AbsoLab
 - Every piece of gear can be fused once only
 - Currently available fusing targets are:
   - Von Leon set -> Empress set
   - Empress set -> Tyrant set (Gloves, Boots and Cape only)
   - Empress set -> Crimson Root Abyss (CRA) set (Helmet, Weapon and Empress overall to CRA Top only)
+  - Empress set -> Fafnir set
+  - Tyrant set -> AbsoLab set
+  - Fafnir set -> AbsoLab set
+- Nothing beyond AbsoLab is known yet.
 - Fusing has no RNG by itself, but it uses crafted + fused gear from previous stage, so it has stacked layer of RNG
