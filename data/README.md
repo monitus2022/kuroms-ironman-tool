@@ -1,0 +1,230 @@
+# Data Directory
+
+This folder holds curated datasets and the existing flat CSV datasets used by the app.
+
+- `curated/` — manually maintained KuroMS-specific knowledge from credited sources: RNG rules, superior eligibility, fusing, boss progression, source credits, and individual item references.
+- `*.csv` — existing flat datasets (`experience.csv`, `kuroms_mobs.csv`) used directly by the app.
+
+## KuroDB usage policy
+
+Do **not** store or download full KuroDB database extracts in this repository or at runtime. Full-database possession violates KuroMS/KuroDB terms of service.
+
+- Storing/using an **item ID and that individual item's info** is allowed.
+- Keep only the minimal individual item info needed for items explicitly referenced by the tool's progression/RNG data.
+- Never commit raw bulk files such as `item-index.json`, `wz-data.json`, or `server-data.json`, or full lists of items, monsters, drops, or recipes.
+- There is no bulk sync script for the full database. Add or update only the individual items your curated rules actually use.
+- Do not fetch official database JSON at app runtime.
+
+## Stat keys
+
+Use the same keys as Character Lookup equipment stats everywhere:
+
+`str`, `dex`, `int`, `luk`, `hp`, `mp`, `watk`, `matk`, `wdef`, `mdef`, `acc`, `avoid`, `speed`, `jump`, `critChance`, `critDamage`.
+
+Displayed shorthand: `watk` = **Watt**, `matk` = **Matt**.
+
+All item IDs are strings using the numeric item ID (for example `"1332130"`).
+
+## Curated datasets
+
+Every curated file included in this repo currently starts with a `_comment` field and clearly marked `EXAMPLE ONLY` entries showing the expected shape. Replace those values with verified data and remove the `_comment` field before relying on them.
+
+Every curated record should reference a `sourceId` from `curated/sources.json`.
+
+### `curated/sources.json`
+
+```json
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "gear-rng-notes",
+      "name": "KuroMS gear RNG notes",
+      "url": "https://example.com/source",
+      "notes": "Maintainer-verified ranges"
+    }
+  ]
+}
+```
+
+### `curated/item-references.json`
+
+Minimal info for **individual items** referenced by curated rules. Add only items the tool actually uses; never bulk-populate from the database.
+
+```json
+{
+  "version": 1,
+  "items": [
+    {
+      "itemId": "1332130",
+      "name": "Raven Horn Baselard",
+      "category": "Weapon",
+      "reqLevel": 140,
+      "reqJob": 8,
+      "tuc": 11,
+      "reqStats": { "str": null, "dex": null, "int": null, "luk": null },
+      "baseStats": {
+        "str": 0, "dex": 15, "int": 0, "luk": 15,
+        "hp": 0, "mp": 0, "watk": 150, "matk": 0,
+        "wdef": 0, "mdef": 0, "acc": 100, "avoid": 0,
+        "speed": 0, "jump": 0
+      },
+      "description": "Boss Damage: +10% Final Damage: +5%",
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE ONLY — base WZ stats, without progression RNG."
+    }
+  ]
+}
+```
+
+### `curated/gear-rng.json`
+
+Global RNG rules, bucket-based pools, and per-item overrides.
+
+- `defaultBasis`: `"gear_rng"` (intrinsic gear RNG only) or `"total_with_scrolls"` (includes SCS). A pool/override may specify its own `basis`.
+- `rules`: global rule definitions for `crafting`, `leveling`, `absorption`, `superior`, `scs`.
+- `pools`: each pool lists `itemIds` following shared RNG ranges/counts.
+- `overrides`: per-item exceptions keyed by item ID.
+
+Example pool/override shape:
+
+```json
+{
+  "version": 1,
+  "defaultBasis": "gear_rng",
+  "rules": {
+    "crafting": {},
+    "leveling": {},
+    "absorption": {},
+    "superior": {},
+    "scs": {}
+  },
+  "pools": [
+    {
+      "id": "endgame-armor",
+      "label": "Endgame armor",
+      "itemIds": ["1003800"],
+      "leveling": {
+        "maxLevel": 8,
+        "perLevel": {
+          "str": [1, 3],
+          "dex": [1, 3],
+          "int": [1, 3],
+          "luk": [1, 3],
+          "watk": [1, 2],
+          "matk": [1, 2]
+        }
+      },
+      "absorption": {
+        "maxRolls": 5,
+        "perRoll": {
+          "str": [1, 5],
+          "dex": [1, 5],
+          "int": [1, 5],
+          "luk": [1, 5],
+          "watk": [1, 5],
+          "matk": [1, 5]
+        }
+      },
+      "sourceId": "gear-rng-notes",
+      "notes": ""
+    }
+  ],
+  "overrides": {
+    "1003800": {
+      "poolId": "endgame-armor",
+      "maxLevel": 10,
+      "maxAbsorptions": 7,
+      "notes": ""
+    }
+  }
+}
+```
+
+### `curated/superior-items.json`
+
+Explicit superior eligibility because KuroDB has no reliable superior tag.
+
+```json
+{
+  "version": 1,
+  "items": [
+    {
+      "itemId": "1092088",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes",
+      "notes": ""
+    }
+  ]
+}
+```
+
+### `curated/fusing.json`
+
+Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `floor` rounding and destroys the source item.
+
+```json
+{
+  "version": 1,
+  "sets": [
+    { "id": "von-leon", "label": "Von Leon", "itemIds": [] },
+    { "id": "empress", "label": "Empress", "itemIds": [] },
+    { "id": "tyrant", "label": "Tyrant", "itemIds": [] },
+    { "id": "cra", "label": "Crimson Root Abyss", "itemIds": [] }
+  ],
+  "fusions": [
+    {
+      "id": "von-leon-to-empress",
+      "fromSet": "von-leon",
+      "toSet": "empress",
+      "transferPercent": 20,
+      "rounding": "floor",
+      "destroySource": true,
+      "maxUsesPerItem": 1,
+      "slotMapping": { "hat": "hat", "top": "top", "bottom": "bottom" },
+      "sourceId": "gear-rng-notes",
+      "notes": ""
+    }
+  ]
+}
+```
+
+Supported fusion options include `slotMapping` and `allowedSourceSlots` (for example Empress gloves/shoes/cape to Tyrant, or Empress overall to CRA top).
+
+### `curated/boss-progression.json`
+
+Manual boss grouping, order, difficulty, and key drops. Store only the boss/mob IDs the tool needs.
+
+```json
+{
+  "version": 1,
+  "bosses": [
+    {
+      "id": "chaos-zakum",
+      "name": "Chaos Zakum",
+      "mobIds": ["8800100", "8800101", "8800102"],
+      "order": 1,
+      "tier": "midgame",
+      "recommendedPartySize": 1,
+      "keyItemIds": ["1003112", "1012478", "1132296"],
+      "sourceId": "gear-rng-notes",
+      "notes": ""
+    }
+  ]
+}
+```
+
+## Responsibility split
+
+**Manual/curated:** item IDs and minimal info for individual referenced items, boss/mob IDs, progression order and key items, RNG pools/ranges/max rolls, per-item overrides, superior eligibility, fusing transitions/mappings, SCS inclusion basis, credits and notes.
+
+**No full-database snapshot:** official data is not mirrored in this repository. When new gear or bosses are added to progression, look up only the individual items/bosses needed and add those records to the curated files.
+
+## Fusing / rounding note
+
+For deterministic fusing:
+
+- Maximum value: `floor(sourceFinalStat × transferPercent / 100)`
+- Average with floor rounding is not always exactly `floor(average × transferPercent / 100)`; derive from the source distribution where exact average output is needed.
+- Fusion chains compose previous RNG layers, so calculations should preserve the progression chain rather than flattening to base stats.

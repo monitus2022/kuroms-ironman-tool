@@ -66,6 +66,7 @@ The app is a static site suitable for Cloudflare Pages:
 - [Experience table](data/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](data/kuroms_mobs.csv) — bundled farming location data
+- [Data directory](data/README.md) — curated gear RNG/fusing/progression datasets and individual item references (no full-database snapshots)
 
 ## Versioning
 

@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "_comment": "EXAMPLE ONLY: minimal info for individual items referenced by curated rules. Add only items actually used by the tool; never bulk-populate from the database. Verify each item individually and remove this comment when production data is ready.",
+  "items": [
+    {
+      "itemId": "1332130",
+      "name": "Raven Horn Baselard",
+      "category": "Weapon",
+      "reqLevel": 140,
+      "reqJob": 8,
+      "tuc": 11,
+      "reqStats": {
+        "str": null,
+        "dex": null,
+        "int": null,
+        "luk": null
+      },
+      "baseStats": {
+        "str": 0,
+        "dex": 15,
+        "int": 0,
+        "luk": 15,
+        "hp": 0,
+        "mp": 0,
+        "watk": 150,
+        "matk": 0,
+        "wdef": 0,
+        "mdef": 0,
+        "acc": 100,
+        "avoid": 0,
+        "speed": 0,
+        "jump": 0
+      },
+      "description": "Boss Damage: +10% Final Damage: +5%",
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE ONLY — base WZ stats, without progression RNG (leveling, absorption, superior, crafting, or fusing)."
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "_comment": "EXAMPLE ONLY: ranges, caps, and item IDs below are illustrative placeholders. Replace with verified source data.",
+  "defaultBasis": "gear_rng",
+  "rules": {
+    "crafting": {
+      "appliesTo": ["maker_crafted_gear"],
+      "statRangeByItem": {},
+      "gems": [
+        {
+          "id": "advanced-diamond",
+          "label": "Advanced Diamond",
+          "stats": { "watk": [3, 3] }
+        },
+        {
+          "id": "advanced-sapphire",
+          "label": "Advanced Sapphire",
+          "stats": { "matk": [3, 3] }
+        },
+        {
+          "id": "advanced-black-crystal",
+          "label": "Advanced Black Crystal",
+          "stats": { "watk": [0, 3], "matk": [0, 3] }
+        },
+        {
+          "id": "advanced-power-crystal",
+          "label": "Advanced Power Crystal",
+          "stats": { "str": [5, 5] }
+        },
+        {
+          "id": "advanced-wisdom-crystal",
+          "label": "Advanced Wisdom Crystal",
+          "stats": { "int": [5, 5] }
+        },
+        {
+          "id": "advanced-dex-crystal",
+          "label": "Advanced Dex Crystal",
+          "stats": { "dex": [5, 5] }
+        },
+        {
+          "id": "advanced-luk-crystal",
+          "label": "Advanced Luk Crystal",
+          "stats": { "luk": [5, 5] }
+        },
+        {
+          "id": "advanced-dark-crystal",
+          "label": "Advanced Dark Crystal",
+          "stats": { "str": [0, 5], "dex": [0, 5], "int": [0, 5], "luk": [0, 5] }
+        }
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE: gem ranges copied from local notes; verify allowed gem types and per-item stat ranges."
+    },
+    "leveling": {
+      "notes": "Most gear can level and roll each stat independently in a range. Define actual maxLevel/ranges in pools or overrides."
+    },
+    "absorption": {
+      "notes": "Only boss-dropped gear absorbs duplicates. Define actual maxRolls/ranges in pools or overrides."
+    },
+    "superior": {
+      "maxSlots": 5,
+      "slots": [
+        {
+          "slot": 1,
+          "id": "stimulator",
+          "label": "Superior Stimulator",
+          "rng": true,
+          "stats": {
+            "str": [2, 4],
+            "dex": [2, 4],
+            "int": [2, 4],
+            "luk": [2, 4],
+            "watk": [2, 4],
+            "matk": [2, 4]
+          }
+        },
+        {
+          "slot": 2,
+          "id": "diamond-or-sapphire",
+          "label": "Superior Diamond / Sapphire",
+          "rng": false,
+          "choices": [
+            { "key": "watk", "label": "Diamond (+5 Watt)", "stats": { "watk": [5, 5] } },
+            { "key": "matk", "label": "Sapphire (+5 Matt)", "stats": { "matk": [5, 5] } }
+          ]
+        },
+        {
+          "slot": 3,
+          "id": "black-crystal",
+          "label": "Superior Black Crystal",
+          "rng": true,
+          "stats": { "watk": [3, 5], "matk": [3, 5] }
+        },
+        {
+          "slot": 4,
+          "id": "stat-crystal",
+          "label": "Superior Power / Wisdom / Dex / Luk Crystal",
+          "rng": false,
+          "choices": [
+            { "key": "str", "label": "Power Crystal (+7 STR)", "stats": { "str": [7, 7] } },
+            { "key": "int", "label": "Wisdom Crystal (+7 INT)", "stats": { "int": [7, 7] } },
+            { "key": "dex", "label": "Dex Crystal (+7 DEX)", "stats": { "dex": [7, 7] } },
+            { "key": "luk", "label": "Luk Crystal (+7 LUK)", "stats": { "luk": [7, 7] } }
+          ]
+        },
+        {
+          "slot": 5,
+          "id": "dark-crystal",
+          "label": "Superior Dark Crystal",
+          "rng": true,
+          "stats": {
+            "str": [3, 7],
+            "dex": [3, 7],
+            "int": [3, 7],
+            "luk": [3, 7]
+          }
+        }
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE: based on local notes; verify whether all stat rolls are independent and confirm exact wording."
+    },
+    "scs": {
+      "statKeys": ["mainStat", "watk"],
+      "attributeRange": [10, 20],
+      "attackRange": [5, 10],
+      "outcomes": 66,
+      "notes": "SCS is user-driven RNG. Include scrolls only when basis is total_with_scrolls or the caller chooses to add scroll results."
+    }
+  },
+  "pools": [
+    {
+      "id": "example-endgame-armor",
+      "label": "EXAMPLE — Endgame armor",
+      "itemIds": ["1003800"],
+      "basis": "gear_rng",
+      "leveling": {
+        "maxLevel": 8,
+        "perLevel": {
+          "str": [1, 3],
+          "dex": [1, 3],
+          "int": [1, 3],
+          "luk": [1, 3],
+          "watk": [1, 2],
+          "matk": [1, 2]
+        }
+      },
+      "absorption": {
+        "maxRolls": 5,
+        "perRoll": {
+          "str": [1, 5],
+          "dex": [1, 5],
+          "int": [1, 5],
+          "luk": [1, 5],
+          "watk": [1, 5],
+          "matk": [1, 5]
+        }
+      },
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE ONLY — replace itemIds, maxLevel, and ranges with verified values."
+    }
+  ],
+  "overrides": {
+    "1003800": {
+      "poolId": "example-endgame-armor",
+      "maxLevel": 10,
+      "maxAbsorptions": 7,
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE ONLY — demonstrate a per-item override."
+    }
+  }
+}

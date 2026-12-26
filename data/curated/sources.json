@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "_comment": "EXAMPLE ONLY: replace/add credited sources and remove this comment when production data is ready.",
+  "sources": [
+    {
+      "id": "gear-rng-notes",
+      "name": "Gear RNG notes (local reference)",
+      "url": "docs/gear_rng.md",
+      "notes": "Example source entry. Replace with the credited public source URL when available."
+    }
+  ]
+}
