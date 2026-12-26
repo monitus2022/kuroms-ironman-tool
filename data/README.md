@@ -54,6 +54,7 @@ Minimal info for **individual items** referenced by curated rules. Only items ac
 - `baseStats` stores the KuroDB **midpoint** value for each stat.
 - `attributeRoll` is the symmetric half-width shared by STR/DEX/INT/LUK.
 - `attackRoll` is the symmetric half-width shared by Watt/Matt.
+- `statRolls` (optional) overrides `attributeRoll`/`attackRoll` per stat, e.g. Royal Von Leon weapons have 14–18 main stat and 9–11 secondary stat.
 - `min = base - roll`, `max = base + roll`; `0` = fixed, missing/null = not yet populated.
 - `sourceId` at file level applies to the items unless an item overrides it.
 
@@ -175,7 +176,9 @@ Explicit superior eligibility because KuroDB has no reliable superior tag.
 
 ### `curated/fusing.json`
 
-Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `floor` rounding and destroys the source item.
+Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `nearest` rounding and destroys the source item.
+
+Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling, scrolling, absorption, and superior gems), `includes`, and `weaponClassMustMatch: true`. Valid paths are Von Leon -> Empress, Empress -> Tyrant, Empress -> CRA/Fafnir, Tyrant -> AbsoLab, and CRA/Fafnir -> AbsoLab.
 
 ```json
 {
@@ -192,7 +195,7 @@ Set membership and deterministic fusion transitions. Fusing transfers 20% (curre
       "fromSet": "von-leon",
       "toSet": "empress",
       "transferPercent": 20,
-      "rounding": "floor",
+      "rounding": "nearest",
       "destroySource": true,
       "maxUsesPerItem": 1,
       "slotMapping": { "hat": "hat", "top": "top", "bottom": "bottom" },
@@ -203,7 +206,9 @@ Set membership and deterministic fusion transitions. Fusing transfers 20% (curre
 }
 ```
 
-Supported fusion options include `slotMapping` and `allowedSourceSlots` (for example Empress gloves/shoes/cape to Tyrant, or Empress overall to CRA top).
+Supported fusion options include `slotMapping`, `allowedSourceSlots`, `transferBasis`, `includes`, and `weaponClassMustMatch`.
+
+`curated/gearset_items.json` lists the item IDs belonging to each fusion set (`von-leon`, `empress`, `tyrant`, `cra`, `absolab`).
 
 ### `curated/boss-progression.json`
 
@@ -238,6 +243,7 @@ Manual boss grouping, order, difficulty, and key drops. Store only the boss/mob 
 
 For deterministic fusing:
 
-- Maximum value: `floor(sourceFinalStat × transferPercent / 100)`
-- Average with floor rounding is not always exactly `floor(average × transferPercent / 100)`; derive from the source distribution where exact average output is needed.
-- Fusion chains compose previous RNG layers, so calculations should preserve the progression chain rather than flattening to base stats.
+- Value: `round(sourceFinalStat × transferPercent / 100)` using nearest-integer rounding (`.2`/`.4` down, `.6`/`.8` up; `20%` examples: `202 -> 40`, `203 -> 41`, `204 -> 41`)
+- Average with nearest rounding is not always exactly `round(average × transferPercent / 100)`; derive from the source distribution where exact average output is needed.
+- Fusion chains compose previous RNG layers, so calculations must preserve the progression chain rather than flattening to base stats.
+- The same rounding applies across all tier fusions: Von Leon -> Empress, Empress -> Tyrant / CRA / Fafnir, Tyrant -> AbsoLab, Fafnir -> AbsoLab.

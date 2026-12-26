@@ -1,0 +1,296 @@
+# Gear Base Roll Range Checklist
+# Fill in the full range after each colon, e.g. 1-3.
+# All Stat range comes first (matching in-game display order), then Watt/Matt range.
+# KuroDB provides the midpoint separately for reference; roll half-width = maximum - midpoint.
+# Range is shared per set/location + slot across all 5 jobs.
+# Weapons, Shields, Kataras, Offhands, and Secondary weapons do NOT share the 5-job range.
+
+boss_sets:
+  castellan_toad:
+    totem: # Beodog / Mansa / Adler / Billy Figurine
+      all_stat_range: 18-22
+      watt_matt_range: 6-8
+  chaos_zakum:
+    cap: # Chaos Zakum Helmet
+      all_stat_range: 31-39
+      watt_matt_range: 9-11
+    face: # Condensed Power Crystal
+      all_stat_range: 7-9
+      watt_matt_range: 1-3
+    belt: # Enraged Zakum Belt
+      all_stat_range: 7-9
+      watt_matt_range: 1-3
+  chaos_horntail:
+    ring: # Silver Blossom Ring
+      all_stat_range: 7-9
+      watt_matt_range: 4-6
+    pendant: # Chaos Horntail Necklace
+      all_stat_range: 10-14
+      watt_matt_range: 4-6
+  von_leon_drops:
+    eye: # Golden Flower Monocle
+      all_stat_range: 7-9
+      watt_matt_range: 4-6
+    earrings: # Ifia's Earrings
+      all_stat_range: 9-11
+      watt_matt_range: 4-6
+    ring: # Ifia's Ring
+      all_stat_range: 9-11
+      watt_matt_range: 7-9
+  von_leon_set: # 5 job variants share per slot
+    overall:
+      all_stat_range: 27-33
+      watt_matt_range: 4-6
+    shoes:
+      all_stat_range: 9-11
+      watt_matt_range: 7-9
+    gloves:
+      all_stat_range: 9-11
+      watt_matt_range: 7-9
+    cape:
+      all_stat_range: 10-14
+      watt_matt_range: 9-11
+  cygnus:
+    ring: # Cygnus Kohinoor Ring
+      all_stat_range: 10-14
+      watt_matt_range: 9-11
+    shoulder: # Lionheart Battle Shoulder etc. (5 jobs)
+      all_stat_range: 9-11
+      watt_matt_range: 7-9
+  empress_set: # 5 job variants share per slot
+    overall:
+      all_stat_range: 36-44
+      watt_matt_range: 7-9
+    shoes:
+      all_stat_range: 10-14
+      watt_matt_range: 9-11
+    gloves:
+      all_stat_range: 10-14
+      watt_matt_range: 9-11
+    cape:
+      all_stat_range: 13-17
+      watt_matt_range: 10-14
+  arkarium:
+    ring: # Guardian's / Berserker's Eternal Ring
+      all_stat_range: 4-6
+      watt_matt_range: 1-3
+    pendant: # Dominator Pendant
+      all_stat_range: 18-22
+      watt_matt_range: 2-4
+  gollux:
+    earrings: # Superior Gollux Earrings
+      all_stat_range: 13-17
+      watt_matt_range: 9-11
+    ring: # Superior Gollux Ring
+      all_stat_range: 9-11
+      watt_matt_range: 7-9
+    belt: # Superior Engraved Gollux Belt
+      all_stat_range: 55-65
+      watt_matt_range: 31-39
+    pendant: # Superior Engraved Gollux Pendant
+      all_stat_range: 25-31
+      watt_matt_range: 4-6
+  tyrant_set: # 5 job variants share per slot
+    shoes:
+      all_stat_range: 45-55
+      watt_matt_range: 27-33
+    gloves:
+      all_stat_range: 10-14
+      watt_matt_range: 13-17
+    cape:
+      all_stat_range: 45-55
+      watt_matt_range: 27-33
+    belt: # Magnus / Tyrant belts (5 jobs)
+      all_stat_range: 45-55
+      watt_matt_range: 22-28
+  chaos_root_abyss: # 5 job variants share per slot
+    top: # Eagle Eye coats
+      all_stat_range: 27-33
+      watt_matt_range: 1-3
+    bottom: # Trixter pants
+      all_stat_range: 27-33
+      watt_matt_range: 1-3
+    saddle: # Fafnir Saddle
+      all_stat_range: 1-3
+      watt_matt_range: 1-3
+    spirit: # CRA Spirits: Crimson Queen (1922100), Pierre (1922101), Von Bon (1922102), Vellum (1922103)
+      all_stat_range: 1-3
+      watt_matt_range: 1-3      
+  absolab_set: # 5 job variants share per slot
+    helm:
+      all_stat_range: 40-50
+      watt_matt_range: 22-28
+    overall:
+      all_stat_range: 60-70
+      watt_matt_range: 4-6
+    shoes:
+      all_stat_range: 50-60
+      watt_matt_range: 31-39
+    gloves:
+      all_stat_range: 18-22
+      watt_matt_range: 18-22
+    cape:
+      all_stat_range: 50-60
+      watt_matt_range: 31-39
+    shoulder: # mid roll only from KuroDB; roll range unknown
+      all_stat_range: 14
+      watt_matt_range: 10
+
+location_sets:
+  deep_leafre:
+    badge: # Golden Flower Badge
+      all_stat_range: 8-10
+      watt_matt_range: 4-6
+  lionheart_castle:
+    emblem: # Lion Castle Emblem
+      all_stat_range: 7-9
+      watt_matt_range: 7-9
+  henesys:
+    emblem: # Henesys Emblem
+      all_stat_range: 1-3
+      watt_matt_range: 1-3
+  kerning_city:
+    emblem: # Kerning City Emblem
+      all_stat_range: 4-6
+      watt_matt_range: 4-6
+  future_henesys:
+    android: # Neinheartroid (M)
+      all_stat_range: 2-4
+      watt_matt_range: 2-4
+    heart: # Neinheart Heart
+      all_stat_range: 2-4
+      watt_matt_range: 2-4
+  twilight_perion:
+    ereve_brilliance: # Ereve Brilliance
+      all_stat_range: 10-14
+      watt_matt_range: 4-6
+  leafre_in_flames:
+    ring: # Crusader's Zeal Ring
+      all_stat_range: 4-6
+      watt_matt_range: 1-3
+  distorted_temple_of_time:
+    emblem: # Eternal Time Emblem
+      all_stat_range: 9-11
+      watt_matt_range: 9-11
+  phantom_forest:
+    totem: # Lireni's Wish
+      all_stat_range: 22-28
+      watt_matt_range: 9-11
+  cwkpq:
+    pendant: # Mark of Naricain
+      all_stat_range: 4-6
+      watt_matt_range: 9-11
+    saddle: # Forest's Nightmare
+      all_stat_range: 1-3
+      watt_matt_range: 1-3
+  pantheon:
+    badge: # Crystal Ventus Badge
+      all_stat_range: 9-11
+      watt_matt_range: 4-6
+  evolution_lab:
+    pendant: # Evolution Pendant
+      all_stat_range: 9-11
+      watt_matt_range: 0-2
+    medal: # Evolution Lab Master
+      all_stat_range: 1-3
+      watt_matt_range: 1-3
+  heliseum:
+    shoulder: # Royal Black Metal Shoulder
+      all_stat_range: 9-11
+      watt_matt_range: 5-7
+  tyrants_castle:
+    jewel: # Innis's Jewel
+      all_stat_range: 4-6
+      watt_matt_range: 4-6
+  chaos_root_abyss:
+    title: # Root Abyss Master
+      all_stat_range: 7-9
+      watt_matt_range: 2-4
+  scrapyard:
+    heart: # Total Control
+      all_stat_range: 22-28
+      watt_matt_range: 13-17
+  black_heaven:
+    android: # Annihilation Weapon Lotusroid
+      all_stat_range: 22-28
+      watt_matt_range: 13-17
+
+milestone_rewards:
+  lv_250:
+    medal: # Do or Die
+      all_stat_range: 22-28 
+      watt_matt_range: 22-28 
+  lv_270:
+    pocket: # Go West
+      all_stat_range: 24-30
+      watt_matt_range: 24-30 
+
+per_item: # Weapons, Shields, and Offhand/Secondary items do not share 5-job ranges
+  weapons: # shared roll half-width per set; all weapon types in the set share it
+    # enter half-width only: e.g. 2 means midpoint 16 -> 14-18, 5 means midpoint 141 -> 136-146
+    von_leon: # verified: all stat +-2, W.Att/M.Att +-5 (Bow 14-18/136-146, Dagger 14-18/135-145, Claw 14-18/81-91)
+      all_stat_roll_half_width: 2
+      watt_matt_roll_half_width: 5
+    empress:
+      all_stat_roll_half_width: 2
+      watt_matt_roll_half_width: 5
+    cra_fafnir:
+      all_stat_roll_half_width: 4
+      watt_matt_roll_half_width: 5
+    absolab:
+      all_stat_roll_half_width: 5
+      watt_matt_roll_half_width: 5
+    tyrant:
+      note: no weapons in this set
+  shields: # enter roll half-width per item
+    von_leon:
+      note: no shields in this set
+    empress:
+      empress_warrior_shield_1092087:
+        name: Empress Warrior Shield
+        id: "1092087"
+        all_stat_roll_half_width: 2
+        watt_matt_roll_half_width: 2
+      empress_thief_shield_1092088:
+        name: Empress Thief Shield
+        id: "1092088"
+        all_stat_roll_half_width: 2
+        watt_matt_roll_half_width: 3
+      empress_mage_shield_1092089:
+        name: Empress Mage Shield
+        id: "1092089"
+        all_stat_roll_half_width: 2
+        watt_matt_roll_half_width: 2
+    tyrant:
+      note: no shields in this set
+    cra_fafnir:
+      note: no shields in this set
+    absolab:
+      note: no shields in this set
+  offhands_secondary: # enter roll half-width per item
+    von_leon:
+      nox_von_leon_katara_1342035:
+        name: Nox Von Leon Katara
+        id: "1342035"
+        all_stat_roll_half_width: 1
+        watt_matt_roll_half_width: 5
+    empress:
+      raven_horn_shadow_katara_1342036:
+        name: Raven Horn Shadow Katara
+        id: "1342036"
+        all_stat_roll_half_width: 1
+        watt_matt_roll_half_width: 5
+    tyrant:
+      note: no offhand items recorded for this set
+    cra_fafnir:
+      fafnir_rapid_edge_1342082:
+        name: Fafnir Rapid Edge
+        id: "1342082"
+        all_stat_roll_half_width: 4
+        watt_matt_roll_half_width: 5
+    absolab:
+      absolab_katara_1342101:
+        name: AbsoLab Katara
+        id: "1342101"
+        all_stat_roll_half_width: 5
+        watt_matt_roll_half_width: 5

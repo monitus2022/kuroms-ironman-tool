@@ -18,8 +18,8 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '2.5.1';
-const APP_UPDATED = '2026-12-26';
+const APP_VERSION = '2.6.0';
+const APP_UPDATED = '2026-12-27';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },

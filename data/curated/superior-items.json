@@ -1,13 +1,811 @@
 {
   "version": 1,
-  "_comment": "EXAMPLE ONLY: verify item eligibility and remove this comment for production data.",
+  "sourceId": "gear-rng-notes",
+  "notes": "Superior = boss gear from Arkarium onward; crafted gear made from Arkarium+ materials; non-boss gear from Crusader's Zeal Ring onward. All Empress items (including Cygnus ring/Lionheart shoulders), donation emblems, milestone rewards, and earlier gear are not superior.",
   "items": [
     {
-      "itemId": "1092088",
+      "itemId": "1003797",
       "superior": true,
       "maxSuperiorSlots": 5,
-      "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE ONLY — verify this item is superior-eligible."
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1003798",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1003799",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1003800",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1003801",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1004422",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1004423",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1004424",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1004425",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1004426",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1012632",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1022278",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1032223",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042254",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042255",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042256",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042257",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042258",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042900",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042901",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042902",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042903",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1042904",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1062165",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1062166",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1062167",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1062168",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1062169",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1072743",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1072744",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1072745",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1072746",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1072747",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1073030",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1073032",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1073033",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1073034",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1073035",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082543",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082544",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082545",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082546",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082547",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082636",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082637",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082638",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082639",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1082640",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1092090",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1092091",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1092092",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102481",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102482",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102483",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102484",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102485",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102775",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102794",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102795",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102796",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1102797",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1112613",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1112664",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1112665",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1113075",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122150",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122267",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122440",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122441",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1132174",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1132175",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1132176",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1132177",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1132178",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1132246",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1142513",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1142999",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152170",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152174",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152176",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152177",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152178",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152179",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1182087",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190900",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190960",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1202281",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1302275",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1302333",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1312153",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1312199",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1322203",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1322250",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1332225",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1332274",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1332782",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1332811",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1342082",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1342101",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1372177",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1372222",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1382208",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1382259",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1402196",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1402251",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1412135",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1412177",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1422140",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1422184",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1432167",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1432214",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1442223",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1442268",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1452205",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1452252",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1462193",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1462239",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1472214",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1472261",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1482168",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1482216",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1492179",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1492231",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1492785",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1492815",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1532098",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1662062",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1672200",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1912101",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1912102",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1922100",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1922101",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1922102",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1922103",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes"
     }
   ]
 }

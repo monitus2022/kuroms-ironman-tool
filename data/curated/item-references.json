@@ -34,6 +34,8 @@
         "speed": 5,
         "jump": 5
       },
+      "attributeRoll": 4,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -66,6 +68,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -98,6 +102,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -130,6 +136,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -162,6 +170,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -194,6 +204,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -226,6 +238,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -258,6 +272,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -290,6 +306,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -322,6 +340,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -354,6 +374,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -386,6 +408,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -418,6 +442,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -450,6 +476,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -482,6 +510,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -514,6 +544,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "Earrings made from bits of Gollux's core. They have a pulsing glow.",
       "wzSource": "Character.wz"
     },
@@ -546,6 +578,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -578,6 +612,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -610,6 +646,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -642,6 +680,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -674,6 +714,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -706,6 +748,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -738,6 +782,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 1,
       "description": "AbsoLab topwear forged from the Black Mage's commanders.",
       "wzSource": "Character.wz"
     },
@@ -770,6 +816,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 1,
       "description": "AbsoLab topwear forged from the Black Mage's commanders.",
       "wzSource": "Character.wz"
     },
@@ -802,6 +850,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 1,
       "description": "AbsoLab topwear forged from the Black Mage's commanders.",
       "wzSource": "Character.wz"
     },
@@ -834,6 +884,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 1,
       "description": "AbsoLab topwear forged from the Black Mage's commanders.",
       "wzSource": "Character.wz"
     },
@@ -866,6 +918,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 1,
       "description": "AbsoLab topwear forged from the Black Mage's commanders.",
       "wzSource": "Character.wz"
     },
@@ -898,6 +952,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -930,6 +986,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -962,6 +1020,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -994,6 +1054,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1026,6 +1088,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1058,6 +1122,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1090,6 +1156,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1122,6 +1190,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1154,6 +1224,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1186,6 +1258,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1218,6 +1292,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1250,6 +1326,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1282,6 +1360,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1314,6 +1394,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1346,6 +1428,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1378,6 +1462,8 @@
         "speed": 12,
         "jump": 12
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1410,6 +1496,8 @@
         "speed": 12,
         "jump": 12
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1442,6 +1530,8 @@
         "speed": 12,
         "jump": 12
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1474,6 +1564,8 @@
         "speed": 12,
         "jump": 12
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1506,6 +1598,8 @@
         "speed": 12,
         "jump": 12
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1538,6 +1632,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1570,6 +1666,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1602,6 +1700,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1634,6 +1734,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1666,6 +1768,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1698,6 +1802,8 @@
         "speed": 10,
         "jump": 10
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1730,6 +1836,8 @@
         "speed": 10,
         "jump": 10
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1762,6 +1870,8 @@
         "speed": 10,
         "jump": 10
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1794,6 +1904,8 @@
         "speed": 10,
         "jump": 10
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1826,6 +1938,8 @@
         "speed": 10,
         "jump": 10
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1858,6 +1972,8 @@
         "speed": 10,
         "jump": 7
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1890,6 +2006,8 @@
         "speed": 10,
         "jump": 7
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1922,6 +2040,8 @@
         "speed": 10,
         "jump": 7
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1954,6 +2074,8 @@
         "speed": 10,
         "jump": 7
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -1986,6 +2108,8 @@
         "speed": 10,
         "jump": 7
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2018,6 +2142,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2050,6 +2176,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2082,6 +2210,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2114,6 +2244,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2146,6 +2278,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2178,6 +2312,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2210,6 +2346,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2242,6 +2380,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2274,6 +2414,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2306,6 +2448,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2338,6 +2482,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2370,6 +2516,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2402,6 +2550,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2434,6 +2584,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2466,6 +2618,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2498,6 +2652,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2530,6 +2686,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2562,6 +2720,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2594,6 +2754,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2626,6 +2788,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2658,6 +2822,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2690,6 +2856,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2722,6 +2890,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2754,6 +2924,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "A shield torn from Damien's wing. Warriors only.",
       "wzSource": "Character.wz"
     },
@@ -2786,6 +2958,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "A shield torn from Damien's wing. Thieves only.",
       "wzSource": "Character.wz"
     },
@@ -2818,6 +2992,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "A shield torn from Damien's wing. Magicians only.",
       "wzSource": "Character.wz"
     },
@@ -2850,6 +3026,8 @@
         "speed": 10,
         "jump": 5
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2882,6 +3060,8 @@
         "speed": 10,
         "jump": 5
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2914,6 +3094,8 @@
         "speed": 10,
         "jump": 5
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2946,6 +3128,8 @@
         "speed": 10,
         "jump": 5
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -2978,6 +3162,8 @@
         "speed": 10,
         "jump": 5
       },
+      "attributeRoll": 2,
+      "attackRoll": 2,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3010,6 +3196,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3042,6 +3230,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3074,6 +3264,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3106,6 +3298,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3138,6 +3332,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3170,6 +3366,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3202,6 +3400,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3234,6 +3434,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3266,6 +3468,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3298,6 +3502,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3330,6 +3536,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3362,6 +3570,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3394,6 +3604,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3426,6 +3638,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3458,6 +3672,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3490,7 +3706,43 @@
         "speed": 10,
         "jump": 10
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 180,
+        "avoid": 50,
+        "dex": 5,
+        "hp": 0,
+        "int": 5,
+        "jump": 0,
+        "luk": 5,
+        "matk": 2,
+        "mdef": 26,
+        "mp": 0,
+        "speed": 0,
+        "str": 5,
+        "watk": 2,
+        "wdef": 26
+      },
+      "category": "Ring",
+      "itemId": "1112613",
+      "name": "Crusader's Zeal Ring",
+      "reqJob": null,
+      "reqLevel": 110,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "The ultimate Silent Crusader Ring, reforged in the flames of future Leafre.",
       "wzSource": "Character.wz"
     },
     {
@@ -3522,6 +3774,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3554,6 +3808,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3586,6 +3842,8 @@
         "speed": 10,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "A ring made from bits of Gollux's core. ",
       "wzSource": "Character.wz"
     },
@@ -3618,6 +3876,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3650,6 +3910,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3682,6 +3944,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3714,6 +3978,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "A legendary necklace said to have been worn by Arkarium, one of the Black Mage's commanders.",
       "wzSource": "Character.wz"
     },
@@ -3746,7 +4012,77 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 3,
+      "attackRoll": 1,
       "description": "A pendant engraved with Gollux's emblem. ",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 15,
+        "avoid": 0,
+        "dex": 5,
+        "hp": 300,
+        "int": 5,
+        "jump": 5,
+        "luk": 5,
+        "matk": 10,
+        "mdef": 0,
+        "mp": 300,
+        "speed": 5,
+        "str": 5,
+        "watk": 10,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1122440",
+      "name": "Mark of Naricain",
+      "reqJob": null,
+      "reqLevel": 110,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 10,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "A token given to those who have found favor with the demon Naricain. Only #cSuperior Chaos Scroll II# and #cInnocence Scrolls# can be used on this pendant, and Superior Gems can be set into it. Raven Envoy Nyx upgrades it for Raven Ninja Coins. Tradable once with the Superior Scissors of Karma.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 10,
+        "hp": 250,
+        "int": 10,
+        "jump": 0,
+        "luk": 10,
+        "matk": 1,
+        "mdef": 100,
+        "mp": 250,
+        "speed": 0,
+        "str": 10,
+        "watk": 1,
+        "wdef": 100
+      },
+      "category": "Accessory",
+      "itemId": "1122441",
+      "name": "Evolution Pendant",
+      "reqJob": null,
+      "reqLevel": 120,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 10,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "A Mechanator Pendant reborn in the Evolution Lab. Only #cSuperior Chaos Scroll 3# and #cInnocence Scrolls# can be used on this pendant, and Superior Gems can be set into it. Nova Sage Ilya in Pantheon upgrades it for Pantheon's Myths. Tradable once with the Superior Scissors of Karma.",
       "wzSource": "Character.wz"
     },
     {
@@ -3778,6 +4114,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3810,6 +4148,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3842,6 +4182,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3874,6 +4216,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3906,6 +4250,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 3,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -3938,6 +4284,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 4,
       "description": "A belt engraved with Gollux's emblem. ",
       "wzSource": "Character.wz"
     },
@@ -3970,7 +4318,111 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 25,
+        "avoid": 25,
+        "dex": 25,
+        "hp": 25,
+        "int": 25,
+        "jump": 25,
+        "luk": 25,
+        "matk": 25,
+        "mdef": 25,
+        "mp": 25,
+        "speed": 25,
+        "str": 25,
+        "watk": 25,
+        "wdef": 25
+      },
+      "category": "Accessory",
+      "itemId": "1142123",
+      "name": "Do or Die",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 3,
+      "attackRoll": 3,
+      "description": "Do or Die",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 2,
+        "hp": 0,
+        "int": 2,
+        "jump": 0,
+        "luk": 2,
+        "matk": 2,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 2,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1142513",
+      "name": "Evolution Lab Master",
+      "reqJob": null,
+      "reqLevel": 100,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 10,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "A medal for those who mastered the Evolution Lab. Worn in the #cMOB EQUIP# slot of the Equip window. Only #cSuperior Chaos Scroll 3# and #cInnocence Scrolls# can be used on this medal, and Superior Gems can be set into it. Nova Sage Ilya in Pantheon upgrades it for Pantheon's Myths. Tradable once with the Superior Scissors of Karma.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 8,
+        "hp": 300,
+        "int": 8,
+        "jump": 0,
+        "luk": 8,
+        "matk": 3,
+        "mdef": 0,
+        "mp": 300,
+        "speed": 0,
+        "str": 8,
+        "watk": 3,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1142999",
+      "name": "Root Abyss Master",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "Title awarded to a master of the Chaos Root Abyss.",
       "wzSource": "Character.wz"
     },
     {
@@ -4002,6 +4454,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4034,6 +4488,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4066,6 +4522,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4098,6 +4556,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4130,6 +4590,42 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 10,
+        "hp": 0,
+        "int": 10,
+        "jump": 0,
+        "luk": 10,
+        "matk": 6,
+        "mdef": 100,
+        "mp": 0,
+        "speed": 0,
+        "str": 10,
+        "watk": 6,
+        "wdef": 100
+      },
+      "category": "Accessory",
+      "itemId": "1152170",
+      "name": "Royal Black Metal Shoulder",
+      "reqJob": null,
+      "reqLevel": 120,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4162,6 +4658,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4194,6 +4692,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4226,6 +4726,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4258,6 +4760,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4290,39 +4794,451 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": null,
+      "attackRoll": null,
       "description": "",
       "wzSource": "Character.wz"
     },
     {
-      "itemId": "1162025",
-      "name": "Pink Holy Cup",
-      "category": "Accessory",
-      "reqLevel": 120,
-      "reqJob": null,
-      "tuc": null,
-      "reqStats": {
-        "str": null,
-        "dex": null,
-        "int": null,
-        "luk": null
-      },
       "baseStats": {
-        "str": 5,
-        "dex": 5,
-        "int": 5,
-        "luk": 5,
-        "hp": 50,
-        "mp": 50,
-        "watk": 5,
-        "matk": 5,
-        "wdef": 0,
-        "mdef": 0,
         "acc": 0,
         "avoid": 0,
+        "dex": 27,
+        "hp": 2700,
+        "int": 27,
+        "jump": 0,
+        "luk": 27,
+        "matk": 27,
+        "mdef": 0,
+        "mp": 2700,
         "speed": 0,
-        "jump": 0
+        "str": 27,
+        "watk": 27,
+        "wdef": 0
       },
+      "category": "Accessory",
+      "itemId": "1162018",
+      "name": "Go West",
+      "reqJob": null,
+      "reqLevel": 150,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 3,
+      "attackRoll": 3,
+      "description": "Can only be equipped in the Pocket slot.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 50,
+        "avoid": 50,
+        "dex": 10,
+        "hp": 0,
+        "int": 10,
+        "jump": 10,
+        "luk": 10,
+        "matk": 5,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 10,
+        "str": 10,
+        "watk": 5,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1182087",
+      "name": "Crystal Ventus Badge",
+      "reqJob": null,
+      "reqLevel": 130,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
       "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 30,
+        "avoid": 30,
+        "dex": 9,
+        "hp": 0,
+        "int": 9,
+        "jump": 0,
+        "luk": 9,
+        "matk": 5,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 9,
+        "watk": 5,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1182175",
+      "name": "Golden Flower Badge",
+      "reqJob": null,
+      "reqLevel": 120,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 8,
+        "hp": 0,
+        "int": 8,
+        "jump": 0,
+        "luk": 8,
+        "matk": 8,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 8,
+        "watk": 8,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1190000",
+      "name": "Lion Castle Emblem",
+      "reqJob": null,
+      "reqLevel": 60,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 10,
+        "hp": 0,
+        "int": 10,
+        "jump": 0,
+        "luk": 10,
+        "matk": 10,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 10,
+        "watk": 10,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1190900",
+      "name": "Eternal Time Emblem",
+      "reqJob": null,
+      "reqLevel": 100,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 2,
+        "hp": 0,
+        "int": 2,
+        "jump": 0,
+        "luk": 2,
+        "matk": 2,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 2,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1190950",
+      "name": "Henesys Emblem",
+      "reqJob": null,
+      "reqLevel": 10,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "Awarded for every 1,000,000,000 mesos donated to Henesys. Starts with +2 STR/DEX/INT/LUK and +2 Weapon/Magic ATT. Levels up 10 times, gaining +1 to +2 to each stat per level.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 5,
+        "hp": 0,
+        "int": 5,
+        "jump": 0,
+        "luk": 5,
+        "matk": 5,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 5,
+        "watk": 5,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1190951",
+      "name": "Kerning City Emblem",
+      "reqJob": null,
+      "reqLevel": 10,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "Awarded on becoming a Kerning City citizen and for every 10,000,000,000,000 mesos donated to Kerning City. Starts with +5 STR/DEX/INT/LUK and +5 Weapon/Magic ATT. Levels up 20 times, gaining +1 to +2 to each stat per level.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 5,
+        "hp": 0,
+        "int": 5,
+        "jump": 0,
+        "luk": 5,
+        "matk": 5,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 5,
+        "watk": 5,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1190960",
+      "name": "Innis's Jewel",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "Can only be equipped in the Gem slot.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 0,
+        "matk": 0,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 20,
+        "watk": 7,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1202237",
+      "name": "Beodog Figurine",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 2,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 20,
+        "matk": 0,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 7,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1202238",
+      "name": "Mansa Figurine",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 2,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 20,
+        "jump": 0,
+        "luk": 0,
+        "matk": 7,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 0,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1202239",
+      "name": "Adler Figurine",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 2,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 20,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 0,
+        "matk": 0,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 7,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1202240",
+      "name": "Billy Figurine",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 2,
+      "attackRoll": 1,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 25,
+        "hp": 0,
+        "int": 25,
+        "jump": 0,
+        "luk": 25,
+        "matk": 10,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 25,
+        "watk": 10,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1202281",
+      "name": "Lireni's Wish",
+      "reqJob": null,
+      "reqLevel": 100,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": 3,
+      "attackRoll": 1,
+      "description": "#c\"The desire for freedom, even at the cost of all else.\"#",
       "wzSource": "Character.wz"
     },
     {
@@ -4354,6 +5270,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -4386,6 +5304,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4418,6 +5338,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -4450,6 +5380,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4482,6 +5414,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -4514,6 +5448,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4546,6 +5482,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -4578,6 +5524,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4610,6 +5558,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -4642,6 +5592,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4674,6 +5626,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -4706,6 +5668,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4738,6 +5702,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -4770,6 +5736,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4802,6 +5770,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 0,
+        "dex": 1,
+        "int": 0,
+        "luk": 2,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -4834,6 +5812,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4866,6 +5846,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -4898,6 +5880,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4930,6 +5914,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 0,
+        "dex": 1,
+        "int": 0,
+        "luk": 2,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -4962,6 +5956,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -4994,6 +5990,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 5,
       "description": "Boss Damage: +8%",
       "wzSource": "Character.wz"
     },
@@ -5026,6 +6024,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 5,
       "description": "Boss Damage: +10%",
       "wzSource": "Character.wz"
     },
@@ -5058,6 +6058,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "Boss Damage: +10%",
       "wzSource": "Character.wz"
     },
@@ -5090,6 +6092,42 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 12,
+        "hp": 0,
+        "int": 12,
+        "jump": 0,
+        "luk": 12,
+        "matk": 5,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 12,
+        "watk": 5,
+        "wdef": 0
+      },
+      "category": "Weapon",
+      "itemId": "1352973",
+      "name": "Ereve Brilliance",
+      "reqJob": null,
+      "reqLevel": 100,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 1,
+      "attributeRoll": 2,
+      "attackRoll": 1,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5122,6 +6160,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5154,6 +6194,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5186,6 +6228,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 0,
+        "dex": 0,
+        "int": 2,
+        "luk": 1,
+        "watk": 5,
+        "matk": 5
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5218,6 +6270,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5250,6 +6304,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5282,6 +6338,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5314,6 +6372,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 0,
+        "dex": 0,
+        "int": 2,
+        "luk": 1,
+        "watk": 5,
+        "matk": 5
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5346,6 +6414,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5378,6 +6448,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5410,6 +6482,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5442,6 +6516,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5474,6 +6558,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5506,6 +6592,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5538,6 +6626,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5570,6 +6660,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5602,6 +6694,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5634,6 +6736,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5666,6 +6770,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5698,6 +6804,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5730,6 +6838,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5762,6 +6880,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5794,6 +6914,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5826,6 +6948,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5858,6 +6990,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5890,6 +7024,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -5922,6 +7058,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -5954,6 +7092,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -5986,6 +7134,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6018,6 +7168,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -6050,6 +7202,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6082,6 +7236,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 1,
+        "dex": 2,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -6114,6 +7278,8 @@
         "speed": 12,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6146,6 +7312,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -6178,6 +7346,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6210,6 +7380,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 1,
+        "dex": 2,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -6242,6 +7422,8 @@
         "speed": 15,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6274,6 +7456,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -6306,6 +7490,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6338,6 +7524,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 0,
+        "dex": 1,
+        "int": 0,
+        "luk": 2,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -6370,6 +7566,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6402,6 +7600,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -6434,6 +7634,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6466,6 +7668,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -6498,6 +7710,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6530,6 +7744,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -6562,6 +7778,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6594,6 +7812,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 1,
+        "dex": 2,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -6626,6 +7854,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6658,6 +7888,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Ringed with the teeth of a deep-sea horror. Every shot leaves a bite mark. Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
@@ -6690,6 +7922,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6722,6 +7956,16 @@
         "speed": 0,
         "jump": 0
       },
+      "statRolls": {
+        "str": 1,
+        "dex": 2,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
       "description": "Boss Damage: +8% Final Damage: +2%",
       "wzSource": "Character.wz"
     },
@@ -6754,6 +7998,8 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 5,
+      "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"
     },
@@ -6786,7 +8032,349 @@
         "speed": 0,
         "jump": 0
       },
+      "attributeRoll": 4,
+      "attackRoll": 5,
       "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 25,
+        "hp": 1250,
+        "int": 25,
+        "jump": 0,
+        "luk": 25,
+        "matk": 15,
+        "mdef": 0,
+        "mp": 1250,
+        "speed": 0,
+        "str": 25,
+        "watk": 15,
+        "wdef": 0
+      },
+      "category": "Weapon",
+      "itemId": "1662062",
+      "name": "Annihilation Weapon Lotusroid",
+      "reqJob": null,
+      "reqLevel": 10,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 3,
+      "attackRoll": 2,
+      "description": "A combat android built in Lotus's image. Needs a heart to activate.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 3,
+        "hp": 3000,
+        "int": 3,
+        "jump": 0,
+        "luk": 3,
+        "matk": 3,
+        "mdef": 0,
+        "mp": 3000,
+        "speed": 0,
+        "str": 3,
+        "watk": 3,
+        "wdef": 0
+      },
+      "category": "Weapon",
+      "itemId": "1662064",
+      "name": "Neinheartroid (M)",
+      "reqJob": null,
+      "reqLevel": 10,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 1,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "An android modeled after Neinheart. Equip it in the dedicated Android Roid slot.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 3,
+        "hp": 3000,
+        "int": 3,
+        "jump": 0,
+        "luk": 3,
+        "matk": 3,
+        "mdef": 0,
+        "mp": 3000,
+        "speed": 0,
+        "str": 3,
+        "watk": 3,
+        "wdef": 0
+      },
+      "category": "Weapon",
+      "itemId": "1672007",
+      "name": "Neinheart Heart",
+      "reqJob": null,
+      "reqLevel": 30,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 1,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "A heart carrying Neinheart's blessing.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 25,
+        "hp": 1250,
+        "int": 25,
+        "jump": 0,
+        "luk": 25,
+        "matk": 15,
+        "mdef": 0,
+        "mp": 1250,
+        "speed": 0,
+        "str": 25,
+        "watk": 15,
+        "wdef": 0
+      },
+      "category": "Weapon",
+      "itemId": "1672200",
+      "name": "Total Control",
+      "reqJob": null,
+      "reqLevel": 30,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 3,
+      "attackRoll": 2,
+      "description": "A heart that keeps every android under total control.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 2,
+        "hp": 0,
+        "int": 2,
+        "jump": 0,
+        "luk": 2,
+        "matk": 2,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 2,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "TamingMob",
+      "itemId": "1912101",
+      "name": "Forest's Nightmare",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "A saddle woven from the Phantom Forest's nightmares. Fits every mount. Raven Envoy Nyx can upgrade it.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 2,
+        "hp": 0,
+        "int": 2,
+        "jump": 0,
+        "luk": 2,
+        "matk": 2,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 2,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "TamingMob",
+      "itemId": "1912102",
+      "name": "Fafnir Saddle",
+      "reqJob": null,
+      "reqLevel": 140,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "A saddle forged with Fafnir craftsmanship. Fits every mount. Oko can upgrade it.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 2,
+        "jump": 0,
+        "luk": 0,
+        "matk": 2,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 0,
+        "wdef": 0
+      },
+      "category": "TamingMob",
+      "itemId": "1922100",
+      "name": "Crimson Queen Spirit",
+      "reqJob": null,
+      "reqLevel": 140,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "The spirit of the Crimson Queen, drawn from Chaos Root Abyss. Worn in the MOB EQUIP slot. Oko can upgrade it.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 2,
+        "matk": 0,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "TamingMob",
+      "itemId": "1922101",
+      "name": "Pierre Spirit",
+      "reqJob": null,
+      "reqLevel": 140,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "The spirit of Pierre, drawn from Chaos Root Abyss. Worn in the MOB EQUIP slot. Oko can upgrade it.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 0,
+        "matk": 0,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 2,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "TamingMob",
+      "itemId": "1922102",
+      "name": "Von Bon Spirit",
+      "reqJob": null,
+      "reqLevel": 140,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "The spirit of Von Bon, drawn from Chaos Root Abyss. Worn in the MOB EQUIP slot. Oko can upgrade it.",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 2,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 0,
+        "matk": 0,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 2,
+        "wdef": 0
+      },
+      "category": "TamingMob",
+      "itemId": "1922103",
+      "name": "Vellum Spirit",
+      "reqJob": null,
+      "reqLevel": 140,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 1,
+      "attackRoll": 1,
+      "description": "The spirit of Vellum, drawn from Chaos Root Abyss. Worn in the MOB EQUIP slot. Oko can upgrade it.",
       "wzSource": "Character.wz"
     }
   ]

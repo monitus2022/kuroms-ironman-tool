@@ -167,5 +167,7 @@ True Sight (Dawn Warrior, Warrior):
 Sees through the enemies around you: they lose Weapon and Magic DEF and take more damage, bosses included.
 MP Cost: 50; up to 10 enemies: DEF -10%, damage taken +5% for 600 sec
 
-
-
+Soul Splitter (Shade, Pirate):
+[Master Level : 1]
+Empower nearby party members to deal more damage to bosses.
+Party boss damage: +10% for 600 sec.

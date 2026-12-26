@@ -1,0 +1,630 @@
+import { useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import type { CharacterInfoCard } from '../domain/characterInfo';
+import {
+  buildGearProgressionReport,
+  getGearItemName,
+  type AuditedGearItem,
+  type GearAuditStat,
+  type GearStatColumn,
+} from '../domain/gearProgression';
+import { formatNumber, formatPercent } from '../format';
+import { HelpHint } from './HelpHint';
+import { useStickyTableHeader } from './useStickyTableHeader';
+
+
+function gearItemKey(item: AuditedGearItem): string {
+  return `${item.position ?? 'x'}-${item.slot}-${item.slotIndex ?? 'x'}-${item.itemId ?? item.name}`;
+}
+
+function formatGap(value: number | null): string {
+  if (value === null) return '—';
+  if (value > 0) return `+${formatNumber(value, 0)}`;
+  return formatNumber(value, 0);
+}
+
+function gapClassName(value: number | null): string {
+  if (value === null) return '';
+  if (value > 0) return 'gear-gap-positive';
+  if (value === 0) return 'gear-gap-zero';
+  return 'gear-gap-negative';
+}
+
+function baseRollTitle(stat: GearAuditStat): string {
+  if (stat.baseMin === null || stat.baseMax === null) {
+    return `${stat.label}: base roll unknown`;
+  }
+  const base =
+    stat.baseMin === stat.baseMax
+      ? formatNumber(stat.baseMin, 0)
+      : `${formatNumber(stat.baseMin, 0)}–${formatNumber(stat.baseMax, 0)}`;
+  return `${stat.label}: current ${formatNumber(stat.current, 0)}, base roll ${base}`;
+}
+
+function GearStatCell({
+  stat,
+  selectedFused,
+}: {
+  stat: GearAuditStat | undefined;
+  selectedFused: boolean;
+}) {
+  if (!stat) return <td className="num gear-stat-cell">—</td>;
+  const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
+  const gap = selectedFused ? stat.gapFused : stat.gapUnfused;
+  return (
+    <td
+      className="num gear-stat-cell"
+      title={baseRollTitle(stat)}
+    >
+      <span className="gear-stat-current">{formatNumber(stat.current, 0)}</span>
+      <span className="gear-stat-arrow">→</span>
+      <span className="gear-stat-prime">
+        {prime === null ? '—' : formatNumber(prime, 0)}
+      </span>
+      {gap !== null && (
+        <span className={`gear-stat-gap ${gapClassName(gap)}`}>
+          ({formatGap(gap)})
+        </span>
+      )}
+    </td>
+  );
+}
+
+type GearSortKey =
+  | 'slot'
+  | 'item'
+  | 'fused'
+  | 'rawGap'
+  | 'percentile'
+  | `stat:${GearStatColumn['key']}`;
+
+interface GearSortState {
+  key: GearSortKey;
+  direction: 'asc' | 'desc';
+}
+
+interface GearAuditRow {
+  item: AuditedGearItem;
+  key: string;
+  selectedFused: boolean;
+  rawGap: number | null;
+  percentile: number | null;
+}
+
+function defaultSortDirection(key: GearSortKey): 'asc' | 'desc' {
+  return key === 'slot' || key === 'item' ? 'asc' : 'desc';
+}
+
+function selectedRawGap(item: AuditedGearItem, selectedFused: boolean): number | null {
+  return selectedFused && item.rawGapFused !== null
+    ? item.rawGapFused
+    : item.rawGapUnfused;
+}
+
+function rowStatGap(row: GearAuditRow, statKey: GearStatColumn['key']): number | null {
+  const stat = row.item.stats.find((entry) => entry.key === statKey);
+  if (!stat) return null;
+  return row.selectedFused ? stat.gapFused : stat.gapUnfused;
+}
+
+function compareAuditRows(
+  a: GearAuditRow,
+  b: GearAuditRow,
+  sort: GearSortState,
+): number {
+  const direction = sort.direction === 'asc' ? 1 : -1;
+  if (sort.key === 'slot') {
+    return (
+      a.item.slotLabel.localeCompare(b.item.slotLabel, undefined, {
+        numeric: true,
+      }) * direction
+    );
+  }
+  if (sort.key === 'item') {
+    return a.item.name.localeCompare(b.item.name) * direction;
+  }
+
+  let aValue: number | null;
+  let bValue: number | null;
+  if (sort.key === 'fused') {
+    aValue = a.selectedFused ? 1 : 0;
+    bValue = b.selectedFused ? 1 : 0;
+  } else if (sort.key === 'rawGap') {
+    aValue = a.rawGap;
+    bValue = b.rawGap;
+  } else if (sort.key === 'percentile') {
+    aValue = a.percentile;
+    bValue = b.percentile;
+  } else {
+    const statKey = sort.key.slice('stat:'.length) as GearStatColumn['key'];
+    aValue = rowStatGap(a, statKey);
+    bValue = rowStatGap(b, statKey);
+  }
+  if (aValue === null && bValue === null) return 0;
+  if (aValue === null) return 1;
+  if (bValue === null) return -1;
+  return (aValue - bValue) * direction;
+}
+
+function SortIndicator({
+  active,
+  direction,
+}: {
+  active: boolean;
+  direction: 'asc' | 'desc';
+}) {
+  return (
+    <span
+      className={`gear-sort-indicator${active ? ' active' : ''}`}
+      aria-hidden="true"
+    >
+      {active ? (direction === 'asc' ? '▲' : '▼') : '↕'}
+    </span>
+  );
+}
+
+function GearSortHeader({
+  sortKey,
+  sort,
+  onSort,
+  label,
+  legend,
+  className,
+  interactive = true,
+}: {
+  sortKey: GearSortKey;
+  sort: GearSortState | null;
+  onSort: (key: GearSortKey) => void;
+  label: string;
+  legend?: string;
+  className?: string;
+  interactive?: boolean;
+}) {
+  const active = sort?.key === sortKey;
+  const content = (
+    <>
+      <span className="gear-sort-label">
+        {label}
+        <SortIndicator
+          active={active}
+          direction={sort?.direction ?? 'asc'}
+        />
+      </span>
+      {legend && <span className="gear-stat-legend">{legend}</span>}
+    </>
+  );
+  return (
+    <th
+      className={className}
+      scope="col"
+      aria-sort={
+        active
+          ? sort.direction === 'asc'
+            ? 'ascending'
+            : 'descending'
+          : 'none'
+      }
+    >
+      {interactive ? (
+        <button
+          type="button"
+          className={`gear-sort-button${active ? ' active' : ''}`}
+          onClick={() => onSort(sortKey)}
+          title={`Sort by ${label}`}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className={`gear-sort-button${active ? ' active' : ''}`}>
+          {content}
+        </div>
+      )}
+    </th>
+  );
+}
+
+function GearAuditHeaderRow({
+  statColumns,
+  sort,
+  onSort,
+  interactive = true,
+}: {
+  statColumns: GearStatColumn[];
+  sort: GearSortState | null;
+  onSort: (key: GearSortKey) => void;
+  interactive?: boolean;
+}) {
+  return (
+    <tr>
+      <GearSortHeader
+        sortKey="slot"
+        sort={sort}
+        onSort={onSort}
+        label="Slot"
+        interactive={interactive}
+      />
+      <GearSortHeader
+        sortKey="item"
+        sort={sort}
+        onSort={onSort}
+        label="Item"
+        interactive={interactive}
+      />
+      <GearSortHeader
+        sortKey="fused"
+        sort={sort}
+        onSort={onSort}
+        label="Fused"
+        interactive={interactive}
+      />
+      {statColumns.map((stat) => (
+        <GearSortHeader
+          key={stat.key}
+          sortKey={`stat:${stat.key}`}
+          sort={sort}
+          onSort={onSort}
+          label={stat.label}
+          legend="cur → prime (gap)"
+          className="num"
+          interactive={interactive}
+        />
+      ))}
+      <GearSortHeader
+        sortKey="rawGap"
+        sort={sort}
+        onSort={onSort}
+        label="Raw gap"
+        legend="positive gaps"
+        className="num"
+        interactive={interactive}
+      />
+      <GearSortHeader
+        sortKey="percentile"
+        sort={sort}
+        onSort={onSort}
+        label="Gear %"
+        legend="min 0 · prime 100"
+        className="num"
+        interactive={interactive}
+      />
+    </tr>
+  );
+}
+
+function GearAuditTable({
+  items,
+  statColumns,
+  fusedSelections,
+  onToggleFused,
+}: {
+  items: AuditedGearItem[];
+  statColumns: GearStatColumn[];
+  fusedSelections: Record<string, boolean>;
+  onToggleFused: (key: string) => void;
+}) {
+  const [sort, setSort] = useState<GearSortState | null>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const handleSort = (key: GearSortKey) => {
+    setSort((previous) => {
+      if (!previous || previous.key !== key) {
+        return { key, direction: defaultSortDirection(key) };
+      }
+      return {
+        key,
+        direction: previous.direction === 'asc' ? 'desc' : 'asc',
+      };
+    });
+  };
+
+  const rows: GearAuditRow[] = items.map((item) => {
+    const key = gearItemKey(item);
+    const selectedFused = fusedSelections[key] === true && item.fusible;
+    return {
+      item,
+      key,
+      selectedFused,
+      rawGap: selectedRawGap(item, selectedFused),
+      percentile: selectedFused
+        ? item.percentileFused
+        : item.percentileUnfused,
+    };
+  });
+  const sortedRows = sort
+    ? [...rows].sort((a, b) => compareAuditRows(a, b, sort))
+    : rows;
+  const stickySignature = [
+    statColumns.map((column) => column.key).join(','),
+    sort?.key ?? '',
+    sort?.direction ?? '',
+    sortedRows.length,
+    sortedRows
+      .map(
+        (row) =>
+          `${row.key}:${row.selectedFused ? 1 : 0}:${row.rawGap ?? 'x'}:${row.percentile ?? 'x'}`,
+      )
+      .join('|'),
+  ].join(';');
+  const stickyOverlay = useStickyTableHeader(
+    wrapRef,
+    '.gear-audit-table',
+    stickySignature,
+  );
+
+  return (
+    <section className="card">
+      <div className="card-header">
+        <div className="card-title">
+          <h2>Gear Audit</h2>
+          <HelpHint text="Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range. The Raw gap column sums the positive missing points across the shown stats for the selected unfused or fused prime, matching the remake/buy suggestions above. Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only." />
+        </div>
+        <span className="badge">{items.length} gear pieces</span>
+      </div>
+      <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
+        <table className="gear-audit-table">
+          <thead>
+            <GearAuditHeaderRow
+              statColumns={statColumns}
+              sort={sort}
+              onSort={handleSort}
+            />
+          </thead>
+          <tbody>
+            {sortedRows.map(({ item, key, selectedFused, rawGap, percentile }) => (
+              <tr key={key} className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
+                <th className="gear-slot-cell" scope="row">
+                  {item.slotLabel}
+                </th>
+                <th className="gear-item-cell" scope="row">
+                  <span>{item.name}</span>
+                  {item.isSuperior && (
+                    <span className="gear-mini-badge">Superior</span>
+                  )}
+                  {item.primeUnknown && (
+                    <span className="gear-mini-badge gear-unknown-badge">
+                      Prime unknown
+                    </span>
+                  )}
+                </th>
+                <td className="gear-fused-cell">
+                  {item.fusible ? (
+                    <label
+                      className="gear-fused-toggle"
+                      title="Toggle if this gear piece is fused from the previous set"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={fusedSelections[key] === true}
+                        onChange={() => onToggleFused(key)}
+                        aria-label={`${item.name} fused`}
+                      />
+                      <span>Fused</span>
+                    </label>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+                {!item.recognized ? (
+                  <td className="gear-stat-cell gear-unknown-cell" colSpan={statColumns.length}>
+                    Not in curated gear data — prime comparison unavailable
+                  </td>
+                ) : (
+                  statColumns.map((stat) => (
+                    <GearStatCell
+                      key={stat.key}
+                      stat={item.stats.find((entry) => entry.key === stat.key)}
+                      selectedFused={selectedFused}
+                    />
+                  ))
+                )}
+                <td className={`num gear-raw-gap-cell ${gapClassName(rawGap)}`}>
+                  {rawGap === null ? '—' : formatGap(rawGap)}
+                </td>
+                <td
+                  className="num gear-percentile-cell"
+                  title="Current summed stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%)"
+                >
+                  {percentile === null ? '—' : formatPercent(percentile, 1)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {stickyOverlay &&
+        createPortal(
+          <div
+            className="character-info-sticky-header gear-audit-sticky-header"
+            style={{
+              left: `${stickyOverlay.left}px`,
+              width: `${stickyOverlay.width}px`,
+            }}
+            aria-hidden="true"
+          >
+            <div
+              className="character-info-sticky-header-scroll"
+              style={{
+                width: `${stickyOverlay.tableWidth}px`,
+                transform: `translateX(-${stickyOverlay.scrollLeft}px)`,
+              }}
+            >
+              <table
+                className="gear-audit-table gear-audit-sticky-table"
+                style={{ width: `${stickyOverlay.tableWidth}px` }}
+              >
+                <colgroup>
+                  {stickyOverlay.columnWidths.map((width, index) => (
+                    <col key={index} style={{ width: `${width}px` }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <GearAuditHeaderRow
+                    statColumns={statColumns}
+                    sort={sort}
+                    onSort={handleSort}
+                    interactive={false}
+                  />
+                </thead>
+              </table>
+            </div>
+          </div>,
+          document.body,
+        )}
+      <p className="sim-meta">
+        Fused prime adds the best matching donor from the previous set (same job;
+        weapon class required). Toggling Fused updates the stat gaps, the Raw gap
+        column, the sort order, and the suggestions above.
+      </p>
+    </section>
+  );
+}
+
+interface GearProgressionPanelProps {
+  card: CharacterInfoCard;
+  fusedSelections: Record<string, boolean>;
+  onToggleFused: (key: string) => void;
+}
+
+export function GearProgressionPanel({
+  card,
+  fusedSelections,
+  onToggleFused,
+}: GearProgressionPanelProps) {
+  const report = useMemo(() => buildGearProgressionReport(card), [card]);
+  const recognizedCount = report.items.filter((item) => item.recognized).length;
+  const unknownCount = report.items.filter((item) => item.primeUnknown).length;
+
+  const suggestions = [...report.items]
+    .map((item) => {
+      const key = gearItemKey(item);
+      const fused = fusedSelections[key] === true && item.fusible;
+      const gap =
+        fused && item.rawGapFused !== null
+          ? item.rawGapFused
+          : item.rawGapUnfused;
+      return { item, key, fused, gap };
+    })
+    .filter(
+      (entry): entry is { item: AuditedGearItem; key: string; fused: boolean; gap: number } =>
+        entry.gap !== null && entry.gap > 0,
+    )
+    .sort((a, b) => b.gap - a.gap);
+  const topSuggestions = suggestions.slice(0, 5);
+
+  const evidenceNames = report.stage.evidence.map((item) => item.name);
+  const isCraInProgress = report.stage.kind === 'cra-in-progress';
+  const recommendedBossNames = report.recommendedBosses.map((boss) => boss.name);
+  const nextBossDrops = report.nextBoss
+    ? report.nextBoss.keyItemIds
+        .map(getGearItemName)
+        .filter((name) => !name.startsWith('Item '))
+        .slice(0, 5)
+    : [];
+
+  return (
+    <>
+      <div className="gear-progression-top-grid">
+      <section className="card gear-progression-overview-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Progression Review</h2>
+            <HelpHint text="Stage detection looks at equipped gear IDs against boss drops, gear sets, and non-boss recommended timings from the progression docs. It is a gear-based recommendation, not a record of which bosses have actually been cleared. CRA is one grouped stage: all six CRA pieces (hat, top, bottom, weapon, saddle, spirit) are required before Lotus is recommended. Prime values combine base roll, max leveling, max absorption, max scrolling, superior gems, and the fused donor bonus where applicable; current stats come from the public character card and are item-only." />
+          </div>
+          <span className="badge">Read-only</span>
+        </div>
+
+        <div className="result-grid gear-progression-summary">
+          <div className="stat-box accent">
+            <span>Detected stage</span>
+            <strong>
+              {report.stage.kind !== 'standard'
+                ? report.stage.name
+                : report.stage.order === 0
+                  ? '0 · Blackgate gear'
+                  : `${report.stage.order} · ${report.stage.name}`}
+            </strong>
+            <small className="stat-sub">
+              {evidenceNames.length > 0
+                ? `Evidence: ${evidenceNames.slice(0, 3).join(', ')}${evidenceNames.length > 3 ? '…' : ''}`
+                : 'No progression gear recognized yet'}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Next boss recommendation</span>
+            <strong>
+              {recommendedBossNames.length > 0
+                ? recommendedBossNames.join(' / ')
+                : '—'}
+            </strong>
+            <small className="stat-sub">
+              {isCraInProgress
+                ? `Missing CRA pieces: ${(report.stage.craMissing ?? []).join(', ')}`
+                : report.nextBoss
+                  ? nextBossDrops.length > 0
+                    ? `Order ${report.nextBoss.order} · Key drops: ${nextBossDrops.join(', ')}`
+                    : `Order ${report.nextBoss.order}`
+                  : 'No further boss in the progression list'}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Gear pieces checked</span>
+            <strong>{report.items.length}</strong>
+            <small className="stat-sub">
+              {recognizedCount} recognized · {unknownCount} prime unknown
+            </small>
+          </div>
+        </div>
+        <p className="sim-meta">
+          Stage detection uses equipped gear only. Prime is a theoretical maximum
+          (not a drop-rate or cost estimate). Suggestions assume remaking gear for
+          Ironman or buying a new copy for regular servers.
+        </p>
+      </section>
+
+      <section className="card gear-suggestion-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Remake / Buy Suggestions</h2>
+            <HelpHint text="Sorted by the largest raw recoverable stat gap between current item stats and the selected prime (unfused or fused). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." />
+          </div>
+          <span className="badge">{suggestions.length} with gaps</span>
+        </div>
+        {topSuggestions.length === 0 ? (
+          <p className="sim-placeholder">
+            No known gear gaps found. Unknown prime values are excluded from
+            ranking.
+          </p>
+        ) : (
+          <ol className="gear-suggestion-list">
+            {topSuggestions.map(({ item, key, fused, gap }) => (
+              <li key={key}>
+                <div>
+                  <strong>{item.slotLabel}</strong> — {item.name}
+                </div>
+                <span className="gear-suggestion-gap">
+                  +{formatNumber(gap, 0)} raw stat gap
+                  {item.fusible ? ` · ${fused ? 'fused' : 'unfused'}` : ''}
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+        {suggestions.length > topSuggestions.length && (
+          <p className="sim-meta">
+            Showing top {topSuggestions.length} of {suggestions.length} gear pieces
+            with a recoverable gap. Use the Fused checkboxes in the table to update
+            the ranking.
+          </p>
+        )}
+      </section>
+      </div>
+
+      <GearAuditTable
+        items={report.items}
+        statColumns={report.statColumns}
+        fusedSelections={fusedSelections}
+        onToggleFused={onToggleFused}
+      />
+    </>
+  );
+}
