@@ -615,11 +615,12 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
               }}
               emphasizedColumnKeys={emphasizedColumnKeys}
             />
-            <p className="character-info-sum-note">
-              The Character row shows public character-card stats. Equipment
-              stat total sums equipment item stats only and excludes the
-              character row, skill buffs, passives, set bonuses, and other
-              effects, so it does not equal final character panel stats.
+            <p className="character-info-sum-note" role="note">
+              <strong>Do not enter this total as your final character stats.</strong>{' '}
+              <span>
+                It sums equipment items only and excludes the character row,
+                skill buffs, passives, set bonuses, and other effects.
+              </span>
             </p>
           </>
         ) : (
