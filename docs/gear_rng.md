@@ -19,6 +19,38 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Works on any equipments.
   - Cost: CS x 16 + WS x 16 (1920 PP)
 
+## Special scrolls
+
+- Chaos Dragon Stone Scroll 100% (2041283)
+  - Only usable on Chaos Horntail Necklace
+  - 100% success: +20 STR/DEX/INT/LUK, +5 Watt/Matt
+  - Drops from Chaos Horntail
+- Ruin's Gloves Scroll 100% (2040897)
+  - Glove scroll used for Von Leon / Empress gloves; also used for critical rate
+  - 100% success: +5% Critical Rate, +5 STR/DEX/INT/LUK, +5 Watt/Matt
+- Tyrant's Glove Scroll (2049542)
+  - Tyrant gloves only; also used for critical rate
+  - 100% success: +5% Critical Rate, +20 STR/DEX/INT/LUK, +10 Watt/Matt
+- Ruin's Earrings Scroll 100% (2040397)
+  - Earring scroll used for Von Leon earrings; also used for critical damage
+  - 100% success: +5% Critical Damage, +5 STR/DEX/INT/LUK, +5 Watt/Matt
+- Forest's Earring Scroll (2049541)
+  - Superior Gollux Earrings only; also used for critical damage
+  - 100% success: +5% Critical Damage, +20 STR/DEX/INT/LUK, +10 Watt/Matt
+- Fragment of Distorted Time (2041284)
+  - Only usable on Dominator Pendant
+  - 100% success: +25 STR/DEX/INT/LUK, +10 Watt/Matt
+  - Drops from Strengthened Arkarium
+- Fafnir Weapon Scroll (2049543)
+  - Only usable on Fafnir weapons, including kataras
+  - 100% success: +20 STR/DEX/INT/LUK, +10 Watt/Matt
+  - Used on Fafnir weapons crafted from Chaos Vellum drops
+- Athena Pierce scrolls (Henesys Ruins)
+  - Sold by Athena Pierce; used for Von Leon and Empress weapon/shield/katara slots
+  - `Scroll for <weapon> for ATT 100%` / `for Magic Att. 100%`: 100% success, +6 Watt/Matt and +6 relevant main stat
+  - Scroll for Shield and Katara for Weapon Att. 100% (2040996): 100% success, +6 Watt and +6 STR/DEX/INT/LUK
+  - Scroll for Shield for Magic Att. 100% (2040997): 100% success, +6 Matt and +6 STR/DEX/INT/LUK
+
 ## Crafting RNG
 
 - All gears crafted by `Maker` skill are under RNG of:
@@ -38,14 +70,52 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
 
 - Most gear have "levels" on them and requires exchanging farming ETCs to an NPC to level up. Each level up increases all stats, Watt and Matt in a range. The roll of range is independent of each stat every time.
 - Leveling is once and all and can only be reversed by using an Innocence Scroll, resetting level to 1 and remove all granted bonuses from leveling
-- List of range for leveling can refer to `data/gear_leveling.csv`
+- List of range for leveling can refer to `data/gear_leveling.csv`  
+
+
+### Kurobot response
+There ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​is no single in-game lookup table for all items, but each region upgrade NPC shows the exact max level and stat/ATT gain range on the confirmation dialog before you upgrade. Live leveling ranges by tier:
+Kill-EXP gear (Balrog/Bain, Reverse/Timeless, early boss accessories, milestone secondaries; max Lv 4 to 6): +1~2 stats per level (plus +1~2 WA/MA if the base item has attack).
+Superior / late-game NPC-leveled gear (Superior accessories, CRA/Fafnir, Tyrant, AbsoLab; 9 NPC upgrades to max Lv 10): +3~5 All Stats and +3~5 WA/MA per level (for the attack type the base item has).
+
+
+Here are the stat increase ranges per NPC level-up for each set (each stat rolls independently per level):
+1. **Von Leon set** (Henesys Ruins): **`+2` to `+4`** to STR / DEX / INT / LUK / WA / MA per level (up to **6** upgrades; covers Overall, Shoes, Gloves, Cape, and Weapons).
+2. **Empress set** (Twilight Perion): **`+3` to `+5`** to STR / DEX / INT / LUK / WA / MA per level (up to **7** upgrades; covers Overall, Shoes, Gloves, Cape, Shoulder, and Weapons).
+3. **Tyrant set** (Heliseum): **`+3` to `+5`** to STR / DEX / INT / LUK / WA / MA per level (up to **9** upgrades, Item Lv. 10; WA/MA roll when the base item has that stat).
+4. **Chaos Root Abyss / Fafnir set** (Oko): **`+3` to `+5`** to STR / DEX / INT / LUK, plus **`+3` to `+5`** to WA and/or MA when the base item has that stat (up to **9** upgrades, Item Lv. 10; covers Royal Hat, Eagle Eye Top, Trixter Pants, Fafnir Weapons, CRA Spirits, Fafnir Saddle, and Root Abyss Master Medal).
+
+### Confirmed from in-game / BiS sheets
+
+- **Chaos Zakum Helmet:** max **5 levels** confirmed in-game (`1/5 Lionheart upgrades`). First upgrade roll: STR `+2`, DEX `+1`, INT `+3`, LUK `+3`, W.Att `+1`, M.Att `+2`. BiS sheet total `15`; per-level range confirmed as `1–3` (max `+3 W.Att` per level).
+- **Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace:** max **5 levels**; per-level range `1–3`, sheet total `15` = `5 × +3 W.Att`.
+- **Enraged Zakum Belt:** max **5 levels** confirmed in-game; sheet total `10` = `5 × +2 W.Att`.
+- **Von Leon tier:** max **6 levels**, `+2–4` per level → max `24`. Confirmed on the sheet for Golden Flower Monocle, Ifia's Earrings, Ifia's Ring, Von Leon armor, and Von Leon weapons.
+- **Neinheart Android, Heart, Secondary weapon:** max **7 levels**, `+3–5` per level → max `35`, matching the Empress tier.
+- **Lion Castle Emblem:** max **6 levels**, `+2–4` per level → max `24` (Von Leon tier).
+- **Kill-EXP / 4-level gear** (Golden Flower Badge, Golden Flower Ring, Figurines): sheet total `8` = `4 × +2 W.Att max`, matching Kurobot's `+1–2` range.
+- **Not in current progression:** old Timeless set, Balrog Shoulder, Pink Holy Cup (ignore their rows when reconciling).
+
 
 ## Absorption RNG
 
 - Only gears dropped directly by bosses are subject to this RNG
 - Boss gear can absorb its duplicates up to specific number of times
 - Each absorption gains all stats, Watt and Matt in a range rolled independently.
+- All gears (unless specified) can absorb maximum 4 duplicates.
 - List of range for absorption can refer to `data/gear_absorption.csv`
+
+### Kurobot response
+Standard ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​absorbable boss gear: +1~2 All Stats, plus +1~2 WA/MA for each base attack type the item has.
+Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, Magic Eyepatch, Berserked, AbsoLab Shoulders; max 4 absorbs): +2~3 All Stats, plus +2~3 WA/MA for each base attack type.
+
+### Confirmed absorption counts
+
+- **Standard boss gear:** max **4 absorbs** (`4 × +2 W.Att max = 8`): Chaos Zakum Helmet, Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace, Enraged Zakum Belt.
+- **Von Leon accessories:** max **5 absorbs** confirmed in-game (`5 × +2 W.Att max = 10`): Ifia's Earrings, Ifia's Ring.
+- **Sheet-derived lower counts:** Golden Flower Ring `3`, PRT rings `2`, Figurine totems `3` (totals `6`, `4`, `6` at max `+2`).
+- **No absorption:** crafted Von Leon armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem.
+- **Not in current progression:** Balrog Shoulder, Pink Holy Cup.
 
 ## Superior items RNG
 
