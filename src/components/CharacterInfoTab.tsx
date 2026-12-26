@@ -8,6 +8,7 @@ import {
   formatCharacterPlaytime,
   formatEquipmentStatLabel,
   getCharacterJobLabel,
+  getEmphasizedStatKeys,
   getEquipmentSlotLabel,
   getEquipmentStatColumns,
   hasEquipmentTableStats,
@@ -141,9 +142,11 @@ interface StickyHeaderState {
 function StickyTableHeader({
   wrapRef,
   columns,
+  emphasizedColumnKeys,
 }: {
   wrapRef: RefObject<HTMLDivElement | null>;
   columns: Array<{ key: string; label: string }>;
+  emphasizedColumnKeys: string[];
 }) {
   const [overlay, setOverlay] = useState<StickyHeaderState | null>(null);
   const columnSignature = columns
@@ -251,7 +254,15 @@ function StickyTableHeader({
                 {'Gear \\ Stats'}
               </th>
               {columns.map((column) => (
-                <th className="num" key={column.key} scope="col">
+                <th
+                  className={`num${
+                    emphasizedColumnKeys.includes(column.key)
+                      ? ' character-info-emphasis-column'
+                      : ''
+                  }`}
+                  key={column.key}
+                  scope="col"
+                >
                   {column.label}
                 </th>
               ))}
@@ -269,6 +280,7 @@ function EquipmentStatTable({
   columns,
   totals,
   characterRow,
+  emphasizedColumnKeys,
 }: {
   rows: EquipmentTableRow[];
   columns: Array<{ key: string; label: string }>;
@@ -277,8 +289,15 @@ function EquipmentStatTable({
     name: string;
     stats: Record<string, number | null>;
   };
+  emphasizedColumnKeys: string[];
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
+  const columnClassName = (key: string) =>
+    `num${
+      emphasizedColumnKeys.includes(key)
+        ? ' character-info-emphasis-column'
+        : ''
+    }`;
 
   return (
     <>
@@ -296,7 +315,11 @@ function EquipmentStatTable({
               {'Gear \\ Stats'}
             </th>
             {columns.map((column) => (
-              <th className="num" key={column.key} scope="col">
+              <th
+                className={columnClassName(column.key)}
+                key={column.key}
+                scope="col"
+              >
                 {column.label}
               </th>
             ))}
@@ -313,7 +336,10 @@ function EquipmentStatTable({
             {columns.map((column) => {
               const value = characterRow.stats[column.key];
               return (
-                <td className="num" key={column.key}>
+                <td
+                  className={columnClassName(column.key)}
+                  key={column.key}
+                >
                   {value === null || value === undefined
                     ? '—'
                     : formatNumber(value, 2)}
@@ -338,7 +364,10 @@ function EquipmentStatTable({
                   )}
                 </th>
                 {columns.map((column) => (
-                  <td className="num" key={column.key}>
+                  <td
+                    className={columnClassName(column.key)}
+                    key={column.key}
+                  >
                     {formatEquipmentTableStat(row.item.stats[column.key])}
                   </td>
                 ))}
@@ -352,7 +381,10 @@ function EquipmentStatTable({
               Equipment stat total
             </th>
             {columns.map((column) => (
-              <td className="num" key={column.key}>
+              <td
+                className={columnClassName(column.key)}
+                key={column.key}
+              >
                 {formatNumber(totals[column.key] ?? 0, 2)}
               </td>
             ))}
@@ -360,7 +392,11 @@ function EquipmentStatTable({
         </tfoot>
       </table>
       </div>
-      <StickyTableHeader wrapRef={wrapRef} columns={columns} />
+      <StickyTableHeader
+        wrapRef={wrapRef}
+        columns={columns}
+        emphasizedColumnKeys={emphasizedColumnKeys}
+      />
     </>
   );
 }
@@ -429,6 +465,7 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
     int: card.stats.int,
     luk: card.stats.luk,
   };
+  const emphasizedColumnKeys = getEmphasizedStatKeys(card.stats);
 
   return (
     <>
@@ -553,7 +590,7 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
         <div className="card-header">
           <div className="card-title">
             <h2>Equipment &amp; Item Stats</h2>
-            <HelpHint text="The first row shows the character-card base stats; it is not part of the equipment total. Equipment rows combine gear plus cosmetic and pet items with displayed stats, showing slot, single-line item name with compact (+upgrades, lv.itemLevel), and item stats. The total row sums equipment item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
+            <HelpHint text="The first row shows the character-card base stats; it is not part of the equipment total. Equipment rows combine gear plus cosmetic and pet items with displayed stats, showing slot, single-line item name with compact (+upgrades, lv.itemLevel), and item stats. The highest of STR/DEX/INT/LUK is assumed to be the main stat; that column and Watt (or Matt for INT) are bold. The total row sums equipment item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
           </div>
           <span className="badge">
             {statTableRows.length} item{statTableRows.length === 1 ? '' : 's'} in
@@ -576,6 +613,7 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
                 name: card.name,
                 stats: characterStats,
               }}
+              emphasizedColumnKeys={emphasizedColumnKeys}
             />
             <p className="character-info-sum-note">
               The Character row shows public character-card stats. Equipment

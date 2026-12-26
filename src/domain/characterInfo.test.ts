@@ -3,7 +3,9 @@ import {
   CharacterInfoLookupError,
   fetchCharacterInfo,
   formatCharacterPlaytime,
+  getAssumedMainStat,
   getCharacterJobLabel,
+  getEmphasizedStatKeys,
   getEquipmentSlotLabel,
   getEquipmentStatColumns,
   hasEquipmentTableStats,
@@ -206,5 +208,41 @@ describe('Character Info lookup domain', () => {
     expect(hasEquipmentTableStats({ hp: 100, mp: 100 })).toBe(false);
     expect(hasEquipmentTableStats({ wdef: 10, acc: 20, speed: 5 })).toBe(false);
     expect(hasEquipmentTableStats({ luk: 1, hp: 100 })).toBe(true);
+  });
+
+  it('assumes the main stat from the highest character base stat', () => {
+    expect(
+      getAssumedMainStat({ str: 4, dex: 4, int: 4, luk: 1478 }),
+    ).toBe('luk');
+    expect(
+      getAssumedMainStat({ str: 999, dex: 100, int: 4, luk: 50 }),
+    ).toBe('str');
+    expect(
+      getAssumedMainStat({ str: 4, dex: 1200, int: 4, luk: 50 }),
+    ).toBe('dex');
+    expect(
+      getAssumedMainStat({ str: 4, dex: 60, int: 1800, luk: 50 }),
+    ).toBe('int');
+    expect(
+      getAssumedMainStat({ str: 0, dex: 0, int: 0, luk: 0 }),
+    ).toBeNull();
+    expect(
+      getAssumedMainStat({ str: null, dex: null, int: null, luk: null }),
+    ).toBeNull();
+    expect(
+      getEmphasizedStatKeys({ str: 4, dex: 4, int: 4, luk: 1478 }),
+    ).toEqual(['luk', 'watk']);
+    expect(
+      getEmphasizedStatKeys({ str: 999, dex: 100, int: 4, luk: 50 }),
+    ).toEqual(['str', 'watk']);
+    expect(
+      getEmphasizedStatKeys({ str: 4, dex: 1200, int: 4, luk: 50 }),
+    ).toEqual(['dex', 'watk']);
+    expect(
+      getEmphasizedStatKeys({ str: 4, dex: 60, int: 1800, luk: 50 }),
+    ).toEqual(['int', 'matk']);
+    expect(
+      getEmphasizedStatKeys({ str: 0, dex: 0, int: 0, luk: 0 }),
+    ).toEqual([]);
   });
 });

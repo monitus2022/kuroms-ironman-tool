@@ -246,6 +246,45 @@ export function hasEquipmentTableStats(stats: Record<string, number>): boolean {
   );
 }
 
+export function getAssumedMainStat(stats: {
+  str: number | null;
+  dex: number | null;
+  int: number | null;
+  luk: number | null;
+}): 'str' | 'dex' | 'int' | 'luk' | null {
+  const keys: Array<'str' | 'dex' | 'int' | 'luk'> = [
+    'str',
+    'dex',
+    'int',
+    'luk',
+  ];
+  let bestKey: 'str' | 'dex' | 'int' | 'luk' | null = null;
+  let bestValue = 0;
+  for (const key of keys) {
+    const value = stats[key];
+    if (
+      value !== null &&
+      Number.isFinite(value) &&
+      value > bestValue
+    ) {
+      bestValue = value;
+      bestKey = key;
+    }
+  }
+  return bestKey;
+}
+
+export function getEmphasizedStatKeys(stats: {
+  str: number | null;
+  dex: number | null;
+  int: number | null;
+  luk: number | null;
+}): string[] {
+  const mainStat = getAssumedMainStat(stats);
+  if (mainStat === null) return [];
+  return [mainStat, mainStat === 'int' ? 'matk' : 'watk'];
+}
+
 export function getEquipmentStatColumns(
   items: CharacterInfoGearItem[],
 ): Array<{ key: string; label: string }> {

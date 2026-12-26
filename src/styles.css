@@ -3881,6 +3881,10 @@ th.num {
   font-variant-numeric: tabular-nums;
 }
 
+.character-info-stat-table .character-info-emphasis-column {
+  font-weight: 800;
+}
+
 .character-info-character-row th,
 .character-info-character-row td {
   border-bottom: 2px solid var(--scs-rank-border);
