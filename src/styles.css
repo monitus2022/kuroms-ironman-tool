@@ -1502,6 +1502,11 @@ button {
   justify-self: end;
 }
 
+.kuros-blessing-row strong {
+  justify-self: end;
+  color: #5e402b;
+}
+
 .bucket-groups {
   display: flex;
   flex-direction: column;

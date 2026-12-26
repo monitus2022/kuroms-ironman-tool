@@ -125,9 +125,9 @@ main_stat_per_scs_watt =
               </li>
               <li>
                 <strong>Normal / Boss Damage:</strong> Farming uses Normal Damage; Boss uses Boss
-                Damage. Boss includes Hyper 2 Bossrush. Hyper Stat Normal/Boss Damage, Guild
-                skill Normal/Boss Damage, and Gear Normal/Boss Damage are added within the active
-                mode. Normal and Boss Damage are never combined.
+                Damage. Boss includes Hyper 2 Bossrush, Kuro&apos;s Blessing (+5% always active),
+                Hyper Stat Normal/Boss Damage, Guild skill Normal/Boss Damage, and Gear Normal/Boss
+                Damage, added within the active mode. Normal and Boss Damage are never combined.
               </li>
               <li>
                 <strong>Hyper 3:</strong> Final Damage applies to active skills including the

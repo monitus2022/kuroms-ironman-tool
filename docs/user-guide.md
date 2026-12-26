@@ -8,6 +8,7 @@ Four steps to plan your SCS rolls. Formulas and assumptions live in **How the ma
 - If you start on SCS or another calculator with empty essentials, save the inline **Set up your character first** card once; these fields are required there too, then it stays out of the way and remains editable in My Character.
 - In My Character, use the **Quick Range Calculator** to test a `+main stat` and `+pre-buff Watt` increase; active Watt buffs are applied and you see the new min–max range plus average gain.
 - Select active Watt buffs; they are shared with SCS Optimizer.
+- **Kuro's Blessing** (+5% Boss Damage) is always active for every character; it is shown in My Character and included automatically in Boss calculations.
 - Add multiplicative skill/passive effects under **Skill multipliers** in My Character, including class skills/passives and effects not shown in stats or range (such as clones or damage-taken debuffs); each row multiplies final damage independently, and **Boss only** rows are ignored in Farming.
 - All inputs save automatically in this browser.
 

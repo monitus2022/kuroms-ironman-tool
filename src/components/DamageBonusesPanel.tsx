@@ -8,6 +8,7 @@ import {
   HYPER3_MAX_FD,
   HYPER_STAT_MAX_FD,
   HYPER_STAT_MAX_TARGET_DAMAGE,
+  KUROS_BLESSING_BOSS_DAMAGE,
   mtSignatureTargets,
 } from '../domain/calculator';
 import type { AppState } from '../domain/types';
@@ -137,6 +138,26 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
       </div>
 
       <div className="bonus-column bonus-column-right">
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Kuro&apos;s Blessing</h2>
+              <HelpHint text="Always-on passive for every player. Adds +5% Boss Damage in the Boss Calculator; it does not apply to Normal Damage in Farming." />
+            </div>
+            <span className="badge">Always active</span>
+          </div>
+          <div className="guild-skill-list">
+            <div className="guild-skill-row kuros-blessing-row">
+              <span>Boss Damage</span>
+              <strong>+{KUROS_BLESSING_BOSS_DAMAGE}%</strong>
+            </div>
+          </div>
+          <p className="field-note">
+            Default passive for every character; already included in Boss Damage
+            calculations.
+          </p>
+        </section>
+
         <section className="card">
           <div className="card-header">
             <div className="card-title">

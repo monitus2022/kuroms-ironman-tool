@@ -77,13 +77,14 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
 
 - Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat**
-- Right column: **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
+- Right column: **Kuro's Blessing** (always active, fixed `+5%` Boss Damage), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
 
 Defaults:
 - Hyper 1: MT Reinforce Lv 10, Spread Lv 2, ST Reinforce Lv 10
 - Hyper 2: Reinforce Lv 10, Bossrush Lv 10
 - Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
 - Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
+- Kuro's Blessing: always active `+5%` Boss Damage (read-only; not stored in saved state and not editable)
 - Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
 - Gear: one `0%` item in each damage group
 - Skill multipliers: Combat Orders `5%`, Holy Shield `2%`, Other skill / passive `0%`, each defaulting to `Boss only = false`; supports adding more rows for class skills/passives and attack-time effects not reflected in stats, range, or basic damage bonuses (e.g. Haste/Dagger Mastery, Shadow Partner/Mirror Image clone damage, True Sight damage-taken increase)
@@ -159,7 +160,7 @@ Numeric validation applies to all numeric inputs:
 ### Skill damage calculations
 - Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
 - Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
-- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined.
+- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing adds a fixed `+5%` to Boss Damage in Boss mode only; it never affects Farming.
 - Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.
 

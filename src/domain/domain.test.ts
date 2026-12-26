@@ -5,6 +5,7 @@ import {
   castsPerMinuteFromMeter,
   estimateOverkillAdjustedDpm,
   HYPER2_BOSS_DAMAGE_MAX,
+  KUROS_BLESSING_BOSS_DAMAGE,
   linearLevelPercent,
   mtSignatureTargets,
 } from './calculator';
@@ -161,7 +162,19 @@ describe('damage formula', () => {
 
     const boss = calculateMultipliers(bonuses, 'boss', 0, 0);
     const farming = calculateMultipliers(bonuses, 'farming', 0, 0);
-    expect(boss.target).toBeCloseTo(1 + (20 + 10 + 2) / 100, 6);
+    expect(boss.target).toBeCloseTo(
+      1 + (20 + 10 + 2 + KUROS_BLESSING_BOSS_DAMAGE) / 100,
+      6,
+    );
+    expect(farming.target).toBe(1);
+  });
+
+  it('always adds the +5% Kuro\'s Blessing passive to Boss Damage only', () => {
+    expect(KUROS_BLESSING_BOSS_DAMAGE).toBe(5);
+
+    const boss = calculateMultipliers(makeBonuses(), 'boss', 0, 0);
+    const farming = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    expect(boss.target).toBeCloseTo(1.05, 6);
     expect(farming.target).toBe(1);
   });
 
@@ -175,7 +188,10 @@ describe('damage formula', () => {
     const farming = calculateMultipliers(bonuses, 'farming', 0, 0);
     const boss = calculateMultipliers(bonuses, 'boss', 0, 0);
     expect(farming.target).toBeCloseTo(1.2, 6);
-    expect(boss.target).toBeCloseTo(1.1, 6);
+    expect(boss.target).toBeCloseTo(
+      1 + (4 + 6 + KUROS_BLESSING_BOSS_DAMAGE) / 100,
+      6,
+    );
   });
 
   it('scales level-based hyper bonuses linearly and allows level 0', () => {
@@ -305,7 +321,9 @@ describe('DPM calculator', () => {
       'boss',
     );
     expect(farming.rows[1].damagePerCast).toBe(15_000 * 1.1);
-    expect(boss.rows[1].damagePerCast).toBe(1_000 * 1.1);
+    expect(boss.rows[1].damagePerCast).toBe(
+      1_000 * (1 + (10 + KUROS_BLESSING_BOSS_DAMAGE) / 100),
+    );
   });
 
   it('applies custom skill multipliers independently and boss-only rows only in boss mode', () => {
