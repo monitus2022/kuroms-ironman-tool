@@ -731,6 +731,10 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
           Looks up the public KuroMS character card for this IGN. This page is
           read-only; it does not change My Character or calculator results.
         </p>
+        <p className="character-info-group-note" role="note">
+          <strong>Group Ironman:</strong> Group Ironman characters are not shared
+          in the public character lookup, so their IGNs cannot be found here.
+        </p>
 
         {error && (
           <p className="special-rule character-info-error" role="alert">

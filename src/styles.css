@@ -3803,6 +3803,22 @@ th.num {
   margin: 0.65rem 0 0;
 }
 
+.character-info-group-note {
+  margin: 0.45rem 0 0;
+  border: 1px solid #d8b35f;
+  border-left: 4px solid #c46a2c;
+  border-radius: 8px;
+  padding: 0.45rem 0.65rem;
+  background: #fff6dd;
+  color: #6c3d16;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.character-info-group-note strong {
+  color: #8a3c12;
+}
+
 .character-info-loading {
   margin: 0.5rem 0 0;
 }
