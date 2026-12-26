@@ -177,7 +177,7 @@ const GEAR_STAT_LABELS: Array<[string, string]> = [
   ['hp', 'Max HP'],
   ['mp', 'Max MP'],
   ['watk', 'Watt'],
-  ['matk', 'Magic attack'],
+  ['matk', 'Matt'],
   ['wdef', 'Weapon def.'],
   ['mdef', 'Magic def.'],
   ['acc', 'Accuracy'],

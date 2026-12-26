@@ -140,7 +140,6 @@ function EquipmentStatTable({
   totals: Record<string, number>;
   characterRow: {
     name: string;
-    meta: string;
     stats: Record<string, number | null>;
   };
 }) {
@@ -169,12 +168,6 @@ function EquipmentStatTable({
             </th>
             <th className="character-info-item-cell" scope="row">
               <span>{characterRow.name}</span>
-              {characterRow.meta && (
-                <span className="character-info-item-meta">
-                  {' '}
-                  ({characterRow.meta})
-                </span>
-              )}
             </th>
             {columns.map((column) => {
               const value = characterRow.stats[column.key];
@@ -293,16 +286,6 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
     int: card.stats.int,
     luk: card.stats.luk,
   };
-  const characterMeta = [
-    card.stats.maxHp !== null
-      ? `Max HP ${formatNumber(card.stats.maxHp, 0)}`
-      : null,
-    card.stats.maxMp !== null
-      ? `Max MP ${formatNumber(card.stats.maxMp, 0)}`
-      : null,
-  ]
-    .filter((part): part is string => part !== null)
-    .join(' · ');
 
   return (
     <>
@@ -427,7 +410,7 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
         <div className="card-header">
           <div className="card-title">
             <h2>Equipment &amp; Item Stats</h2>
-            <HelpHint text="The first row shows the character-card base stats and Max HP/MP; it is not part of the equipment total. Equipment rows combine gear plus cosmetic and pet items with displayed stats, showing slot, single-line item name with compact (+upgrades, lv.itemLevel), and item stats. The total row sums equipment item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
+            <HelpHint text="The first row shows the character-card base stats; it is not part of the equipment total. Equipment rows combine gear plus cosmetic and pet items with displayed stats, showing slot, single-line item name with compact (+upgrades, lv.itemLevel), and item stats. The total row sums equipment item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
           </div>
           <span className="badge">
             {statTableRows.length} item{statTableRows.length === 1 ? '' : 's'} in
@@ -448,7 +431,6 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
               totals={statTotals}
               characterRow={{
                 name: card.name,
-                meta: characterMeta,
                 stats: characterStats,
               }}
             />
