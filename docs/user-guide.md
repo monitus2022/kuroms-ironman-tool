@@ -29,4 +29,4 @@ Four steps to plan your SCS rolls. Formulas and assumptions live in **How the ma
 - **Deep Dive** opens in Range increase view. Colors: **blue** = rank/top roll, **green** = value, **purple** = % of max.
 - Compare thresholds or simulate, then use **View progression impact** to pin a policy to Results.
 - Farming and Boss are optional support calculators; Boss is labeled **Beta**.
-- Want to inspect another KuroMS character? Open **Character Lookup** and enter their IGN for a read-only public profile and single-table equipment stats view with `(+upgrades, lv.level)` item labels and an item-only stat total; it never changes your saved My Character stats.
+- Want to inspect or audit another KuroMS character? Open **Character Lookup** and enter their IGN. **Gear Progression** opens by default for stage detection, next-boss recommendation, remake/buy suggestions, and the sortable gear audit table with raw stat gaps; switch to **Equipment Stats** for the full item stat table. Both are read-only and never change your saved My Character stats.

@@ -1,61 +1,180 @@
 {
   "version": 1,
-  "_comment": "EXAMPLE ONLY: ranges, caps, and item IDs below are illustrative placeholders. Replace with verified source data.",
   "defaultBasis": "gear_rng",
+  "sourceId": "gear-rng-notes",
   "rules": {
     "crafting": {
-      "appliesTo": ["maker_crafted_gear"],
+      "appliesTo": [
+        "maker_crafted_gear"
+      ],
       "statRangeByItem": {},
       "gems": [
         {
           "id": "advanced-diamond",
           "label": "Advanced Diamond",
-          "stats": { "watk": [3, 3] }
+          "stats": {
+            "watk": [
+              3,
+              3
+            ]
+          }
         },
         {
           "id": "advanced-sapphire",
           "label": "Advanced Sapphire",
-          "stats": { "matk": [3, 3] }
+          "stats": {
+            "matk": [
+              3,
+              3
+            ]
+          }
         },
         {
           "id": "advanced-black-crystal",
           "label": "Advanced Black Crystal",
-          "stats": { "watk": [0, 3], "matk": [0, 3] }
+          "stats": {
+            "watk": [
+              1,
+              3
+            ],
+            "matk": [
+              1,
+              3
+            ]
+          }
         },
         {
           "id": "advanced-power-crystal",
           "label": "Advanced Power Crystal",
-          "stats": { "str": [5, 5] }
+          "stats": {
+            "str": [
+              5,
+              5
+            ]
+          }
         },
         {
           "id": "advanced-wisdom-crystal",
           "label": "Advanced Wisdom Crystal",
-          "stats": { "int": [5, 5] }
+          "stats": {
+            "int": [
+              5,
+              5
+            ]
+          }
         },
         {
           "id": "advanced-dex-crystal",
           "label": "Advanced Dex Crystal",
-          "stats": { "dex": [5, 5] }
+          "stats": {
+            "dex": [
+              5,
+              5
+            ]
+          }
         },
         {
           "id": "advanced-luk-crystal",
           "label": "Advanced Luk Crystal",
-          "stats": { "luk": [5, 5] }
+          "stats": {
+            "luk": [
+              5,
+              5
+            ]
+          }
         },
         {
           "id": "advanced-dark-crystal",
           "label": "Advanced Dark Crystal",
-          "stats": { "str": [0, 5], "dex": [0, 5], "int": [0, 5], "luk": [0, 5] }
+          "stats": {
+            "str": [
+              0,
+              5
+            ],
+            "dex": [
+              0,
+              5
+            ],
+            "int": [
+              0,
+              5
+            ],
+            "luk": [
+              0,
+              5
+            ]
+          }
         }
       ],
-      "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE: gem ranges copied from local notes; verify allowed gem types and per-item stat ranges."
+      "gemLayout": {
+        "weapon": "1 from Advanced Diamond or Advanced Sapphire + 1 Advanced Black Crystal + 1 Power/Wisdom/Dex/Luk Crystal + Production Stimulator",
+        "nonWeapon": "1 Advanced Black Crystal + 1 Power/Wisdom/Dex/Luk Crystal + 1 Advanced Dark Crystal + Production Stimulator"
+      },
+      "productionStimulator": {
+        "label": "Production Stimulator",
+        "notes": "Positive-only bonus on every non-zero stat, applied after Maker crystals/gems; no fail chance; small meso fee.",
+        "stats": {
+          "str": [
+            0,
+            2
+          ],
+          "dex": [
+            0,
+            2
+          ],
+          "int": [
+            0,
+            2
+          ],
+          "luk": [
+            0,
+            2
+          ],
+          "watk": [
+            0,
+            2
+          ],
+          "matk": [
+            0,
+            2
+          ],
+          "acc": [
+            0,
+            2
+          ],
+          "avoid": [
+            0,
+            2
+          ],
+          "jump": [
+            0,
+            2
+          ],
+          "wdef": [
+            0,
+            5
+          ],
+          "mdef": [
+            0,
+            5
+          ],
+          "hp": [
+            0,
+            5
+          ],
+          "mp": [
+            0,
+            5
+          ]
+        }
+      },
+      "sourceId": "gear-rng-notes"
     },
     "leveling": {
-      "notes": "Most gear can level and roll each stat independently in a range. Define actual maxLevel/ranges in pools or overrides."
+      "notes": "Most gear can level and roll each stat independently in a range. Pools/overrides carry verified maxLevel and per-level ranges."
     },
     "absorption": {
-      "notes": "Only boss-dropped gear absorbs duplicates. Define actual maxRolls/ranges in pools or overrides."
+      "notes": "Only boss-dropped gear absorbs duplicates. Pools/overrides carry verified maxRolls and per-roll ranges."
     },
     "superior": {
       "maxSlots": 5,
@@ -66,12 +185,30 @@
           "label": "Superior Stimulator",
           "rng": true,
           "stats": {
-            "str": [2, 4],
-            "dex": [2, 4],
-            "int": [2, 4],
-            "luk": [2, 4],
-            "watk": [2, 4],
-            "matk": [2, 4]
+            "str": [
+              2,
+              4
+            ],
+            "dex": [
+              2,
+              4
+            ],
+            "int": [
+              2,
+              4
+            ],
+            "luk": [
+              2,
+              4
+            ],
+            "watk": [
+              2,
+              4
+            ],
+            "matk": [
+              2,
+              4
+            ]
           }
         },
         {
@@ -80,8 +217,26 @@
           "label": "Superior Diamond / Sapphire",
           "rng": false,
           "choices": [
-            { "key": "watk", "label": "Diamond (+5 Watt)", "stats": { "watk": [5, 5] } },
-            { "key": "matk", "label": "Sapphire (+5 Matt)", "stats": { "matk": [5, 5] } }
+            {
+              "key": "watk",
+              "label": "Diamond (+5 Watt)",
+              "stats": {
+                "watk": [
+                  5,
+                  5
+                ]
+              }
+            },
+            {
+              "key": "matk",
+              "label": "Sapphire (+5 Matt)",
+              "stats": {
+                "matk": [
+                  5,
+                  5
+                ]
+              }
+            }
           ]
         },
         {
@@ -89,7 +244,16 @@
           "id": "black-crystal",
           "label": "Superior Black Crystal",
           "rng": true,
-          "stats": { "watk": [3, 5], "matk": [3, 5] }
+          "stats": {
+            "watk": [
+              3,
+              5
+            ],
+            "matk": [
+              3,
+              5
+            ]
+          }
         },
         {
           "slot": 4,
@@ -97,10 +261,46 @@
           "label": "Superior Power / Wisdom / Dex / Luk Crystal",
           "rng": false,
           "choices": [
-            { "key": "str", "label": "Power Crystal (+7 STR)", "stats": { "str": [7, 7] } },
-            { "key": "int", "label": "Wisdom Crystal (+7 INT)", "stats": { "int": [7, 7] } },
-            { "key": "dex", "label": "Dex Crystal (+7 DEX)", "stats": { "dex": [7, 7] } },
-            { "key": "luk", "label": "Luk Crystal (+7 LUK)", "stats": { "luk": [7, 7] } }
+            {
+              "key": "str",
+              "label": "Power Crystal (+7 STR)",
+              "stats": {
+                "str": [
+                  7,
+                  7
+                ]
+              }
+            },
+            {
+              "key": "int",
+              "label": "Wisdom Crystal (+7 INT)",
+              "stats": {
+                "int": [
+                  7,
+                  7
+                ]
+              }
+            },
+            {
+              "key": "dex",
+              "label": "Dex Crystal (+7 DEX)",
+              "stats": {
+                "dex": [
+                  7,
+                  7
+                ]
+              }
+            },
+            {
+              "key": "luk",
+              "label": "Luk Crystal (+7 LUK)",
+              "stats": {
+                "luk": [
+                  7,
+                  7
+                ]
+              }
+            }
           ]
         },
         {
@@ -109,64 +309,912 @@
           "label": "Superior Dark Crystal",
           "rng": true,
           "stats": {
-            "str": [3, 7],
-            "dex": [3, 7],
-            "int": [3, 7],
-            "luk": [3, 7]
+            "str": [
+              3,
+              7
+            ],
+            "dex": [
+              3,
+              7
+            ],
+            "int": [
+              3,
+              7
+            ],
+            "luk": [
+              3,
+              7
+            ]
           }
         }
       ],
       "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE: based on local notes; verify whether all stat rolls are independent and confirm exact wording."
+      "notes": "Maximum Watt/Matt from the 5 superior slots = 4 + 5 + 5 = 14."
     },
     "scs": {
-      "statKeys": ["mainStat", "watk"],
-      "attributeRange": [10, 20],
-      "attackRange": [5, 10],
+      "statKeys": [
+        "mainStat",
+        "watk"
+      ],
+      "attributeRange": [
+        10,
+        20
+      ],
+      "attackRange": [
+        5,
+        10
+      ],
       "outcomes": 66,
       "notes": "SCS is user-driven RNG. Include scrolls only when basis is total_with_scrolls or the caller chooses to add scroll results."
     }
   },
   "pools": [
     {
-      "id": "example-endgame-armor",
-      "label": "EXAMPLE — Endgame armor",
-      "itemIds": ["1003800"],
+      "id": "gear-rng-pool-1",
+      "label": "Leveling none / absorption (1, 2, 5)",
+      "itemIds": [
+        "1032227",
+        "1113089"
+      ],
       "basis": "gear_rng",
-      "leveling": {
-        "maxLevel": 8,
-        "perLevel": {
-          "str": [1, 3],
-          "dex": [1, 3],
-          "int": [1, 3],
-          "luk": [1, 3],
-          "watk": [1, 2],
-          "matk": [1, 2]
-        }
-      },
+      "sourceId": "gear-rng-notes",
       "absorption": {
         "maxRolls": 5,
         "perRoll": {
-          "str": [1, 5],
-          "dex": [1, 5],
-          "int": [1, 5],
-          "luk": [1, 5],
-          "watk": [1, 5],
-          "matk": [1, 5]
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
         }
-      },
-      "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE ONLY — replace itemIds, maxLevel, and ranges with verified values."
-    }
-  ],
-  "overrides": {
-    "1003800": {
-      "poolId": "example-endgame-armor",
-      "maxLevel": 10,
-      "maxAbsorptions": 7,
+      }
+    },
+    {
+      "id": "gear-rng-pool-2",
+      "label": "Leveling none / absorption (2, 3, 4)",
+      "itemIds": [
+        "1112597"
+      ],
       "basis": "gear_rng",
       "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE ONLY — demonstrate a per-item override."
+      "absorption": {
+        "maxRolls": 4,
+        "perRoll": {
+          "str": [
+            2,
+            3
+          ],
+          "dex": [
+            2,
+            3
+          ],
+          "int": [
+            2,
+            3
+          ],
+          "luk": [
+            2,
+            3
+          ],
+          "watk": [
+            2,
+            3
+          ],
+          "matk": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-3",
+      "label": "Leveling (1, 2, 4) / absorption none",
+      "itemIds": [
+        "1182175"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 4,
+        "perLevel": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-4",
+      "label": "Leveling (1, 2, 4) / absorption (1, 2, 3)",
+      "itemIds": [
+        "1202237",
+        "1202238",
+        "1202239",
+        "1202240"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 4,
+        "perLevel": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      },
+      "absorption": {
+        "maxRolls": 3,
+        "perRoll": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-5",
+      "label": "Leveling (1, 2, 5) / absorption (1, 2, 4)",
+      "itemIds": [
+        "1132296"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 5,
+        "perLevel": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      },
+      "absorption": {
+        "maxRolls": 4,
+        "perRoll": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-6",
+      "label": "Leveling (1, 2, 10) / absorption none",
+      "itemIds": [
+        "1190950"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 10,
+        "perLevel": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-7",
+      "label": "Leveling (1, 2, 20) / absorption none",
+      "itemIds": [
+        "1190951"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 20,
+        "perLevel": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-8",
+      "label": "Leveling (1, 3, 5) / absorption (1, 2, 4)",
+      "itemIds": [
+        "1003112",
+        "1012478",
+        "1113149",
+        "1122076"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 5,
+        "perLevel": {
+          "str": [
+            1,
+            3
+          ],
+          "dex": [
+            1,
+            3
+          ],
+          "int": [
+            1,
+            3
+          ],
+          "luk": [
+            1,
+            3
+          ],
+          "watk": [
+            1,
+            3
+          ],
+          "matk": [
+            1,
+            3
+          ]
+        }
+      },
+      "absorption": {
+        "maxRolls": 4,
+        "perRoll": {
+          "str": [
+            1,
+            2
+          ],
+          "dex": [
+            1,
+            2
+          ],
+          "int": [
+            1,
+            2
+          ],
+          "luk": [
+            1,
+            2
+          ],
+          "watk": [
+            1,
+            2
+          ],
+          "matk": [
+            1,
+            2
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-9",
+      "label": "Leveling (2, 4, 6) / absorption none",
+      "itemIds": [
+        "1022211",
+        "1052804",
+        "1052805",
+        "1052806",
+        "1052807",
+        "1052808",
+        "1072972",
+        "1072973",
+        "1072974",
+        "1072975",
+        "1072976",
+        "1082613",
+        "1082614",
+        "1082615",
+        "1082616",
+        "1082617",
+        "1102713",
+        "1102714",
+        "1102715",
+        "1102716",
+        "1102717",
+        "1190000",
+        "1302316",
+        "1312186",
+        "1322237",
+        "1332261",
+        "1332810",
+        "1342035",
+        "1372208",
+        "1382246",
+        "1402237",
+        "1412179",
+        "1422186",
+        "1432201",
+        "1442255",
+        "1452239",
+        "1462226",
+        "1472248",
+        "1482203",
+        "1492213",
+        "1492812"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 6,
+        "perLevel": {
+          "str": [
+            2,
+            4
+          ],
+          "dex": [
+            2,
+            4
+          ],
+          "int": [
+            2,
+            4
+          ],
+          "luk": [
+            2,
+            4
+          ],
+          "watk": [
+            2,
+            4
+          ],
+          "matk": [
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-10",
+      "label": "Leveling (3, 5, 7) / absorption none",
+      "itemIds": [
+        "1052314",
+        "1052315",
+        "1052316",
+        "1052317",
+        "1052318",
+        "1072485",
+        "1072486",
+        "1072487",
+        "1072488",
+        "1072489",
+        "1082295",
+        "1082296",
+        "1082297",
+        "1082298",
+        "1082299",
+        "1092087",
+        "1092088",
+        "1092089",
+        "1102275",
+        "1102276",
+        "1102277",
+        "1102278",
+        "1102279",
+        "1302152",
+        "1312065",
+        "1322096",
+        "1332130",
+        "1332719",
+        "1342036",
+        "1352973",
+        "1372084",
+        "1382104",
+        "1402095",
+        "1412065",
+        "1422066",
+        "1432086",
+        "1442116",
+        "1452111",
+        "1462099",
+        "1472122",
+        "1482084",
+        "1492085",
+        "1492717",
+        "1662064",
+        "1672007"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 7,
+        "perLevel": {
+          "str": [
+            3,
+            5
+          ],
+          "dex": [
+            3,
+            5
+          ],
+          "int": [
+            3,
+            5
+          ],
+          "luk": [
+            3,
+            5
+          ],
+          "watk": [
+            3,
+            5
+          ],
+          "matk": [
+            3,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-11",
+      "label": "Leveling (3, 5, 7) / absorption (2, 3, 4)",
+      "itemIds": [
+        "1152108",
+        "1152110",
+        "1152111",
+        "1152112",
+        "1152113"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 7,
+        "perLevel": {
+          "str": [
+            3,
+            5
+          ],
+          "dex": [
+            3,
+            5
+          ],
+          "int": [
+            3,
+            5
+          ],
+          "luk": [
+            3,
+            5
+          ],
+          "watk": [
+            3,
+            5
+          ],
+          "matk": [
+            3,
+            5
+          ]
+        }
+      },
+      "absorption": {
+        "maxRolls": 4,
+        "perRoll": {
+          "str": [
+            2,
+            3
+          ],
+          "dex": [
+            2,
+            3
+          ],
+          "int": [
+            2,
+            3
+          ],
+          "luk": [
+            2,
+            3
+          ],
+          "watk": [
+            2,
+            3
+          ],
+          "matk": [
+            2,
+            3
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-12",
+      "label": "Leveling (3, 5, 9) / absorption none",
+      "itemIds": [
+        "1003797",
+        "1003798",
+        "1003799",
+        "1003800",
+        "1003801",
+        "1004422",
+        "1004423",
+        "1004424",
+        "1004425",
+        "1004426",
+        "1012632",
+        "1022278",
+        "1042254",
+        "1042255",
+        "1042256",
+        "1042257",
+        "1042258",
+        "1042900",
+        "1042901",
+        "1042902",
+        "1042903",
+        "1042904",
+        "1062165",
+        "1062166",
+        "1062167",
+        "1062168",
+        "1062169",
+        "1072743",
+        "1072744",
+        "1072745",
+        "1072746",
+        "1072747",
+        "1073030",
+        "1073032",
+        "1073033",
+        "1073034",
+        "1073035",
+        "1082543",
+        "1082544",
+        "1082545",
+        "1082546",
+        "1082547",
+        "1082636",
+        "1082637",
+        "1082638",
+        "1082639",
+        "1082640",
+        "1092090",
+        "1092091",
+        "1092092",
+        "1102481",
+        "1102482",
+        "1102483",
+        "1102484",
+        "1102485",
+        "1102775",
+        "1102794",
+        "1102795",
+        "1102796",
+        "1102797",
+        "1112613",
+        "1122440",
+        "1122441",
+        "1142513",
+        "1142999",
+        "1152170",
+        "1182087",
+        "1190900",
+        "1190960",
+        "1202281",
+        "1302275",
+        "1302333",
+        "1312153",
+        "1312199",
+        "1322203",
+        "1322250",
+        "1332225",
+        "1332274",
+        "1332782",
+        "1332811",
+        "1342082",
+        "1342101",
+        "1372177",
+        "1372222",
+        "1382208",
+        "1382259",
+        "1402196",
+        "1402251",
+        "1412135",
+        "1412177",
+        "1422140",
+        "1422184",
+        "1432167",
+        "1432214",
+        "1442223",
+        "1442268",
+        "1452205",
+        "1452252",
+        "1462193",
+        "1462239",
+        "1472214",
+        "1472261",
+        "1482168",
+        "1482216",
+        "1492179",
+        "1492231",
+        "1492785",
+        "1492815",
+        "1532098",
+        "1662062",
+        "1672200",
+        "1912101",
+        "1912102",
+        "1922100",
+        "1922101",
+        "1922102",
+        "1922103"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 9,
+        "perLevel": {
+          "str": [
+            3,
+            5
+          ],
+          "dex": [
+            3,
+            5
+          ],
+          "int": [
+            3,
+            5
+          ],
+          "luk": [
+            3,
+            5
+          ],
+          "watk": [
+            3,
+            5
+          ],
+          "matk": [
+            3,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "id": "gear-rng-pool-13",
+      "label": "Leveling (3, 5, 9) / absorption (2, 3, 4)",
+      "itemIds": [
+        "1032223",
+        "1112664",
+        "1112665",
+        "1113075",
+        "1122150",
+        "1122267",
+        "1132174",
+        "1132175",
+        "1132176",
+        "1132177",
+        "1132178",
+        "1132246",
+        "1152174",
+        "1152176",
+        "1152177",
+        "1152178",
+        "1152179"
+      ],
+      "basis": "gear_rng",
+      "sourceId": "gear-rng-notes",
+      "leveling": {
+        "maxLevel": 9,
+        "perLevel": {
+          "str": [
+            3,
+            5
+          ],
+          "dex": [
+            3,
+            5
+          ],
+          "int": [
+            3,
+            5
+          ],
+          "luk": [
+            3,
+            5
+          ],
+          "watk": [
+            3,
+            5
+          ],
+          "matk": [
+            3,
+            5
+          ]
+        }
+      },
+      "absorption": {
+        "maxRolls": 4,
+        "perRoll": {
+          "str": [
+            2,
+            3
+          ],
+          "dex": [
+            2,
+            3
+          ],
+          "int": [
+            2,
+            3
+          ],
+          "luk": [
+            2,
+            3
+          ],
+          "watk": [
+            2,
+            3
+          ],
+          "matk": [
+            2,
+            3
+          ]
+        }
+      }
     }
-  }
+  ],
+  "overrides": {}
 }

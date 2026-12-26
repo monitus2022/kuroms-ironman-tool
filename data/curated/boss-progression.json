@@ -1,17 +1,241 @@
 {
   "version": 1,
-  "_comment": "EXAMPLE ONLY: verify boss grouping, progression order, party assumptions, and key item list.",
+  "sourceId": "gear-rng-notes",
   "bosses": [
+    {
+      "id": "castellan-toad",
+      "name": "Castellan Toad",
+      "mobIds": [
+        "9400409"
+      ],
+      "order": 1,
+      "keyItemIds": [
+        "1202237",
+        "1202238",
+        "1202239",
+        "1202240"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 1b. Drops CRA-style figurine totems."
+    },
+    {
+      "id": "pink-bean",
+      "name": "Pink Bean",
+      "mobIds": [
+        "8820001"
+      ],
+      "order": 2,
+      "keyItemIds": [
+        "4021010"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 4b. Pink Holy Cup removed from drop table."
+    },
     {
       "id": "chaos-zakum",
       "name": "Chaos Zakum",
-      "mobIds": ["8800100", "8800101", "8800102"],
-      "order": 1,
-      "tier": "midgame",
-      "recommendedPartySize": 1,
-      "keyItemIds": ["1003112", "1012478", "1132296"],
+      "mobIds": [
+        "8800102"
+      ],
+      "order": 3,
+      "keyItemIds": [
+        "1003112",
+        "1012478",
+        "1132296"
+      ],
       "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE ONLY — look up only the individual boss/mob IDs needed and verify order, party size, and key drops. Do not bulk-import database monster or drop tables."
+      "notes": "Boss HP: 26.4b."
+    },
+    {
+      "id": "chaos-horntail",
+      "name": "Chaos Horntail",
+      "mobIds": [
+        "8810025"
+      ],
+      "order": 4,
+      "keyItemIds": [
+        "1113149",
+        "1122076"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 39.2b. Uses 8810025; all Horntail parts must be killed."
+    },
+    {
+      "id": "von-leon",
+      "name": "Von Leon",
+      "mobIds": [
+        "8840000"
+      ],
+      "order": 5,
+      "keyItemIds": [
+        "1022211",
+        "1032227",
+        "1113089",
+        "4310009"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 54b."
+    },
+    {
+      "id": "cygnus",
+      "name": "Cygnus",
+      "mobIds": [
+        "8850011"
+      ],
+      "order": 6,
+      "keyItemIds": [
+        "1112597",
+        "1152108",
+        "1152110",
+        "1152111",
+        "1152112",
+        "1152113",
+        "4000659"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 190b."
+    },
+    {
+      "id": "arkarium",
+      "name": "Arkarium",
+      "mobIds": [
+        "8644419"
+      ],
+      "order": 7,
+      "keyItemIds": [
+        "1112664",
+        "1112665",
+        "1122150"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 400b. KuroDB mob name: Strengthened Arkarium."
+    },
+    {
+      "id": "gollux",
+      "name": "Gollux",
+      "mobIds": [
+        "9390601"
+      ],
+      "order": 8,
+      "keyItemIds": [
+        "1032223",
+        "1113075",
+        "1122267",
+        "1132246"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: Head 300b / Alpha 20b / Abdomen 50b / Shoulder 50b."
+    },
+    {
+      "id": "magnus",
+      "name": "Magnus",
+      "mobIds": [
+        "8880002"
+      ],
+      "order": 9,
+      "keyItemIds": [
+        "1132174",
+        "1132175",
+        "1132176",
+        "1132177",
+        "1132178",
+        "4033347"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 1.5t."
+    },
+    {
+      "id": "crimson-queen",
+      "name": "Crimson Queen",
+      "mobIds": [
+        "8920001"
+      ],
+      "order": 10,
+      "keyItemIds": [
+        "1912102",
+        "1922100",
+        "4033769"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 4.5t."
+    },
+    {
+      "id": "von-bon",
+      "name": "Von Bon",
+      "mobIds": [
+        "8910000"
+      ],
+      "order": 11,
+      "keyItemIds": [
+        "1912102",
+        "1922102",
+        "4033768"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 4.5t."
+    },
+    {
+      "id": "chaos-pierre",
+      "name": "Chaos Pierre",
+      "mobIds": [
+        "8900001"
+      ],
+      "order": 12,
+      "keyItemIds": [
+        "1912102",
+        "1922101",
+        "4033770"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 4.5t; splits at 30% HP into Red + Blue bodies each starting at 30% of that bar."
+    },
+    {
+      "id": "chaos-vellum",
+      "name": "Chaos Vellum",
+      "mobIds": [
+        "8930000"
+      ],
+      "order": 13,
+      "keyItemIds": [
+        "1912102",
+        "1922103",
+        "4033767"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Boss HP: 5t."
+    },
+    {
+      "id": "lotus",
+      "name": "Lotus",
+      "mobIds": [
+        "8950002"
+      ],
+      "order": 14,
+      "keyItemIds": [
+        "1012632",
+        "4001843"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Marked [To be released]."
+    },
+    {
+      "id": "damien",
+      "name": "Damien",
+      "mobIds": [
+        "8880101"
+      ],
+      "order": 15,
+      "keyItemIds": [
+        "1022278",
+        "1152174",
+        "1152176",
+        "1152177",
+        "1152178",
+        "1152179",
+        "4001869"
+      ],
+      "sourceId": "gear-rng-notes",
+      "notes": "Marked [To be released]."
     }
   ]
 }

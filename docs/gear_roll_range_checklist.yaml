@@ -104,9 +104,6 @@ boss_sets:
       all_stat_range: 45-55
       watt_matt_range: 22-28
   chaos_root_abyss: # 5 job variants share per slot
-    hat: # Royal hats
-      all_stat_range: 36-44
-      watt_matt_range: 18-22
     top: # Eagle Eye coats
       all_stat_range: 27-33
       watt_matt_range: 1-3

@@ -22,7 +22,9 @@ import {
   formatPercent,
   formatShortNumber,
 } from '../format';
+import { GearProgressionPanel } from './GearProgressionPanel';
 import { HelpHint } from './HelpHint';
+import { useStickyTableHeader } from './useStickyTableHeader';
 import { VisualMeter } from './VisualMeter';
 
 interface CharacterInfoTabProps {
@@ -38,7 +40,7 @@ interface CachedLookup {
 const LOOKUP_CACHE_MS = 5 * 60 * 1000;
 const lookupCache = new Map<string, CachedLookup>();
 
-function getCachedCharacterInfo(ign: string): CharacterInfoCard | null {
+export function getCachedCharacterInfo(ign: string): CharacterInfoCard | null {
   const entry = lookupCache.get(ign.trim().toLowerCase());
   if (!entry) return null;
   if (Date.now() - entry.fetchedAt > LOOKUP_CACHE_MS) {
@@ -48,14 +50,14 @@ function getCachedCharacterInfo(ign: string): CharacterInfoCard | null {
   return entry.card;
 }
 
-function cacheCharacterInfo(ign: string, card: CharacterInfoCard): void {
+export function cacheCharacterInfo(ign: string, card: CharacterInfoCard): void {
   lookupCache.set(ign.trim().toLowerCase(), {
     card,
     fetchedAt: Date.now(),
   });
 }
 
-function lookupErrorMessage(error: unknown, ign: string): string {
+export function lookupErrorMessage(error: unknown, ign: string): string {
   if (!(error instanceof CharacterInfoLookupError)) {
     return 'Could not load this character. Try again in a moment.';
   }
@@ -131,14 +133,6 @@ function NoStatItemList({ items }: { items: EquipmentTableRow[] }) {
   );
 }
 
-interface StickyHeaderState {
-  left: number;
-  width: number;
-  scrollLeft: number;
-  tableWidth: number;
-  columnWidths: number[];
-}
-
 function StickyTableHeader({
   wrapRef,
   columns,
@@ -148,81 +142,14 @@ function StickyTableHeader({
   columns: Array<{ key: string; label: string }>;
   emphasizedColumnKeys: string[];
 }) {
-  const [overlay, setOverlay] = useState<StickyHeaderState | null>(null);
   const columnSignature = columns
     .map((column) => `${column.key}:${column.label}`)
     .join('|');
-
-  useEffect(() => {
-    const wrap = wrapRef.current;
-    if (!wrap) return;
-    let frame = 0;
-    const round = (value: number) => Math.round(value * 100) / 100;
-    const update = () => {
-      frame = 0;
-      const table = wrap.querySelector<HTMLTableElement>(
-        '.character-info-stat-table',
-      );
-      const thead = table?.querySelector<HTMLTableSectionElement>('thead');
-      const sampleRow = table?.querySelector<HTMLTableRowElement>('tbody tr');
-      if (!table || !thead || !sampleRow) {
-        setOverlay((previous) => (previous === null ? previous : null));
-        return;
-      }
-      const headerRect = thead.getBoundingClientRect();
-      const wrapRect = wrap.getBoundingClientRect();
-      const tableRect = table.getBoundingClientRect();
-      if (
-        headerRect.top >= 0 ||
-        tableRect.bottom <= headerRect.height ||
-        wrapRect.bottom <= 0
-      ) {
-        setOverlay((previous) => (previous === null ? previous : null));
-        return;
-      }
-      const columnWidths = Array.from(sampleRow.children).map((cell) =>
-        round(cell.getBoundingClientRect().width),
-      );
-      const tableWidth = round(
-        columnWidths.reduce((sum, width) => sum + width, 0),
-      );
-      const next: StickyHeaderState = {
-        left: round(wrapRect.left),
-        width: round(wrapRect.width),
-        scrollLeft: round(wrap.scrollLeft),
-        tableWidth,
-        columnWidths,
-      };
-      setOverlay((previous) => {
-        if (
-          previous &&
-          Math.abs(previous.left - next.left) < 0.5 &&
-          Math.abs(previous.width - next.width) < 0.5 &&
-          Math.abs(previous.scrollLeft - next.scrollLeft) < 0.5 &&
-          Math.abs(previous.tableWidth - next.tableWidth) < 0.5 &&
-          previous.columnWidths.length === next.columnWidths.length &&
-          previous.columnWidths.every(
-            (width, index) => Math.abs(width - next.columnWidths[index]) < 0.5,
-          )
-        ) {
-          return previous;
-        }
-        return next;
-      });
-    };
-    const schedule = () => {
-      if (!frame) frame = window.requestAnimationFrame(update);
-    };
-    schedule();
-    window.addEventListener('scroll', schedule, true);
-    window.addEventListener('resize', schedule);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule, true);
-      window.removeEventListener('resize', schedule);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wrapRef, columnSignature]);
+  const overlay = useStickyTableHeader(
+    wrapRef,
+    '.character-info-stat-table',
+    columnSignature,
+  );
 
   if (!overlay) return null;
 
@@ -402,6 +329,8 @@ function EquipmentStatTable({
 }
 
 function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
+  const [view, setView] = useState<'equipment' | 'progression'>('progression');
+  const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
   const jobLabel = getCharacterJobLabel(card.job);
   const expPercent =
     card.expPercent !== null && Number.isFinite(card.expPercent)
@@ -586,6 +515,39 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
         </p>
       </section>
 
+      <div
+        className="character-info-subtabs"
+        role="tablist"
+        aria-label="Character Lookup view"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'progression'}
+          className={`character-info-subtab${view === 'progression' ? ' active' : ''}`}
+          onClick={() => setView('progression')}
+        >
+          <strong>Gear Progression</strong>
+          <span className="character-info-subtab-subtitle">
+            Stage, next boss, and prime gaps
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === 'equipment'}
+          className={`character-info-subtab${view === 'equipment' ? ' active' : ''}`}
+          onClick={() => setView('equipment')}
+        >
+          <strong>Equipment Stats</strong>
+          <span className="character-info-subtab-subtitle">
+            Character and item stat table
+          </span>
+        </button>
+      </div>
+
+      {view === 'equipment' ? (
+        <>
       <section className="card character-info-equipment-card">
         <div className="card-header">
           <div className="card-title">
@@ -651,6 +613,16 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
           </details>
         )}
       </section>
+        </>
+      ) : (
+        <GearProgressionPanel
+          card={card}
+          fusedSelections={fusedSelections}
+          onToggleFused={(key) =>
+            setFusedSelections((prev) => ({ ...prev, [key]: !prev[key] }))
+          }
+        />
+      )}
     </>
   );
 }
@@ -720,7 +692,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
         <div className="card-header">
           <div className="card-title">
             <h2>Character Lookup</h2>
-            <HelpHint text="Looks up a public KuroMS character card by IGN. This page is read-only and never changes your saved My Character stats or calculator results. The saved IGN is remembered in this browser." />
+            <HelpHint text="Looks up a public KuroMS character card by IGN for the Equipment Stats table and Gear Progression review (stage detection, next boss, and prime stat gaps). This page is read-only and never changes your saved My Character stats or calculator results. The saved IGN is remembered in this browser." />
           </div>
           <span className="badge">KuroMS Lookup</span>
         </div>
@@ -780,7 +752,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
           <section className="card character-info-empty-card">
             <p className="sim-placeholder">
               Enter a KuroMS IGN above to load that character&apos;s public
-              profile, stat sheet, and equipped gear.
+              profile, equipment stat sheet, and gear progression review.
             </p>
           </section>
         )

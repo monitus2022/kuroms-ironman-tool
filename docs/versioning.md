@@ -1,6 +1,15 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.5.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.0`.
+
+## v2.6.0 — Gear Progression, curated gear data, and special-scroll primes
+
+- Added **Gear Progression** as the default view inside **Character Lookup** (with **Equipment Stats** as the secondary view): detects the current gear-based progression stage from equipped gear with evidence, recommends the next boss, and treats Crimson Root Abyss as one grouped stage requiring all six CRA pieces (hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit) before Lotus
+- Added per-item prime gear auditing with unfused and fused values: current stats from the public card, base roll ranges on hover, per-item **Fused** toggle, unknown-prime handling, and **Remake / Buy Suggestions** ranked by raw recoverable stat gap (always remakes for Ironman or buys new for regular servers; never recommends rescrolling)
+- Gear audit table shows only the character's primary stat, secondary stat, and Watt/Matt in STR/DEX/INT/LUK order, includes a **Raw gap** total on every row, supports click-to-sort column headers, and keeps its header fixed while scrolling; top summary panels place **Progression Review** (three stacked boxes) on the left and **Remake / Buy Suggestions** on the right
+- Prime calculations combine base roll max, max leveling, max absorption, max scrolling, superior gems, and nearest-integer fusion donor bonuses, including per-stat roll overrides and dedicated special scrolls for **Dominator Pendant** (Fragment of Distorted Time) and **Superior Engraved Gollux Pendant** (Advanced Gollux Scroll)
+- Completed curated gear datasets: 242 individual item references with per-stat rolls, gear set membership, fusion paths, superior-item eligibility, leveling/absorption/scroll/crafting rules, and 15-boss progression data; updated gear RNG/progression docs including boss numbering, non-boss timings, helmet progression, special scrolls, figurines, emblems, superior rules, and removed invalid Empress hat fusion
+- Updated documentation for the new Character Lookup views, gear audit columns/sorting, curated data schema, and release history
 
 ## v2.5.1 — Kuro's Blessing, Soul Splitter, and Ironman defaults
 

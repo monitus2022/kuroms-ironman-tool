@@ -41,6 +41,10 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Only usable on Dominator Pendant
   - 100% success: +25 STR/DEX/INT/LUK, +10 Watt/Matt
   - Drops from Strengthened Arkarium
+- Advanced Gollux Scroll (2049219)
+  - Only usable on Superior Engraved Gollux Pendant
+  - 100% success: +30 STR/DEX/INT/LUK, +12 Watt/Matt
+  - Drops from Gollux
 - Fafnir Weapon Scroll (2049543)
   - Only usable on Fafnir weapons, including kataras
   - 100% success: +20 STR/DEX/INT/LUK, +10 Watt/Matt
@@ -58,7 +62,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - IV: Fafnir and Root Abyss items only
   - V: Lotus, Scrapyard, and Black Heaven Deck items only
   - VI: Damien and Dark World Tree items only
-  - Note: Superior Gollux Pendant has `8 + 2` slots (confirmed in-game), so its max Scrolled is `10 × 10 = 100`; the BiS sheet's `120` overcounts.
+  - Note: Superior Gollux Pendant has `8 + 2` slots (confirmed in-game) and uses its dedicated Advanced Gollux Scroll (`+12 Watt/Matt` per slot), so its max Scrolled is `10 × 12 = 120` (matching the BiS sheet).
 
 ## Crafting RNG
 
@@ -119,6 +123,8 @@ Here are the stat increase ranges per NPC level-up for each set (each stat rolls
 - **Superior / late-game gear:** max **9 levels**, `+3–5` per level → max `45`. Confirmed on BiS sheets for Tyrant, Gollux, Arkarium rings/Dominator Pendant, Crusader's Zeal Ring, Eternal Time Emblem, Lireni's Wish, Evolution items, and Heliseum shoulder.
 - **Lion Castle Emblem:** max **6 levels**, `+2–4` per level → max `24` (Von Leon tier).
 - **Henesys Emblem / Kerning City Emblem:** Henesys max **10 levels**; Kerning City max **20 levels**; each level gives `+1–2` to each stat (KuroDB descriptions).
+- **Do or Die / Go West:** milestone rewards; cannot be leveled or scrolled.
+- **Von Leon / Empress hats:** not used in-game and cannot be crafted; helmet progression is Blackgate -> Chaos Zakum Helmet -> CRA hat -> AbsoLab helm.
 - **Kill-EXP / 4-level gear** (Golden Flower Badge, Golden Flower Ring, Figurines): sheet total `8` = `4 × +2 W.Att max`, matching Kurobot's `+1–2` range.
 - **Not in current progression:** old Timeless set, Balrog Shoulder, Pink Holy Cup (ignore their rows when reconciling).
 
@@ -139,7 +145,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 
 - **Standard boss gear:** max **4 absorbs** (`4 × +2 W.Att max = 8`): Chaos Zakum Helmet, Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace, Enraged Zakum Belt.
 - **Von Leon accessories:** max **5 absorbs** confirmed in-game (`5 × +2 W.Att max = 10`): Ifia's Earrings, Ifia's Ring.
-- **Superior / late-game gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt, Heliseum shoulder.
+- **Superior / late-game boss gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt.
 - **Other non-superior items with `12` absorb (`4 absorbs × +3 W.Att max`):** Cygnus Kohinoor Ring, Lionheart Battle Shoulder. All Empress items are not superior, including crafted and dropped items.
 - **Sheet-derived early counts:** Golden Flower Ring `3`, Figurine totems `3` (totals `6` at max `+2`). Figurines confirmed in-game as 3 absorbs: Beodog, Mansa, Adler, Billy Figurine.
 - **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem.
@@ -167,7 +173,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 - Currently available fusing targets are:
   - Von Leon set -> Empress set
   - Empress set -> Tyrant set (Gloves, Boots and Cape only)
-  - Empress set -> Crimson Root Abyss (CRA) set (Helmet, Weapon and Empress overall to CRA Top only)
+  - Empress set -> Crimson Root Abyss (CRA) set (Weapon and Empress overall to CRA Top only; no hat fusion)
   - Empress set -> Fafnir set
   - Tyrant set -> AbsoLab set
   - Fafnir set -> AbsoLab set

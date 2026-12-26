@@ -54,6 +54,7 @@ Minimal info for **individual items** referenced by curated rules. Only items ac
 - `baseStats` stores the KuroDB **midpoint** value for each stat.
 - `attributeRoll` is the symmetric half-width shared by STR/DEX/INT/LUK.
 - `attackRoll` is the symmetric half-width shared by Watt/Matt.
+- `statRolls` (optional) overrides `attributeRoll`/`attackRoll` per stat, e.g. Royal Von Leon weapons have 14–18 main stat and 9–11 secondary stat.
 - `min = base - roll`, `max = base + roll`; `0` = fixed, missing/null = not yet populated.
 - `sourceId` at file level applies to the items unless an item overrides it.
 
@@ -177,6 +178,8 @@ Explicit superior eligibility because KuroDB has no reliable superior tag.
 
 Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `nearest` rounding and destroys the source item.
 
+Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling, scrolling, absorption, and superior gems), `includes`, and `weaponClassMustMatch: true`. Valid paths are Von Leon -> Empress, Empress -> Tyrant, Empress -> CRA/Fafnir, Tyrant -> AbsoLab, and CRA/Fafnir -> AbsoLab.
+
 ```json
 {
   "version": 1,
@@ -203,7 +206,9 @@ Set membership and deterministic fusion transitions. Fusing transfers 20% (curre
 }
 ```
 
-Supported fusion options include `slotMapping` and `allowedSourceSlots` (for example Empress gloves/shoes/cape to Tyrant, or Empress overall to CRA top).
+Supported fusion options include `slotMapping`, `allowedSourceSlots`, `transferBasis`, `includes`, and `weaponClassMustMatch`.
+
+`curated/gearset_items.json` lists the item IDs belonging to each fusion set (`von-leon`, `empress`, `tyrant`, `cra`, `absolab`).
 
 ### `curated/boss-progression.json`
 

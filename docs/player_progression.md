@@ -10,6 +10,7 @@ Next progression stage: Scrapyard, Lotus
 - All boss hp listed are 6-man. In ironman setting, bosses only have 1/6 HP
 - Brackets are item ID from KuroMS Database
 - For each crafted gear set, it uses current boss token (crafting material) + previous boss token. e.g. Von Leon gear needs Von Leon token + Pink Bean Token
+- Helmet progression: Blackgate gear -> Chaos Zakum Helmet -> CRA hat -> AbsoLab helm (Von Leon and Empress hats are not used in-game and cannot be crafted)
 
 ## Superior items
 - Boss gear: every gear dropped / crafted by materials from a boss from **Arkarium** onward is superior
@@ -194,6 +195,7 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 - Recommended timing: Lv 250
 - Type: Medal
 - Not superior
+- Cannot be leveled or scrolled
 - Stats: +25 STR/DEX/INT/LUK, +25 W.Att/M.Att, MaxHP/MP, W.Def/M.Def, Accuracy/Avoidability, Speed/Jump
 
 ### 8. Go West (1162018)
@@ -201,6 +203,7 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 - Recommended timing: Lv 270
 - Type: Pocket item
 - Not superior
+- Cannot be leveled or scrolled
 - Stats: +27 STR/DEX/INT/LUK, +27 W.Att/M.Att, +2700 MaxHP/MP
 
 **Superior items below**
