@@ -180,6 +180,7 @@ describe('Character Info lookup domain', () => {
             str: 0,
             luk: 20,
             hp: 100,
+            mp: 100,
             watk: 10,
             wdef: 99,
             acc: 50,
@@ -197,11 +198,11 @@ describe('Character Info lookup domain', () => {
       ]),
     ).toEqual([
       { key: 'luk', label: 'LUK' },
-      { key: 'hp', label: 'Max HP' },
       { key: 'watk', label: 'Watt' },
       { key: 'customStat', label: 'Custom Stat' },
     ]);
+    expect(hasEquipmentTableStats({ hp: 100, mp: 100 })).toBe(false);
     expect(hasEquipmentTableStats({ wdef: 10, acc: 20, speed: 5 })).toBe(false);
-    expect(hasEquipmentTableStats({ luk: 1, wdef: 10 })).toBe(true);
+    expect(hasEquipmentTableStats({ luk: 1, hp: 100 })).toBe(true);
   });
 });

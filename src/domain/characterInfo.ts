@@ -216,6 +216,8 @@ export function formatEquipmentStatLabel(statKey: string): string {
 }
 
 const IGNORED_TABLE_STAT_KEYS = new Set([
+  'hp',
+  'mp',
   'wdef',
   'mdef',
   'acc',
