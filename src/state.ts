@@ -172,6 +172,8 @@ export function createDefaultState(): AppState {
       masteryPercent: '',
       critRate: '',
       critDamage: '',
+      quickAddAttribute: '',
+      quickAddWatt: '',
       powerExStr: '',
       powerExDex: '',
       powerExLuk: '',
@@ -400,7 +402,15 @@ function hydrateCharacter(
   const derivedSetupComplete =
     toNum(stats[classDef.mainStat]) > 0 &&
     toNum(characterRest.weaponAttack ?? defaults.weaponAttack) > 0 &&
-    toNum(characterRest.masteryPercent ?? defaults.masteryPercent) > 0;
+    toNum(characterRest.masteryPercent ?? defaults.masteryPercent) > 0 &&
+    toNum(characterRest.critRate ?? defaults.critRate) > 0 &&
+    toNum(characterRest.critDamage ?? defaults.critDamage) > 0;
+  const parseQuickDelta = (value: unknown, fallback: Num): Num => {
+    if (value === '') return '';
+    return typeof value === 'number' && Number.isFinite(value) && value >= 0
+      ? value
+      : fallback;
+  };
 
   return {
     ...defaults,
@@ -409,6 +419,14 @@ function hydrateCharacter(
       typeof characterRest.setupComplete === 'boolean'
         ? characterRest.setupComplete
         : derivedSetupComplete,
+    quickAddAttribute: parseQuickDelta(
+      characterRest.quickAddAttribute,
+      defaults.quickAddAttribute,
+    ),
+    quickAddWatt: parseQuickDelta(
+      characterRest.quickAddWatt,
+      defaults.quickAddWatt,
+    ),
     stats,
     powerExStr: pickExclusion(characterRest.powerExStr, legacyExclusionFor('str')),
     powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),

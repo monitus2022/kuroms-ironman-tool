@@ -123,6 +123,7 @@ export function BossTab({ state, setState }: BossTabProps) {
               min={0}
               step="any"
               placeholder="e.g. 5000000000"
+              aria-label="Boss HP"
               onValueChange={(value) => updateBoss({ bossHp: value })}
             />
             <small className="field-note">

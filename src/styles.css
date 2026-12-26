@@ -349,6 +349,26 @@ button {
   flex: 0 0 auto;
 }
 
+.range-quick-calculator-card {
+  margin-bottom: 1rem;
+}
+
+.range-quick-controls {
+  margin-top: 0.7rem;
+}
+
+.range-quick-note {
+  margin: 0.6rem 0 0;
+}
+
+.range-quick-stats {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.range-quick-stats .stat-box strong {
+  overflow-wrap: anywhere;
+}
+
 .saved-character-info {
   display: flex;
   flex-direction: column;
@@ -3255,6 +3275,27 @@ th.num {
 
 .scs-minmax-section {
   margin-top: 0.8rem;
+}
+
+.scs-minmax-summary {
+  margin-bottom: 0.8rem;
+}
+
+.scs-minmax-rank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.2rem;
+}
+
+.scs-minmax-rank .stat-sub {
+  display: inline;
+}
+
+.scs-confidence-target-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  background: #f4efe3;
 }
 
 .scs-quick-tools-grid {

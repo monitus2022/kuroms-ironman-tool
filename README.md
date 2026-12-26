@@ -3,14 +3,14 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.4.2`**
+**Current version: `v2.4.3`**
 
 ## Features
 
-- **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses.
+- **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator (Beta)** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually. Single-target formula is still in beta.
-- **SCS Optimizer** — default landing tab. Results applies the Deep Dive blue/green/purple threshold color coding (blue rank/top roll, green value threshold, purple % of max) across Roll Checker, Advisor threshold summary/chips/rows, and Progression Impact. Check any roll with **Roll Checker** (verdict, rank, gain vs perfect +20/+10), see a **Watt-to-main-stat reference ratio** with marginal DPM gains from saved Farming/Boss rotations, compare roll outcomes, analyze thresholds by rank/value/% of max, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
+- **SCS Optimizer** — default landing tab. Results applies the Deep Dive blue/green/purple threshold color coding (blue rank/top roll, green value threshold, purple % of max) across Roll Checker, Advisor threshold summary/chips/rows, and Progression Impact. Check any roll with **Roll Checker** (verdict, rank, gain vs perfect +20/+10), see a **Watt-to-main-stat reference ratio** with approximate DPM gains from saved Farming/Boss rotations, compare roll outcomes, analyze thresholds by rank/value/% of max, plan **Finish gear** with a practical broad target or **Min-Max chase** with Top 1–6 range/PP comparison, estimate progression impact, compare regular-server market prices against self-generation costs, simulate scrolling outcomes and PP cost, and estimate farming time to fund SCS rolls.
 - **DPM simulation** — optional on-demand Monte Carlo simulation with distribution chart.
 - **Local persistence** — all inputs auto-save in browser `localStorage` with schema migration support.
 - **JSON export** — copy current calculator inputs for local testing.
@@ -67,6 +67,15 @@ The app is a static site suitable for Cloudflare Pages:
 - [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
 
 ## Versioning
+
+### v2.4.3 — Quick Range Calculator, Round 2 UX fixes, and weapon cleanup
+
+- Added **Quick Range Calculator** to My Character for persistent `+main stat` and `+pre-buff Watt` what-if tests, including live buff conversion, current/new min–max range, and average range gain
+- Tightened first-time character setup to require **Mastery %, Crit rate %, and Crit damage %** in addition to main stat and Weapon attack, with consistent placeholders, required labels, a Mastery ×0.9 hint, and context-aware SCS/DPM badges
+- Fixed Round 2 UX findings: Min-Max now shows **Completion chance within budget** for the selected Top N and per-row chance; Advisor totals now match **SCS Progression Impact** using one projected multi-slot range calculation; Watt Reference and math help clarify pre-buff SCS Watt with a plain-language DPM example
+- Improved SCS workflow clarity: Min-Max rank labels are separated (`Top 1 · 1/66 accepted`), **Apply & view** scrolls to the Deep Dive tabs so the confirmation banner stays visible, roll-count singular labels are fixed, and `Average` / current policy names replace stale `Expected` / `Use` / `Settle` wording
+- Improved accessibility: labeled My Character Mastery and Boss HP inputs, disabled the unused Advisor confidence selector in Fixed target mode, and removed the duplicate `% of max` help button
+- Removed **Ancient Bow** from Bowman weapon options; only **Bow** and **Crossbow** are listed, and old saved Ancient Bow IDs fall back to Bow
 
 ### v2.4.2 — Roll Checker link, Scroll Outcomes default, and Discord contact
 

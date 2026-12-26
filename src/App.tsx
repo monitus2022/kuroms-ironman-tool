@@ -8,6 +8,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { MathDocsDialog } from './components/MathDocsDialog';
+import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
 import { getClassDef, getWeaponWithMultiplier } from './data/classes';
@@ -16,8 +17,8 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '2.4.2';
-const APP_UPDATED = '2026-12-25';
+const APP_VERSION = '2.4.3';
+const APP_UPDATED = '2026-12-26';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },
@@ -122,12 +123,21 @@ export default function App() {
 
       <main className="workspace">
         {showCharacterOnboarding && (
-          <CharacterOnboardingCard state={state} setState={setState} />
+          <CharacterOnboardingCard
+            state={state}
+            setState={setState}
+            badgeLabel={
+              tab === 'scs'
+                ? 'Required for SCS'
+                : 'Character stats required for DPM'
+            }
+          />
         )}
 
         {tab === 'character' && (
           <>
             <CharacterPanel state={state} setState={setState} />
+            <RangeQuickCalculatorCard state={state} setState={setState} />
             <DamageBonusesPanel state={state} setState={setState} />
           </>
         )}

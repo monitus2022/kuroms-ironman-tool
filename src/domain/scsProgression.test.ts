@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
+import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import { createDefaultState } from '../state';
+import { calculateDamageRange, toNum } from './formula';
+import {
+  allScsOutcomes,
+  calculateProjectedScsRange,
+  calculateScsOutcomeRangeGain,
+} from './scs';
+import {
+  buildScsMinmaxRows,
+  buildScsPolicyCandidates,
+} from './scsAdvisor';
 import { calculateScsProgressionMetrics } from './scsProgression';
 
 function configureProgressionState() {
@@ -55,6 +66,75 @@ describe('SCS progression metrics', () => {
     );
     expect(metrics.farmingUnavailableReason).toBeNull();
     expect(metrics.bossUnavailableReason).toBeNull();
+  });
+
+  it('matches Advisor and Min-Max total range gains to projected progression range', () => {
+    const state = configureProgressionState();
+    const { character } = state;
+    const classDef = getClassDef(character.classKey);
+    const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+    const baselineRange = calculateDamageRange(
+      character.stats,
+      classDef,
+      weapon.multiplier,
+      toNum(character.weaponAttack),
+      toNum(character.masteryPercent),
+    );
+    const outcomes = allScsOutcomes().map((outcome) => {
+      const gain = calculateScsOutcomeRangeGain(
+        character,
+        classDef,
+        weapon,
+        outcome,
+        baselineRange,
+      );
+      return {
+        ...outcome,
+        rangeGain: gain.newRange.avg - baselineRange.avg,
+        rangeGainPercent: gain.rangeGainPercent,
+      };
+    });
+    const projectTotalGain = (averageAttribute: number, averageAttack: number) => {
+      const projection = calculateProjectedScsRange(
+        character,
+        classDef,
+        weapon,
+        baselineRange,
+        averageAttribute,
+        averageAttack,
+        10,
+      );
+      return {
+        totalGainValue: projection.rangeGainValue,
+        totalGainPercent: projection.rangeGainPercent,
+      };
+    };
+    const candidates = buildScsPolicyCandidates(
+      outcomes,
+      3,
+      10,
+      projectTotalGain,
+    );
+    const perfect = candidates.find((candidate) => candidate.acceptedCount === 1)!;
+    const metrics = calculateScsProgressionMetrics(
+      state,
+      perfect.estimate.averageAttribute,
+      perfect.estimate.averageAttack,
+      10,
+    );
+    const projectedGain = metrics.nextRange.avg - metrics.currentRange.avg;
+    const projectedPercent =
+      (metrics.nextRange.avg / metrics.currentRange.avg - 1) * 100;
+    expect(perfect.totalGainValue).toBeCloseTo(projectedGain, 6);
+    expect(perfect.totalGainPercent).toBeCloseTo(projectedPercent, 6);
+    expect(perfect.totalGainValue).not.toBeCloseTo(
+      perfect.averageGainValue * 10,
+      0,
+    );
+
+    const rows = buildScsMinmaxRows(outcomes, 3, 10, 1, projectTotalGain);
+    expect(rows[0].totalGainValue).toBeCloseTo(projectedGain, 6);
+    expect(rows[0].totalGainPercent).toBeCloseTo(projectedPercent, 6);
   });
 
   it('marks manual calculator modes as unavailable', () => {

@@ -29,7 +29,6 @@ export const CLASSES: ClassDef[] = [
     powerSecondary: 'str',
     weapons: [
       { id: 'bowman-bow', name: 'Bow', multiplier: 3.4 },
-      { id: 'bowman-ancient-bow', name: 'Ancient Bow', multiplier: 3.4 },
       { id: 'bowman-crossbow', name: 'Crossbow', multiplier: 3.6 },
     ],
   },

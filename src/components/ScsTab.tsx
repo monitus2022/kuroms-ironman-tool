@@ -10,6 +10,7 @@ import {
 import {
   acceptedScsOutcomes,
   allScsOutcomes,
+  calculateProjectedScsRange,
   calculateScsOutcomeRangeGain,
   estimateScsOutcomeSet,
   estimateScsThreshold,
@@ -350,10 +351,29 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     (outcome) => outcome.id,
   );
 
+  const projectAverageRollRange = (
+    averageAttribute: number,
+    averageAttack: number,
+  ) => {
+    const projection = calculateProjectedScsRange(
+      character,
+      classDef,
+      weapon,
+      baselineRange,
+      averageAttribute,
+      averageAttack,
+      slots,
+    );
+    return {
+      totalGainValue: projection.rangeGainValue,
+      totalGainPercent: projection.rangeGainPercent,
+    };
+  };
   const policyCandidates = buildScsPolicyCandidates(
     rankedOutcomes,
     scs.tier,
     slots,
+    projectAverageRollRange,
   );
   const completionProbabilityByCount = getScsCompletionProbabilityByAcceptedCount(
     scs.tier,
@@ -526,8 +546,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
     setScsSubTab('results');
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
-  const openOutcomesTable = () => {
-    setScsSubTab('deepDive');
+  const scrollToDeepDiveTop = () => {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document
@@ -536,19 +555,17 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       });
     });
   };
+  const openOutcomesTable = () => {
+    setScsSubTab('deepDive');
+    scrollToDeepDiveTop();
+  };
   const viewAcceptedOnGrid = (label: string, tone: ScsPolicyTone) => {
     setGridNotice({ label, tone });
     setShowRankMarkers(tone === 'rank');
     setShowValueMarkers(tone === 'value');
     setShowPercentMarkers(tone === 'percent');
     setScsSubTab('deepDive');
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        document
-          .querySelector('.scs-outcomes-card')
-          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    scrollToDeepDiveTop();
   };
 
   const rollCheckAttribute = Math.min(
@@ -818,6 +835,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         outcomes={rankedOutcomes}
         candidates={policyCandidates}
         recommendations={advisorRecommendations}
+        projectTotalRangeGain={projectAverageRollRange}
         onUpdate={updateScs}
         onViewAcceptedOnGrid={viewAcceptedOnGrid}
       />
@@ -1274,7 +1292,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                     ? '—'
                     : formatNumber(compareA.estimate.expectedRolls, 2)}
                 </td>
-                <td>Expected rolls</td>
+                <td>Average rolls per accepted outcome</td>
                 <td>
                   {compareB.estimate.expectedRolls === null
                     ? '—'
@@ -1287,7 +1305,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
                     ? '—'
                     : formatNumber(compareA.estimate.expectedRerolls, 2)}
                 </td>
-                <td>Expected rerolls</td>
+                <td>Average rerolls per accepted outcome</td>
                 <td>
                   {compareB.estimate.expectedRerolls === null
                     ? '—'
@@ -1296,13 +1314,13 @@ export function ScsTab({ state, setState }: ScsTabProps) {
               </tr>
               <tr>
                 <td>{formatPp(compareA.estimate.expectedPerScrollPp)}</td>
-                <td>Expected PP / scroll</td>
+                <td>Average PP per successful scroll</td>
                 <td>{formatPp(compareB.estimate.expectedPerScrollPp)}</td>
               </tr>
               <tr>
                 <td>{formatPp(compareA.estimate.expectedTotalPp)}</td>
                 <td>
-                  Expected PP for {slots} slot{slots === 1 ? '' : 's'}
+                  Average PP for {slots} slot{slots === 1 ? '' : 's'}
                 </td>
                 <td>{formatPp(compareB.estimate.expectedTotalPp)}</td>
               </tr>
@@ -1403,7 +1421,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         <div className="card-header">
           <div className="card-title">
             <h2>Active Thresholds</h2>
-            <HelpHint text="These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by damage range increase; threshold by value selects every roll with at least the chosen attribute and attack; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum range increase. Use Compare Two Thresholds below for detailed expected PP, budget chance, and range gain comparison." />
+            <HelpHint text="These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by damage range increase; threshold by value selects every roll with at least the chosen attribute and attack; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum range increase. Use Compare Two Thresholds below for detailed average PP, budget chance, and range gain comparison." />
           </div>
           <span className="badge scs-active-counts">
             <span className="scs-count-rank">{rankCount}/66 ranked</span> ·{' '}
@@ -1467,10 +1485,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
             </div>
           </div>
           <div className="scs-threshold-group scs-threshold-group-maxpercent">
-            <span className="field-label">
-              Threshold by % of max
-              <HelpHint text={MAX_PERCENT_HELP} />
-            </span>
+            <span className="field-label">Threshold by % of max</span>
             <label className="field">
               <span>
                 Minimum % of max (20/10)

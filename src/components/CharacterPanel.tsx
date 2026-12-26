@@ -236,6 +236,7 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
               max={100}
               step="any"
               placeholder="e.g. 50"
+              aria-label="Mastery %"
               onValueChange={(value) => updateCharacter({ masteryPercent: value })}
             />
           </label>

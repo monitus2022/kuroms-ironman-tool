@@ -107,20 +107,20 @@ export function ScsMarketComparisonCard({
     if (verdictKind === 'buy') {
       return {
         title: 'Buying is cheaper on average',
-        detail: `At ${formatPp(marketPrice)} per scroll, the market price is ${formatPp(selfGenCost - marketPrice)} below the ${formatPp(selfGenCost)} expected cost of rolling for this scroll or better.`,
+        detail: `At ${formatPp(marketPrice)} per scroll, the market price is ${formatPp(selfGenCost - marketPrice)} below the ${formatPp(selfGenCost)} average cost of rolling for this scroll or better.`,
       };
     }
     if (verdictKind === 'even') {
       return {
         title: 'At break-even with rolling this scroll or better',
-        detail: `Market price equals the ${formatPp(selfGenCost)} expected cost of rolling for this scroll or better.`,
+        detail: `Market price equals the ${formatPp(selfGenCost)} average cost of rolling for this scroll or better.`,
       };
     }
     const percentAbove =
       selfGenCost > 0 ? ((marketPrice - selfGenCost) / selfGenCost) * 100 : null;
     return {
       title: 'Self-generating is cheaper on average',
-      detail: `Market price is ${formatPp(marketPrice - selfGenCost)} higher than the ${formatPp(selfGenCost)} expected cost of rolling for this scroll or better${percentAbove !== null ? ` (${formatPercent(percentAbove, 2)} above)` : ''}.`,
+      detail: `Market price is ${formatPp(marketPrice - selfGenCost)} higher than the ${formatPp(selfGenCost)} average cost of rolling for this scroll or better${percentAbove !== null ? ` (${formatPercent(percentAbove, 2)} above)` : ''}.`,
     };
   })();
 
@@ -132,7 +132,7 @@ export function ScsMarketComparisonCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Regular Server Market Comparison</h2>
-          <HelpHint text="For regular (non-Ironman) servers where Superior Chaos Scrolls can be traded. Select the minimum scroll attribute and attack and enter a market price per scroll in PP. Compares the market price with the expected self-generation PP cost of rolling for this scroll or better (outcomes meeting at least the selected attribute and attack). The break-even buying price is that expected self-generation cost. Farming time uses the saved Farming Calculator overkill-adjusted PP/hour when available (or manual/theoretical fallback shown below)." />
+          <HelpHint text="For regular (non-Ironman) servers where Superior Chaos Scrolls can be traded. Select the minimum scroll attribute and attack and enter a market price per scroll in PP. Compares the market price with the average self-generation PP cost of rolling for this scroll or better (outcomes meeting at least the selected attribute and attack). The break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator overkill-adjusted PP/hour when available (or manual/theoretical fallback shown below)." />
         </div>
         <span className="badge">Regular server</span>
       </div>
@@ -193,7 +193,7 @@ export function ScsMarketComparisonCard({
           <strong>{formatPp(selfGenCost)}</strong>
           <small className="stat-sub">
             {selfGenEstimate.acceptedCount}/{SCS_TOTAL_OUTCOMES} chance ·{' '}
-            {formatNullableNumber(selfGenEstimate.expectedRolls)} expected rolls
+            {formatNullableNumber(selfGenEstimate.expectedRolls)} average rolls
           </small>
           <small className="stat-sub">
             {slotLabel}: {formatPp(selfGenTotal)} · range gain {atLeastGainText}
@@ -230,7 +230,7 @@ export function ScsMarketComparisonCard({
             <>
               <strong>At break-even</strong>
               <small className="stat-sub">
-                Market price equals the expected self-generation cost
+                Market price equals the average self-generation cost
               </small>
             </>
           )}
@@ -245,7 +245,7 @@ export function ScsMarketComparisonCard({
       ) : (
         <p className="scs-market-placeholder">
           Enter the scroll&apos;s market price in PP to compare buying against rolling
-          for this scroll or better. The break-even buying price is the expected
+          for this scroll or better. The break-even buying price is the average
           self-generation cost for this roll or better.
         </p>
       )}

@@ -6,13 +6,9 @@ import {
   estimateOverkillAdjustedDpm,
 } from './calculator';
 import { calculateFarming, estimateKillTimeSeconds } from './farming';
-import {
-  calculateDamageRange,
-  calculateWeaponAttackMultiplier,
-  toNum,
-  type RangeResult,
-} from './formula';
-import type { AppState, Stats } from './types';
+import { calculateDamageRange, toNum, type RangeResult } from './formula';
+import { calculateProjectedScsRange } from './scs';
+import type { AppState } from './types';
 
 export interface ScsFarmingSnapshot {
   dpm: number;
@@ -126,7 +122,6 @@ export function calculateScsProgressionMetrics(
   slots: number,
 ): ScsProgressionMetrics {
   const { character } = state;
-  const safeSlots = Math.max(0, slots);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const currentRange = calculateDamageRange(
@@ -136,22 +131,16 @@ export function calculateScsProgressionMetrics(
     toNum(character.weaponAttack),
     toNum(character.masteryPercent),
   );
-  const watkMultiplier = calculateWeaponAttackMultiplier(character);
-  const addedMainStat = Math.max(0, averageAttribute) * safeSlots;
-  const addedWeaponAttack =
-    Math.max(0, averageAttack) * safeSlots * watkMultiplier;
-  const nextStats: Stats = {
-    ...character.stats,
-    [classDef.mainStat]:
-      toNum(character.stats[classDef.mainStat]) + addedMainStat,
-  };
-  const nextRange = calculateDamageRange(
-    nextStats,
+  const projection = calculateProjectedScsRange(
+    character,
     classDef,
-    weapon.multiplier,
-    toNum(character.weaponAttack) + addedWeaponAttack,
-    toNum(character.masteryPercent),
+    weapon,
+    currentRange,
+    averageAttribute,
+    averageAttack,
+    slots,
   );
+  const { nextRange, addedMainStat, addedWeaponAttack } = projection;
 
   const farmingCurrent =
     state.farming.dpmMode === 'calculate'

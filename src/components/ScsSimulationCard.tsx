@@ -305,7 +305,7 @@ export function ScsSimulationCard({
               onPolicyChange(event.target.value as ScsThresholdMode)
             }
           >
-            <option value="rank">Threshold by rank (top {rankCount})</option>
+            <option value="rank">Threshold by rank (Top {rankCount})</option>
             <option value="value">
               Threshold by value (+{minAttribute}/+{minAttack})
             </option>

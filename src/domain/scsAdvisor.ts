@@ -36,6 +36,16 @@ export interface ScsAdvisorRecommendation {
   completionProbability: number;
 }
 
+export interface ScsTotalRangeGain {
+  totalGainValue: number;
+  totalGainPercent: number;
+}
+
+export type ScsTotalGainProjector = (
+  averageAttribute: number,
+  averageAttack: number,
+) => ScsTotalRangeGain;
+
 export const SCS_CONFIDENCE_TARGETS: ScsConfidenceTarget[] = [50, 80, 90, 95];
 export const SCS_MINMAX_MAX_TOP_N = 6;
 export const SCS_MINMAX_DEFAULT_TOP_N = 4;
@@ -56,6 +66,7 @@ export function buildScsMinmaxRows(
   tier: ScsTier,
   slots: number,
   maxRank: number,
+  projectTotalGain: ScsTotalGainProjector,
 ): ScsMinmaxRow[] {
   const safeSlots = Math.max(0, slots);
   const sorted = [...outcomes].sort(
@@ -80,6 +91,10 @@ export function buildScsMinmaxRows(
     const averageGainPercent =
       acceptedOutcomes.reduce((sum, outcome) => sum + outcome.rangeGainPercent, 0) /
       acceptedOutcomes.length;
+    const totalGain = projectTotalGain(
+      estimate.averageAttribute,
+      estimate.averageAttack,
+    );
     return {
       rank,
       addedOutcome: acceptedOutcomes[acceptedOutcomes.length - 1],
@@ -87,8 +102,8 @@ export function buildScsMinmaxRows(
       estimate,
       averageGainValue,
       averageGainPercent,
-      totalGainValue: averageGainValue * safeSlots,
-      totalGainPercent: averageGainPercent * safeSlots,
+      totalGainValue: totalGain.totalGainValue,
+      totalGainPercent: totalGain.totalGainPercent,
     };
   });
 }
@@ -97,6 +112,7 @@ export function buildScsPolicyCandidates(
   outcomes: ScsOutcomeWithRange[],
   tier: ScsTier,
   slots: number,
+  projectTotalGain: ScsTotalGainProjector,
 ): ScsPolicyCandidate[] {
   const safeSlots = Math.max(0, slots);
   const maxGain = Math.max(0, ...outcomes.map((outcome) => outcome.rangeGain));
@@ -143,6 +159,10 @@ export function buildScsPolicyCandidates(
             ),
           )
         : 0;
+    const totalGain = projectTotalGain(
+      estimate.averageAttribute,
+      estimate.averageAttack,
+    );
     byKey.set(key, {
       key,
       acceptedIds: ids,
@@ -151,8 +171,8 @@ export function buildScsPolicyCandidates(
       estimate,
       averageGainValue,
       averageGainPercent,
-      totalGainValue: averageGainValue * safeSlots,
-      totalGainPercent: averageGainPercent * safeSlots,
+      totalGainValue: totalGain.totalGainValue,
+      totalGainPercent: totalGain.totalGainPercent,
       minPercentOfMax,
       valueThreshold: meta.valueThreshold ?? null,
       rankThreshold: meta.rankThreshold ?? null,
