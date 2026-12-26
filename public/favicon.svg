@@ -4,11 +4,24 @@
       <stop offset="0" stop-color="#b72222"/>
       <stop offset="1" stop-color="#7f1111"/>
     </linearGradient>
+    <linearGradient id="ingotTop" x1="16" y1="19" x2="48" y2="29" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="0.55" stop-color="#eee3d2"/>
+      <stop offset="1" stop-color="#d8c8b4"/>
+    </linearGradient>
+    <linearGradient id="ingotFront" x1="32" y1="29" x2="32" y2="47" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#d9cab7"/>
+      <stop offset="0.55" stop-color="#b7a48f"/>
+      <stop offset="1" stop-color="#8f7b67"/>
+    </linearGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#bg)"/>
   <rect x="3.25" y="3.25" width="57.5" height="57.5" rx="11.25" fill="none" stroke="#f0cf7b" stroke-width="2.5"/>
-  <rect x="15" y="12" width="34" height="40" rx="5" fill="#fff5dd"/>
-  <path d="M23 21v22M24 32l11.5-11M24 32l12.5 11" fill="none" stroke="#8a1414" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="10" y="9" width="44" height="9" rx="4.5" fill="#e4b85c" stroke="#8a5a06" stroke-width="1.5"/>
-  <rect x="10" y="46" width="44" height="9" rx="4.5" fill="#e4b85c" stroke="#8a5a06" stroke-width="1.5"/>
+  <ellipse cx="32" cy="47.5" rx="21" ry="4" fill="#4b0808" opacity="0.38"/>
+  <path d="M12 29h40l-3 17H15z" fill="url(#ingotFront)" stroke="#6f5438" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M18 19h25l9 10H12z" fill="url(#ingotTop)" stroke="#6f5438" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M20.5 21h21l5.5 6H16.5z" fill="#fffdf8" opacity="0.58"/>
+  <path d="M14.2 31.2h35.6" fill="none" stroke="#fff7e6" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+  <path d="M16.2 43.1h31.6" fill="none" stroke="#725f4d" stroke-width="1.4" stroke-linecap="round" opacity="0.5"/>
+  <path d="M32 33.2l4.1 5.3-4.1 5.3-4.1-5.3z" fill="#7f1111" opacity="0.86"/>
 </svg>
