@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "_comment": "EXAMPLE ONLY: verify boss grouping, progression order, party assumptions, and key item list.",
+  "bosses": [
+    {
+      "id": "chaos-zakum",
+      "name": "Chaos Zakum",
+      "mobIds": ["8800100", "8800101", "8800102"],
+      "order": 1,
+      "tier": "midgame",
+      "recommendedPartySize": 1,
+      "keyItemIds": ["1003112", "1012478", "1132296"],
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE ONLY — look up only the individual boss/mob IDs needed and verify order, party size, and key drops. Do not bulk-import database monster or drop tables."
+    }
+  ]
+}

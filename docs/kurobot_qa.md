@@ -137,3 +137,35 @@ Here is the in-game Character Info **Power** formula:
 - **Formula:** `Power = 25 × Attack + 5 × Primary Stat + Secondary Stat`
 - **Attack:** total Watt for physical classes, or equipped + set + buff + Blessing MATK for magic classes (INT isn't double-counted inside MATK).
 - **Stats by class family:** Warriors/Brawlers (`STR / DEX`), Archers/Gunslingers/Mechanics (`DEX / STR`), Thieves/Phantoms/Xenon (`LUK / DEX`), Mages (`INT / LUK`). Off-hand Shields and Kataras are excluded from the Power display (actual combat damage is unaffected).
+
+---
+Q:  is ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​there skills that are not accounted in calculated final damage from calculator? one example is the clone from night lord, since it replicates your damage dealt at a percentage
+
+A: Yes, ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​the displayed Final Damage % only sums your shared additive Final Damage pool (equips/sets, Hyper II passives, Hyper Stats, Link/Guild/Legion/Couple/Badge bonuses, Combat Orders, and certain class passives/buffs like Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, etc.). Several major damage sources are applied separately at attack time and are not shown in that number:
+Clone & extra-line skills: Shadow Partner, Mirror Image, Shadow Illusion, Blue Blood, Buckshot, and Hyper III bonus-line effects add extra hit lines rather than adding to Final Damage %.
+Skill-specific & Hyper I/III multipliers: Hyper I Reinforce (only on the reinforced skill) and Hyper III buffs (like Epic Adventure / Demonic Fortitude) multiply separately per attack.
+Class attack-time multipliers: e.g. Dual Blade (Final Cut, Advanced Dark Sight), Cannoneer (Reinforced Cannon), Mercedes (Potential Power, Ignis Roar), Demon Slayer (Focused Fury), Hero (Chance Attack on debuffed/marked targets), F/P Arch Mage (Burning Magic), Corsair (Quickdraw, Aggressive Stance), and Bowmaster / Marksman (Mortal Blow).
+Monster debuffs (damage taken): Dawn Warrior True Sight, Pathfinder Ancient Curse, Shade Weaken, Night Lord Frailty Curse (bosses), and Night Walker Mark of Darkness multiply damage taken on the target itself.
+Other separate sources: Arkarium's Secret Medicine (separate 2x hit multiplier), Boss / Normal Monster Damage %, and independent summons, DoTs, and procs (Trifling Wind, Final Attack, Sea Serpent, Swarm Shot, etc.).
+
+# All damage
+
+Shadow Partner (Night Lord, Thief): 
+[Master Level : 20]
+Summons a shadow partner that mimics your attacks at 50% damage.
+MP - 55, 1 Summoning Rock; Summon for 600 sec., Attack 50%, Skill 50%
+
+Mirror Image (Dual Blade, Thief):
+[Master Level : 30]
+Summons a doppelganger of yourself that mirrors your attacks for a time.
+MP Cost: 40, summons a shadow that strikes for 50% of your damage for 600 sec
+
+# Single target
+
+True Sight (Dawn Warrior, Warrior):
+[Master Level : 10]
+Sees through the enemies around you: they lose Weapon and Magic DEF and take more damage, bosses included.
+MP Cost: 50; up to 10 enemies: DEF -10%, damage taken +5% for 600 sec
+
+
+

@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "_comment": "EXAMPLE ONLY: itemIds below are placeholder examples, not complete set membership. Replace and expand from verified sources.",
+  "sets": [
+    {
+      "id": "von-leon",
+      "label": "Von Leon",
+      "itemIds": ["1003154"],
+      "notes": "EXAMPLE ONLY — not complete set membership."
+    },
+    {
+      "id": "empress",
+      "label": "Empress",
+      "itemIds": ["1092088"],
+      "notes": "EXAMPLE ONLY — not complete set membership."
+    },
+    {
+      "id": "tyrant",
+      "label": "Tyrant",
+      "itemIds": ["1072746", "1082544"],
+      "notes": "EXAMPLE ONLY — not complete set membership."
+    },
+    {
+      "id": "cra",
+      "label": "Crimson Root Abyss",
+      "itemIds": ["1003800"],
+      "notes": "EXAMPLE ONLY — not complete set membership."
+    }
+  ],
+  "fusions": [
+    {
+      "id": "von-leon-to-empress",
+      "fromSet": "von-leon",
+      "toSet": "empress",
+      "transferPercent": 20,
+      "rounding": "floor",
+      "destroySource": true,
+      "maxUsesPerItem": 1,
+      "slotMapping": {
+        "cap": "cap",
+        "top": "top",
+        "bottom": "bottom",
+        "gloves": "gloves",
+        "shoes": "shoes",
+        "cape": "cape",
+        "weapon": "weapon"
+      },
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE mapping — verify all valid source/target slot pairs."
+    },
+    {
+      "id": "empress-to-tyrant",
+      "fromSet": "empress",
+      "toSet": "tyrant",
+      "allowedSourceSlots": ["gloves", "shoes", "cape"],
+      "transferPercent": 20,
+      "rounding": "floor",
+      "destroySource": true,
+      "maxUsesPerItem": 1,
+      "slotMapping": {
+        "gloves": "gloves",
+        "shoes": "shoes",
+        "cape": "cape"
+      },
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE only from local fusing notes; verify target set membership."
+    },
+    {
+      "id": "empress-to-cra",
+      "fromSet": "empress",
+      "toSet": "cra",
+      "transferPercent": 20,
+      "rounding": "floor",
+      "destroySource": true,
+      "maxUsesPerItem": 1,
+      "slotMapping": {
+        "cap": "cap",
+        "weapon": "weapon",
+        "overall": "top"
+      },
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE mapping from local fusing notes; verify overall -> top behavior."
+    }
+  ]
+}

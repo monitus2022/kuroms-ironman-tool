@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "_comment": "EXAMPLE ONLY: verify item eligibility and remove this comment for production data.",
+  "items": [
+    {
+      "itemId": "1092088",
+      "superior": true,
+      "maxSuperiorSlots": 5,
+      "sourceId": "gear-rng-notes",
+      "notes": "EXAMPLE ONLY — verify this item is superior-eligible."
+    }
+  ]
+}

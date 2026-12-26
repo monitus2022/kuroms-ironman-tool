@@ -71,7 +71,7 @@ export function DpmDistributionCard({
     critDamage,
     breakdown.fd,
     breakdown.target,
-    breakdown.jobSkills,
+    breakdown.skillMultipliers,
     breakdown.hyper3Fd,
     breakdown.hyper3ExtraLineRate,
     breakdown.hyper1Reinforce,

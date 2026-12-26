@@ -8,7 +8,9 @@ import {
   HYPER3_MAX_FD,
   HYPER_STAT_MAX_FD,
   HYPER_STAT_MAX_TARGET_DAMAGE,
+  KUROS_BLESSING_BOSS_DAMAGE,
   mtSignatureTargets,
+  SOUL_SPLITTER_BOSS_DAMAGE,
 } from '../domain/calculator';
 import type { AppState } from '../domain/types';
 import { BucketList } from './BucketList';
@@ -20,6 +22,11 @@ interface DamageBonusesPanelProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
 }
+
+const IRONMAN_DEFAULT_SKILL_BADGES: Record<string, string> = {
+  'skill-combat-orders': 'Ironman default',
+  'skill-holy-shield': 'Ironman default',
+};
 
 export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps) {
   const { bonuses } = state;
@@ -140,6 +147,42 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
         <section className="card">
           <div className="card-header">
             <div className="card-title">
+              <h2>Buffs &amp; passives</h2>
+              <HelpHint text="Kuro's Blessing is always active for every player (+5% Boss Damage). Soul Splitter is a buff active for Ironman players and for Shade party members (+10% Boss Damage); uncheck if you are a regular player and your party has no Shade. Boss Damage applies in the Boss Calculator only, not Normal Damage in Farming." />
+            </div>
+            <span className="badge">Boss Damage</span>
+          </div>
+          <div className="guild-skill-list">
+            <div className="guild-skill-row kuros-blessing-row">
+              <span>Kuro&apos;s Blessing (all players)</span>
+              <strong>+{KUROS_BLESSING_BOSS_DAMAGE}%</strong>
+            </div>
+            <label className="guild-skill-row kuros-blessing-row soul-splitter-row">
+              <span className="soul-splitter-label">
+                <input
+                  type="checkbox"
+                  checked={bonuses.hasSoulSplitter}
+                  aria-label="Soul Splitter buff"
+                  onChange={(event) =>
+                    updateBonuses({ hasSoulSplitter: event.target.checked })
+                  }
+                />
+                <span>
+                  Soul Splitter <small>(Ironman or Shade party)</small>
+                </span>
+              </span>
+              <strong>+{SOUL_SPLITTER_BOSS_DAMAGE}%</strong>
+            </label>
+          </div>
+          <p className="field-note">
+            Soul Splitter is on by default. Uncheck if you are a regular player and
+            your party has no Shade.
+          </p>
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
               <h2>Guild skill</h2>
               <HelpHint text="Enter the guild skill bonuses you have for each damage type." />
             </div>
@@ -190,16 +233,28 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
         <section className="card">
           <div className="card-header">
             <div className="card-title">
-              <h2>Job skills</h2>
-              <HelpHint text="Enter each job skill or passive bonus separately. Add class-specific skills such as Dagger Mastery yourself." />
+              <h2>Skill multipliers</h2>
+              <HelpHint text="Enter every multiplicative skill or passive effect here. Each row multiplies final damage independently as 1 + value/100: 50% = ×1.50, 5% = ×1.05, and both together = ×1.575. Include class skills such as Combat Orders, Holy Shield, or Dagger Mastery plus attack-time effects not shown in stats or range, such as Shadow Partner/Mirror Image clones or True Sight. Check Boss only for single-target/bossing effects that should be ignored in Farming." />
             </div>
+            <span className="badge">Multiplicative</span>
           </div>
+          <p className="field-note skill-multiplier-note">
+            Each row multiplies final damage independently. Enter bonus %: 50%
+            = ×1.50, 5% = ×1.05. Check Boss only for ST/boss-only effects;
+            those are ignored in Farming. <strong>Combat Orders and Holy Shield
+            are on by default for Ironman players.</strong>
+          </p>
           <BucketList
-            buckets={bonuses.jobSkills}
-            onChange={(jobSkills) => updateBonuses({ jobSkills })}
-            addLabel="Add job skill"
-            newRowName="Job skill"
-            ariaLabelPrefix="Job skill"
+            buckets={bonuses.skillMultipliers}
+            onChange={(skillMultipliers) =>
+              updateBonuses({ skillMultipliers })
+            }
+            addLabel="Add skill multiplier"
+            newRowName="Skill / passive"
+            ariaLabelPrefix="Skill multiplier"
+            namePlaceholder="Skill or passive name"
+            bucketBadges={IRONMAN_DEFAULT_SKILL_BADGES}
+            showBossOnlyToggle
           />
         </section>
 

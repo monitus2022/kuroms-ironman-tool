@@ -3,11 +3,11 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.5.0`**
+**Current version: `v2.5.1`**
 
 ## Features
 
-- **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
+- **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, **Buffs & passives** (always-on Kuro's Blessing `+5%` Boss Damage and default-on Soul Splitter `+10%` Boss Damage toggle for Ironman players or parties with a Shade), **Skill multipliers** (combined class skills/passives and custom attack-time effects with per-row **Boss only** toggle, marking Combat Orders and Holy Shield as Ironman defaults), and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
 - **Character Lookup** — read-only public KuroMS character lookup by IGN: profile/EXP, Ironman and grinding summary, and one equipment stat table starting with the character-card base stats row, followed by gear plus stat-bearing cosmetic/pet items and an item-only total row. Equipment stats are never treated as final character stats or copied into My Character.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator (Beta)** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually. Single-target formula is still in beta.
@@ -63,14 +63,21 @@ The app is a static site suitable for Cloudflare Pages:
 - [Requirements](docs/requirements.md) — current feature specification
 - [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
-- [Experience table](docs/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
+- [Experience table](data/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
-- [Mob data](docs/kuroms_mobs.csv) — bundled farming location data
+- [Mob data](data/kuroms_mobs.csv) — bundled farming location data
+- [Data directory](data/README.md) — curated gear RNG/fusing/progression datasets and individual item references (no full-database snapshots)
 
 ## Versioning
 
+### v2.5.1 — Kuro's Blessing, Soul Splitter, and Ironman defaults
+
+- Added **Buffs & passives** in My Character: always-active **Kuro's Blessing** passive (+5% Boss Damage) and default-on **Soul Splitter** buff toggle (+10% Boss Damage for Ironman players or parties with a Shade; uncheck if you are a regular player and your party has no Shade), both included in Boss Damage calculations only
+- Marked **Combat Orders** and **Holy Shield** as **Ironman default** skill multipliers while keeping them editable
+
 ### v2.5.0 — Character Lookup, Quick Range Calculator, and Round 2 UX fixes
 
+- Added unified **Skill multipliers** in My Character combining class skills/passives and custom attack-time effects not reflected in stats, range, or standard damage bonuses (for example Combat Orders, Dagger Mastery, clone attacks, or monster debuffs); each row multiplies final damage independently, supports a per-row **Boss only** checkbox for single-target/bossing-only effects (ignored in Farming), and flows through Farming, Boss, SCS progression, Watt DPM reference, and simulations
 - Added **Character Lookup** tab for read-only public KuroMS character lookup by IGN: persisted last IGN, profile/EXP, Ironman and grinding summary, and one equipment stat table with a first Character base-stats row, gear plus stat-bearing cosmetic/pet items, slot labels, single-line item names with `(+upgrades, lv.level)` suffix, item-only totals, a header that freezes at the top during vertical scrolling and follows horizontal table scrolling, inferred-main-stat column bolding (plus Watt or Matt), and collapsed no-stat cosmetic/pet lists
 - Character Lookup warns that equipment stats exclude skill buffs, passives, and set effects, so the item-only total is never treated as final character stats or copied into My Character; failed lookups, timeouts, and missing players show inline errors
 - Added **Quick Range Calculator** to My Character for persistent `+main stat` and `+pre-buff Watt` what-if tests, including live buff conversion, current/new min–max range, and average range gain
@@ -137,7 +144,7 @@ The app is a static site suitable for Cloudflare Pages:
   - Carries EXP across multiple level-ups and caps at Lv 300
   - Progress bar splits existing EXP (blue) and gained EXP (green) with legend
   - Notes that level-up +5 main stat DPM/farming gain is ignored as negligible at high levels
-- Added `docs/experience.csv` and experience table documentation
+- Added `data/experience.csv` and experience table documentation
 - Added visual refresh to reduce text-heavy scanning:
   - DPM contribution bar charts in Farming and Boss Results
   - Overkill efficiency meter

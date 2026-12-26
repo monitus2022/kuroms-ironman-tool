@@ -28,7 +28,9 @@ import type {
   Stats,
 } from './domain/types';
 
-const STORAGE_KEY = 'kuroms-ironman-tool-state-v16';
+const STORAGE_KEY = 'kuroms-ironman-tool-state-v18';
+const V17_STORAGE_KEY = 'kuroms-ironman-tool-state-v17';
+const V16_STORAGE_KEY = 'kuroms-ironman-tool-state-v16';
 const V15_STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
 const V14_STORAGE_KEY = 'kuroms-ironman-tool-state-v14';
 const V13_STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
@@ -50,6 +52,7 @@ interface LegacyBucketInput {
   id?: unknown;
   name?: unknown;
   value?: unknown;
+  bossOnly?: unknown;
 }
 
 type LegacyFarming = Partial<Omit<FarmingTabState, 'skills'>> & {
@@ -97,7 +100,10 @@ interface LegacyV4State extends Omit<Partial<AppState>, 'bonuses'> {
 
 interface StoredPartialState {
   character?: StoredCharacter;
-  bonuses?: Partial<DamageBonuses>;
+  bonuses?: Partial<Omit<DamageBonuses, 'skillMultipliers'>> & {
+    jobSkills?: LegacyBucketInput[];
+    skillMultipliers?: LegacyBucketInput[];
+  };
   farming?: Partial<FarmingTabState>;
   boss?: Partial<BossTabState>;
   scs?: Partial<ScsState>;
@@ -120,8 +126,18 @@ function makeSkill(overrides: Partial<Skill>): Skill {
   };
 }
 
-function makeBucket(id: string, name: string, value: number): Bucket {
-  return { id, name, value };
+function makeBucket(
+  id: string,
+  name: string,
+  value: number,
+  bossOnly?: boolean,
+): Bucket {
+  return {
+    id,
+    name,
+    value,
+    ...(bossOnly !== undefined ? { bossOnly } : {}),
+  };
 }
 
 function defaultFarmingSkills(): SkillSet {
@@ -199,13 +215,14 @@ export function createDefaultState(): AppState {
       guildFinalDamage: 2,
       guildNormalDamage: 12,
       guildBossDamage: DEFAULT_GUILD_BOSS_DAMAGE,
+      hasSoulSplitter: true,
       gearFinalDamage: [makeBucket('gear-event', 'Event item / others', 0)],
       gearNormalDamage: [makeBucket('gear-normal', 'Gear / source', 0)],
       gearBossDamage: [makeBucket('gear-boss', 'Gear / source', 0)],
-      jobSkills: [
-        makeBucket('job-combat-orders', 'Combat Orders', 5),
-        makeBucket('job-holy-shield', 'Holy Shield', 2),
-        makeBucket('job-other', 'Other job skill (e.g. Dagger Mastery)', 0),
+      skillMultipliers: [
+        makeBucket('skill-combat-orders', 'Combat Orders', 5, false),
+        makeBucket('skill-holy-shield', 'Holy Shield', 2, false),
+        makeBucket('skill-other', 'Other skill / passive', 0, false),
       ],
     },
     farming: {
@@ -284,7 +301,20 @@ function mergeBuckets(fallback: Bucket[], incoming: unknown): Bucket[] {
       id: typeof item.id === 'string' ? item.id : newId('bucket'),
       name: typeof item.name === 'string' ? item.name : '',
       value: typeof item.value === 'number' || item.value === '' ? item.value : '',
+      ...(typeof item.bossOnly === 'boolean'
+        ? { bossOnly: item.bossOnly }
+        : {}),
     }));
+}
+
+function normalizeSkillMultipliers(
+  incoming: unknown,
+  fallback: Bucket[] = [],
+): Bucket[] {
+  return mergeBuckets(fallback, incoming).map((bucket) => ({
+    ...bucket,
+    bossOnly: bucket.bossOnly === true,
+  }));
 }
 
 function splitGuildBucket(
@@ -618,11 +648,29 @@ function normalizeScsState(
 
 function hydrateCurrentState(parsed: StoredPartialState): AppState {
   const defaults = createDefaultState();
+  const {
+    jobSkills: legacyJobSkills,
+    skillMultipliers: parsedSkillMultipliers,
+    ...bonusRest
+  } = parsed.bonuses ?? {};
+  const legacyRows = Array.isArray(legacyJobSkills)
+    ? normalizeSkillMultipliers(legacyJobSkills, [])
+    : null;
+  const currentRows = Array.isArray(parsedSkillMultipliers)
+    ? normalizeSkillMultipliers(parsedSkillMultipliers, [])
+    : null;
+  const skillMultipliers =
+    currentRows && legacyRows
+      ? [...legacyRows, ...currentRows]
+      : currentRows ??
+        legacyRows ??
+        defaults.bonuses.skillMultipliers;
+
   return {
     character: hydrateCharacter(parsed.character, defaults.character),
     bonuses: {
       ...defaults.bonuses,
-      ...(parsed.bonuses ?? {}),
+      ...bonusRest,
       gearFinalDamage: mergeBuckets(
         defaults.bonuses.gearFinalDamage,
         parsed.bonuses?.gearFinalDamage,
@@ -635,7 +683,7 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
         defaults.bonuses.gearBossDamage,
         parsed.bonuses?.gearBossDamage,
       ),
-      jobSkills: mergeBuckets(defaults.bonuses.jobSkills, parsed.bonuses?.jobSkills),
+      skillMultipliers,
     },
     farming: {
       ...defaults.farming,
@@ -793,10 +841,14 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
     guildFinalDamage: fd.guild,
     guildNormalDamage: normal.guild,
     guildBossDamage: legacyGuildBossDamage,
+    hasSoulSplitter: defaults.bonuses.hasSoulSplitter,
     gearFinalDamage: fd.gear,
     gearNormalDamage: normal.gear,
     gearBossDamage: boss.gear,
-    jobSkills: mergeBuckets(defaults.bonuses.jobSkills, legacyBonuses.jobSkills),
+    skillMultipliers: normalizeSkillMultipliers(
+      legacyBonuses.jobSkills,
+      defaults.bonuses.skillMultipliers,
+    ),
   };
 
   // The old default was the first mob; move it to the new second-item default
@@ -858,6 +910,16 @@ export function loadState(): AppState {
     if (currentRaw) {
       const parsed = JSON.parse(currentRaw) as StoredPartialState;
       return hydrateCurrentState(parsed);
+    }
+
+    const v17Raw = localStorage.getItem(V17_STORAGE_KEY);
+    if (v17Raw) {
+      return hydrateCurrentState(JSON.parse(v17Raw) as StoredPartialState);
+    }
+
+    const v16Raw = localStorage.getItem(V16_STORAGE_KEY);
+    if (v16Raw) {
+      return hydrateCurrentState(JSON.parse(v16Raw) as StoredPartialState);
     }
 
     const v15Raw = localStorage.getItem(V15_STORAGE_KEY);

@@ -8,8 +8,13 @@ export interface MultiplierBreakdown {
   hyper3ExtraLineRate: number;
   hyper1Reinforce: number;
   target: number;
-  jobSkills: number;
-  jobSkillFactors: Array<{ id: string; name: string; factor: number }>;
+  skillMultipliers: number;
+  skillMultiplierFactors: Array<{
+    id: string;
+    name: string;
+    factor: number;
+    bossOnly: boolean;
+  }>;
   signatureTargets: number;
 }
 
@@ -24,6 +29,8 @@ export const HYPER2_BOSS_DAMAGE_MAX = 20;
 export const MT_BASE_TARGETS = 6;
 export const HYPER1_SPREAD_MAX_LEVEL = 2;
 export const FMA_CASTS_PER_MINUTE = 6;
+export const KUROS_BLESSING_BOSS_DAMAGE = 5;
+export const SOUL_SPLITTER_BOSS_DAMAGE = 10;
 
 export function castsPerMinuteFromMeter(
   signatureCasts: Num,
@@ -109,14 +116,22 @@ export function calculateMultipliers(
       : linearLevelPercent(bonuses.hyper2BossDamageLevel, HYPER2_BOSS_DAMAGE_MAX) +
         linearLevelPercent(bonuses.hyperStatBossDamageLevel, HYPER_STAT_MAX_TARGET_DAMAGE) +
         toNum(bonuses.guildBossDamage) +
-        bucketTotal(bonuses.gearBossDamage);
+        bucketTotal(bonuses.gearBossDamage) +
+        KUROS_BLESSING_BOSS_DAMAGE +
+        (bonuses.hasSoulSplitter ? SOUL_SPLITTER_BOSS_DAMAGE : 0);
   const target = 1 + targetPercent / 100;
-  const jobSkillFactors = bonuses.jobSkills.map((bucket) => ({
-    id: bucket.id,
-    name: bucket.name,
-    factor: 1 + toNum(bucket.value) / 100,
-  }));
-  const jobSkills = jobSkillFactors.reduce((product, row) => product * row.factor, 1);
+  const skillMultiplierFactors = (bonuses.skillMultipliers ?? [])
+    .filter((bucket) => mode === 'boss' || bucket.bossOnly !== true)
+    .map((bucket) => ({
+      id: bucket.id,
+      name: bucket.name,
+      factor: 1 + toNum(bucket.value) / 100,
+      bossOnly: bucket.bossOnly === true,
+    }));
+  const skillMultipliers = skillMultiplierFactors.reduce(
+    (product, row) => product * row.factor,
+    1,
+  );
 
   return {
     crit,
@@ -125,8 +140,8 @@ export function calculateMultipliers(
     hyper3ExtraLineRate,
     hyper1Reinforce,
     target,
-    jobSkills,
-    jobSkillFactors,
+    skillMultipliers,
+    skillMultiplierFactors,
     signatureTargets,
   };
 }
@@ -137,7 +152,7 @@ export function nonCritMultiplierForSkill(
   kind: SkillKind,
   breakdown: MultiplierBreakdown,
 ): number {
-  const base = breakdown.fd * breakdown.target * breakdown.jobSkills;
+  const base = breakdown.fd * breakdown.target * breakdown.skillMultipliers;
   if (kind === 'fma') return base;
   if (kind === 'signature') return base * breakdown.hyper3Fd * breakdown.hyper1Reinforce;
   return base * breakdown.hyper3Fd;

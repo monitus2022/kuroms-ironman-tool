@@ -5,8 +5,10 @@ import {
   castsPerMinuteFromMeter,
   estimateOverkillAdjustedDpm,
   HYPER2_BOSS_DAMAGE_MAX,
+  KUROS_BLESSING_BOSS_DAMAGE,
   linearLevelPercent,
   mtSignatureTargets,
+  SOUL_SPLITTER_BOSS_DAMAGE,
 } from './calculator';
 import { calculateFarming, estimateHours, estimateKillTimeSeconds } from './farming';
 import { calculateDamageRange, calculatePower, effectiveCritMultiplier } from './formula';
@@ -39,10 +41,11 @@ function makeBonuses(overrides: Partial<DamageBonuses> = {}): DamageBonuses {
     guildFinalDamage: 0,
     guildNormalDamage: 0,
     guildBossDamage: 0,
+    hasSoulSplitter: false,
     gearFinalDamage: [],
     gearNormalDamage: [],
     gearBossDamage: [],
-    jobSkills: [],
+    skillMultipliers: [],
     ...overrides,
   };
 }
@@ -118,7 +121,7 @@ describe('damage formula', () => {
       hyper3FinalDamageLevel: 10,
       hyperStatNormalDamageLevel: 1,
       guildNormalDamage: 12,
-      jobSkills: [
+      skillMultipliers: [
         { id: 'a', name: 'Combat Orders', value: 5 },
         { id: 'b', name: 'Holy Shield', value: 2 },
         { id: 'c', name: 'Dagger Mastery', value: 9 },
@@ -129,7 +132,7 @@ describe('damage formula', () => {
     expect(m.target).toBeCloseTo(1.13, 6);
     expect(m.hyper3Fd).toBeCloseTo(1.1, 6);
     expect(m.hyper1Reinforce).toBeCloseTo(1.2, 6);
-    expect(m.jobSkills).toBeCloseTo(1.16739, 5);
+    expect(m.skillMultipliers).toBeCloseTo(1.16739, 5);
   });
 
   it('applies Hyper 1 MT/ST Reinforce by mode and Spread to MT targets', () => {
@@ -161,7 +164,45 @@ describe('damage formula', () => {
 
     const boss = calculateMultipliers(bonuses, 'boss', 0, 0);
     const farming = calculateMultipliers(bonuses, 'farming', 0, 0);
-    expect(boss.target).toBeCloseTo(1 + (20 + 10 + 2) / 100, 6);
+    expect(boss.target).toBeCloseTo(
+      1 + (20 + 10 + 2 + KUROS_BLESSING_BOSS_DAMAGE) / 100,
+      6,
+    );
+    expect(farming.target).toBe(1);
+  });
+
+  it('always adds the +5% Kuro\'s Blessing passive to Boss Damage only', () => {
+    expect(KUROS_BLESSING_BOSS_DAMAGE).toBe(5);
+
+    const boss = calculateMultipliers(makeBonuses(), 'boss', 0, 0);
+    const farming = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    expect(boss.target).toBeCloseTo(1.05, 6);
+    expect(farming.target).toBe(1);
+  });
+
+  it('adds the +10% Soul Splitter buff to Boss Damage only when checked', () => {
+    expect(SOUL_SPLITTER_BOSS_DAMAGE).toBe(10);
+
+    const enabled = calculateMultipliers(
+      makeBonuses({ hasSoulSplitter: true }),
+      'boss',
+      0,
+      0,
+    );
+    const disabled = calculateMultipliers(
+      makeBonuses({ hasSoulSplitter: false }),
+      'boss',
+      0,
+      0,
+    );
+    const farming = calculateMultipliers(
+      makeBonuses({ hasSoulSplitter: true }),
+      'farming',
+      0,
+      0,
+    );
+    expect(enabled.target).toBeCloseTo(1 + (5 + 10) / 100, 6);
+    expect(disabled.target).toBeCloseTo(1.05, 6);
     expect(farming.target).toBe(1);
   });
 
@@ -175,7 +216,10 @@ describe('damage formula', () => {
     const farming = calculateMultipliers(bonuses, 'farming', 0, 0);
     const boss = calculateMultipliers(bonuses, 'boss', 0, 0);
     expect(farming.target).toBeCloseTo(1.2, 6);
-    expect(boss.target).toBeCloseTo(1.1, 6);
+    expect(boss.target).toBeCloseTo(
+      1 + (4 + 6 + KUROS_BLESSING_BOSS_DAMAGE) / 100,
+      6,
+    );
   });
 
   it('scales level-based hyper bonuses linearly and allows level 0', () => {
@@ -305,7 +349,36 @@ describe('DPM calculator', () => {
       'boss',
     );
     expect(farming.rows[1].damagePerCast).toBe(15_000 * 1.1);
-    expect(boss.rows[1].damagePerCast).toBe(1_000 * 1.1);
+    expect(boss.rows[1].damagePerCast).toBe(
+      1_000 * (1 + (10 + KUROS_BLESSING_BOSS_DAMAGE) / 100),
+    );
+  });
+
+  it('applies custom skill multipliers independently and boss-only rows only in boss mode', () => {
+    const bonuses = makeBonuses({
+      skillMultipliers: [
+        { id: 'clone', name: 'Shadow Partner', value: 50, bossOnly: false },
+        { id: 'debuff', name: 'True Sight', value: 5, bossOnly: false },
+        { id: 'st', name: 'ST-only skill', value: 20, bossOnly: true },
+      ],
+    });
+    const farmingBreakdown = calculateMultipliers(bonuses, 'farming', 0, 0);
+    const bossBreakdown = calculateMultipliers(bonuses, 'boss', 0, 0);
+    expect(farmingBreakdown.skillMultipliers).toBeCloseTo(1.575, 6);
+    expect(bossBreakdown.skillMultipliers).toBeCloseTo(1.575 * 1.2, 6);
+
+    const baseFarming = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    const baseBoss = calculateMultipliers(makeBonuses(), 'boss', 0, 0);
+    const farmingDpm = calculateDpm(1000, skills, farmingBreakdown, 'farming');
+    const baseFarmingDpm = calculateDpm(1000, skills, baseFarming, 'farming');
+    const bossDpm = calculateDpm(1000, skills, bossBreakdown, 'boss');
+    const baseBossDpm = calculateDpm(1000, skills, baseBoss, 'boss');
+    expect(farmingDpm.totalDpm / baseFarmingDpm.totalDpm).toBeCloseTo(1.575, 6);
+    expect(bossDpm.totalDpm / baseBossDpm.totalDpm).toBeCloseTo(1.575 * 1.2, 6);
+    expect(
+      farmingDpm.rows[0].damagePerCast /
+        baseFarmingDpm.rows[0].damagePerCast,
+    ).toBeCloseTo(1.575, 6);
   });
 
   it('FMA does not receive hyper 3 FD, hyper 1 Reinforce, or the extra line', () => {

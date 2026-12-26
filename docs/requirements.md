@@ -1,9 +1,9 @@
 # App Requirements
 
-> **Version:** v2.5.0
+> **Version:** v2.5.1
 > **Status:** Released specification
 
-The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v16`, with automatic migration from older saved schemas).
+The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
 
 ## Navigation and pages
 
@@ -30,7 +30,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 - Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
 
 ### Character Lookup page
-- Dedicated **Character Lookup** tab for a read-only public KuroMS character lookup by IGN. The IGN input persists as `characterInfo.ign` in `localStorage` (schema v16 with v15 fallback); a saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes.
+- Dedicated **Character Lookup** tab for a read-only public KuroMS character lookup by IGN. The IGN input persists as `characterInfo.ign` in `localStorage` (schema v18 with v17 fallback); a saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes.
 - Fetches the public character card from `https://playkuro.com/api/rankings/card/by-name/<URL-encoded IGN>` on explicit submit (or persisted-IGN auto-load). Handles empty IGN, 404 not found, timeout, network/server failures, and unexpected responses with inline messages; the lookup tab never changes My Character or calculator results.
 - Shows profile and progression summary: name, level/max level, mapped job name, guild/map when provided, EXP progress/remaining, fame/rank, Ironman bosses killed/deaths/start date, playtime, average EXP/day, estimated days to max level, last full week EXP, created date, and card generated timestamp.
 - The equipment table starts with a highlighted **Character** row showing the character-card name and base stats (STR, DEX, INT, LUK); this row is shown as supplied by the API and is excluded from the equipment total.
@@ -77,16 +77,23 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
 
 - Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat**
-- Right column: **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Job skills**, **Gear** (Normal Damage, Boss Damage, Final Damage)
+- Right column: **Buffs & passives** (always-active **Kuro's Blessing** `+5%` Boss Damage, and default-on **Soul Splitter** toggle `+10%` Boss Damage for Ironman players or parties with a Shade), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
 
 Defaults:
 - Hyper 1: MT Reinforce Lv 10, Spread Lv 2, ST Reinforce Lv 10
 - Hyper 2: Reinforce Lv 10, Bossrush Lv 10
 - Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
 - Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
+- Buffs & passives: Kuro's Blessing always active `+5%` Boss Damage (read-only); Soul Splitter checkbox default on (`hasSoulSplitter = true`) and `+10%` Boss Damage while checked; both affect Boss mode only and are not added to Farming
 - Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
 - Gear: one `0%` item in each damage group
-- Job skills: Combat Orders `5%`, Holy Shield `2%`, Other job skill `0%`
+- Skill multipliers: Combat Orders `5%`, Holy Shield `2%`, Other skill / passive `0%`, each defaulting to `Boss only = false`; Combat Orders and Holy Shield are marked as Ironman defaults in the UI while remaining editable; supports adding more rows for class skills/passives and attack-time effects not reflected in stats, range, or basic damage bonuses (e.g. Haste/Dagger Mastery, Shadow Partner/Mirror Image clone damage, True Sight damage-taken increase)
+
+Skill multiplier behavior:
+- Each row is entered as a bonus percentage and contributes `1 + value / 100` independently to final damage: `50%` and `5%` multiply as `×1.50 × ×1.05 = ×1.575`.
+- Each row has a **Boss only** checkbox (default unchecked) for single-target (ST) bossing effects. Checked rows apply in Boss mode only and are ignored in Farming; unchecked rows apply in both modes.
+- Skill multipliers affect Farming and Boss DPM, SCS Progression Impact, Watt-to-stat DPM gains, and DPM simulations consistently.
+- Visible UI copy explains that rows are multiplicative, must not duplicate bonuses entered elsewhere, and that Boss only rows are ignored in Farming.
 
 Hyper skill behavior:
 - All Hyper levels scale linearly from Lv 0 to their max.
@@ -152,8 +159,8 @@ Numeric validation applies to all numeric inputs:
 
 ### Skill damage calculations
 - Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
-- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Job skills, and Hyper 3 extra line.
-- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined.
+- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
+- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing always adds a fixed `+5%` to Boss Damage in Boss mode only, and Soul Splitter adds `+10%` to Boss Damage in Boss mode only when its toggle is checked; neither affects Farming.
 - Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.
 
@@ -241,11 +248,11 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.5.0 · Updated 2026-12-26`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.5.1 · Updated 2026-12-26`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
 - Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
 
-- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, selected mob, cast mode, manual DPM/mode, character/off-hand values, and the Character Lookup IGN.
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, and the Character Lookup IGN.
 - Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.
