@@ -7,7 +7,7 @@ import {
   formatCharacterPlaytime,
   getCharacterJobLabel,
   getEquipmentSlotLabel,
-  getEquipmentStatEntries,
+  getEquipmentStatColumns,
   normalizeCharacterIgn,
   type CharacterInfoCard,
   type CharacterInfoGearItem,
@@ -77,8 +77,20 @@ function formatNullableNumber(value: number | null, digits = 0): string {
   return value === null ? '—' : formatNumber(value, digits);
 }
 
-function GearItemCard({ item }: { item: CharacterInfoGearItem }) {
-  const statEntries = getEquipmentStatEntries(item.stats);
+type EquipmentCategory = 'gear' | 'cosmetic' | 'pet';
+
+interface EquipmentTableRow {
+  item: CharacterInfoGearItem;
+  category: EquipmentCategory;
+}
+
+function hasEquipmentStats(item: CharacterInfoGearItem): boolean {
+  return Object.values(item.stats).some(
+    (value) => typeof value === 'number' && Number.isFinite(value) && value !== 0,
+  );
+}
+
+function getEquipmentMetaText(item: CharacterInfoGearItem): string {
   const metaParts = [
     item.upgrades !== null ? `${formatNumber(item.upgrades, 0)} upgrades` : null,
     item.slotsLeft !== null
@@ -94,44 +106,102 @@ function GearItemCard({ item }: { item: CharacterInfoGearItem }) {
       ? `Item Lv ${formatNumber(item.itemLevel, 0)}`
       : null,
   ].filter((part): part is string => part !== null);
+  return metaParts.join(' · ');
+}
 
+function getEquipmentRowSlotLabel(row: EquipmentTableRow): string {
+  const slotLabel = getEquipmentSlotLabel(
+    row.item.slot,
+    row.item.slotIndex,
+  );
+  if (row.category === 'cosmetic') return `${slotLabel} (cosmetic)`;
+  if (row.category === 'pet' && !slotLabel.startsWith('Pet')) {
+    return `Pet · ${slotLabel}`;
+  }
+  return slotLabel;
+}
+
+function formatEquipmentTableStat(value: number | undefined): string {
+  if (value === undefined || !Number.isFinite(value) || value === 0) return '—';
+  return formatNumber(value, 2);
+}
+
+function NoStatItemList({ items }: { items: EquipmentTableRow[] }) {
   return (
-    <article className="character-info-gear-item">
-      <div className="character-info-gear-head">
-        <strong>{item.name}</strong>
-        <small>{getEquipmentSlotLabel(item.slot, item.slotIndex)}</small>
-      </div>
-      {statEntries.length > 0 ? (
-        <div className="character-info-gear-stats">
-          {statEntries.map((entry) => (
-            <span className="character-info-stat-chip" key={entry.key}>
-              <strong>
-                {entry.value > 0 ? '+' : ''}
-                {formatNumber(entry.value, 2)}
-              </strong>{' '}
-              {entry.label}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <p className="character-info-gear-empty-stats">No item stats listed</p>
-      )}
-      {metaParts.length > 0 && (
-        <p className="character-info-gear-meta">{metaParts.join(' · ')}</p>
-      )}
-    </article>
+    <ul className="character-info-no-stat-list">
+      {items.map((row, index) => (
+        <li key={`${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
+          <span className="character-info-no-stat-slot">
+            {getEquipmentRowSlotLabel(row)}
+          </span>{' '}
+          <strong>{row.item.name}</strong>
+        </li>
+      ))}
+    </ul>
   );
 }
 
-function GearGrid({ items }: { items: CharacterInfoGearItem[] }) {
+function EquipmentStatTable({
+  rows,
+  columns,
+  totals,
+}: {
+  rows: EquipmentTableRow[];
+  columns: Array<{ key: string; label: string }>;
+  totals: Record<string, number>;
+}) {
   return (
-    <div className="character-info-gear-grid">
-      {items.map((item, index) => (
-        <GearItemCard
-          key={`${item.position ?? 'x'}-${item.itemId ?? item.name}-${index}`}
-          item={item}
-        />
-      ))}
+    <div className="table-wrap character-info-stat-table-wrap">
+      <table
+        className="character-info-stat-table"
+        aria-label="Equipment item stats"
+      >
+        <thead>
+          <tr>
+            <th colSpan={2} className="character-info-gear-heading">
+              {'Gear \\ Stats'}
+            </th>
+            {columns.map((column) => (
+              <th className="num" key={column.key} scope="col">
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => {
+            const meta = getEquipmentMetaText(row.item);
+            return (
+              <tr key={`${row.category}-${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
+                <th className="character-info-slot-cell" scope="row">
+                  {getEquipmentRowSlotLabel(row)}
+                </th>
+                <th className="character-info-item-cell" scope="row">
+                  <span>{row.item.name}</span>
+                  {meta && <small>{meta}</small>}
+                </th>
+                {columns.map((column) => (
+                  <td className="num" key={column.key}>
+                    {formatEquipmentTableStat(row.item.stats[column.key])}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr className="character-info-total-row">
+            <th colSpan={2} scope="row">
+              Equipment stat total
+            </th>
+            {columns.map((column) => (
+              <td className="num" key={column.key}>
+                {formatNumber(totals[column.key] ?? 0, 2)}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      </table>
     </div>
   );
 }
@@ -145,6 +215,41 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
   const gear = card.equipment.gear;
   const cosmetic = card.equipment.cosmetic;
   const pet = card.equipment.pet;
+  const gearRows: EquipmentTableRow[] = gear.map((item) => ({
+    item,
+    category: 'gear',
+  }));
+  const cosmeticRows: EquipmentTableRow[] = cosmetic.map((item) => ({
+    item,
+    category: 'cosmetic',
+  }));
+  const petRows: EquipmentTableRow[] = pet.map((item) => ({
+    item,
+    category: 'pet',
+  }));
+  const cosmeticStatRows = cosmeticRows.filter((row) =>
+    hasEquipmentStats(row.item),
+  );
+  const cosmeticNoStatRows = cosmeticRows.filter(
+    (row) => !hasEquipmentStats(row.item),
+  );
+  const petStatRows = petRows.filter((row) => hasEquipmentStats(row.item));
+  const petNoStatRows = petRows.filter((row) => !hasEquipmentStats(row.item));
+  const statTableRows = [
+    ...gearRows,
+    ...cosmeticStatRows,
+    ...petStatRows,
+  ];
+  const statColumns = getEquipmentStatColumns(
+    statTableRows.map((row) => row.item),
+  );
+  const statTotals: Record<string, number> = {};
+  for (const column of statColumns) {
+    statTotals[column.key] = statTableRows.reduce(
+      (sum, row) => sum + (row.item.stats[column.key] ?? 0),
+      0,
+    );
+  }
 
   return (
     <>
@@ -309,31 +414,54 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
       <section className="card character-info-equipment-card">
         <div className="card-header">
           <div className="card-title">
-            <h2>Equipped Gear</h2>
-            <HelpHint text="Item names, slots, item stats, upgrades, remaining slots, hammers, item level, and gems come directly from the public character card equipment list. Item stats are shown per item and exclude skill buffs, passives, set effects, and other bonuses." />
+            <h2>Equipment &amp; Item Stats</h2>
+            <HelpHint text="One table combines equipped gear plus cosmetic and pet items that have stats. Rows show slot, item name, compact enhancement details, and item stats; the total row sums those item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
           </div>
           <span className="badge">
-            {gear.length} gear item{gear.length === 1 ? '' : 's'}
+            {statTableRows.length} item{statTableRows.length === 1 ? '' : 's'} in
+            table
           </span>
         </div>
-        {gear.length > 0 ? (
-          <GearGrid items={gear} />
+        {statTableRows.length > 0 ? (
+          <>
+            {statColumns.length > 8 && (
+              <p className="character-info-table-hint">
+                Scroll horizontally inside the table to see every stat column
+                and the equipment stat total.
+              </p>
+            )}
+            <EquipmentStatTable
+              rows={statTableRows}
+              columns={statColumns}
+              totals={statTotals}
+            />
+            <p className="character-info-sum-note">
+              Equipment stat total sums item stats only. Skill buffs, passives,
+              set bonuses, and other effects are not included, so it does not
+              equal final character panel stats.
+            </p>
+          </>
         ) : (
           <p className="sim-placeholder">
-            No equipped gear was returned for this character.
+            No equipped gear or stat-bearing cosmetic/pet items were returned
+            for this character.
           </p>
         )}
 
-        {cosmetic.length > 0 && (
+        {cosmeticNoStatRows.length > 0 && (
           <details className="character-info-more">
-            <summary>Cosmetic items ({cosmetic.length})</summary>
-            <GearGrid items={cosmetic} />
+            <summary>
+              Cosmetic items (no stats) · {cosmeticNoStatRows.length}
+            </summary>
+            <NoStatItemList items={cosmeticNoStatRows} />
           </details>
         )}
-        {pet.length > 0 && (
+        {petNoStatRows.length > 0 && (
           <details className="character-info-more">
-            <summary>Pet equipment ({pet.length})</summary>
-            <GearGrid items={pet} />
+            <summary>
+              Pet equipment (no stats) · {petNoStatRows.length}
+            </summary>
+            <NoStatItemList items={petNoStatRows} />
           </details>
         )}
       </section>

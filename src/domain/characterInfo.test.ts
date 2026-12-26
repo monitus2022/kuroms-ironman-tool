@@ -5,6 +5,7 @@ import {
   formatCharacterPlaytime,
   getCharacterJobLabel,
   getEquipmentSlotLabel,
+  getEquipmentStatColumns,
   getEquipmentStatEntries,
 } from './characterInfo';
 
@@ -152,6 +153,33 @@ describe('Character Info lookup domain', () => {
         timeoutMs: 5,
       }),
     ).rejects.toMatchObject({ kind: 'timeout' });
+  });
+
+  it('orders equipment stat columns by known stats then extra stats', () => {
+    expect(
+      getEquipmentStatColumns([
+        {
+          position: -1,
+          itemId: 1,
+          name: 'Test',
+          slot: 'cap',
+          slotIndex: null,
+          layer: 'gear',
+          group: 'gear',
+          cosmetic: false,
+          stats: { watk: 10, luk: 20, customStat: 5, str: 0 },
+          upgrades: 0,
+          slotsLeft: 0,
+          hammers: 0,
+          itemLevel: 1,
+          gems: 0,
+        },
+      ]),
+    ).toEqual([
+      { key: 'luk', label: 'LUK' },
+      { key: 'watk', label: 'Watt' },
+      { key: 'customStat', label: 'Custom Stat' },
+    ]);
   });
 
   it('formats job, slot, equipment stat, and playtime labels', () => {

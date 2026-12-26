@@ -229,6 +229,27 @@ export function getEquipmentStatEntries(
     }));
 }
 
+export function getEquipmentStatColumns(
+  items: CharacterInfoGearItem[],
+): Array<{ key: string; label: string }> {
+  const presentKeys = new Set<string>();
+  for (const item of items) {
+    for (const entry of getEquipmentStatEntries(item.stats)) {
+      presentKeys.add(entry.key);
+    }
+  }
+  const knownKeys = GEAR_STAT_LABELS.map(([key]) => key).filter((key) =>
+    presentKeys.has(key),
+  );
+  const extraKeys = [...presentKeys]
+    .filter((key) => !knownKeys.includes(key))
+    .sort((a, b) => a.localeCompare(b));
+  return [...knownKeys, ...extraKeys].map((key) => ({
+    key,
+    label: formatEquipmentStatLabel(key),
+  }));
+}
+
 function asFiniteNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
