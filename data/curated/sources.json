@@ -1,7 +1,13 @@
 {
   "version": 1,
-  "_comment": "EXAMPLE ONLY: replace/add credited sources and remove this comment when production data is ready.",
+  "_comment": "gear-rng-notes is an example placeholder; replace/add credited sources and remove this comment when production data is ready.",
   "sources": [
+    {
+      "id": "kurodb-item-pages",
+      "name": "KuroDB item database",
+      "url": "https://playkuro.com/database/",
+      "notes": "Individual item info and base stats; midpoint values. KuroDB snapshot 2026-12-23, fetched 2026-12-26."
+    },
     {
       "id": "gear-rng-notes",
       "name": "Gear RNG notes (local reference)",

@@ -49,11 +49,21 @@ Every curated record should reference a `sourceId` from `curated/sources.json`.
 
 ### `curated/item-references.json`
 
-Minimal info for **individual items** referenced by curated rules. Add only items the tool actually uses; never bulk-populate from the database.
+Minimal info for **individual items** referenced by curated rules. Only items actually listed in `docs/player_progression.md` are included; never bulk-populate from the database.
+
+- `baseStats` stores the KuroDB **midpoint** value for each stat.
+- `attributeRoll` is the symmetric half-width shared by STR/DEX/INT/LUK.
+- `attackRoll` is the symmetric half-width shared by Watt/Matt.
+- `min = base - roll`, `max = base + roll`; `0` = fixed, missing/null = not yet populated.
+- `sourceId` at file level applies to the items unless an item overrides it.
 
 ```json
 {
   "version": 1,
+  "sourceId": "kurodb-item-pages",
+  "snapshotDate": "2026-12-23",
+  "fetchedAt": "2026-12-26",
+  "statRollConvention": "Symmetric half-width per stat: min = baseStats[stat] - statRoll[stat], max = baseStats[stat] + statRoll[stat]. Missing or 0 means fixed. baseStats stores KuroDB midpoint values.",
   "items": [
     {
       "itemId": "1332130",
@@ -69,13 +79,16 @@ Minimal info for **individual items** referenced by curated rules. Add only item
         "wdef": 0, "mdef": 0, "acc": 100, "avoid": 0,
         "speed": 0, "jump": 0
       },
+      "attributeRoll": 1,
+      "attackRoll": 3,
       "description": "Boss Damage: +10% Final Damage: +5%",
-      "sourceId": "gear-rng-notes",
-      "notes": "EXAMPLE ONLY — base WZ stats, without progression RNG."
+      "wzSource": "Character.wz"
     }
   ]
 }
 ```
+
+Only stats present/nonzero on the item are rolled within their group. If any item rolls stats that are currently 0 in the database, note that exception explicitly when adding roll data.
 
 ### `curated/gear-rng.json`
 

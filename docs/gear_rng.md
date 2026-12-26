@@ -38,12 +38,14 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
 
 - Most gear have "levels" on them and requires exchanging farming ETCs to an NPC to level up. Each level up increases all stats, Watt and Matt in a range. The roll of range is independent of each stat every time.
 - Leveling is once and all and can only be reversed by using an Innocence Scroll, resetting level to 1 and remove all granted bonuses from leveling
+- List of range for leveling can refer to `data/gear_leveling.csv`
 
 ## Absorption RNG
 
 - Only gears dropped directly by bosses are subject to this RNG
 - Boss gear can absorb its duplicates up to specific number of times
 - Each absorption gains all stats, Watt and Matt in a range rolled independently.
+- List of range for absorption can refer to `data/gear_absorption.csv`
 
 ## Superior items RNG
 
