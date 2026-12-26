@@ -175,49 +175,79 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 - Obtained by: exchanging ETCs in Twilight Perion
 - Recommended timing: Von Leon
 
+### 5. Henesys Emblem (1190950)
+- Obtained by: donating 1,000,000,000 mesos to Henesys
+- Recommended timing: Von Leon
+- Not superior
+- Base: +2 STR/DEX/INT/LUK and +2 W.Att/M.Att
+- Levels up 10 times, gaining +1 to +2 to each stat per level
+
+### 6. Kerning City Emblem (1190951)
+- Obtained by: becoming a Kerning City citizen and donating 10,000,000,000,000 mesos to Kerning City
+- Recommended timing: Magnus
+- Not superior
+- Base: +5 STR/DEX/INT/LUK and +5 W.Att/M.Att
+- Levels up 20 times, gaining +1 to +2 to each stat per level
+
+### 7. Do or Die (1142123)
+- Obtained by: reaching Lv 250 milestone
+- Recommended timing: Lv 250
+- Type: Medal
+- Not superior
+- Stats: +25 STR/DEX/INT/LUK, +25 W.Att/M.Att, MaxHP/MP, W.Def/M.Def, Accuracy/Avoidability, Speed/Jump
+
+### 8. Go West (1162018)
+- Obtained by: reaching Lv 270 milestone
+- Recommended timing: Lv 270
+- Type: Pocket item
+- Not superior
+- Stats: +27 STR/DEX/INT/LUK, +27 W.Att/M.Att, +2700 MaxHP/MP
+
 **Superior items below**
 
-### 5. Crusader's Zeal Ring (1112613)
+### 9. Crusader's Zeal Ring (1112613)
 - Obtained by: exchanging ETCs in Leafre in Flames
 - Recommended timing: Cygnus
 
-### 6. Eternal Time Emblem (1190900)
+### 10. Eternal Time Emblem (1190900)
 - Obtained by: exchanging ETCs in Distorted Temple of Time
 - Recommended timing: Cygnus
 
-### 7. Lireni's Wish (1202281)
+### 11. Lireni's Wish (1202281)
 - Obtained by: exchanging ETCs in Phantom Forest
 - Recommended timing: Arkarium
 - Need 3 totems in gearset
 
-### 8. Mark of Naricain (1122440) and Forest's Nightmare (1912101)
+### 12. Mark of Naricain (1122440) and Forest's Nightmare (1912101)
 - Obtained by: Crimson Wood Party Quest (CWKPQ)
 - Recommended timing: Arkarium
 
-### 9. Crystal Ventus Badge (1182087)
+### 13. Crystal Ventus Badge (1182087)
 - Obtained by: exchanging ETCs in Pantheon
 - Recommended timing: Gollux
 
-### 10. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
+### 14. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
 - Obtained by: Evolution Lab
 - Recommended timing: Von Leon
 
-### 11. Royal Black Metal Shoulder (1152170)
+### 15. Royal Black Metal Shoulder (1152170)
 - Obtained by: exchanging ETCs in Heliseum
 - Recommended timing: Gollux
 
-### 12. Innis's Jewel (1190960)
+### 16. Innis's Jewel (1190960)
 - Obtained by: exchanging ETCs in Tyrant's Castle
 - Recommended timing: Magnus
 
-### 13. Root Abyss Master (1142999)
+### 17. Root Abyss Master (1142999)
 - Obtained by: exchanging ETCs in Chaos Root Abyss
 - Recommended timing: Magnus
 
-### 14. Total Control (1672200)
+### 18. Total Control (1672200)
 - Obtained by: exchanging ETCs in Scrapyard
 - Recommended timing: Chaos Vellum
 
-### 15. Annihilation Weapon Lotusroid (1662062)
+### 19. Annihilation Weapon Lotusroid (1662062)
 - Obtained by: exchanging ETCs in Black Heaven
 - Recommended timing: Lotus
+
+

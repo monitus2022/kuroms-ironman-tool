@@ -118,6 +118,7 @@ Here are the stat increase ranges per NPC level-up for each set (each stat rolls
 - **Empress gear and Cygnus ring:** max **7 levels**, `+3–5` per level → max `35`.
 - **Superior / late-game gear:** max **9 levels**, `+3–5` per level → max `45`. Confirmed on BiS sheets for Tyrant, Gollux, Arkarium rings/Dominator Pendant, Crusader's Zeal Ring, Eternal Time Emblem, Lireni's Wish, Evolution items, and Heliseum shoulder.
 - **Lion Castle Emblem:** max **6 levels**, `+2–4` per level → max `24` (Von Leon tier).
+- **Henesys Emblem / Kerning City Emblem:** Henesys max **10 levels**; Kerning City max **20 levels**; each level gives `+1–2` to each stat (KuroDB descriptions).
 - **Kill-EXP / 4-level gear** (Golden Flower Badge, Golden Flower Ring, Figurines): sheet total `8` = `4 × +2 W.Att max`, matching Kurobot's `+1–2` range.
 - **Not in current progression:** old Timeless set, Balrog Shoulder, Pink Holy Cup (ignore their rows when reconciling).
 
@@ -147,7 +148,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 ## Superior items RNG
 
 - Since a point of progressions, almost all gears obtained will be "superior". Superior items have 5 special slots:
-- Superior start point: **boss gear from Arkarium onward**; **non-boss gear from Crusader's Zeal Ring onward**. All gear onward is assumed superior (all Empress items are not superior).
+- Superior start point: **boss gear from Arkarium onward**; **non-boss gear from Crusader's Zeal Ring onward**. All gear onward is assumed superior (all Empress items are not superior; Henesys Emblem, Kerning City Emblem, Do or Die, and Go West are not superior).
   1. Superior Stimulator: +(2-4) Watt, Matt and all stats
   2. Superior Diamond / Sapphire: +5 Watt / +5 Matt, chosen by player
   3. Superior Black Crystal: +(3-5) Watt and Matt
