@@ -191,7 +191,7 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="card-header">
             <div className="card-title">
               <h2>Job skills</h2>
-              <HelpHint text="Enter each job skill or passive bonus separately. Add class-specific skills such as Dagger Mastery yourself." />
+              <HelpHint text="Enter each job skill or passive bonus already reflected in your expected damage separately; each row multiplies final damage independently. Add class-specific skills such as Dagger Mastery yourself. For attack-time effects not shown in stats or range—such as clone attacks or monster debuffs—use Skill multipliers below." />
             </div>
           </div>
           <BucketList
@@ -200,6 +200,30 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
             addLabel="Add job skill"
             newRowName="Job skill"
             ariaLabelPrefix="Job skill"
+          />
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Skill multipliers</h2>
+              <HelpHint text="Enter custom attack-time skill or passive multipliers that are not reflected in stats, range, Final/Normal/Boss Damage, or Job skills. Examples: Shadow Partner or Mirror Image at 50% clone damage → enter 50 (×1.50); True Sight +5% damage taken → enter 5 (×1.05). Each row multiplies final damage independently: 50% and 5% become 1.50 × 1.05 = 1.575× overall." />
+            </div>
+            <span className="badge">Not in stats</span>
+          </div>
+          <p className="field-note skill-multiplier-note">
+            Each row multiplies final damage independently. Enter the bonus
+            percentage: 50% = ×1.50, 5% = ×1.05.
+          </p>
+          <BucketList
+            buckets={bonuses.skillMultipliers}
+            onChange={(skillMultipliers) =>
+              updateBonuses({ skillMultipliers })
+            }
+            addLabel="Add skill multiplier"
+            newRowName="Skill multiplier"
+            ariaLabelPrefix="Skill multiplier"
+            namePlaceholder="Skill or passive name"
           />
         </section>
 

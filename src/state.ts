@@ -28,7 +28,8 @@ import type {
   Stats,
 } from './domain/types';
 
-const STORAGE_KEY = 'kuroms-ironman-tool-state-v16';
+const STORAGE_KEY = 'kuroms-ironman-tool-state-v17';
+const V16_STORAGE_KEY = 'kuroms-ironman-tool-state-v16';
 const V15_STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
 const V14_STORAGE_KEY = 'kuroms-ironman-tool-state-v14';
 const V13_STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
@@ -206,6 +207,9 @@ export function createDefaultState(): AppState {
         makeBucket('job-combat-orders', 'Combat Orders', 5),
         makeBucket('job-holy-shield', 'Holy Shield', 2),
         makeBucket('job-other', 'Other job skill (e.g. Dagger Mastery)', 0),
+      ],
+      skillMultipliers: [
+        makeBucket('skill-multiplier-custom', 'Custom skill / passive', 0),
       ],
     },
     farming: {
@@ -636,6 +640,10 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
         parsed.bonuses?.gearBossDamage,
       ),
       jobSkills: mergeBuckets(defaults.bonuses.jobSkills, parsed.bonuses?.jobSkills),
+      skillMultipliers: mergeBuckets(
+        defaults.bonuses.skillMultipliers,
+        parsed.bonuses?.skillMultipliers,
+      ),
     },
     farming: {
       ...defaults.farming,
@@ -797,6 +805,7 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
     gearNormalDamage: normal.gear,
     gearBossDamage: boss.gear,
     jobSkills: mergeBuckets(defaults.bonuses.jobSkills, legacyBonuses.jobSkills),
+    skillMultipliers: defaults.bonuses.skillMultipliers,
   };
 
   // The old default was the first mob; move it to the new second-item default
@@ -858,6 +867,11 @@ export function loadState(): AppState {
     if (currentRaw) {
       const parsed = JSON.parse(currentRaw) as StoredPartialState;
       return hydrateCurrentState(parsed);
+    }
+
+    const v16Raw = localStorage.getItem(V16_STORAGE_KEY);
+    if (v16Raw) {
+      return hydrateCurrentState(JSON.parse(v16Raw) as StoredPartialState);
     }
 
     const v15Raw = localStorage.getItem(V15_STORAGE_KEY);

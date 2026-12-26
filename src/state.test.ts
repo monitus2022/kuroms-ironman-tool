@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOBS } from './data/mobs';
 import { createDefaultState, loadState } from './state';
 
+const V17_KEY = 'kuroms-ironman-tool-state-v17';
 const V16_KEY = 'kuroms-ironman-tool-state-v16';
 const V15_KEY = 'kuroms-ironman-tool-state-v15';
 const V14_KEY = 'kuroms-ironman-tool-state-v14';
@@ -465,15 +466,37 @@ describe('state storage', () => {
     expect(state.character.hasEchoOfHero).toBe(false);
   });
 
-  it('persists the Character Lookup IGN in v16 and defaults it for older saves', () => {
+  it('persists the Character Lookup IGN and skill multipliers in v17 and defaults older saves', () => {
     const defaults = createDefaultState();
+    fakeStorage({
+      [V17_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: {
+          ...defaults.bonuses,
+          skillMultipliers: [
+            { id: 'clone', name: 'Shadow Partner', value: 50 },
+          ],
+        },
+        characterInfo: { ign: 'EclairFarron' },
+      }),
+    });
+    const current = loadState();
+    expect(current.characterInfo.ign).toBe('EclairFarron');
+    expect(current.bonuses.skillMultipliers).toEqual([
+      { id: 'clone', name: 'Shadow Partner', value: 50 },
+    ]);
+
     fakeStorage({
       [V16_KEY]: JSON.stringify({
         ...defaults,
         characterInfo: { ign: 'EclairFarron' },
       }),
     });
-    expect(loadState().characterInfo.ign).toBe('EclairFarron');
+    const migrated = loadState();
+    expect(migrated.characterInfo.ign).toBe('EclairFarron');
+    expect(migrated.bonuses.skillMultipliers).toEqual([
+      expect.objectContaining({ name: 'Custom skill / passive', value: 0 }),
+    ]);
 
     fakeStorage({
       [V15_KEY]: JSON.stringify(defaults),
@@ -481,7 +504,7 @@ describe('state storage', () => {
     expect(loadState().characterInfo.ign).toBe('');
 
     fakeStorage({
-      [V16_KEY]: JSON.stringify({
+      [V17_KEY]: JSON.stringify({
         ...defaults,
         characterInfo: { ign: 123 },
       }),
@@ -705,6 +728,9 @@ describe('state storage', () => {
     expect(state.bonuses.gearNormalDamage[0].value).toBe(0);
     expect(state.bonuses.gearBossDamage[0].value).toBe(0);
     expect(state.bonuses.gearFinalDamage[0].value).toBe(0);
+    expect(state.bonuses.skillMultipliers).toEqual([
+      expect.objectContaining({ name: 'Custom skill / passive', value: 0 }),
+    ]);
     expect(state.character.powerExStr).toBe('');
     expect(state.character.powerExDex).toBe('');
     expect(state.character.powerExLuk).toBe('');

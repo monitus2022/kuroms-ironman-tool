@@ -7,7 +7,7 @@ A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scro
 
 ## Features
 
-- **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, Job skills, and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
+- **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, Job skills, **Skill multipliers** for custom attack-time effects, and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
 - **Character Lookup** — read-only public KuroMS character lookup by IGN: profile/EXP, Ironman and grinding summary, and one equipment stat table starting with the character-card base stats row, followed by gear plus stat-bearing cosmetic/pet items and an item-only total row. Equipment stats are never treated as final character stats or copied into My Character.
 - **Farming Calculator** — calculate DPM from skills or enter in-game DPM manually, estimate kills/min and hourly EXP/PP/ETC drops, compare theoretical vs overkill-adjusted yields, estimate target completion time, and project leveling progress from current level/EXP for any farming duration.
 - **Boss Calculator (Beta)** — calculate boss DPM and estimated kill time, compare against the 20-minute boss time limit, or enter in-game DPM manually. Single-target formula is still in beta.
@@ -71,6 +71,7 @@ The app is a static site suitable for Cloudflare Pages:
 
 ### v2.5.0 — Character Lookup, Quick Range Calculator, and Round 2 UX fixes
 
+- Added **Skill multipliers** in My Character for custom attack-time effects not reflected in stats, range, or standard damage bonuses (for example clone attacks or monster debuffs); each row multiplies final damage independently and flows through Farming, Boss, SCS progression, Watt DPM reference, and simulations
 - Added **Character Lookup** tab for read-only public KuroMS character lookup by IGN: persisted last IGN, profile/EXP, Ironman and grinding summary, and one equipment stat table with a first Character base-stats row, gear plus stat-bearing cosmetic/pet items, slot labels, single-line item names with `(+upgrades, lv.level)` suffix, item-only totals, a header that freezes at the top during vertical scrolling and follows horizontal table scrolling, inferred-main-stat column bolding (plus Watt or Matt), and collapsed no-stat cosmetic/pet lists
 - Character Lookup warns that equipment stats exclude skill buffs, passives, and set effects, so the item-only total is never treated as final character stats or copied into My Character; failed lookups, timeouts, and missing players show inline errors
 - Added **Quick Range Calculator** to My Character for persistent `+main stat` and `+pre-buff Watt` what-if tests, including live buff conversion, current/new min–max range, and average range gain

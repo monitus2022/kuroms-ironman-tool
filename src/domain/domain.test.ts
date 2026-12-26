@@ -43,6 +43,7 @@ function makeBonuses(overrides: Partial<DamageBonuses> = {}): DamageBonuses {
     gearNormalDamage: [],
     gearBossDamage: [],
     jobSkills: [],
+    skillMultipliers: [],
     ...overrides,
   };
 }
@@ -306,6 +307,26 @@ describe('DPM calculator', () => {
     );
     expect(farming.rows[1].damagePerCast).toBe(15_000 * 1.1);
     expect(boss.rows[1].damagePerCast).toBe(1_000 * 1.1);
+  });
+
+  it('applies custom skill multipliers independently to final damage and DPM', () => {
+    const bonuses = makeBonuses({
+      skillMultipliers: [
+        { id: 'clone', name: 'Shadow Partner', value: 50 },
+        { id: 'debuff', name: 'True Sight', value: 5 },
+      ],
+    });
+    const base = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    const boosted = calculateMultipliers(bonuses, 'farming', 0, 0);
+    expect(boosted.skillMultipliers).toBeCloseTo(1.575, 6);
+
+    const baseDpm = calculateDpm(1000, skills, base, 'farming');
+    const boostedDpm = calculateDpm(1000, skills, boosted, 'farming');
+    expect(boostedDpm.totalDpm / baseDpm.totalDpm).toBeCloseTo(1.575, 6);
+    expect(boostedDpm.rows[0].damagePerCast / baseDpm.rows[0].damagePerCast).toBeCloseTo(
+      1.575,
+      6,
+    );
   });
 
   it('FMA does not receive hyper 3 FD, hyper 1 Reinforce, or the extra line', () => {

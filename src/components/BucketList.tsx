@@ -7,6 +7,7 @@ interface BucketListProps {
   addLabel: string;
   newRowName: string;
   ariaLabelPrefix: string;
+  namePlaceholder?: string;
 }
 
 function makeBucketId(): string {
@@ -19,6 +20,7 @@ export function BucketList({
   addLabel,
   newRowName,
   ariaLabelPrefix,
+  namePlaceholder = 'Source name',
 }: BucketListProps) {
   const update = (id: string, patch: Partial<Bucket>) => {
     onChange(buckets.map((bucket) => (bucket.id === id ? { ...bucket, ...patch } : bucket)));
@@ -40,7 +42,7 @@ export function BucketList({
             <input
               type="text"
               value={bucket.name}
-              placeholder="Source name"
+              placeholder={namePlaceholder}
               aria-label={`${ariaLabelPrefix} name`}
               onChange={(event) => update(bucket.id, { name: event.target.value })}
             />

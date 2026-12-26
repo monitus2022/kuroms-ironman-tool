@@ -10,6 +10,8 @@ export interface MultiplierBreakdown {
   target: number;
   jobSkills: number;
   jobSkillFactors: Array<{ id: string; name: string; factor: number }>;
+  skillMultipliers: number;
+  skillMultiplierFactors: Array<{ id: string; name: string; factor: number }>;
   signatureTargets: number;
 }
 
@@ -117,6 +119,15 @@ export function calculateMultipliers(
     factor: 1 + toNum(bucket.value) / 100,
   }));
   const jobSkills = jobSkillFactors.reduce((product, row) => product * row.factor, 1);
+  const skillMultiplierFactors = bonuses.skillMultipliers.map((bucket) => ({
+    id: bucket.id,
+    name: bucket.name,
+    factor: 1 + toNum(bucket.value) / 100,
+  }));
+  const skillMultipliers = skillMultiplierFactors.reduce(
+    (product, row) => product * row.factor,
+    1,
+  );
 
   return {
     crit,
@@ -127,6 +138,8 @@ export function calculateMultipliers(
     target,
     jobSkills,
     jobSkillFactors,
+    skillMultipliers,
+    skillMultiplierFactors,
     signatureTargets,
   };
 }
@@ -137,7 +150,11 @@ export function nonCritMultiplierForSkill(
   kind: SkillKind,
   breakdown: MultiplierBreakdown,
 ): number {
-  const base = breakdown.fd * breakdown.target * breakdown.jobSkills;
+  const base =
+    breakdown.fd *
+    breakdown.target *
+    breakdown.jobSkills *
+    breakdown.skillMultipliers;
   if (kind === 'fma') return base;
   if (kind === 'signature') return base * breakdown.hyper3Fd * breakdown.hyper1Reinforce;
   return base * breakdown.hyper3Fd;

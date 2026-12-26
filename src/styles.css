@@ -1532,6 +1532,12 @@ button {
   align-items: center;
 }
 
+.skill-multiplier-note {
+  display: block;
+  margin: 0 0 0.55rem;
+  line-height: 1.45;
+}
+
 .icon-button {
   border: 1px solid var(--border);
   border-radius: 7px;

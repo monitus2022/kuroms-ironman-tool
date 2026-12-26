@@ -116,7 +116,7 @@ main_stat_per_scs_watt =
 
           <section className="docs-section">
             <h3>Damage per skill</h3>
-            <pre className="formula-block">{`damage per cast = average range × skill damage % × hits × targets × crit × Final Damage × Normal/Boss Damage × Hyper 3 Final Damage × Hyper 1 MT/ST Reinforce × Job skills`}</pre>
+            <pre className="formula-block">{`damage per cast = average range × skill damage % × hits × targets × crit × Final Damage × Normal/Boss Damage × Hyper 3 Final Damage × Hyper 1 MT/ST Reinforce × Job skills × Skill multipliers`}</pre>
             <ul>
               <li>
                 <strong>Final Damage:</strong> Hyper 2 Reinforce, Hyper Stat Final Damage, Guild
@@ -146,6 +146,12 @@ main_stat_per_scs_watt =
               <li>
                 <strong>Job skills</strong> are multiplied individually (e.g. Combat Orders, Holy
                 Shield, Dagger Mastery).
+              </li>
+              <li>
+                <strong>Skill multipliers</strong> are custom attack-time effects not reflected in
+                stats, range, or the damage bonuses above, such as clones or monster debuffs.
+                Each row is its own multiplier: enter bonus % (50 = ×1.50, 5 = ×1.05), and rows
+                multiply together (50% and 5% = ×1.575 overall).
               </li>
               <li>
                 <strong>Expected crit multiplier</strong> = crit rate × (1 + crit damage) + (1 −

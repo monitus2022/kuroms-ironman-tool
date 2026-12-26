@@ -88,6 +88,7 @@ export interface DamageBonuses {
   gearNormalDamage: Bucket[];
   gearBossDamage: Bucket[];
   jobSkills: Bucket[];
+  skillMultipliers: Bucket[];
 }
 
 export type TargetMetric = 'exp' | 'pp' | 'etc';
