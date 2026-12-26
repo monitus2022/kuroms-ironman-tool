@@ -167,12 +167,22 @@ export interface ScsState {
   marketPrice: Num;
 }
 
+export interface CharacterInfoState {
+  ign: string;
+}
+
 export interface AppState {
   character: CharacterState;
   bonuses: DamageBonuses;
   farming: FarmingTabState;
   boss: BossTabState;
   scs: ScsState;
+  characterInfo: CharacterInfoState;
 }
 
-export type TabKey = 'farming' | 'boss' | 'scs' | 'character';
+export type TabKey =
+  | 'farming'
+  | 'boss'
+  | 'scs'
+  | 'character'
+  | 'characterInfo';

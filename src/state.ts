@@ -11,6 +11,7 @@ import type {
   AppState,
   BossTabState,
   Bucket,
+  CharacterInfoState,
   CharacterState,
   DamageBonuses,
   FarmingTabState,
@@ -27,7 +28,8 @@ import type {
   Stats,
 } from './domain/types';
 
-const STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
+const STORAGE_KEY = 'kuroms-ironman-tool-state-v16';
+const V15_STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
 const V14_STORAGE_KEY = 'kuroms-ironman-tool-state-v14';
 const V13_STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
 const V12_STORAGE_KEY = 'kuroms-ironman-tool-state-v12';
@@ -99,6 +101,7 @@ interface StoredPartialState {
   farming?: Partial<FarmingTabState>;
   boss?: Partial<BossTabState>;
   scs?: Partial<ScsState>;
+  characterInfo?: Partial<CharacterInfoState>;
 }
 
 function newId(prefix: string): string {
@@ -266,6 +269,9 @@ export function createDefaultState(): AppState {
       marketAttribute: 17,
       marketAttack: 10,
       marketPrice: '',
+    },
+    characterInfo: {
+      ign: '',
     },
   };
 }
@@ -652,6 +658,12 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
       skills: normalizeSkillSet(parsed.boss?.skills, defaults.boss.skills),
     },
     scs: normalizeScsState(parsed.scs, defaults.scs),
+    characterInfo: {
+      ign:
+        typeof parsed.characterInfo?.ign === 'string'
+          ? parsed.characterInfo.ign
+          : defaults.characterInfo.ign,
+    },
   };
 }
 
@@ -836,6 +848,7 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
       skills: normalizeSkillSet(legacyBoss.skills, defaults.boss.skills),
     },
     scs: defaults.scs,
+    characterInfo: defaults.characterInfo,
   });
 }
 
@@ -845,6 +858,11 @@ export function loadState(): AppState {
     if (currentRaw) {
       const parsed = JSON.parse(currentRaw) as StoredPartialState;
       return hydrateCurrentState(parsed);
+    }
+
+    const v15Raw = localStorage.getItem(V15_STORAGE_KEY);
+    if (v15Raw) {
+      return hydrateCurrentState(JSON.parse(v15Raw) as StoredPartialState);
     }
 
     const v14Raw = localStorage.getItem(V14_STORAGE_KEY);

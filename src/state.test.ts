@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOBS } from './data/mobs';
 import { createDefaultState, loadState } from './state';
 
+const V16_KEY = 'kuroms-ironman-tool-state-v16';
 const V15_KEY = 'kuroms-ironman-tool-state-v15';
 const V14_KEY = 'kuroms-ironman-tool-state-v14';
 const V12_KEY = 'kuroms-ironman-tool-state-v12';
@@ -464,6 +465,30 @@ describe('state storage', () => {
     expect(state.character.hasEchoOfHero).toBe(false);
   });
 
+  it('persists the Character Lookup IGN in v16 and defaults it for older saves', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V16_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: { ign: 'EclairFarron' },
+      }),
+    });
+    expect(loadState().characterInfo.ign).toBe('EclairFarron');
+
+    fakeStorage({
+      [V15_KEY]: JSON.stringify(defaults),
+    });
+    expect(loadState().characterInfo.ign).toBe('');
+
+    fakeStorage({
+      [V16_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: { ign: 123 },
+      }),
+    });
+    expect(loadState().characterInfo.ign).toBe('');
+  });
+
   it('loads v15 state preserving empty gear lists, manual DPM, buff checkboxes, and SCS state', () => {
     const defaults = createDefaultState();
     fakeStorage({
@@ -726,5 +751,6 @@ describe('state storage', () => {
     expect(state.farming.skills.meterSignatureCasts).toBe('');
     expect(state.farming.skills.meterFmaCasts).toBe('');
     expect(state.boss.skills.signatureCastMode).toBe('meter');
+    expect(state.characterInfo.ign).toBe('');
   });
 });

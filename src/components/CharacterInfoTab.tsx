@@ -1,0 +1,790 @@
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
+import {
+  CharacterInfoLookupError,
+  fetchCharacterInfo,
+  formatCharacterGeneratedAt,
+  formatCharacterPlaytime,
+  formatEquipmentStatLabel,
+  getCharacterJobLabel,
+  getEmphasizedStatKeys,
+  getEquipmentSlotLabel,
+  getEquipmentStatColumns,
+  hasEquipmentTableStats,
+  normalizeCharacterIgn,
+  type CharacterInfoCard,
+  type CharacterInfoGearItem,
+} from '../domain/characterInfo';
+import type { AppState } from '../domain/types';
+import {
+  formatNumber,
+  formatPercent,
+  formatShortNumber,
+} from '../format';
+import { HelpHint } from './HelpHint';
+import { VisualMeter } from './VisualMeter';
+
+interface CharacterInfoTabProps {
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}
+
+interface CachedLookup {
+  card: CharacterInfoCard;
+  fetchedAt: number;
+}
+
+const LOOKUP_CACHE_MS = 5 * 60 * 1000;
+const lookupCache = new Map<string, CachedLookup>();
+
+function getCachedCharacterInfo(ign: string): CharacterInfoCard | null {
+  const entry = lookupCache.get(ign.trim().toLowerCase());
+  if (!entry) return null;
+  if (Date.now() - entry.fetchedAt > LOOKUP_CACHE_MS) {
+    lookupCache.delete(ign.trim().toLowerCase());
+    return null;
+  }
+  return entry.card;
+}
+
+function cacheCharacterInfo(ign: string, card: CharacterInfoCard): void {
+  lookupCache.set(ign.trim().toLowerCase(), {
+    card,
+    fetchedAt: Date.now(),
+  });
+}
+
+function lookupErrorMessage(error: unknown, ign: string): string {
+  if (!(error instanceof CharacterInfoLookupError)) {
+    return 'Could not load this character. Try again in a moment.';
+  }
+  if (error.kind === 'empty') return 'Enter a character IGN first.';
+  if (error.kind === 'not-found') {
+    return `No KuroMS character found for "${ign}". Check the IGN and try again.`;
+  }
+  if (error.kind === 'timeout') {
+    return 'The character lookup timed out. Try again in a moment.';
+  }
+  if (error.kind === 'network') {
+    return 'Could not reach the character lookup service. Check your connection and try again.';
+  }
+  if (error.kind === 'server') {
+    return `The character lookup service returned${
+      error.status !== null ? ` HTTP ${error.status}` : ' an error'
+    }. Try again later.`;
+  }
+  return 'The character lookup service returned an unexpected response. Try again later.';
+}
+
+function formatNullableNumber(value: number | null, digits = 0): string {
+  return value === null ? '—' : formatNumber(value, digits);
+}
+
+type EquipmentCategory = 'gear' | 'cosmetic' | 'pet';
+
+interface EquipmentTableRow {
+  item: CharacterInfoGearItem;
+  category: EquipmentCategory;
+}
+
+function getEquipmentMetaSuffix(item: CharacterInfoGearItem): string {
+  const parts: string[] = [];
+  if (item.upgrades !== null) {
+    parts.push(`+${formatNumber(item.upgrades, 0)}`);
+  }
+  if (item.itemLevel !== null) {
+    parts.push(`lv.${formatNumber(item.itemLevel, 0)}`);
+  }
+  return parts.length > 0 ? `(${parts.join(', ')})` : '';
+}
+
+function getEquipmentRowSlotLabel(row: EquipmentTableRow): string {
+  const slotLabel = getEquipmentSlotLabel(
+    row.item.slot,
+    row.item.slotIndex,
+  );
+  if (row.category === 'cosmetic') return `${slotLabel} (cosmetic)`;
+  if (row.category === 'pet' && !slotLabel.startsWith('Pet')) {
+    return `Pet · ${slotLabel}`;
+  }
+  return slotLabel;
+}
+
+function formatEquipmentTableStat(value: number | undefined): string {
+  if (value === undefined || !Number.isFinite(value) || value === 0) return '—';
+  return formatNumber(value, 2);
+}
+
+function NoStatItemList({ items }: { items: EquipmentTableRow[] }) {
+  return (
+    <ul className="character-info-no-stat-list">
+      {items.map((row, index) => (
+        <li key={`${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
+          <span className="character-info-no-stat-slot">
+            {getEquipmentRowSlotLabel(row)}
+          </span>{' '}
+          <strong>{row.item.name}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+interface StickyHeaderState {
+  left: number;
+  width: number;
+  scrollLeft: number;
+  tableWidth: number;
+  columnWidths: number[];
+}
+
+function StickyTableHeader({
+  wrapRef,
+  columns,
+  emphasizedColumnKeys,
+}: {
+  wrapRef: RefObject<HTMLDivElement | null>;
+  columns: Array<{ key: string; label: string }>;
+  emphasizedColumnKeys: string[];
+}) {
+  const [overlay, setOverlay] = useState<StickyHeaderState | null>(null);
+  const columnSignature = columns
+    .map((column) => `${column.key}:${column.label}`)
+    .join('|');
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    let frame = 0;
+    const round = (value: number) => Math.round(value * 100) / 100;
+    const update = () => {
+      frame = 0;
+      const table = wrap.querySelector<HTMLTableElement>(
+        '.character-info-stat-table',
+      );
+      const thead = table?.querySelector<HTMLTableSectionElement>('thead');
+      const sampleRow = table?.querySelector<HTMLTableRowElement>('tbody tr');
+      if (!table || !thead || !sampleRow) {
+        setOverlay((previous) => (previous === null ? previous : null));
+        return;
+      }
+      const headerRect = thead.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      const tableRect = table.getBoundingClientRect();
+      if (
+        headerRect.top >= 0 ||
+        tableRect.bottom <= headerRect.height ||
+        wrapRect.bottom <= 0
+      ) {
+        setOverlay((previous) => (previous === null ? previous : null));
+        return;
+      }
+      const columnWidths = Array.from(sampleRow.children).map((cell) =>
+        round(cell.getBoundingClientRect().width),
+      );
+      const tableWidth = round(
+        columnWidths.reduce((sum, width) => sum + width, 0),
+      );
+      const next: StickyHeaderState = {
+        left: round(wrapRect.left),
+        width: round(wrapRect.width),
+        scrollLeft: round(wrap.scrollLeft),
+        tableWidth,
+        columnWidths,
+      };
+      setOverlay((previous) => {
+        if (
+          previous &&
+          Math.abs(previous.left - next.left) < 0.5 &&
+          Math.abs(previous.width - next.width) < 0.5 &&
+          Math.abs(previous.scrollLeft - next.scrollLeft) < 0.5 &&
+          Math.abs(previous.tableWidth - next.tableWidth) < 0.5 &&
+          previous.columnWidths.length === next.columnWidths.length &&
+          previous.columnWidths.every(
+            (width, index) => Math.abs(width - next.columnWidths[index]) < 0.5,
+          )
+        ) {
+          return previous;
+        }
+        return next;
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, true);
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', schedule);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrapRef, columnSignature]);
+
+  if (!overlay) return null;
+
+  return createPortal(
+    <div
+      className="character-info-sticky-header"
+      style={{ left: `${overlay.left}px`, width: `${overlay.width}px` }}
+      aria-hidden="true"
+    >
+      <div
+        className="character-info-sticky-header-scroll"
+        style={{
+          width: `${overlay.tableWidth}px`,
+          transform: `translateX(-${overlay.scrollLeft}px)`,
+        }}
+      >
+        <table
+          className="character-info-stat-table character-info-sticky-table"
+          style={{ width: `${overlay.tableWidth}px` }}
+        >
+          <colgroup>
+            {overlay.columnWidths.map((width, index) => (
+              <col key={index} style={{ width: `${width}px` }} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              <th colSpan={2} className="character-info-gear-heading">
+                {'Gear \\ Stats'}
+              </th>
+              {columns.map((column) => (
+                <th
+                  className={`num${
+                    emphasizedColumnKeys.includes(column.key)
+                      ? ' character-info-emphasis-column'
+                      : ''
+                  }`}
+                  key={column.key}
+                  scope="col"
+                >
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function EquipmentStatTable({
+  rows,
+  columns,
+  totals,
+  characterRow,
+  emphasizedColumnKeys,
+}: {
+  rows: EquipmentTableRow[];
+  columns: Array<{ key: string; label: string }>;
+  totals: Record<string, number>;
+  characterRow: {
+    name: string;
+    stats: Record<string, number | null>;
+  };
+  emphasizedColumnKeys: string[];
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const columnClassName = (key: string) =>
+    `num${
+      emphasizedColumnKeys.includes(key)
+        ? ' character-info-emphasis-column'
+        : ''
+    }`;
+
+  return (
+    <>
+      <div
+        ref={wrapRef}
+        className="table-wrap character-info-stat-table-wrap"
+      >
+        <table
+          className="character-info-stat-table"
+          aria-label="Character and equipment item stats"
+        >
+        <thead>
+          <tr>
+            <th colSpan={2} className="character-info-gear-heading">
+              {'Gear \\ Stats'}
+            </th>
+            {columns.map((column) => (
+              <th
+                className={columnClassName(column.key)}
+                key={column.key}
+                scope="col"
+              >
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="character-info-character-row">
+            <th className="character-info-slot-cell" scope="row">
+              Character
+            </th>
+            <th className="character-info-item-cell" scope="row">
+              <span>{characterRow.name}</span>
+            </th>
+            {columns.map((column) => {
+              const value = characterRow.stats[column.key];
+              return (
+                <td
+                  className={columnClassName(column.key)}
+                  key={column.key}
+                >
+                  {value === null || value === undefined
+                    ? '—'
+                    : formatNumber(value, 2)}
+                </td>
+              );
+            })}
+          </tr>
+          {rows.map((row, index) => {
+            const metaSuffix = getEquipmentMetaSuffix(row.item);
+            return (
+              <tr key={`${row.category}-${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
+                <th className="character-info-slot-cell" scope="row">
+                  {getEquipmentRowSlotLabel(row)}
+                </th>
+                <th className="character-info-item-cell" scope="row">
+                  <span>{row.item.name}</span>
+                  {metaSuffix && (
+                    <span className="character-info-item-meta">
+                      {' '}
+                      {metaSuffix}
+                    </span>
+                  )}
+                </th>
+                {columns.map((column) => (
+                  <td
+                    className={columnClassName(column.key)}
+                    key={column.key}
+                  >
+                    {formatEquipmentTableStat(row.item.stats[column.key])}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+        <tfoot>
+          <tr className="character-info-total-row">
+            <th colSpan={2} scope="row">
+              Equipment stat total
+            </th>
+            {columns.map((column) => (
+              <td
+                className={columnClassName(column.key)}
+                key={column.key}
+              >
+                {formatNumber(totals[column.key] ?? 0, 2)}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      </table>
+      </div>
+      <StickyTableHeader
+        wrapRef={wrapRef}
+        columns={columns}
+        emphasizedColumnKeys={emphasizedColumnKeys}
+      />
+    </>
+  );
+}
+
+function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
+  const jobLabel = getCharacterJobLabel(card.job);
+  const expPercent =
+    card.expPercent !== null && Number.isFinite(card.expPercent)
+      ? Math.min(100, Math.max(0, card.expPercent))
+      : null;
+  const gear = card.equipment.gear;
+  const cosmetic = card.equipment.cosmetic;
+  const pet = card.equipment.pet;
+  const gearRows: EquipmentTableRow[] = gear.map((item) => ({
+    item,
+    category: 'gear',
+  }));
+  const cosmeticRows: EquipmentTableRow[] = cosmetic.map((item) => ({
+    item,
+    category: 'cosmetic',
+  }));
+  const petRows: EquipmentTableRow[] = pet.map((item) => ({
+    item,
+    category: 'pet',
+  }));
+  const cosmeticStatRows = cosmeticRows.filter((row) =>
+    hasEquipmentTableStats(row.item.stats),
+  );
+  const cosmeticNoStatRows = cosmeticRows.filter(
+    (row) => !hasEquipmentTableStats(row.item.stats),
+  );
+  const petStatRows = petRows.filter((row) =>
+    hasEquipmentTableStats(row.item.stats),
+  );
+  const petNoStatRows = petRows.filter(
+    (row) => !hasEquipmentTableStats(row.item.stats),
+  );
+  const statTableRows = [
+    ...gearRows,
+    ...cosmeticStatRows,
+    ...petStatRows,
+  ];
+  const equipmentColumns = getEquipmentStatColumns(
+    statTableRows.map((row) => row.item),
+  );
+  const characterColumnKeys = ['str', 'dex', 'int', 'luk'];
+  const statColumns = [
+    ...characterColumnKeys.map((key) => ({
+      key,
+      label: formatEquipmentStatLabel(key),
+    })),
+    ...equipmentColumns.filter(
+      (column) => !characterColumnKeys.includes(column.key),
+    ),
+  ];
+  const statTotals: Record<string, number> = {};
+  for (const column of statColumns) {
+    statTotals[column.key] = statTableRows.reduce(
+      (sum, row) => sum + (row.item.stats[column.key] ?? 0),
+      0,
+    );
+  }
+  const characterStats: Record<string, number | null> = {
+    str: card.stats.str,
+    dex: card.stats.dex,
+    int: card.stats.int,
+    luk: card.stats.luk,
+  };
+  const emphasizedColumnKeys = getEmphasizedStatKeys(card.stats);
+
+  return (
+    <>
+      <section className="card character-info-profile-card">
+        <div className="character-info-profile-head">
+          <div>
+            <span className="character-info-eyebrow">KuroMS Character</span>
+            <h2>{card.name}</h2>
+            <p className="character-info-subtitle">
+              {jobLabel} ·{' '}
+              {card.guildName ? `Guild ${card.guildName}` : 'No guild'}
+              {card.mapName ? ` · ${card.mapName}` : ''}
+            </p>
+          </div>
+          <div className="character-info-level-box">
+            <span>Level</span>
+            <strong>{formatNumber(card.level, 0)}</strong>
+            {card.maxLevel !== null && (
+              <small>/ {formatNumber(card.maxLevel, 0)}</small>
+            )}
+          </div>
+        </div>
+
+        <div className="result-grid character-info-profile-stats">
+          <div className="stat-box accent">
+            <span>EXP progress</span>
+            <strong>
+              {expPercent === null ? '—' : formatPercent(expPercent, 2)}
+            </strong>
+            {expPercent !== null && (
+              <VisualMeter
+                className="visual-meter-sm"
+                value={expPercent}
+                tone="accent"
+                label="Character EXP progress"
+                valueText={formatPercent(expPercent, 2)}
+              />
+            )}
+            <small className="stat-sub">
+              {card.expRemaining !== null
+                ? `${formatNumber(card.expRemaining, 0)} EXP remaining to next level`
+                : 'Remaining EXP not listed'}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Fame &amp; rank</span>
+            <strong>
+              {card.fame === null ? '—' : `${formatNumber(card.fame, 0)} fame`}
+            </strong>
+            <small className="stat-sub">
+              {card.rank === null
+                ? 'Rank —'
+                : `Rank #${formatNumber(card.rank, 0)}`}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Ironman bosses killed</span>
+            <strong>{formatNullableNumber(card.ironman.bossesKilled)}</strong>
+            <small className="stat-sub">
+              {card.ironman.deaths === null
+                ? 'Deaths —'
+                : `Deaths: ${formatNumber(card.ironman.deaths, 0)}`}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Playtime</span>
+            <strong>{formatCharacterPlaytime(card.ironman.playtimeMs)}</strong>
+            <small className="stat-sub">
+              Started {card.ironman.startDate || '—'}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Average EXP / day</span>
+            <strong>
+              {card.grinding.avgPerDay === null
+                ? '—'
+                : formatShortNumber(card.grinding.avgPerDay)}
+            </strong>
+            <small className="stat-sub">
+              {card.grinding.avgPerDay === null
+                ? 'Grinding estimate unavailable'
+                : `${formatNumber(card.grinding.avgPerDay, 0)} EXP`}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Days to max level</span>
+            <strong>{formatNullableNumber(card.grinding.etaDays)}</strong>
+            <small className="stat-sub">
+              {card.grinding.etaDays === null
+                ? 'ETA unavailable'
+                : `${formatNumber(card.grinding.etaDays, 0)} day${
+                    card.grinding.etaDays === 1 ? '' : 's'
+                  } at current pace`}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Last full week EXP</span>
+            <strong>
+              {card.grinding.lastFullWeekExp === null
+                ? '—'
+                : formatShortNumber(card.grinding.lastFullWeekExp)}
+            </strong>
+            <small className="stat-sub">
+              {card.grinding.lastFullWeekExp === null
+                ? 'Weekly EXP unavailable'
+                : `${formatNumber(card.grinding.lastFullWeekExp, 0)} EXP`}
+            </small>
+          </div>
+          <div className="stat-box">
+            <span>Character created</span>
+            <strong>{card.created || '—'}</strong>
+            <small className="stat-sub">From public character card</small>
+          </div>
+        </div>
+        <p className="character-info-source">
+          Public KuroMS character card · Generated{' '}
+          {formatCharacterGeneratedAt(card.generatedAt)}
+        </p>
+      </section>
+
+      <section className="card character-info-equipment-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Equipment &amp; Item Stats</h2>
+            <HelpHint text="The first row shows the character-card base stats; it is not part of the equipment total. Equipment rows combine gear plus cosmetic and pet items with displayed stats, showing slot, single-line item name with compact (+upgrades, lv.itemLevel), and item stats. The highest of STR/DEX/INT/LUK is assumed to be the main stat; that column and Watt (or Matt for INT) are bold. The total row sums equipment item stats only. Skill buffs, passives, set effects, and other bonuses are not included. Stat-free cosmetic and pet items are listed in separate collapsed sections below." />
+          </div>
+          <span className="badge">
+            {statTableRows.length} item{statTableRows.length === 1 ? '' : 's'} in
+            table
+          </span>
+        </div>
+        {statTableRows.length > 0 ? (
+          <>
+            {statColumns.length > 8 && (
+              <p className="character-info-table-hint">
+                Scroll horizontally inside the table to see every stat column
+                and the equipment stat total.
+              </p>
+            )}
+            <EquipmentStatTable
+              rows={statTableRows}
+              columns={statColumns}
+              totals={statTotals}
+              characterRow={{
+                name: card.name,
+                stats: characterStats,
+              }}
+              emphasizedColumnKeys={emphasizedColumnKeys}
+            />
+            <p className="character-info-sum-note" role="note">
+              <strong>Do not enter this total as your final character stats.</strong>{' '}
+              <span>
+                It sums equipment items only and excludes the character row,
+                skill buffs, passives, set bonuses, and other effects.
+              </span>{' '}
+              <span className="character-info-sum-note-prompt">
+                Enter the values shown in your in-game character info panel in
+                My Character instead.
+              </span>
+            </p>
+          </>
+        ) : (
+          <p className="sim-placeholder">
+            No equipped gear or stat-bearing cosmetic/pet items were returned
+            for this character.
+          </p>
+        )}
+
+        {cosmeticNoStatRows.length > 0 && (
+          <details className="character-info-more">
+            <summary>
+              Cosmetic items (no stats) · {cosmeticNoStatRows.length}
+            </summary>
+            <NoStatItemList items={cosmeticNoStatRows} />
+          </details>
+        )}
+        {petNoStatRows.length > 0 && (
+          <details className="character-info-more">
+            <summary>
+              Pet equipment (no stats) · {petNoStatRows.length}
+            </summary>
+            <NoStatItemList items={petNoStatRows} />
+          </details>
+        )}
+      </section>
+    </>
+  );
+}
+
+export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
+  const savedIgn = state.characterInfo.ign;
+  const [card, setCard] = useState<CharacterInfoCard | null>(() => {
+    const normalized = normalizeCharacterIgn(savedIgn);
+    return normalized ? getCachedCharacterInfo(normalized) : null;
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const requestIdRef = useRef(0);
+  const autoLoadedRef = useRef(false);
+
+  const runLookup = async (rawIgn: string, persist: boolean) => {
+    const normalized = normalizeCharacterIgn(rawIgn);
+    if (!normalized) {
+      setError('Enter a character IGN first.');
+      return;
+    }
+    if (persist) {
+      setState((prev) => ({
+        ...prev,
+        characterInfo: { ...prev.characterInfo, ign: normalized },
+      }));
+    }
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+    setLoading(true);
+    setError(null);
+    setCard(null);
+    try {
+      const result = await fetchCharacterInfo(normalized);
+      if (requestId !== requestIdRef.current) return;
+      cacheCharacterInfo(normalized, result);
+      setCard(result);
+    } catch (lookupError) {
+      if (requestId !== requestIdRef.current) return;
+      setError(lookupErrorMessage(lookupError, normalized));
+    } finally {
+      if (requestId === requestIdRef.current) setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (autoLoadedRef.current) return;
+    autoLoadedRef.current = true;
+    const normalized = normalizeCharacterIgn(savedIgn);
+    if (normalized && !getCachedCharacterInfo(normalized)) {
+      void runLookup(normalized, false);
+    }
+    // Auto-load the persisted IGN once when this tab is first opened.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void runLookup(state.characterInfo.ign, true);
+  };
+
+  const canSubmit = !loading && normalizeCharacterIgn(state.characterInfo.ign) !== '';
+
+  return (
+    <div className="tab-content character-info-tab">
+      <section className="card character-info-search-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Character Lookup</h2>
+            <HelpHint text="Looks up a public KuroMS character card by IGN. This page is read-only and never changes your saved My Character stats or calculator results. The saved IGN is remembered in this browser." />
+          </div>
+          <span className="badge">KuroMS Lookup</span>
+        </div>
+
+        <form className="character-info-search-form" onSubmit={handleSubmit}>
+          <label className="field character-info-search-field">
+            <span>KuroMS IGN</span>
+            <input
+              type="text"
+              value={state.characterInfo.ign}
+              placeholder="e.g. EclairFarron"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={32}
+              onChange={(event) =>
+                setState((prev) => ({
+                  ...prev,
+                  characterInfo: {
+                    ...prev.characterInfo,
+                    ign: event.target.value,
+                  },
+                }))
+              }
+            />
+          </label>
+          <button
+            type="submit"
+            className="json-button character-info-search-button"
+            disabled={!canSubmit}
+          >
+            {loading ? 'Looking up…' : 'Look up character'}
+          </button>
+        </form>
+
+        <p className="field-note character-info-search-note">
+          Looks up the public KuroMS character card for this IGN. This page is
+          read-only; it does not change My Character or calculator results.
+        </p>
+
+        {error && (
+          <p className="special-rule character-info-error" role="alert">
+            {error}
+          </p>
+        )}
+        {loading && (
+          <p className="hint character-info-loading" role="status">
+            Loading public character card…
+          </p>
+        )}
+      </section>
+
+      {card ? (
+        <CharacterInfoResult card={card} />
+      ) : (
+        !loading &&
+        !error && (
+          <section className="card character-info-empty-card">
+            <p className="sim-placeholder">
+              Enter a KuroMS IGN above to load that character&apos;s public
+              profile, stat sheet, and equipped gear.
+            </p>
+          </section>
+        )
+      )}
+    </div>
+  );
+}

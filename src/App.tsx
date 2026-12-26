@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BossTab } from './components/BossTab';
+import { CharacterInfoTab } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
 import { CharacterPanel } from './components/CharacterPanel';
 import { CopySimulationInputButton } from './components/CopySimulationInputButton';
@@ -17,13 +18,14 @@ import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
 import { loadState, saveState } from './state';
 
-const APP_VERSION = '2.4.3';
+const APP_VERSION = '2.5.0';
 const APP_UPDATED = '2026-12-26';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator' },
   { key: 'boss', label: 'Boss Calculator', tag: 'Beta' },
+  { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -179,6 +181,9 @@ export default function App() {
             {tab === 'farming' && <FarmingTab state={state} setState={setState} />}
             {tab === 'boss' && <BossTab state={state} setState={setState} />}
             {tab === 'scs' && <ScsTab state={state} setState={setState} />}
+            {tab === 'characterInfo' && (
+              <CharacterInfoTab state={state} setState={setState} />
+            )}
           </div>
         )}
       </main>
