@@ -71,7 +71,7 @@ The app is a static site suitable for Cloudflare Pages:
 
 ### v2.5.0 — Character Info lookup, Quick Range Calculator, and Round 2 UX fixes
 
-- Added **Character Info** tab for read-only public KuroMS character lookup by IGN: persisted last IGN, profile/EXP, Ironman and grinding summary, character-card stats, and one equipment stat table combining gear with stat-bearing cosmetic/pet items, slot labels, item-only totals, and collapsed no-stat cosmetic/pet lists
+- Added **Character Info** tab for read-only public KuroMS character lookup by IGN: persisted last IGN, profile/EXP, Ironman and grinding summary, character-card stats, and one equipment stat table combining gear with stat-bearing cosmetic/pet items, slot labels, single-line item names with `(+upgrades, lv.level)` suffix, item-only totals, and collapsed no-stat cosmetic/pet lists
 - Character Info warns that equipment stats exclude skill buffs, passives, and set effects, so the item-only total is never treated as final character stats or copied into My Character; failed lookups, timeouts, and missing players show inline errors
 - Added **Quick Range Calculator** to My Character for persistent `+main stat` and `+pre-buff Watt` what-if tests, including live buff conversion, current/new min–max range, and average range gain
 - Tightened first-time character setup to require **Mastery %, Crit rate %, and Crit damage %** in addition to main stat and Weapon attack, with consistent placeholders, required labels, a Mastery ×0.9 hint, and context-aware SCS/DPM badges

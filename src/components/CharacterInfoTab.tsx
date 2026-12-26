@@ -8,6 +8,7 @@ import {
   getCharacterJobLabel,
   getEquipmentSlotLabel,
   getEquipmentStatColumns,
+  hasEquipmentTableStats,
   normalizeCharacterIgn,
   type CharacterInfoCard,
   type CharacterInfoGearItem,
@@ -84,29 +85,15 @@ interface EquipmentTableRow {
   category: EquipmentCategory;
 }
 
-function hasEquipmentStats(item: CharacterInfoGearItem): boolean {
-  return Object.values(item.stats).some(
-    (value) => typeof value === 'number' && Number.isFinite(value) && value !== 0,
-  );
-}
-
-function getEquipmentMetaText(item: CharacterInfoGearItem): string {
-  const metaParts = [
-    item.upgrades !== null ? `${formatNumber(item.upgrades, 0)} upgrades` : null,
-    item.slotsLeft !== null
-      ? `${formatNumber(item.slotsLeft, 0)} slots left`
-      : null,
-    item.hammers !== null && item.hammers > 0
-      ? `${formatNumber(item.hammers, 0)} hammers`
-      : null,
-    item.gems !== null && item.gems > 0
-      ? `${formatNumber(item.gems, 0)} gems`
-      : null,
-    item.itemLevel !== null
-      ? `Item Lv ${formatNumber(item.itemLevel, 0)}`
-      : null,
-  ].filter((part): part is string => part !== null);
-  return metaParts.join(' · ');
+function getEquipmentMetaSuffix(item: CharacterInfoGearItem): string {
+  const parts: string[] = [];
+  if (item.upgrades !== null) {
+    parts.push(`+${formatNumber(item.upgrades, 0)}`);
+  }
+  if (item.itemLevel !== null) {
+    parts.push(`lv.${formatNumber(item.itemLevel, 0)}`);
+  }
+  return parts.length > 0 ? `(${parts.join(', ')})` : '';
 }
 
 function getEquipmentRowSlotLabel(row: EquipmentTableRow): string {
@@ -170,7 +157,7 @@ function EquipmentStatTable({
         </thead>
         <tbody>
           {rows.map((row, index) => {
-            const meta = getEquipmentMetaText(row.item);
+            const metaSuffix = getEquipmentMetaSuffix(row.item);
             return (
               <tr key={`${row.category}-${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
                 <th className="character-info-slot-cell" scope="row">
@@ -178,7 +165,12 @@ function EquipmentStatTable({
                 </th>
                 <th className="character-info-item-cell" scope="row">
                   <span>{row.item.name}</span>
-                  {meta && <small>{meta}</small>}
+                  {metaSuffix && (
+                    <span className="character-info-item-meta">
+                      {' '}
+                      {metaSuffix}
+                    </span>
+                  )}
                 </th>
                 {columns.map((column) => (
                   <td className="num" key={column.key}>
@@ -228,13 +220,17 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
     category: 'pet',
   }));
   const cosmeticStatRows = cosmeticRows.filter((row) =>
-    hasEquipmentStats(row.item),
+    hasEquipmentTableStats(row.item.stats),
   );
   const cosmeticNoStatRows = cosmeticRows.filter(
-    (row) => !hasEquipmentStats(row.item),
+    (row) => !hasEquipmentTableStats(row.item.stats),
   );
-  const petStatRows = petRows.filter((row) => hasEquipmentStats(row.item));
-  const petNoStatRows = petRows.filter((row) => !hasEquipmentStats(row.item));
+  const petStatRows = petRows.filter((row) =>
+    hasEquipmentTableStats(row.item.stats),
+  );
+  const petNoStatRows = petRows.filter(
+    (row) => !hasEquipmentTableStats(row.item.stats),
+  );
   const statTableRows = [
     ...gearRows,
     ...cosmeticStatRows,

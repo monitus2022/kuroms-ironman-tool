@@ -215,6 +215,15 @@ export function formatEquipmentStatLabel(statKey: string): string {
     .replace(/^./, (char) => char.toUpperCase());
 }
 
+const IGNORED_TABLE_STAT_KEYS = new Set([
+  'wdef',
+  'mdef',
+  'acc',
+  'avoid',
+  'speed',
+  'jump',
+]);
+
 export function getEquipmentStatEntries(
   stats: Record<string, number>,
 ): Array<{ key: string; label: string; value: number }> {
@@ -229,13 +238,21 @@ export function getEquipmentStatEntries(
     }));
 }
 
+export function hasEquipmentTableStats(stats: Record<string, number>): boolean {
+  return getEquipmentStatEntries(stats).some(
+    (entry) => !IGNORED_TABLE_STAT_KEYS.has(entry.key),
+  );
+}
+
 export function getEquipmentStatColumns(
   items: CharacterInfoGearItem[],
 ): Array<{ key: string; label: string }> {
   const presentKeys = new Set<string>();
   for (const item of items) {
     for (const entry of getEquipmentStatEntries(item.stats)) {
-      presentKeys.add(entry.key);
+      if (!IGNORED_TABLE_STAT_KEYS.has(entry.key)) {
+        presentKeys.add(entry.key);
+      }
     }
   }
   const knownKeys = GEAR_STAT_LABELS.map(([key]) => key).filter((key) =>

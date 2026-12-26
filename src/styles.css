@@ -3851,26 +3851,17 @@ th.num {
 
 .character-info-stat-table .character-info-item-cell {
   min-width: 180px;
-  max-width: 280px;
   background: var(--panel);
   color: #5b2b16;
   font-weight: 700;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
-.character-info-item-cell span {
-  display: block;
-}
-
-.character-info-item-cell small {
-  display: block;
-  margin-top: 0.12rem;
+.character-info-item-meta {
   color: var(--muted);
-  font-size: 0.61rem;
+  font-size: 0.66rem;
   font-weight: 600;
-  line-height: 1.35;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .character-info-stat-table tbody td {

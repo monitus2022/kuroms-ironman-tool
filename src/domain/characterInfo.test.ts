@@ -6,7 +6,7 @@ import {
   getCharacterJobLabel,
   getEquipmentSlotLabel,
   getEquipmentStatColumns,
-  getEquipmentStatEntries,
+  hasEquipmentTableStats,
 } from './characterInfo';
 
 function minimalPayload() {
@@ -155,7 +155,16 @@ describe('Character Info lookup domain', () => {
     ).rejects.toMatchObject({ kind: 'timeout' });
   });
 
-  it('orders equipment stat columns by known stats then extra stats', () => {
+  it('formats job, slot, and playtime labels', () => {
+    expect(getCharacterJobLabel(422)).toBe('Shadower');
+    expect(getCharacterJobLabel(999)).toBe('Job 999');
+    expect(getEquipmentSlotLabel('ring', 2)).toBe('Ring #2');
+    expect(getEquipmentSlotLabel('faceAcc', null)).toBe('Face Accessory');
+    expect(formatCharacterPlaytime(621_846_128)).toBe('172h 44m');
+    expect(formatCharacterPlaytime(null)).toBe('—');
+  });
+
+  it('filters ignored table stats and orders known stats before extras', () => {
     expect(
       getEquipmentStatColumns([
         {
@@ -167,7 +176,18 @@ describe('Character Info lookup domain', () => {
           layer: 'gear',
           group: 'gear',
           cosmetic: false,
-          stats: { watk: 10, luk: 20, customStat: 5, str: 0 },
+          stats: {
+            str: 0,
+            luk: 20,
+            hp: 100,
+            watk: 10,
+            wdef: 99,
+            acc: 50,
+            avoid: 50,
+            speed: 10,
+            jump: 10,
+            customStat: 5,
+          },
           upgrades: 0,
           slotsLeft: 0,
           hammers: 0,
@@ -177,31 +197,11 @@ describe('Character Info lookup domain', () => {
       ]),
     ).toEqual([
       { key: 'luk', label: 'LUK' },
+      { key: 'hp', label: 'Max HP' },
       { key: 'watk', label: 'Watt' },
       { key: 'customStat', label: 'Custom Stat' },
     ]);
-  });
-
-  it('formats job, slot, equipment stat, and playtime labels', () => {
-    expect(getCharacterJobLabel(422)).toBe('Shadower');
-    expect(getCharacterJobLabel(999)).toBe('Job 999');
-    expect(getEquipmentSlotLabel('ring', 2)).toBe('Ring #2');
-    expect(getEquipmentSlotLabel('faceAcc', null)).toBe('Face Accessory');
-    expect(
-      getEquipmentStatEntries({
-        luk: 148,
-        watk: 316,
-        hp: 0,
-        critDamage: 35,
-        customStat: 5,
-      }),
-    ).toEqual([
-      { key: 'luk', label: 'LUK', value: 148 },
-      { key: 'watk', label: 'Watt', value: 316 },
-      { key: 'critDamage', label: 'Crit damage', value: 35 },
-      { key: 'customStat', label: 'Custom Stat', value: 5 },
-    ]);
-    expect(formatCharacterPlaytime(621_846_128)).toBe('172h 44m');
-    expect(formatCharacterPlaytime(null)).toBe('—');
+    expect(hasEquipmentTableStats({ wdef: 10, acc: 20, speed: 5 })).toBe(false);
+    expect(hasEquipmentTableStats({ luk: 1, wdef: 10 })).toBe(true);
   });
 });
