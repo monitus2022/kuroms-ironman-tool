@@ -50,6 +50,15 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - `Scroll for <weapon> for ATT 100%` / `for Magic Att. 100%`: 100% success, +6 Watt/Matt and +6 relevant main stat
   - Scroll for Shield and Katara for Weapon Att. 100% (2040996): 100% success, +6 Watt and +6 STR/DEX/INT/LUK
   - Scroll for Shield for Magic Att. 100% (2040997): 100% success, +6 Matt and +6 STR/DEX/INT/LUK
+- Superior Chaos Scrolls I–VI (2049540, 2049546, 2049547, 2049548, 2049549, 2049559)
+  - 100% success; choose STR/DEX/INT/LUK: chosen stat +10–20, plus +5–10 Watt/Matt for the chosen attack type (max +10 per slot)
+  - I: Arkarium items and Crusader's Zeal Ring only
+  - II: Gollux items only
+  - III: Magnus, Pantheon, Heliseum, and Tyrant's Castle items only
+  - IV: Fafnir and Root Abyss items only
+  - V: Lotus, Scrapyard, and Black Heaven Deck items only
+  - VI: Damien and Dark World Tree items only
+  - Note: Superior Gollux Pendant has `8 + 2` slots (confirmed in-game), so its max Scrolled is `10 × 10 = 100`; the BiS sheet's `120` overcounts.
 
 ## Crafting RNG
 
@@ -58,13 +67,17 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Bonuses granted by advanced gems consumed while crafting, including:
     - Advanced Diamond - +3 Watt
     - Advanced Sapphire - +3 Matt
-    - Advanced Black Crystal - +(0-3) Watt and Matt
+    - Advanced Black Crystal - +(1-3) Watt and Matt
     - Advanced Power Crystal - +5 Str
     - Advanced Wisdom Crystal - +5 Int
     - Advanced Dex Crystal - +5 Dex
     - Advanced Luk Crystal - +5 Luk
     - Advanced Dark Crystal - +(0-5) All stats
 - Gear dropped directly by bosses do not have the above RNG, since it's roll within range (e.g. 1-3) can be reset by Innocence Scroll. However, if gears crafted by `Maker` skill were applied an Innocence Scroll, all the bonuses granted by advanced gems disappear, therefore it is not advised to do so.
+
+- Weapon and non-weapon crafting use different advanced gems:
+  - Weapons use 1 from diamond and saphhire, 1 Black and 1 from Power/Wisdom/Dex/Luk
+  - Non-weapons use 1 Black, 1 from Power/Wisdom/Dex/Luk, and 1 dark
 
 ## Leveling RNG
 
@@ -92,6 +105,8 @@ Here are the stat increase ranges per NPC level-up for each set (each stat rolls
 - **Enraged Zakum Belt:** max **5 levels** confirmed in-game; sheet total `10` = `5 × +2 W.Att`.
 - **Von Leon tier:** max **6 levels**, `+2–4` per level → max `24`. Confirmed on the sheet for Golden Flower Monocle, Ifia's Earrings, Ifia's Ring, Von Leon armor, and Von Leon weapons.
 - **Neinheart Android, Heart, Secondary weapon:** max **7 levels**, `+3–5` per level → max `35`, matching the Empress tier.
+- **Empress gear and Cygnus ring:** max **7 levels**, `+3–5` per level → max `35`.
+- **Superior / late-game gear:** max **9 levels**, `+3–5` per level → max `45`. Confirmed on BiS sheets for Tyrant, Gollux, Arkarium rings/Dominator Pendant, Crusader's Zeal Ring, Eternal Time Emblem, Lireni's Wish, Evolution items, and Heliseum shoulder.
 - **Lion Castle Emblem:** max **6 levels**, `+2–4` per level → max `24` (Von Leon tier).
 - **Kill-EXP / 4-level gear** (Golden Flower Badge, Golden Flower Ring, Figurines): sheet total `8` = `4 × +2 W.Att max`, matching Kurobot's `+1–2` range.
 - **Not in current progression:** old Timeless set, Balrog Shoulder, Pink Holy Cup (ignore their rows when reconciling).
@@ -113,9 +128,11 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 
 - **Standard boss gear:** max **4 absorbs** (`4 × +2 W.Att max = 8`): Chaos Zakum Helmet, Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace, Enraged Zakum Belt.
 - **Von Leon accessories:** max **5 absorbs** confirmed in-game (`5 × +2 W.Att max = 10`): Ifia's Earrings, Ifia's Ring.
-- **Sheet-derived lower counts:** Golden Flower Ring `3`, PRT rings `2`, Figurine totems `3` (totals `6`, `4`, `6` at max `+2`).
-- **No absorption:** crafted Von Leon armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem.
-- **Not in current progression:** Balrog Shoulder, Pink Holy Cup.
+- **Superior / late-game gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt, Heliseum shoulder.
+- **Other items showing `12` absorb with no superior gem slots:** Cygnus ring, Empress shoulder. All Empress items are not superior, including crafted and dropped items.
+- **Sheet-derived early counts:** Golden Flower Ring `3`, Figurine totems `3` (totals `6` at max `+2`). Figurines confirmed in-game as 3 absorbs: Beodog, Mansa, Adler, Billy Figurine.
+- **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem.
+- **Not in current progression:** PRT rings, Balrog Shoulder, Pink Holy Cup.
 
 ## Superior items RNG
 
@@ -125,13 +142,14 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
   3. Superior Black Crystal: +(3-5) Watt and Matt
   4. Superior Power / Wisdom / Dex / Luk Crystal: +7 Str/Int/Dex/Luk, chosen by player
   5. Superior Dark Crystal - +(3-7) All stats
+- Maximum Watt/Matt from the 5 superior slots = `4 + 5 + 5 = 14` (Stimulator max, Diamond/Sapphire max, Black Crystal max), matching the `Stim/Gems` column on BiS sheets
 - Once a stimulator / crystal is slotted, it cannot be removed. Therefore a low roll essentially "brick" an item
 - Min-max players chase for "4/5/6" as the 3 slots are RNG based, while the last 2 slots are chosen by player so no RNG involved
 
 ## Fusing
 
 - Crafted gear sets can be "fused" to gear set in the next progression step to grant more stats
-- 20% of all stats, Watt and Matt (Rounded down integer) will be transferred, old gear will be destroyed
+- 20% of all stats, Watt and Matt (Rounded down integer) will be transferred, old gear will be destroyed. In-game uses floor rounding (BiS spreadsheets may show rounded-to-nearest values).
 - Every piece of gear can be fused once only
 - Currently available fusing targets are:
   - Von Leon set -> Empress set

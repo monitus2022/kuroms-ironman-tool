@@ -391,56 +391,62 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 - Obtained by: exchanging ETCs in Lionheart Castle
 - Recommended timing: Blackgate gear
 
-### 3. Neinheartroid (M) (1662064), Neinheart Heart (1672007)
+### 3. Beodog Figurine (1202237), Mansa Figurine (1202238), Adler Figurine (1202239), Billy Figurine (1202240)
+- Obtained by: Castellan Toad (boss fought after Blackgate gear)
+- Recommended timing: after Blackgate gear
+- Need 3 totems in gearset
+
+### 4. Neinheartroid (M) (1662064), Neinheart Heart (1672007)
 - Obtained by: exchanging ETCs in Future Henesys
 - Recommended timing: Chaos Horntail
 
-### 4. Ereve Brilliance (1352973)
+### 5. Ereve Brilliance (1352973)
 - Obtained by: exchanging ETCs in Twilight Perion
 - Recommended timing: Von Leon
 
 **Superior items below**
 
-### 5. Crusader's Zeal Ring (1112613)
+### 6. Crusader's Zeal Ring (1112613)
 - Obtained by: exchanging ETCs in Leafre in Flames
 - Recommended timing: Cygnus
 
-### 6. Eternal Time Emblem (1190900)
+### 7. Eternal Time Emblem (1190900)
 - Obtained by: exchanging ETCs in Distorted Temple of Time
 - Recommended timing: Cygnus
 
-### 7. Lireni's Wish (1202281)
+### 8. Lireni's Wish (1202281)
 - Obtained by: exchanging ETCs in Phantom Forest
 - Recommended timing: Arkarium
+- Need 3 totems in gearset
 
-### 8. Mark of Naricain (1122440) and Forest's Nightmare (1912101)
+### 9. Mark of Naricain (1122440) and Forest's Nightmare (1912101)
 - Obtained by: Crimson Wood Party Quest (CWKPQ)
 - Recommended timing: Arkarium
 
-### 9. Crystal Ventus Badge (1182087)
+### 10. Crystal Ventus Badge (1182087)
 - Obtained by: exchanging ETCs in Pantheon
 - Recommended timing: Gollux
 
-### 10. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
+### 11. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
 - Obtained by: Evolution Lab
 - Recommended timing: Von Leon
 
-### 11. Royal Black Metal Shoulder (1152170)
+### 12. Royal Black Metal Shoulder (1152170)
 - Obtained by: exchanging ETCs in Heliseum
 - Recommended timing: Gollux
 
-### 12. Innis's Jewel (1190960)
+### 13. Innis's Jewel (1190960)
 - Obtained by: exchanging ETCs in Tyrant's Castle
 - Recommended timing: Magnus
 
-### 13. Root Abyss Master (1142999)
+### 14. Root Abyss Master (1142999)
 - Obtained by: exchanging ETCs in Chaos Root Abyss
 - Recommended timing: Magnus
 
-### 14. Total Control (1672200)
+### 15. Total Control (1672200)
 - Obtained by: exchanging ETCs in Scrapyard
 - Recommended timing: Chaos Vellum
 
-### 15. Annihilation Weapon Lotusroid (1662062)
+### 16. Annihilation Weapon Lotusroid (1662062)
 - Obtained by: exchanging ETCs in Black Heaven
 - Recommended timing: Lotus
