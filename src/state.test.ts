@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOBS } from './data/mobs';
 import { createDefaultState, loadState } from './state';
 
+const V18_KEY = 'kuroms-ironman-tool-state-v18';
 const V17_KEY = 'kuroms-ironman-tool-state-v17';
 const V16_KEY = 'kuroms-ironman-tool-state-v16';
 const V15_KEY = 'kuroms-ironman-tool-state-v15';
@@ -116,11 +117,15 @@ describe('state storage', () => {
     ]);
     expect(state.bonuses.gearNormalDamage.map((bucket) => bucket.name)).toEqual(['Ring']);
     expect(state.bonuses.gearBossDamage.map((bucket) => bucket.name)).toEqual(['Hat']);
-    expect(state.bonuses.jobSkills.map((bucket) => bucket.name)).toEqual([
-      'Combat Orders',
-      'Holy Shield',
-      'Dagger Mastery',
+    expect(
+      state.bonuses.skillMultipliers.map((bucket) => bucket.name),
+    ).toEqual(['Combat Orders', 'Holy Shield', 'Dagger Mastery']);
+    expect(state.bonuses.skillMultipliers.map((bucket) => bucket.bossOnly)).toEqual([
+      false,
+      false,
+      false,
     ]);
+    expect('jobSkills' in state.bonuses).toBe(false);
     expect(state.farming.mobId).toBe(savedMobId);
     expect(state.boss.bossName).toBe('Zakum');
     expect(state.boss.bossHp).toBe(1000);
@@ -466,15 +471,20 @@ describe('state storage', () => {
     expect(state.character.hasEchoOfHero).toBe(false);
   });
 
-  it('persists the Character Lookup IGN and skill multipliers in v17 and defaults older saves', () => {
+  it('persists Character Lookup IGN and combined skill multipliers in v18, migrating v17 and v16 rows', () => {
     const defaults = createDefaultState();
     fakeStorage({
-      [V17_KEY]: JSON.stringify({
+      [V18_KEY]: JSON.stringify({
         ...defaults,
         bonuses: {
           ...defaults.bonuses,
           skillMultipliers: [
-            { id: 'clone', name: 'Shadow Partner', value: 50 },
+            {
+              id: 'shadow',
+              name: 'Shadow Partner',
+              value: 50,
+              bossOnly: true,
+            },
           ],
         },
         characterInfo: { ign: 'EclairFarron' },
@@ -483,19 +493,52 @@ describe('state storage', () => {
     const current = loadState();
     expect(current.characterInfo.ign).toBe('EclairFarron');
     expect(current.bonuses.skillMultipliers).toEqual([
-      { id: 'clone', name: 'Shadow Partner', value: 50 },
+      { id: 'shadow', name: 'Shadow Partner', value: 50, bossOnly: true },
     ]);
 
     fakeStorage({
-      [V16_KEY]: JSON.stringify({
+      [V17_KEY]: JSON.stringify({
         ...defaults,
+        bonuses: {
+          ...defaults.bonuses,
+          jobSkills: [{ id: 'old-job', name: 'Combat Orders', value: 5 }],
+          skillMultipliers: [
+            { id: 'custom', name: 'Shadow Partner', value: 50 },
+            { id: 'st', name: 'ST only', value: 20, bossOnly: true },
+          ],
+        },
         characterInfo: { ign: 'EclairFarron' },
       }),
     });
-    const migrated = loadState();
-    expect(migrated.characterInfo.ign).toBe('EclairFarron');
-    expect(migrated.bonuses.skillMultipliers).toEqual([
-      expect.objectContaining({ name: 'Custom skill / passive', value: 0 }),
+    const migratedV17 = loadState();
+    expect(migratedV17.characterInfo.ign).toBe('EclairFarron');
+    expect(migratedV17.bonuses.skillMultipliers).toEqual([
+      { id: 'old-job', name: 'Combat Orders', value: 5, bossOnly: false },
+      { id: 'custom', name: 'Shadow Partner', value: 50, bossOnly: false },
+      { id: 'st', name: 'ST only', value: 20, bossOnly: true },
+    ]);
+    expect('jobSkills' in migratedV17.bonuses).toBe(false);
+
+    const legacyV16Bonuses: Record<string, unknown> = {
+      ...defaults.bonuses,
+      jobSkills: [
+        { id: 'v16-job', name: 'Dagger Mastery', value: 9 },
+        { id: 'v16-other', name: 'Other job skill', value: 0 },
+      ],
+    };
+    delete legacyV16Bonuses.skillMultipliers;
+    fakeStorage({
+      [V16_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: legacyV16Bonuses,
+        characterInfo: { ign: 'EclairFarron' },
+      }),
+    });
+    const migratedV16 = loadState();
+    expect(migratedV16.characterInfo.ign).toBe('EclairFarron');
+    expect(migratedV16.bonuses.skillMultipliers).toEqual([
+      { id: 'v16-job', name: 'Dagger Mastery', value: 9, bossOnly: false },
+      { id: 'v16-other', name: 'Other job skill', value: 0, bossOnly: false },
     ]);
 
     fakeStorage({
@@ -504,7 +547,7 @@ describe('state storage', () => {
     expect(loadState().characterInfo.ign).toBe('');
 
     fakeStorage({
-      [V17_KEY]: JSON.stringify({
+      [V18_KEY]: JSON.stringify({
         ...defaults,
         characterInfo: { ign: 123 },
       }),
@@ -729,7 +772,21 @@ describe('state storage', () => {
     expect(state.bonuses.gearBossDamage[0].value).toBe(0);
     expect(state.bonuses.gearFinalDamage[0].value).toBe(0);
     expect(state.bonuses.skillMultipliers).toEqual([
-      expect.objectContaining({ name: 'Custom skill / passive', value: 0 }),
+      expect.objectContaining({
+        name: 'Combat Orders',
+        value: 5,
+        bossOnly: false,
+      }),
+      expect.objectContaining({
+        name: 'Holy Shield',
+        value: 2,
+        bossOnly: false,
+      }),
+      expect.objectContaining({
+        name: 'Other skill / passive',
+        value: 0,
+        bossOnly: false,
+      }),
     ]);
     expect(state.character.powerExStr).toBe('');
     expect(state.character.powerExDex).toBe('');

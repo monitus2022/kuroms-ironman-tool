@@ -118,11 +118,12 @@ damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (
 - FD-hyper3: final damage buff from Hyper 3. It scales linearly with level, `1%` per level, max `10%` at level 10. It applies to all active skills except Hyper 3's full map attack skill (Hyper 3 FMA) itself.
 - FD-hyper1: Hyper 1 has a percent increase for Normal Damage and Boss Damage respectively. It scales linearly with level, `2%` per level, max `20%` at level 10 for both. They only apply to the signature multi-target skill (MT) and single-target skill (ST) for the job only. They do not apply to other trivial skills.
 - Normal Damage (ND%) / Boss Damage (BD%): the Hyper Stat version scales linearly with level, `1%` per level, max `10%` at level 10. Guild skill versions are flat additive values. Gear examples include Hyperburn title for Normal Damage and Go West pocket item for Boss Damage, each default `0%` (editable). Boss Damage also has a Hyper 2 Boss Damage skill: it scales linearly with level, `2%` per level, max `20%` at level 10. Normal Damage and Boss Damage are never additive to each other as every mob in the game can either be a normal mob or a boss only, never both.
-- Other multiplicative factors: percentage bonuses from individual skills are multiplicative to each other, e.g.
-  - skill damage increase (Combat Order)
+- Other multiplicative factors: percentage bonuses from individual skills and passives are multiplicative to each other, e.g.
+  - Combat Orders skill damage increase
   - Holy Shield
   - Job passive like Dagger Mastery
-  - custom attack-time skill/passive multipliers not reflected in stats, range, or standard damage bonuses (for example Shadow Partner/Mirror Image clone damage or True Sight damage-taken increase), entered in the app's **Skill multipliers** list as bonus percentages; `50%` and `5%` multiply as `1.50 × 1.05 = 1.575`
+  - attack-time skill/passive multipliers not reflected in stats, range, or standard damage bonuses (for example Shadow Partner/Mirror Image clone damage or True Sight damage-taken increase), entered in the app's unified **Skill multipliers** list as bonus percentages; `50%` and `5%` multiply as `1.50 × 1.05 = 1.575`
+  - rows marked **Boss only** apply only in single-target/Boss mode and are excluded from Farming calculations
 - Effective critical damage: applied at the end of the damage calculation for each line. Since every damage line can crit independently with probability `crit_rate`, the expected multiplier is `crit_rate * (1 + crit_damage_rate) + (1 - crit_rate)`. At 95% crit rate and 85% crit damage, the effective crit damage multiplier = 0.95 * (1 + 0.85) + (1 - 0.95) ~ 1.81. This is constant across all skills unless any skill specifies otherwise.
 - `extra_line_multiplier`: Hyper 3 generates an additional damage line for every active skill except Hyper 3 FMA. It scales linearly with Hyper 3 Extra Lines level, from `0%` at Lv 0 to `20%` at Lv 10, so at Lv 10 it is equivalent to `1.2` for those skills and `1.0` for Hyper 3 FMA.
 
@@ -216,7 +217,7 @@ The theoretical DPM above assumes every point of damage contributes toward killi
 For each skill `i`:
 
 - `H` = mob HP.
-- `C_i` = expected damage per cast to **one target**, including the skill multiplier (crit, Final Damage, Normal/Boss Damage, Job skills, custom Skill multipliers, Hyper bonuses) and for non-FMA skills the Hyper 3 extra-line contribution:
+- `C_i` = expected damage per cast to **one target**, including the skill multiplier (crit, Final Damage, Normal/Boss Damage, Skill multipliers including only Boss-only rows in Boss mode, Hyper bonuses) and for non-FMA skills the Hyper 3 extra-line contribution:
 
 ```text
 C_i = avg_range × (skill_damage / 100) × hits × multiplier_i × (1 + extra_line_rate)

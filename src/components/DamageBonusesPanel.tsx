@@ -190,30 +190,15 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
         <section className="card">
           <div className="card-header">
             <div className="card-title">
-              <h2>Job skills</h2>
-              <HelpHint text="Enter each job skill or passive bonus already reflected in your expected damage separately; each row multiplies final damage independently. Add class-specific skills such as Dagger Mastery yourself. For attack-time effects not shown in stats or range—such as clone attacks or monster debuffs—use Skill multipliers below." />
-            </div>
-          </div>
-          <BucketList
-            buckets={bonuses.jobSkills}
-            onChange={(jobSkills) => updateBonuses({ jobSkills })}
-            addLabel="Add job skill"
-            newRowName="Job skill"
-            ariaLabelPrefix="Job skill"
-          />
-        </section>
-
-        <section className="card">
-          <div className="card-header">
-            <div className="card-title">
               <h2>Skill multipliers</h2>
-              <HelpHint text="Enter custom attack-time skill or passive multipliers that are not reflected in stats, range, Final/Normal/Boss Damage, or Job skills. Examples: Shadow Partner or Mirror Image at 50% clone damage → enter 50 (×1.50); True Sight +5% damage taken → enter 5 (×1.05). Each row multiplies final damage independently: 50% and 5% become 1.50 × 1.05 = 1.575× overall." />
+              <HelpHint text="Enter every multiplicative skill or passive effect here. Each row multiplies final damage independently as 1 + value/100: 50% = ×1.50, 5% = ×1.05, and both together = ×1.575. Include class skills such as Combat Orders, Holy Shield, or Dagger Mastery plus attack-time effects not shown in stats or range, such as Shadow Partner/Mirror Image clones or True Sight. Check Boss only for single-target/bossing effects that should be ignored in Farming." />
             </div>
-            <span className="badge">Not in stats</span>
+            <span className="badge">Multiplicative</span>
           </div>
           <p className="field-note skill-multiplier-note">
-            Each row multiplies final damage independently. Enter the bonus
-            percentage: 50% = ×1.50, 5% = ×1.05.
+            Each row multiplies final damage independently. Enter bonus %: 50%
+            = ×1.50, 5% = ×1.05. Check Boss only for ST/boss-only effects;
+            those are ignored in Farming.
           </p>
           <BucketList
             buckets={bonuses.skillMultipliers}
@@ -221,9 +206,10 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
               updateBonuses({ skillMultipliers })
             }
             addLabel="Add skill multiplier"
-            newRowName="Skill multiplier"
+            newRowName="Skill / passive"
             ariaLabelPrefix="Skill multiplier"
             namePlaceholder="Skill or passive name"
+            showBossOnlyToggle
           />
         </section>
 

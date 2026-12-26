@@ -42,7 +42,6 @@ function makeBonuses(overrides: Partial<DamageBonuses> = {}): DamageBonuses {
     gearFinalDamage: [],
     gearNormalDamage: [],
     gearBossDamage: [],
-    jobSkills: [],
     skillMultipliers: [],
     ...overrides,
   };
@@ -119,7 +118,7 @@ describe('damage formula', () => {
       hyper3FinalDamageLevel: 10,
       hyperStatNormalDamageLevel: 1,
       guildNormalDamage: 12,
-      jobSkills: [
+      skillMultipliers: [
         { id: 'a', name: 'Combat Orders', value: 5 },
         { id: 'b', name: 'Holy Shield', value: 2 },
         { id: 'c', name: 'Dagger Mastery', value: 9 },
@@ -130,7 +129,7 @@ describe('damage formula', () => {
     expect(m.target).toBeCloseTo(1.13, 6);
     expect(m.hyper3Fd).toBeCloseTo(1.1, 6);
     expect(m.hyper1Reinforce).toBeCloseTo(1.2, 6);
-    expect(m.jobSkills).toBeCloseTo(1.16739, 5);
+    expect(m.skillMultipliers).toBeCloseTo(1.16739, 5);
   });
 
   it('applies Hyper 1 MT/ST Reinforce by mode and Spread to MT targets', () => {
@@ -309,24 +308,31 @@ describe('DPM calculator', () => {
     expect(boss.rows[1].damagePerCast).toBe(1_000 * 1.1);
   });
 
-  it('applies custom skill multipliers independently to final damage and DPM', () => {
+  it('applies custom skill multipliers independently and boss-only rows only in boss mode', () => {
     const bonuses = makeBonuses({
       skillMultipliers: [
-        { id: 'clone', name: 'Shadow Partner', value: 50 },
-        { id: 'debuff', name: 'True Sight', value: 5 },
+        { id: 'clone', name: 'Shadow Partner', value: 50, bossOnly: false },
+        { id: 'debuff', name: 'True Sight', value: 5, bossOnly: false },
+        { id: 'st', name: 'ST-only skill', value: 20, bossOnly: true },
       ],
     });
-    const base = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
-    const boosted = calculateMultipliers(bonuses, 'farming', 0, 0);
-    expect(boosted.skillMultipliers).toBeCloseTo(1.575, 6);
+    const farmingBreakdown = calculateMultipliers(bonuses, 'farming', 0, 0);
+    const bossBreakdown = calculateMultipliers(bonuses, 'boss', 0, 0);
+    expect(farmingBreakdown.skillMultipliers).toBeCloseTo(1.575, 6);
+    expect(bossBreakdown.skillMultipliers).toBeCloseTo(1.575 * 1.2, 6);
 
-    const baseDpm = calculateDpm(1000, skills, base, 'farming');
-    const boostedDpm = calculateDpm(1000, skills, boosted, 'farming');
-    expect(boostedDpm.totalDpm / baseDpm.totalDpm).toBeCloseTo(1.575, 6);
-    expect(boostedDpm.rows[0].damagePerCast / baseDpm.rows[0].damagePerCast).toBeCloseTo(
-      1.575,
-      6,
-    );
+    const baseFarming = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    const baseBoss = calculateMultipliers(makeBonuses(), 'boss', 0, 0);
+    const farmingDpm = calculateDpm(1000, skills, farmingBreakdown, 'farming');
+    const baseFarmingDpm = calculateDpm(1000, skills, baseFarming, 'farming');
+    const bossDpm = calculateDpm(1000, skills, bossBreakdown, 'boss');
+    const baseBossDpm = calculateDpm(1000, skills, baseBoss, 'boss');
+    expect(farmingDpm.totalDpm / baseFarmingDpm.totalDpm).toBeCloseTo(1.575, 6);
+    expect(bossDpm.totalDpm / baseBossDpm.totalDpm).toBeCloseTo(1.575 * 1.2, 6);
+    expect(
+      farmingDpm.rows[0].damagePerCast /
+        baseFarmingDpm.rows[0].damagePerCast,
+    ).toBeCloseTo(1.575, 6);
   });
 
   it('FMA does not receive hyper 3 FD, hyper 1 Reinforce, or the extra line', () => {

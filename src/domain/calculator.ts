@@ -8,10 +8,13 @@ export interface MultiplierBreakdown {
   hyper3ExtraLineRate: number;
   hyper1Reinforce: number;
   target: number;
-  jobSkills: number;
-  jobSkillFactors: Array<{ id: string; name: string; factor: number }>;
   skillMultipliers: number;
-  skillMultiplierFactors: Array<{ id: string; name: string; factor: number }>;
+  skillMultiplierFactors: Array<{
+    id: string;
+    name: string;
+    factor: number;
+    bossOnly: boolean;
+  }>;
   signatureTargets: number;
 }
 
@@ -113,17 +116,14 @@ export function calculateMultipliers(
         toNum(bonuses.guildBossDamage) +
         bucketTotal(bonuses.gearBossDamage);
   const target = 1 + targetPercent / 100;
-  const jobSkillFactors = bonuses.jobSkills.map((bucket) => ({
-    id: bucket.id,
-    name: bucket.name,
-    factor: 1 + toNum(bucket.value) / 100,
-  }));
-  const jobSkills = jobSkillFactors.reduce((product, row) => product * row.factor, 1);
-  const skillMultiplierFactors = bonuses.skillMultipliers.map((bucket) => ({
-    id: bucket.id,
-    name: bucket.name,
-    factor: 1 + toNum(bucket.value) / 100,
-  }));
+  const skillMultiplierFactors = (bonuses.skillMultipliers ?? [])
+    .filter((bucket) => mode === 'boss' || bucket.bossOnly !== true)
+    .map((bucket) => ({
+      id: bucket.id,
+      name: bucket.name,
+      factor: 1 + toNum(bucket.value) / 100,
+      bossOnly: bucket.bossOnly === true,
+    }));
   const skillMultipliers = skillMultiplierFactors.reduce(
     (product, row) => product * row.factor,
     1,
@@ -136,8 +136,6 @@ export function calculateMultipliers(
     hyper3ExtraLineRate,
     hyper1Reinforce,
     target,
-    jobSkills,
-    jobSkillFactors,
     skillMultipliers,
     skillMultiplierFactors,
     signatureTargets,
@@ -150,11 +148,7 @@ export function nonCritMultiplierForSkill(
   kind: SkillKind,
   breakdown: MultiplierBreakdown,
 ): number {
-  const base =
-    breakdown.fd *
-    breakdown.target *
-    breakdown.jobSkills *
-    breakdown.skillMultipliers;
+  const base = breakdown.fd * breakdown.target * breakdown.skillMultipliers;
   if (kind === 'fma') return base;
   if (kind === 'signature') return base * breakdown.hyper3Fd * breakdown.hyper1Reinforce;
   return base * breakdown.hyper3Fd;

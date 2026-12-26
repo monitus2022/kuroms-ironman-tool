@@ -8,6 +8,7 @@ export interface Bucket {
   id: string;
   name: string;
   value: Num;
+  bossOnly?: boolean;
 }
 
 export type ClassKey = 'warrior' | 'bowman' | 'thief' | 'pirateMelee' | 'pirateRanged';
@@ -87,7 +88,6 @@ export interface DamageBonuses {
   gearFinalDamage: Bucket[];
   gearNormalDamage: Bucket[];
   gearBossDamage: Bucket[];
-  jobSkills: Bucket[];
   skillMultipliers: Bucket[];
 }
 

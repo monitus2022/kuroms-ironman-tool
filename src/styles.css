@@ -1532,6 +1532,31 @@ button {
   align-items: center;
 }
 
+.bucket-row-scoped {
+  grid-template-columns: minmax(0, 1fr) 96px 84px 30px;
+}
+
+.bucket-scope-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #5e402b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bucket-scope-toggle input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 .skill-multiplier-note {
   display: block;
   margin: 0 0 0.55rem;
@@ -2384,6 +2409,30 @@ th.num {
 
   .bucket-row {
     grid-template-columns: minmax(0, 1fr) 92px 30px;
+  }
+
+  .bucket-row-scoped {
+    grid-template-columns: minmax(0, 1fr) 82px 30px;
+    grid-template-areas:
+      "name percent remove"
+      "scope scope scope";
+  }
+
+  .bucket-row-scoped > input:first-child {
+    grid-area: name;
+  }
+
+  .bucket-row-scoped > .input-with-suffix {
+    grid-area: percent;
+  }
+
+  .bucket-row-scoped > .bucket-scope-toggle {
+    grid-area: scope;
+    justify-self: start;
+  }
+
+  .bucket-row-scoped > .icon-button {
+    grid-area: remove;
   }
 }
 
