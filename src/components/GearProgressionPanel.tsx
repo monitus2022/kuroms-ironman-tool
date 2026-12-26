@@ -70,12 +70,6 @@ function GearStatCell({
   );
 }
 
-function statRolePrefix(role: GearStatColumn['role']): string {
-  if (role === 'primary') return 'Primary · ';
-  if (role === 'secondary') return 'Secondary · ';
-  return '';
-}
-
 type GearSortKey =
   | 'slot'
   | 'item'
@@ -270,7 +264,7 @@ function GearAuditHeaderRow({
           sort={sort}
           onSort={onSort}
           label={stat.label}
-          legend={`${statRolePrefix(stat.role)}cur → prime (gap)`}
+          legend="cur → prime (gap)"
           className="num"
           interactive={interactive}
         />
