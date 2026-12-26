@@ -3792,6 +3792,33 @@ th.num {
   line-height: 1.4;
 }
 
+.character-info-sticky-header {
+  position: fixed;
+  top: 0;
+  z-index: 80;
+  overflow: hidden;
+  border: 1px solid #d8b35f;
+  border-top: 0;
+  border-bottom: 2px solid #d8b35f;
+  border-radius: 0 0 10px 10px;
+  background: #fff6dd;
+  box-shadow: 0 4px 12px rgba(110, 45, 15, 0.14);
+  pointer-events: none;
+}
+
+.character-info-sticky-header-scroll {
+  will-change: transform;
+}
+
+.character-info-sticky-table {
+  min-width: 0;
+  table-layout: fixed;
+}
+
+.character-info-sticky-header .character-info-stat-table thead th {
+  border-bottom: 0;
+}
+
 .character-info-stat-table-wrap {
   margin-top: 0.55rem;
   border: 1px solid var(--border);

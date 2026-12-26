@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
+import { createPortal } from 'react-dom';
+import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import {
   CharacterInfoLookupError,
   fetchCharacterInfo,
@@ -129,6 +130,140 @@ function NoStatItemList({ items }: { items: EquipmentTableRow[] }) {
   );
 }
 
+interface StickyHeaderState {
+  left: number;
+  width: number;
+  scrollLeft: number;
+  tableWidth: number;
+  columnWidths: number[];
+}
+
+function StickyTableHeader({
+  wrapRef,
+  columns,
+}: {
+  wrapRef: RefObject<HTMLDivElement | null>;
+  columns: Array<{ key: string; label: string }>;
+}) {
+  const [overlay, setOverlay] = useState<StickyHeaderState | null>(null);
+  const columnSignature = columns
+    .map((column) => `${column.key}:${column.label}`)
+    .join('|');
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    let frame = 0;
+    const round = (value: number) => Math.round(value * 100) / 100;
+    const update = () => {
+      frame = 0;
+      const table = wrap.querySelector<HTMLTableElement>(
+        '.character-info-stat-table',
+      );
+      const thead = table?.querySelector<HTMLTableSectionElement>('thead');
+      const sampleRow = table?.querySelector<HTMLTableRowElement>('tbody tr');
+      if (!table || !thead || !sampleRow) {
+        setOverlay((previous) => (previous === null ? previous : null));
+        return;
+      }
+      const headerRect = thead.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      const tableRect = table.getBoundingClientRect();
+      if (
+        headerRect.top >= 0 ||
+        tableRect.bottom <= headerRect.height ||
+        wrapRect.bottom <= 0
+      ) {
+        setOverlay((previous) => (previous === null ? previous : null));
+        return;
+      }
+      const columnWidths = Array.from(sampleRow.children).map((cell) =>
+        round(cell.getBoundingClientRect().width),
+      );
+      const tableWidth = round(
+        columnWidths.reduce((sum, width) => sum + width, 0),
+      );
+      const next: StickyHeaderState = {
+        left: round(wrapRect.left),
+        width: round(wrapRect.width),
+        scrollLeft: round(wrap.scrollLeft),
+        tableWidth,
+        columnWidths,
+      };
+      setOverlay((previous) => {
+        if (
+          previous &&
+          Math.abs(previous.left - next.left) < 0.5 &&
+          Math.abs(previous.width - next.width) < 0.5 &&
+          Math.abs(previous.scrollLeft - next.scrollLeft) < 0.5 &&
+          Math.abs(previous.tableWidth - next.tableWidth) < 0.5 &&
+          previous.columnWidths.length === next.columnWidths.length &&
+          previous.columnWidths.every(
+            (width, index) => Math.abs(width - next.columnWidths[index]) < 0.5,
+          )
+        ) {
+          return previous;
+        }
+        return next;
+      });
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    schedule();
+    window.addEventListener('scroll', schedule, true);
+    window.addEventListener('resize', schedule);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule, true);
+      window.removeEventListener('resize', schedule);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrapRef, columnSignature]);
+
+  if (!overlay) return null;
+
+  return createPortal(
+    <div
+      className="character-info-sticky-header"
+      style={{ left: `${overlay.left}px`, width: `${overlay.width}px` }}
+      aria-hidden="true"
+    >
+      <div
+        className="character-info-sticky-header-scroll"
+        style={{
+          width: `${overlay.tableWidth}px`,
+          transform: `translateX(-${overlay.scrollLeft}px)`,
+        }}
+      >
+        <table
+          className="character-info-stat-table character-info-sticky-table"
+          style={{ width: `${overlay.tableWidth}px` }}
+        >
+          <colgroup>
+            {overlay.columnWidths.map((width, index) => (
+              <col key={index} style={{ width: `${width}px` }} />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
+              <th colSpan={2} className="character-info-gear-heading">
+                {'Gear \\ Stats'}
+              </th>
+              {columns.map((column) => (
+                <th className="num" key={column.key} scope="col">
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 function EquipmentStatTable({
   rows,
   columns,
@@ -143,12 +278,18 @@ function EquipmentStatTable({
     stats: Record<string, number | null>;
   };
 }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div className="table-wrap character-info-stat-table-wrap">
-      <table
-        className="character-info-stat-table"
-        aria-label="Character and equipment item stats"
+    <>
+      <div
+        ref={wrapRef}
+        className="table-wrap character-info-stat-table-wrap"
       >
+        <table
+          className="character-info-stat-table"
+          aria-label="Character and equipment item stats"
+        >
         <thead>
           <tr>
             <th colSpan={2} className="character-info-gear-heading">
@@ -218,7 +359,9 @@ function EquipmentStatTable({
           </tr>
         </tfoot>
       </table>
-    </div>
+      </div>
+      <StickyTableHeader wrapRef={wrapRef} columns={columns} />
+    </>
   );
 }
 
