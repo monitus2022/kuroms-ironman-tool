@@ -620,6 +620,10 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
               <span>
                 It sums equipment items only and excludes the character row,
                 skill buffs, passives, set bonuses, and other effects.
+              </span>{' '}
+              <span className="character-info-sum-note-prompt">
+                Enter the values shown in your in-game character info panel in
+                My Character instead.
               </span>
             </p>
           </>

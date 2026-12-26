@@ -3952,6 +3952,13 @@ th.num {
   font-weight: 800;
 }
 
+.character-info-sum-note-prompt {
+  display: block;
+  margin-top: 0.25rem;
+  color: #6c3d16;
+  font-weight: 700;
+}
+
 .character-info-more {
   margin-top: 0.7rem;
   border-top: 1px solid var(--border);
