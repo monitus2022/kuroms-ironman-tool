@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.5.0
+> **Version:** v2.5.1
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -77,17 +77,17 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
 
 - Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat**
-- Right column: **Kuro's Blessing** (always active, fixed `+5%` Boss Damage), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
+- Right column: **Buffs & passives** (always-active **Kuro's Blessing** `+5%` Boss Damage, and default-on **Soul Splitter** toggle `+10%` Boss Damage for Ironman players or parties with a Shade), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
 
 Defaults:
 - Hyper 1: MT Reinforce Lv 10, Spread Lv 2, ST Reinforce Lv 10
 - Hyper 2: Reinforce Lv 10, Bossrush Lv 10
 - Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
 - Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
-- Kuro's Blessing: always active `+5%` Boss Damage (read-only; not stored in saved state and not editable)
+- Buffs & passives: Kuro's Blessing always active `+5%` Boss Damage (read-only); Soul Splitter checkbox default on (`hasSoulSplitter = true`) and `+10%` Boss Damage while checked; both affect Boss mode only and are not added to Farming
 - Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
 - Gear: one `0%` item in each damage group
-- Skill multipliers: Combat Orders `5%`, Holy Shield `2%`, Other skill / passive `0%`, each defaulting to `Boss only = false`; supports adding more rows for class skills/passives and attack-time effects not reflected in stats, range, or basic damage bonuses (e.g. Haste/Dagger Mastery, Shadow Partner/Mirror Image clone damage, True Sight damage-taken increase)
+- Skill multipliers: Combat Orders `5%`, Holy Shield `2%`, Other skill / passive `0%`, each defaulting to `Boss only = false`; Combat Orders and Holy Shield are marked as Ironman defaults in the UI while remaining editable; supports adding more rows for class skills/passives and attack-time effects not reflected in stats, range, or basic damage bonuses (e.g. Haste/Dagger Mastery, Shadow Partner/Mirror Image clone damage, True Sight damage-taken increase)
 
 Skill multiplier behavior:
 - Each row is entered as a bonus percentage and contributes `1 + value / 100` independently to final damage: `50%` and `5%` multiply as `×1.50 × ×1.05 = ×1.575`.
@@ -160,7 +160,7 @@ Numeric validation applies to all numeric inputs:
 ### Skill damage calculations
 - Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
 - Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
-- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing adds a fixed `+5%` to Boss Damage in Boss mode only; it never affects Farming.
+- Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing always adds a fixed `+5%` to Boss Damage in Boss mode only, and Soul Splitter adds `+10%` to Boss Damage in Boss mode only when its toggle is checked; neither affects Farming.
 - Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.
 
@@ -248,7 +248,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.5.0 · Updated 2026-12-26`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.5.1 · Updated 2026-12-26`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
 - Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style

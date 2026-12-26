@@ -30,6 +30,7 @@ export const MT_BASE_TARGETS = 6;
 export const HYPER1_SPREAD_MAX_LEVEL = 2;
 export const FMA_CASTS_PER_MINUTE = 6;
 export const KUROS_BLESSING_BOSS_DAMAGE = 5;
+export const SOUL_SPLITTER_BOSS_DAMAGE = 10;
 
 export function castsPerMinuteFromMeter(
   signatureCasts: Num,
@@ -116,7 +117,8 @@ export function calculateMultipliers(
         linearLevelPercent(bonuses.hyperStatBossDamageLevel, HYPER_STAT_MAX_TARGET_DAMAGE) +
         toNum(bonuses.guildBossDamage) +
         bucketTotal(bonuses.gearBossDamage) +
-        KUROS_BLESSING_BOSS_DAMAGE;
+        KUROS_BLESSING_BOSS_DAMAGE +
+        (bonuses.hasSoulSplitter ? SOUL_SPLITTER_BOSS_DAMAGE : 0);
   const target = 1 + targetPercent / 100;
   const skillMultiplierFactors = (bonuses.skillMultipliers ?? [])
     .filter((bucket) => mode === 'boss' || bucket.bossOnly !== true)

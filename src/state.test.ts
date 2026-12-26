@@ -314,6 +314,30 @@ describe('state storage', () => {
     expect(state.bonuses.guildBossDamage).toBe(0);
   });
 
+  it('defaults Soul Splitter on and preserves an explicitly saved off value', () => {
+    const defaults = createDefaultState();
+    const legacyBonuses: Record<string, unknown> = { ...defaults.bonuses };
+    delete legacyBonuses.hasSoulSplitter;
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: legacyBonuses,
+      }),
+    });
+    expect(loadState().bonuses.hasSoulSplitter).toBe(true);
+
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: {
+          ...defaults.bonuses,
+          hasSoulSplitter: false,
+        },
+      }),
+    });
+    expect(loadState().bonuses.hasSoulSplitter).toBe(false);
+  });
+
   it('preserves an explicitly saved manual cast mode', () => {
     const defaults = createDefaultState();
     fakeStorage({
@@ -762,6 +786,7 @@ describe('state storage', () => {
     expect(state.bonuses.guildFinalDamage).toBe(2);
     expect(state.bonuses.guildNormalDamage).toBe(12);
     expect(state.bonuses.guildBossDamage).toBe(2);
+    expect(state.bonuses.hasSoulSplitter).toBe(true);
     expect(state.bonuses.gearNormalDamage).toHaveLength(1);
     expect(state.bonuses.gearBossDamage).toHaveLength(1);
     expect(state.bonuses.gearFinalDamage).toHaveLength(1);

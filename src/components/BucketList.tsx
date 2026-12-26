@@ -9,6 +9,7 @@ interface BucketListProps {
   ariaLabelPrefix: string;
   namePlaceholder?: string;
   showBossOnlyToggle?: boolean;
+  bucketBadges?: Record<string, string>;
 }
 
 function makeBucketId(): string {
@@ -23,6 +24,7 @@ export function BucketList({
   ariaLabelPrefix,
   namePlaceholder = 'Source name',
   showBossOnlyToggle = false,
+  bucketBadges,
 }: BucketListProps) {
   const update = (id: string, patch: Partial<Bucket>) => {
     onChange(buckets.map((bucket) => (bucket.id === id ? { ...bucket, ...patch } : bucket)));
@@ -54,13 +56,20 @@ export function BucketList({
             }`}
             key={bucket.id}
           >
-            <input
-              type="text"
-              value={bucket.name}
-              placeholder={namePlaceholder}
-              aria-label={`${ariaLabelPrefix} name`}
-              onChange={(event) => update(bucket.id, { name: event.target.value })}
-            />
+            <div className="bucket-name-cell">
+              <input
+                type="text"
+                value={bucket.name}
+                placeholder={namePlaceholder}
+                aria-label={`${ariaLabelPrefix} name`}
+                onChange={(event) => update(bucket.id, { name: event.target.value })}
+              />
+              {bucketBadges?.[bucket.id] && (
+                <span className="bucket-default-badge">
+                  {bucketBadges[bucket.id]}
+                </span>
+              )}
+            </div>
             <div className="input-with-suffix">
               <NumInput
                 value={bucket.value}

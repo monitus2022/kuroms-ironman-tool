@@ -8,6 +8,7 @@ import {
   KUROS_BLESSING_BOSS_DAMAGE,
   linearLevelPercent,
   mtSignatureTargets,
+  SOUL_SPLITTER_BOSS_DAMAGE,
 } from './calculator';
 import { calculateFarming, estimateHours, estimateKillTimeSeconds } from './farming';
 import { calculateDamageRange, calculatePower, effectiveCritMultiplier } from './formula';
@@ -40,6 +41,7 @@ function makeBonuses(overrides: Partial<DamageBonuses> = {}): DamageBonuses {
     guildFinalDamage: 0,
     guildNormalDamage: 0,
     guildBossDamage: 0,
+    hasSoulSplitter: false,
     gearFinalDamage: [],
     gearNormalDamage: [],
     gearBossDamage: [],
@@ -175,6 +177,32 @@ describe('damage formula', () => {
     const boss = calculateMultipliers(makeBonuses(), 'boss', 0, 0);
     const farming = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
     expect(boss.target).toBeCloseTo(1.05, 6);
+    expect(farming.target).toBe(1);
+  });
+
+  it('adds the +10% Soul Splitter buff to Boss Damage only when checked', () => {
+    expect(SOUL_SPLITTER_BOSS_DAMAGE).toBe(10);
+
+    const enabled = calculateMultipliers(
+      makeBonuses({ hasSoulSplitter: true }),
+      'boss',
+      0,
+      0,
+    );
+    const disabled = calculateMultipliers(
+      makeBonuses({ hasSoulSplitter: false }),
+      'boss',
+      0,
+      0,
+    );
+    const farming = calculateMultipliers(
+      makeBonuses({ hasSoulSplitter: true }),
+      'farming',
+      0,
+      0,
+    );
+    expect(enabled.target).toBeCloseTo(1 + (5 + 10) / 100, 6);
+    expect(disabled.target).toBeCloseTo(1.05, 6);
     expect(farming.target).toBe(1);
   });
 

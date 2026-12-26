@@ -85,6 +85,7 @@ export interface DamageBonuses {
   guildFinalDamage: Num;
   guildNormalDamage: Num;
   guildBossDamage: Num;
+  hasSoulSplitter: boolean;
   gearFinalDamage: Bucket[];
   gearNormalDamage: Bucket[];
   gearBossDamage: Bucket[];
