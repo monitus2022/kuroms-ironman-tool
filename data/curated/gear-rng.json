@@ -14,8 +14,8 @@
           "label": "Advanced Diamond",
           "stats": {
             "watk": [
-              7,
-              7
+              3,
+              3
             ]
           }
         },
@@ -24,8 +24,8 @@
           "label": "Advanced Sapphire",
           "stats": {
             "matk": [
-              7,
-              7
+              3,
+              3
             ]
           }
         },
@@ -34,11 +34,35 @@
           "label": "Advanced Black Crystal",
           "stats": {
             "watk": [
-              0,
+              1,
               3
             ],
             "matk": [
-              0,
+              1,
+              3
+            ],
+            "wdef": [
+              1,
+              3
+            ],
+            "mdef": [
+              1,
+              3
+            ],
+            "speed": [
+              1,
+              3
+            ],
+            "jump": [
+              1,
+              3
+            ],
+            "hp": [
+              1,
+              3
+            ],
+            "mp": [
+              1,
               3
             ]
           }
@@ -84,23 +108,97 @@
           }
         },
         {
+          "id": "advanced-garnet",
+          "label": "Advanced Garnet",
+          "stats": {
+            "acc": [
+              5,
+              5
+            ]
+          }
+        },
+        {
+          "id": "advanced-opal",
+          "label": "Advanced Opal",
+          "stats": {
+            "avoid": [
+              5,
+              5
+            ]
+          }
+        },
+        {
+          "id": "advanced-amethyst",
+          "label": "Advanced Amethyst",
+          "stats": {
+            "speed": [
+              5,
+              5
+            ]
+          }
+        },
+        {
+          "id": "advanced-aquamarine",
+          "label": "Advanced AquaMarine",
+          "stats": {
+            "jump": [
+              3,
+              3
+            ]
+          }
+        },
+        {
+          "id": "advanced-topaz",
+          "label": "Advanced Topaz",
+          "stats": {
+            "hp": [
+              30,
+              30
+            ]
+          }
+        },
+        {
+          "id": "advanced-emerald",
+          "label": "Advanced Emerald",
+          "stats": {
+            "mp": [
+              30,
+              30
+            ]
+          }
+        },
+        {
+          "id": "secret-crystal",
+          "label": "Secret Crystal",
+          "stats": {},
+          "reqLevel": -3
+        },
+        {
           "id": "advanced-dark-crystal",
           "label": "Advanced Dark Crystal",
           "stats": {
             "str": [
-              0,
+              1,
               5
             ],
             "dex": [
-              0,
+              1,
               5
             ],
             "int": [
-              0,
+              1,
               5
             ],
             "luk": [
-              0,
+              1,
+              5
+            ],
+            "acc": [
+              1,
+              5
+            ],
+            "avoid": [
+              1,
               5
             ]
           }

@@ -76,14 +76,21 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
 - All gears crafted by `Maker` skill are under RNG of:
   - Gear stat range, i.e. the range in the bracket (e.g. 1-3)
   - Bonuses granted by advanced gems consumed while crafting, including:
-    - Advanced Diamond - +7 Watt
-    - Advanced Sapphire - +7 Matt
-    - Advanced Black Crystal - +(0-3) Watt and Matt
-    - Advanced Power Crystal - +5 Str
-    - Advanced Wisdom Crystal - +5 Int
-    - Advanced Dex Crystal - +5 Dex
-    - Advanced Luk Crystal - +5 Luk
-    - Advanced Dark Crystal - +(0-5) All stats
+    - Advanced Diamond - +3 Watt (weapons only)
+    - Advanced Sapphire - +3 Matt (weapons only)
+    - Advanced Black Crystal - +1 to +3 (positive only) to each existing combat/defense/mobility stat (Watt, Matt, W.Def, M.Def, Speed, Jump, MaxHP, MaxMP > 0)
+    - Advanced Power Crystal - +5 STR
+    - Advanced Wisdom Crystal - +5 INT
+    - Advanced Dex Crystal - +5 DEX
+    - Advanced Luk Crystal - +5 LUK
+    - Advanced Garnet - +5 Accuracy
+    - Advanced Opal - +5 Avoidability
+    - Advanced Amethyst - +5 Speed
+    - Advanced AquaMarine - +3 Jump
+    - Advanced Topaz - +30 MaxHP
+    - Advanced Emerald - +30 MaxMP
+    - Secret Crystal - -3 Required Level
+    - Advanced Dark Crystal - +1 to +5 (positive only) to each existing stat (STR, DEX, INT, LUK, Accuracy, Avoidability > 0)
 - Gear dropped directly by bosses do not have the above RNG, since it's roll within range (e.g. 1-3) can be reset by Innocence Scroll. However, if gears crafted by `Maker` skill were applied an Innocence Scroll, all the bonuses granted by advanced gems disappear, therefore it is not advised to do so.
 
 - Weapon and non-weapon crafting use different advanced gems:
@@ -97,7 +104,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - No fail chance; only adds a small meso fee, and never causes a Maker craft to fail
 - BiS sheet `Stim/Gems` reconciliation:
   - Crafted non-weapon max W.Att = Black Crystal `+3` + Production Stimulator `+2` = `5` (matches armor `Stim/Gems = 5`)
-  - Crafted weapon max W.Att = Diamond `+7` + Black Crystal `+3` + Production Stimulator `+2` = `12`
+  - Crafted weapon max W.Att = Diamond `+3` + Black Crystal `+3` + Production Stimulator `+2` = `8` (matches weapon `Stim/Gems = 8`)
   - Superior slots (`S.Stim/Gems`) max W.Att = `14`, tracked separately
 
 ## Leveling RNG
