@@ -1,12 +1,17 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.2`.
+
+## v2.6.2 — Clickable prime breakdowns
+
+- Added clickable prime values in the Gear Audit table that open a compact per-stat breakdown dialog showing only non-zero contributors (base roll, leveling, absorption, scrolling source and slots, superior gems, optional fusion donor bonus) and the total
+- Used concise slot notation in scrolling breakdowns — e.g. `16 slots (14+2)` for hammerable gear and `10 slots` for no-hammer items — and bolded all bonus values like `+6` and `+20`
+- Updated **How the math works**, `docs/formula.md`, requirements, and version notes for the prime breakdown dialog
 
 ## v2.6.1 — Dedicated-scroll prime targets and Gear Progression math docs
 
 - Updated Gear Progression prime targets so slots with dedicated static special scrolls use those bonuses instead of random MCS/SCS ceilings: **Athena Pierce** scrolls for Von Leon/Empress weapons, kataras, and Empress shields; **Ruin's/Tyrant's/Forest's** scrolls for earrings and gloves; and **Fafnir/AbsoLab** weapon scrolls where applicable
 - Corrected **AbsoLab gloves** to use the Tyrant's Glove Scroll, updated Tyrant's Glove Scroll eligibility, and added AbsoLab Weapon Scroll documentation
-- Added clickable prime values in the Gear Audit table that open a per-stat breakdown dialog showing only non-zero contributors (base roll, leveling, absorption, scrolling source and slots, superior gems, optional fusion donor bonus) and the total
 - Expanded **How the math works** with a **Gear progression** section covering stage detection, prime components, special-scroll targets, hammer/absorption rules, fusion donor bonuses, raw gap, Gear % percentile, unknown handling, and remake/buy suggestions
 - Added matching Gear Progression formulas to `docs/formula.md` and updated requirements/version notes
 
