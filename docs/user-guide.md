@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Use the header **Dark mode / Light mode** button to switch themes. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
+Use the header **Dark mode / Light mode** button to switch themes. **Ironman Guide** in the header (or the **New to Ironman?** callout below) opens *Should you play Ironman?* with mode comparisons, pros/cons, and job/attribute suggestions. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
 
 ## SCS flow
 

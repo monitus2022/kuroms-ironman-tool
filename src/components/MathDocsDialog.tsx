@@ -1,12 +1,32 @@
-import { useEffect, useRef } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 
 interface MathDocsDialogProps {
   open: boolean;
   onClose: () => void;
 }
 
+const MATH_TOPICS = [
+  { id: 'range', label: 'Range & stats' },
+  { id: 'damage', label: 'Damage & skills' },
+  { id: 'farming', label: 'Farming & DPM' },
+  { id: 'gear', label: 'Gear progression' },
+] as const;
+
+type MathTopicId = (typeof MATH_TOPICS)[number]['id'];
+
 export function MathDocsDialog({ open, onClose }: MathDocsDialogProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeTopic, setActiveTopic] = useState<MathTopicId>('range');
+
+  useEffect(() => {
+    if (open) setActiveTopic('range');
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -25,6 +45,31 @@ export function MathDocsDialog({ open, onClose }: MathDocsDialogProps) {
 
   if (!open) return null;
 
+  const selectTopic = (topicId: MathTopicId) => {
+    setActiveTopic(topicId);
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
+
+  const handleTabKeyDown = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % MATH_TOPICS.length;
+    if (event.key === 'ArrowLeft') {
+      nextIndex = (index - 1 + MATH_TOPICS.length) % MATH_TOPICS.length;
+    }
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = MATH_TOPICS.length - 1;
+    const nextTopic = MATH_TOPICS[nextIndex];
+    selectTopic(nextTopic.id);
+    const tabButtons =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    tabButtons?.[nextIndex]?.focus();
+  };
+
   return (
     <div
       className="docs-backdrop"
@@ -34,7 +79,7 @@ export function MathDocsDialog({ open, onClose }: MathDocsDialogProps) {
       }}
     >
       <div
-        className="docs-panel"
+        className="docs-panel math-docs-panel"
         role="dialog"
         aria-modal="true"
         aria-labelledby="math-docs-title"
@@ -55,16 +100,49 @@ export function MathDocsDialog({ open, onClose }: MathDocsDialogProps) {
           </button>
         </div>
 
-        <div className="docs-body">
-          <section className="docs-section">
-            <h3>Damage range</h3>
+        <div className="math-docs-tabs" role="tablist" aria-label="Calculation topics">
+          {MATH_TOPICS.map((topic, index) => (
+            <button
+              key={topic.id}
+              id={`math-docs-tab-${topic.id}`}
+              type="button"
+              role="tab"
+              className={[
+                'math-docs-tab',
+                activeTopic === topic.id ? 'active' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-selected={activeTopic === topic.id}
+              aria-controls={`math-docs-panel-${topic.id}`}
+              tabIndex={activeTopic === topic.id ? 0 : -1}
+              onClick={() => selectTopic(topic.id)}
+              onKeyDown={(event) => handleTabKeyDown(event, index)}
+            >
+              {topic.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="math-docs-scroll" ref={scrollRef}>
+          <div
+            className="math-docs-content"
+            id={`math-docs-panel-${activeTopic}`}
+            role="tabpanel"
+            aria-labelledby={`math-docs-tab-${activeTopic}`}
+            tabIndex={0}
+          >
+            {activeTopic === 'range' && (
+              <>
+                <section className="docs-section math-docs-section">
+                  <h3>Damage range</h3>
             <pre className="formula-block">{`effective mastery = mastery % × 0.9
 damage min = (main stat × weapon multiplier × effective mastery + secondary stats) × Watt / 100
 damage max = (main stat × weapon multiplier + secondary stats) × Watt / 100
 average range = (min + max) / 2`}</pre>
           </section>
 
-          <section className="docs-section">
+          <section className="docs-section math-docs-section">
             <h3>Watt-to-stat reference ratio</h3>
             <p>
               The reference panel shows how much extra average range and DPM you get per
@@ -113,8 +191,12 @@ main_stat_per_scs_watt =
               </li>
             </ul>
           </section>
+              </>
+            )}
 
-          <section className="docs-section">
+            {activeTopic === 'damage' && (
+              <>
+          <section className="docs-section math-docs-section">
             <h3>Damage per skill</h3>
             <pre className="formula-block">{`damage per cast = average range × skill damage % × hits × targets × crit × Final Damage × Normal/Boss Damage × Hyper 3 Final Damage × Hyper 1 MT/ST Reinforce × Skill multipliers`}</pre>
             <ul>
@@ -160,7 +242,7 @@ main_stat_per_scs_watt =
             </ul>
           </section>
 
-          <section className="docs-section">
+          <section className="docs-section math-docs-section">
             <h3>Hyper skill levels</h3>
             <p>All Hyper levels scale linearly from Lv 0 to max:</p>
             <ul>
@@ -174,8 +256,12 @@ main_stat_per_scs_watt =
               <li>Hyper Stat Final / Normal / Boss Damage: 1% per Lv, 10% max each.</li>
             </ul>
           </section>
+              </>
+            )}
 
-          <section className="docs-section">
+            {activeTopic === 'farming' && (
+              <>
+          <section className="docs-section math-docs-section">
             <h3>DPM and farming</h3>
             <ul>
               <li>
@@ -200,7 +286,7 @@ main_stat_per_scs_watt =
             </ul>
           </section>
 
-          <section className="docs-section">
+          <section className="docs-section math-docs-section">
             <h3>Overkill-adjusted farming estimate</h3>
             <p>
               Theoretical DPM treats all damage as useful. In-game, the final cast against a mob
@@ -241,8 +327,12 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               <li>Manual DPM mode uses the in-game DPM directly and skips this estimate.</li>
             </ul>
           </section>
+              </>
+            )}
 
-          <section className="docs-section">
+            {activeTopic === 'gear' && (
+              <>
+          <section className="docs-section math-docs-section">
             <h3>Gear progression</h3>
             <p>
               Gear Progression is a read-only audit of the public character card. Stage
@@ -284,6 +374,7 @@ gear % = clamp(
 fusion donor bonus = round(donor final stat × 20%)  (nearest integer)
 hammer slots = +2, except fixed 10-slot/no-hammer items
 scrolling slots = TUC + hammer slots`}</pre>
+            <h4 className="math-docs-subheading">Stat model and scrolling</h4>
             <ul>
               <li>
                 <strong>Displayed stats:</strong> only the character&apos;s primary stat,
@@ -314,6 +405,9 @@ scrolling slots = TUC + hammer slots`}</pre>
                 Demon Slayer default shield, is fixed with +160 STR/DEX/INT/LUK and
                 +160 Watt/Matt, 0 upgrade slots, and is not fusible or boss gear.
               </li>
+            </ul>
+            <h4 className="math-docs-subheading">Fusion and prime breakdown</h4>
+            <ul>
               <li>
                 <strong>Fusion:</strong> fused prime adds 20% of the best matching
                 previous-set donor&apos;s final stats (base, leveling, scrolling,
@@ -328,6 +422,9 @@ scrolling slots = TUC + hammer slots`}</pre>
                 absorption, scrolling (scroll name and slot count), superior gems, and the
                 fusion donor bonus when Fused is checked.
               </li>
+            </ul>
+            <h4 className="math-docs-subheading">Range gain and gear %</h4>
+            <ul>
               <li>
                 <strong>Range gain and suggestions:</strong> Range gain is the net
                 estimated maximum range change from replacing the current item with the
@@ -354,6 +451,9 @@ scrolling slots = TUC + hammer slots`}</pre>
               </li>
             </ul>
           </section>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>

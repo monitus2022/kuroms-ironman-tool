@@ -6,6 +6,7 @@ interface UserGuideDialogProps {
   onClose: () => void;
   onNavigate: (tab: TabKey) => void;
   onOpenMathDocs: () => void;
+  onOpenIronmanGuide: () => void;
 }
 
 export function UserGuideDialog({
@@ -13,6 +14,7 @@ export function UserGuideDialog({
   onClose,
   onNavigate,
   onOpenMathDocs,
+  onOpenIronmanGuide,
 }: UserGuideDialogProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -64,6 +66,19 @@ export function UserGuideDialog({
         </div>
 
         <div className="docs-body guide-body">
+          <section className="guide-callout" aria-label="Ironman guide">
+            <div>
+              <h3>New to Ironman?</h3>
+              <p>
+                Compare Ironman and regular play, pros and cons, and job choices before you
+                start.
+              </p>
+            </div>
+            <button type="button" className="secondary-button" onClick={onOpenIronmanGuide}>
+              Read the Ironman Guide
+            </button>
+          </section>
+
           <div className="guide-flow" aria-label="SCS Optimizer flow">
             <section className="guide-flow-card">
               <span className="guide-step-number">1</span>
