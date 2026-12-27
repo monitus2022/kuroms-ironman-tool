@@ -507,55 +507,98 @@ function scrollingMaxForStat(
   const mainStat = mainStatForWeaponScroll(item, characterMainStat);
   const isAllStat = key === 'str' || key === 'dex' || key === 'int' || key === 'luk';
   const isAttack = key === 'watk' || key === 'matk';
-  const baseHasAttack = (item.baseStats.watk ?? 0) > 0 || (item.baseStats.matk ?? 0) > 0;
+  const baseHasWatk = (item.baseStats.watk ?? 0) > 0;
+  const baseHasMatk = (item.baseStats.matk ?? 0) > 0;
+  const baseHasAttack = baseHasWatk || baseHasMatk;
+  const isVonLeonOrEmpress =
+    setIds.has('von-leon') || setIds.has('empress');
   const add = (perSlot: number) => perSlot * slots;
+  const addAttack = (perSlot: number) => {
+    if (key === 'watk') return baseHasWatk ? add(perSlot) : 0;
+    if (key === 'matk') return baseHasMatk ? add(perSlot) : 0;
+    return 0;
+  };
 
   if (item.itemId === '1122076') {
-    // Chaos Dragon Stone Scroll 100%
+    // Chaos Dragon Stone Scroll 100%: +20 all stat, +5 Watt/Matt
     if (isAllStat) return add(20);
-    return isAttack ? add(5) : 0;
+    return addAttack(5);
   }
   if (item.itemId === '1122150') {
     // Fragment of Distorted Time: +25 all stat, +10 Watt/Matt
     if (isAllStat) return add(25);
-    return isAttack ? add(10) : 0;
+    return addAttack(10);
   }
   if (item.itemId === '1122267') {
     // Advanced Gollux Scroll: +30 all stat, +12 Watt/Matt
     if (isAllStat) return add(30);
-    return isAttack ? add(12) : 0;
+    return addAttack(12);
   }
   if (isSuperior) {
     if (item.itemId === '1032223') {
-      // Forest's Earring Scroll
+      // Forest's Earring Scroll: +20 all stat, +10 Watt/Matt
       if (isAllStat) return add(20);
-      return isAttack ? add(10) : 0;
+      return addAttack(10);
     }
-    if (item.category === 'Glove' && item.name.startsWith('Tyrant')) {
-      // Tyrant's Glove Scroll
+    if (
+      item.category === 'Glove' &&
+      (setIds.has('tyrant') || setIds.has('absolab'))
+    ) {
+      // Tyrant's Glove Scroll: +20 all stat, +10 Watt/Matt
       if (isAllStat) return add(20);
-      return isAttack ? add(10) : 0;
+      return addAttack(10);
     }
+    if (item.category === 'Weapon' && setIds.has('cra')) {
+      // Fafnir Weapon Scroll: +20 all stat, +10 Watt/Matt
+      if (isAllStat) return add(20);
+      return addAttack(10);
+    }
+    if (item.category === 'Weapon' && setIds.has('absolab')) {
+      // AbsoLab Weapon Scroll: +20 all stat, +10 Watt/Matt
+      if (isAllStat) return add(20);
+      return addAttack(10);
+    }
+    // Standard Superior Chaos Scroll target: chosen stat +20, attack +10.
     if (isAllStat) return key === mainStat ? add(20) : 0;
     if (isAttack) return baseHasAttack ? add(10) : 0;
     return 0;
   }
-  if (item.category === 'Weapon' && (setIds.has('von-leon') || setIds.has('empress'))) {
-    if (key === mainStat) return add(6);
-    return isAttack ? add(6) : 0;
-  }
-  if (item.category === 'Glove' && (setIds.has('von-leon') || setIds.has('empress'))) {
-    if (isAllStat) return add(5);
-    return isAttack ? add(5) : 0;
+  if (isVonLeonOrEmpress) {
+    if (item.category === 'Weapon') {
+      if (item.itemId.startsWith('134')) {
+        // Athena Pierce Scroll for Shield and Katara: +6 all stat, +6 Watt/Matt
+        if (isAllStat) return add(6);
+        return addAttack(6);
+      }
+      // Athena Pierce weapon scroll: +6 main stat, +6 Watt/Matt
+      if (key === mainStat) return add(6);
+      if (isAttack) {
+        const isMagicWeapon = mainStat === 'int';
+        if ((isMagicWeapon && key === 'matk') || (!isMagicWeapon && key === 'watk')) {
+          return add(6);
+        }
+      }
+      return 0;
+    }
+    if (item.category === 'Shield' && setIds.has('empress')) {
+      // Athena Pierce Scroll for Shield: +6 all stat, +6 Watt/Matt
+      if (isAllStat) return add(6);
+      return addAttack(6);
+    }
+    if (item.category === 'Glove') {
+      // Ruin's Gloves Scroll: +5 all stat, +5 Watt/Matt
+      if (isAllStat) return add(5);
+      return addAttack(5);
+    }
   }
   if (item.itemId === '1032227') {
-    // Ruin's Earrings Scroll
+    // Ruin's Earrings Scroll: +5 all stat, +5 Watt/Matt
     if (isAllStat) return add(5);
-    return isAttack ? add(5) : 0;
+    return addAttack(5);
   }
   // Miraculous Chaos Scroll / Chaos Boss Accessory Scroll max
   if (isAllStat) return add(7);
-  if (isAttack) return add(baseHasAttack ? 7 : 0);
+  if (isAttack) return baseHasAttack ? add(7) : 0;
   return 0;
 }
 

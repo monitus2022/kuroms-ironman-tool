@@ -29,7 +29,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Glove scroll used for Von Leon / Empress gloves; also used for critical rate
   - 100% success: +5% Critical Rate, +5 STR/DEX/INT/LUK, +5 Watt/Matt
 - Tyrant's Glove Scroll (2049542)
-  - Tyrant gloves only; also used for critical rate
+  - Tyrant or AbsoLab gloves only; also used for critical rate
   - 100% success: +5% Critical Rate, +20 STR/DEX/INT/LUK, +10 Watt/Matt
 - Ruin's Earrings Scroll 100% (2040397)
   - Earring scroll used for Von Leon earrings; also used for critical damage
@@ -49,11 +49,15 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Only usable on Fafnir weapons, including kataras
   - 100% success: +20 STR/DEX/INT/LUK, +10 Watt/Matt
   - Used on Fafnir weapons crafted from Chaos Vellum drops
+- AbsoLab Weapon Scroll
+  - Only usable on AbsoLab weapons, including kataras
+  - 100% success: +20 STR/DEX/INT/LUK, +10 Watt/Matt
+  - Source: World Tree Warden (Dark World Tree)
 - Athena Pierce scrolls (Henesys Ruins)
-  - Sold by Athena Pierce; used for Von Leon and Empress weapon/shield/katara slots
-  - `Scroll for <weapon> for ATT 100%` / `for Magic Att. 100%`: 100% success, +6 Watt/Matt and +6 relevant main stat
-  - Scroll for Shield and Katara for Weapon Att. 100% (2040996): 100% success, +6 Watt and +6 STR/DEX/INT/LUK
-  - Scroll for Shield for Magic Att. 100% (2040997): 100% success, +6 Matt and +6 STR/DEX/INT/LUK
+  - Sold by Athena Pierce; used for Von Leon and Empress weapon/shield/katara slots, and used as their prime target instead of Miraculous Chaos Scroll
+  - `Scroll for <weapon> for ATT 100%` / `for Magic Att. 100%`: +6 Watt/Matt and +6 relevant main stat
+  - Scroll for Shield and Katara for Weapon Att. 100% (2040996): +6 Watt and +6 STR/DEX/INT/LUK
+  - Scroll for Shield for Magic Att. 100% (2040997): +6 Matt and +6 STR/DEX/INT/LUK
 - Superior Chaos Scrolls I–VI (2049540, 2049546, 2049547, 2049548, 2049549, 2049559)
   - 100% success; choose STR/DEX/INT/LUK: chosen stat +10–20, plus +5–10 Watt/Matt for the chosen attack type (max +10 per slot)
   - I: Arkarium items and Crusader's Zeal Ring only
@@ -64,6 +68,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - VI: Damien and Dark World Tree items only
   - Note: Superior Gollux Pendant has `8 + 2` slots (confirmed in-game) and uses its dedicated Advanced Gollux Scroll (`+12 Watt/Matt` per slot), so its max Scrolled is `10 × 12 = 120` (matching the BiS sheet).
   - Slot note: Evolution Lab Master (1142513), Evolution Pendant (1122441), and Mark of Naricain (1122440) have `10` fixed slots, cannot be hammered, and have no absorption (they are not boss drops); their scroll maximum uses `10` slots, not `12`.
+  - Prime target rule: when a slot has a dedicated 100% special scroll (Athena Pierce, Ruin's/Tyrant's, Forest's, Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, Fafnir/AbsoLab weapon scrolls), gear prime uses that scroll's static bonus instead of the random MCS/SCS ceiling.
 
 ## Crafting RNG
 
