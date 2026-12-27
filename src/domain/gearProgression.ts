@@ -133,36 +133,6 @@ const SET_BY_ID = new Map(GEAR_SETS.map((set) => [set.id, set]));
 const SORTED_BOSSES = [...BOSSES].sort((a, b) => a.order - b.order);
 const BOSS_BY_ORDER = new Map(SORTED_BOSSES.map((boss) => [boss.order, boss]));
 
-// Non-boss / special item timing from docs/player_progression.md.
-const NON_BOSS_STAGE_OVERRIDES: Record<string, number> = {
-  // Chaos Horntail timing
-  '1662064': 4, // Neinheartroid (M)
-  '1672007': 4, // Neinheart Heart
-  // Von Leon timing
-  '1352973': 5, // Ereve Brilliance
-  '1190950': 5, // Henesys Emblem
-  '1122441': 5, // Evolution Pendant
-  '1142513': 5, // Evolution Lab Master
-  // Cygnus timing
-  '1112613': 6, // Crusader's Zeal Ring
-  '1190900': 6, // Eternal Time Emblem
-  // Arkarium timing
-  '1202281': 7, // Lireni's Wish
-  '1122440': 7, // Mark of Naricain
-  '1912101': 7, // Forest's Nightmare
-  // Gollux timing
-  '1182087': 8, // Crystal Ventus Badge
-  '1152170': 8, // Royal Black Metal Shoulder
-  // Magnus timing
-  '1190951': 9, // Kerning City Emblem
-  '1190960': 9, // Innis's Jewel
-  '1142999': 9, // Root Abyss Master
-  // Chaos Vellum / CRA timing
-  '1672200': 13, // Total Control
-  // Lotus timing
-  '1662062': 14, // Annihilation Weapon Lotusroid
-};
-
 const ITEM_STAGE_ORDER = new Map<string, number>();
 for (const boss of SORTED_BOSSES) {
   for (const itemId of boss.keyItemIds) {
@@ -204,10 +174,6 @@ for (const set of GEAR_SETS) {
     ITEM_STAGE_ORDER.set(itemId, order);
   }
 }
-for (const [itemId, order] of Object.entries(NON_BOSS_STAGE_OVERRIDES)) {
-  ITEM_STAGE_ORDER.set(itemId, order);
-}
-
 export type DetectedGearStageKind = 'standard' | 'cra-in-progress' | 'cra-complete';
 
 export interface DetectedGearStage {
