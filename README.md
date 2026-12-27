@@ -5,6 +5,8 @@ A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scro
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
 **Current version: `v2.6.2`**
 
+![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
+
 ## Features
 
 - **My Character** — persistent character setup with class/weapon selection, stat inputs, estimated range and Power, off-hand Power exclusions, **Quick Range Calculator** for testing attribute/Watt increases, Hyper skills/stat, Guild skills, **Buffs & passives** (always-on Kuro's Blessing `+5%` Boss Damage and default-on Soul Splitter `+10%` Boss Damage toggle for Ironman players or parties with a Shade), **Skill multipliers** (combined class skills/passives and custom attack-time effects with per-row **Boss only** toggle, marking Combat Orders and Holy Shield as Ironman defaults), and Gear bonuses. First-time onboarding requires main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage %.
