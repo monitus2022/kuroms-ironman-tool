@@ -133,6 +133,38 @@ button {
   border-color: var(--accent);
 }
 
+.app-version-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-version-link:hover {
+  color: var(--accent-dark);
+}
+
+.app-version-link-action {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-version-link:focus-visible {
+  outline: 2px solid rgba(166, 27, 27, 0.3);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -632,12 +664,6 @@ button {
 
 .app-footer p {
   margin: 0;
-}
-
-.app-footer .app-version {
-  margin-bottom: 0.25rem;
-  color: #5b2b16;
-  font-weight: 700;
 }
 
 .app-footer-links {
@@ -5584,4 +5610,85 @@ th.num {
 .gear-sort-hint {
   color: var(--muted);
   font-size: 0.7rem;
+}
+
+
+/* Patch notes dialog */
+.patch-notes-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 4rem);
+}
+
+.patch-notes-body {
+  min-height: 0;
+  gap: 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.patch-notes-body code {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.02rem 0.28rem;
+  background: var(--panel-alt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.patch-notes-version {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.patch-notes-current h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+}
+
+.patch-notes-history {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.patch-notes-history summary {
+  color: #5b2b16;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.patch-notes-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.patch-notes-release h4 {
+  margin: 0 0 0.35rem;
+  color: #5b2b16;
+  font-size: 0.86rem;
+}
+
+.patch-notes-release ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #5e402b;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.patch-notes-release li + li {
+  margin-top: 0.2rem;
+}
+
+.patch-notes-sublist {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+  list-style: circle;
+  font-size: 0.74rem;
 }

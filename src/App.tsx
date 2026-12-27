@@ -8,6 +8,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { MathDocsDialog } from './components/MathDocsDialog';
+import { PatchNotesDialog } from './components/PatchNotesDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
@@ -35,6 +36,7 @@ export default function App() {
   const [tab, setTab] = useState<TabKey>('scs');
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [patchNotesOpen, setPatchNotesOpen] = useState(false);
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
@@ -86,6 +88,19 @@ export default function App() {
         <div>
           <h1>KuroMS Ironman Tool</h1>
           <p>Plan scrolls and review your character.</p>
+          <button
+            type="button"
+            className="app-version-link"
+            aria-haspopup="dialog"
+            aria-expanded={patchNotesOpen}
+            title="View patch notes"
+            onClick={() => setPatchNotesOpen(true)}
+          >
+            <span>
+              v{APP_VERSION} · Updated {APP_UPDATED}
+            </span>
+            <span className="app-version-link-action">Patch notes</span>
+          </button>
         </div>
         <div className="header-actions">
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
@@ -203,11 +218,14 @@ export default function App() {
         }}
       />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
+      <PatchNotesDialog
+        open={patchNotesOpen}
+        onClose={() => setPatchNotesOpen(false)}
+        version={APP_VERSION}
+        updated={APP_UPDATED}
+      />
 
       <footer className="app-footer">
-        <p className="app-version">
-          KuroMS Ironman Tool v{APP_VERSION} · Updated {APP_UPDATED}
-        </p>
         <p className="app-footer-links">
           <span className="app-footer-author">Site made by IGN:Eclair</span>
           <span className="app-footer-separator" aria-hidden="true">
