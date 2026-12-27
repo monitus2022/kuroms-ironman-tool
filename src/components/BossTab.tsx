@@ -161,10 +161,6 @@ export function BossTab({ state, setState }: BossTabProps) {
                 </option>
               ))}
             </select>
-            <small className="field-note">
-              {selectedBoss?.note ??
-                'Source HP is the full 6/6 expedition HP.'}
-            </small>
           </label>
           <label className="field">
             <span>
@@ -183,10 +179,6 @@ export function BossTab({ state, setState }: BossTabProps) {
                 </option>
               ))}
             </select>
-            <small className="field-note">
-              Higher scaling drops more loot. Ironman solo 1/6 gives the same
-              loot as 6/6.
-            </small>
           </label>
         </div>
         <div className="form-grid two-columns boss-hp-fields">
