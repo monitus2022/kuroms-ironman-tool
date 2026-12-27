@@ -285,6 +285,12 @@ scrolling slots = TUC + hammer slots`}</pre>
                 weapon class must match.
               </li>
               <li>
+                <strong>Prime breakdown:</strong> click any prime value in the Gear Audit
+                table to open its component-by-item calculation — base roll, leveling,
+                absorption, scrolling (scroll name and slot count), superior gems, and the
+                fusion donor bonus when Fused is checked.
+              </li>
+              <li>
                 <strong>Gear %:</strong> absolute base-roll minimum is 0%, selected unfused
                 or fused prime is 100%, clamped 0–100%; unknown rolls or unknown primes
                 show — instead of a guessed value.
