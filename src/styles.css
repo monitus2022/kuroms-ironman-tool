@@ -168,9 +168,9 @@
   /* Core existing semantic tokens */
   --border: #413b32;
   --muted: #b1a18e;
-  --accent: #a8372b;
-  --accent-dark: #f0a18f;
-  --accent-solid-hover: #8b2a21;
+  --accent: #9c382c;
+  --accent-dark: #f0c18a;
+  --accent-solid-hover: #7f2c23;
   --gold: #d9a74d;
   --gold-dark: #caa35b;
   --gold-light: #2d2618;
@@ -205,8 +205,8 @@
   --text-disabled: #897d6d;
   --text-placeholder: #9b8e7c;
   --text-help-icon: #ffe6aa;
-  --text-on-accent: #fff6e8;
-  --text-on-accent-muted: #f8d8ae;
+  --text-on-accent: #fff8ed;
+  --text-on-accent-muted: #f4dfc2;
   --text-on-blue: #f1f6ff;
   --text-positive: #eaa067;
   --text-negative: #f09d8a;
@@ -430,7 +430,17 @@ button {
 }
 
 .theme-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   white-space: nowrap;
+}
+
+.theme-toggle-icon {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .app-version-link {
