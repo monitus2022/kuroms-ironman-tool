@@ -55,6 +55,18 @@ describe('Watt to main-stat reference', () => {
     ).toBeCloseTo(expectedGainRatio, 6);
   });
 
+  it('accepts separate buff flags without changing saved character buffs', () => {
+    const state = setup();
+    const reference = calculateWatkStatReference(state, {
+      hasEchoOfHero: false,
+      hasCallOfTheWild: false,
+      hasEmpressPrayer: false,
+    });
+    expect(reference).not.toBeNull();
+    expect(reference!.watkMultiplier).toBeCloseTo(1, 6);
+    expect(reference!.rangePerScsWatk).toBeCloseTo(29.1, 6);
+  });
+
   it('returns null until main stat, weapon attack, and mastery are entered', () => {
     const state = setup();
     state.character.masteryPercent = '';

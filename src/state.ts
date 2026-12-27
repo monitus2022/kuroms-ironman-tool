@@ -293,6 +293,9 @@ export function createDefaultState(): AppState {
     },
     characterInfo: {
       ign: '',
+      hasEchoOfHero: false,
+      hasCallOfTheWild: true,
+      hasEmpressPrayer: true,
     },
   };
 }
@@ -742,6 +745,18 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
         typeof parsed.characterInfo?.ign === 'string'
           ? parsed.characterInfo.ign
           : defaults.characterInfo.ign,
+      hasEchoOfHero:
+        typeof parsed.characterInfo?.hasEchoOfHero === 'boolean'
+          ? parsed.characterInfo.hasEchoOfHero
+          : defaults.characterInfo.hasEchoOfHero,
+      hasCallOfTheWild:
+        typeof parsed.characterInfo?.hasCallOfTheWild === 'boolean'
+          ? parsed.characterInfo.hasCallOfTheWild
+          : defaults.characterInfo.hasCallOfTheWild,
+      hasEmpressPrayer:
+        typeof parsed.characterInfo?.hasEmpressPrayer === 'boolean'
+          ? parsed.characterInfo.hasEmpressPrayer
+          : defaults.characterInfo.hasEmpressPrayer,
     },
   };
 }

@@ -349,14 +349,20 @@ function EquipmentStatTable({
 function CharacterInfoResult({
   card,
   state,
+  setState,
 }: {
   card: CharacterInfoCard;
   state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
 }) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
   const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
   const rangeWeights = useMemo(() => {
-    const reference = calculateWatkStatReference(state);
+    const reference = calculateWatkStatReference(state, {
+      hasEchoOfHero: state.characterInfo.hasEchoOfHero,
+      hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
+      hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+    });
     return reference
       ? {
           primary: reference.rangePerMainStat,
@@ -365,6 +371,15 @@ function CharacterInfoResult({
         }
       : null;
   }, [state]);
+  const updateRangeBuff = (
+    buff: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer',
+    checked: boolean,
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      characterInfo: { ...prev.characterInfo, [buff]: checked },
+    }));
+  };
   const jobLabel = getCharacterJobLabel(card.job);
   const expPercent =
     card.expPercent !== null && Number.isFinite(card.expPercent)
@@ -652,6 +667,12 @@ function CharacterInfoResult({
         <GearProgressionPanel
           card={card}
           rangeWeights={rangeWeights}
+          rangeBuffs={{
+            hasEchoOfHero: state.characterInfo.hasEchoOfHero,
+            hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
+            hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+          }}
+          onRangeBuffChange={updateRangeBuff}
           fusedSelections={fusedSelections}
           onToggleFused={(key) =>
             setFusedSelections((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -784,7 +805,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
       </section>
 
       {card ? (
-        <CharacterInfoResult card={card} state={state} />
+        <CharacterInfoResult card={card} state={state} setState={setState} />
       ) : (
         !loading &&
         !error && (

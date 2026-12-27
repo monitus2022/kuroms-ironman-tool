@@ -7,6 +7,7 @@ import {
   toNum,
 } from './formula';
 import type { AppState, Mode } from './types';
+import type { WeaponAttackBuffFlags } from './formula';
 
 export interface WatkStatReference {
   mainStatPerScsWatk: number;
@@ -48,6 +49,7 @@ function rotationDpm(
  */
 export function calculateWatkStatReference(
   state: AppState,
+  buffFlags?: WeaponAttackBuffFlags,
 ): WatkStatReference | null {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
@@ -64,7 +66,7 @@ export function calculateWatkStatReference(
   const rangePerSecondaryStat = weaponAttack / 100;
   const rangePerPanelWatk = (main * mainCoefficient + secondary) / 100;
   if (!(rangePerMainStat > 0) || !(rangePerPanelWatk > 0)) return null;
-  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const watkMultiplier = calculateWeaponAttackMultiplier(buffFlags ?? character);
   const rangePerScsWatk = rangePerPanelWatk * watkMultiplier;
   const mainStatPerScsWatk = rangePerScsWatk / rangePerMainStat;
   if (

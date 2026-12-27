@@ -175,6 +175,9 @@ export interface ScsState {
 
 export interface CharacterInfoState {
   ign: string;
+  hasEchoOfHero: boolean;
+  hasCallOfTheWild: boolean;
+  hasEmpressPrayer: boolean;
 }
 
 export interface AppState {

@@ -511,9 +511,16 @@ function GearAuditTable({
   );
 }
 
+type RangeBuffKey =
+  | 'hasEchoOfHero'
+  | 'hasCallOfTheWild'
+  | 'hasEmpressPrayer';
+
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
   rangeWeights: GearRangeWeights | null;
+  rangeBuffs: Record<RangeBuffKey, boolean>;
+  onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string) => void;
 }
@@ -521,6 +528,8 @@ interface GearProgressionPanelProps {
 export function GearProgressionPanel({
   card,
   rangeWeights,
+  rangeBuffs,
+  onRangeBuffChange,
   fusedSelections,
   onToggleFused,
 }: GearProgressionPanelProps) {
@@ -556,8 +565,36 @@ export function GearProgressionPanel({
         .slice(0, 5)
     : [];
 
+  const rangeBuffOptions: Array<{ key: RangeBuffKey; label: string }> = [
+    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
+    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
+    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
+  ];
+
   return (
     <>
+      <div
+        className="gear-range-buff-toolbar"
+        role="group"
+        aria-label="Character Lookup Range gain Watt buffs"
+      >
+        <span className="gear-range-buff-title">
+          Range gain Watt buffs
+          <HelpHint text="Independent from My Character. Toggle which Watt buffs apply to the looked-up character when weighting Watt gaps in Gear Progression Range gain." />
+        </span>
+        {rangeBuffOptions.map((option) => (
+          <label className="gear-range-buff-option" key={option.key}>
+            <input
+              type="checkbox"
+              checked={rangeBuffs[option.key]}
+              onChange={(event) =>
+                onRangeBuffChange(option.key, event.target.checked)
+              }
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </div>
       <div className="gear-progression-top-grid">
       <section className="card gear-progression-overview-card">
         <div className="card-header">

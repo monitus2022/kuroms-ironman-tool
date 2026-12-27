@@ -544,11 +544,19 @@ describe('state storage', () => {
             },
           ],
         },
-        characterInfo: { ign: 'EclairFarron' },
+        characterInfo: {
+          ign: 'EclairFarron',
+          hasEchoOfHero: true,
+          hasCallOfTheWild: false,
+          hasEmpressPrayer: false,
+        },
       }),
     });
     const current = loadState();
     expect(current.characterInfo.ign).toBe('EclairFarron');
+    expect(current.characterInfo.hasEchoOfHero).toBe(true);
+    expect(current.characterInfo.hasCallOfTheWild).toBe(false);
+    expect(current.characterInfo.hasEmpressPrayer).toBe(false);
     expect(current.bonuses.skillMultipliers).toEqual([
       { id: 'shadow', name: 'Shadow Partner', value: 50, bossOnly: true },
     ]);
