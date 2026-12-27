@@ -97,6 +97,7 @@ interface BossProgressionEntry {
   mobIds: string[];
   order: number;
   keyItemIds: string[];
+  progressionStage?: boolean;
 }
 
 const ITEM_REFERENCES =
@@ -131,10 +132,15 @@ for (const set of GEAR_SETS) {
 const SET_BY_ID = new Map(GEAR_SETS.map((set) => [set.id, set]));
 
 const SORTED_BOSSES = [...BOSSES].sort((a, b) => a.order - b.order);
-const BOSS_BY_ORDER = new Map(SORTED_BOSSES.map((boss) => [boss.order, boss]));
+const PROGRESSION_BOSSES = SORTED_BOSSES.filter(
+  (boss) => boss.progressionStage !== false,
+);
+const BOSS_BY_ORDER = new Map(
+  PROGRESSION_BOSSES.map((boss) => [boss.order, boss]),
+);
 
 const ITEM_STAGE_ORDER = new Map<string, number>();
-for (const boss of SORTED_BOSSES) {
+for (const boss of PROGRESSION_BOSSES) {
   for (const itemId of boss.keyItemIds) {
     if (!ITEM_STAGE_ORDER.has(itemId) && ITEM_BY_ID.has(itemId)) {
       ITEM_STAGE_ORDER.set(itemId, boss.order);
@@ -1037,7 +1043,7 @@ export function getNextBossRecommendations(
       .map(bossRecommendationByOrder)
       .filter((boss): boss is NextBossRecommendation => Boolean(boss));
   }
-  const next = SORTED_BOSSES.find((boss) => boss.order > stage.order);
+  const next = PROGRESSION_BOSSES.find((boss) => boss.order > stage.order);
   if (!next) return [];
   const recommendation = bossRecommendationByOrder(next.order);
   return recommendation ? [recommendation] : [];

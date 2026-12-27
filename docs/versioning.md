@@ -6,6 +6,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.7`.
 
 - Progression stage detection now counts **boss equipment only** (boss drops and boss-crafted gear sets); non-boss items no longer advance the stage even if their recommended timing is later
 - Added regression coverage for Cygnus boss gear with later non-boss items detected at Cygnus / next boss Arkarium
+- Skipped **Pink Bean** as a gear progression step since it drops no boss equipment (Rock of Time crafting material only); Castellan Toad now recommends Chaos Zakum next
 - Updated requirements and version notes
 
 ## v2.6.6 — Max-range-weighted Gear %

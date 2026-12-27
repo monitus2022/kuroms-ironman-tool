@@ -29,7 +29,8 @@
         "4021010"
       ],
       "sourceId": "gear-rng-notes",
-      "notes": "Boss HP: 4b. Pink Holy Cup removed from drop table."
+      "notes": "Boss HP: 4b. Pink Holy Cup removed from drop table.",
+      "progressionStage": false
     },
     {
       "id": "chaos-zakum",

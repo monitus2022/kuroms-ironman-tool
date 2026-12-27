@@ -69,6 +69,17 @@ describe('gear progression audit', () => {
     expect(report.nextBoss?.name).toBe('Chaos Horntail');
   });
 
+  it('skips Pink Bean as a progression stage because it drops no boss equipment', () => {
+    const card = cardWithGear([
+      gearItem(1202237, 'Beodog Figurine', 'totem', { str: 20, watk: 7 }),
+    ]);
+    const stage = detectGearStage(card);
+    expect(stage.order).toBe(1);
+    expect(stage.name).toBe('Castellan Toad');
+    const report = buildGearProgressionReport(card);
+    expect(report.nextBoss?.name).toBe('Chaos Zakum');
+  });
+
   it('ignores non-boss equipment when detecting progression stage', () => {
     const nonBossOnly = cardWithGear([
       gearItem(1202281, "Lireni's Wish", 'totem', { luk: 67, watk: 61 }),
