@@ -296,7 +296,7 @@ function GearAuditHeaderRow({
         sort={sort}
         onSort={onSort}
         label={usesRangeGain ? 'Range gain' : 'Raw gap'}
-        legend={usesRangeGain ? 'est. avg range' : 'positive gaps'}
+        legend={usesRangeGain ? 'est. max range' : 'positive gaps'}
         className="num"
         interactive={interactive}
       />
@@ -401,7 +401,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "The Range gain column estimates average range gain using the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, equipped weapon multiplier using maximum range (no mastery assumption). The remake/buy suggestions above use this same estimated average range gain." : "Range gain could not be estimated for this character (unsupported job/missing gear data); currently the Raw gap column sums positive missing points and drives the suggestions."} Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "The Range gain column estimates maximum range gain using the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption). The remake/buy suggestions above use this same estimated maximum range gain." : "Range gain could not be estimated for this character (unsupported job/missing gear data); currently the Raw gap column sums positive missing points and drives the suggestions."} Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -689,7 +689,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Remake / Buy Suggestions</h2>
-            <HelpHint text={usesRangeGain ? "Sorted by estimated average range gain from missing stats to the selected unfused or fused prime, using the looked-up character stat/equipment basis, Maple Warrior / Monkey Warrior boost, gear attack with lookup Watt buffs, and equipped weapon multiplier (maximum range, no mastery assumption). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by raw recoverable stat gap to the selected unfused or fused prime. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
+            <HelpHint text={usesRangeGain ? "Sorted by estimated maximum range gain from missing stats to the selected unfused or fused prime, using the looked-up character stat/equipment basis, Maple Warrior / Monkey Warrior boost, gear attack with lookup Watt buffs, and equipped weapon multiplier (maximum range, no mastery assumption). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by raw recoverable stat gap to the selected unfused or fused prime. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
           </div>
           <span className="badge">{suggestions.length} with gaps</span>
         </div>
@@ -707,7 +707,7 @@ export function GearProgressionPanel({
                 </div>
                 <span className="gear-suggestion-gap">
                   +{formatNumber(gap, 0)}{' '}
-                  {usesRangeGain ? 'est. avg range gain' : 'raw stat gap'}
+                  {usesRangeGain ? 'est. max range gain' : 'raw stat gap'}
                   {item.fusible ? ` · ${fused ? 'fused' : 'unfused'}` : ''}
                 </span>
               </li>
