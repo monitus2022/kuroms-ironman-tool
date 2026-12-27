@@ -295,6 +295,7 @@ export function createDefaultState(): AppState {
     characterInfo: {
       ign: '',
       lookupByIgn: {},
+      showGearProgressionTimeline: true,
     },
   };
 }
@@ -786,7 +787,11 @@ function hydrateCharacterInfo(
       };
     }
   }
-  return { ign, lookupByIgn };
+  const showGearProgressionTimeline =
+    typeof source.showGearProgressionTimeline === 'boolean'
+      ? source.showGearProgressionTimeline
+      : defaults.showGearProgressionTimeline;
+  return { ign, lookupByIgn, showGearProgressionTimeline };
 }
 
 function hydrateCurrentState(parsed: StoredPartialState): AppState {

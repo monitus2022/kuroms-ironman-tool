@@ -4,7 +4,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.7.0`.
 
 ## v2.7.0 — Opt-in full progression path timeline
 
-- Added a collapsed-by-default **View full path** toggle in Progression Review that expands the full-width **Full Progression Path** timeline above Gear Audit
+- Added a visible-by-default **View full path / Hide full path** toggle in Progression Review that expands the full-width **Full Progression Path** timeline above Gear Audit; the user's hide/show choice is remembered globally in saved browser state
 - Timeline runs from Blackgate gear through Damien, skips Pink Bean with an explanatory note, groups Crimson Root Abyss with its four bosses and six required pieces (equipped/missing), and shows Completed / Current / Next / Future states derived from equipped boss gear only without raw order numbers
 - Current CRA shows recommended next CRA bosses; Lotus and Damien carry an **Upcoming** badge from curated data; boss nodes expose key drops via title tooltip
 - Wide layouts use an inner horizontal scroll rail with no page overflow; narrow layouts stack vertically

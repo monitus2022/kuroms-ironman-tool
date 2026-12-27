@@ -613,6 +613,8 @@ interface GearProgressionPanelProps {
   card: CharacterInfoCard;
   rangeWeights: GearRangeWeights | null;
   rangeBasisUnavailableReason?: LookupRangeBasisUnavailableReason | null;
+  showTimeline: boolean;
+  onShowTimelineChange: (show: boolean) => void;
   rangeBuffs: Record<RangeBuffKey, boolean>;
   onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
   mapleWarriorLevel: number;
@@ -625,6 +627,8 @@ export function GearProgressionPanel({
   card,
   rangeWeights,
   rangeBasisUnavailableReason = null,
+  showTimeline,
+  onShowTimelineChange,
   rangeBuffs,
   onRangeBuffChange,
   mapleWarriorLevel,
@@ -636,10 +640,6 @@ export function GearProgressionPanel({
     () => buildGearProgressionReport(card, rangeWeights),
     [card, rangeWeights],
   );
-  const [showTimeline, setShowTimeline] = useState(false);
-  useEffect(() => {
-    setShowTimeline(false);
-  }, [card.name]);
   const usesRangeGain = report.rangeWeights !== null;
   const unavailableReasonMessage =
     getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
@@ -685,7 +685,7 @@ export function GearProgressionPanel({
               className="secondary-button gear-timeline-toggle"
               aria-expanded={showTimeline}
               aria-controls="gear-progression-timeline"
-              onClick={() => setShowTimeline((previous) => !previous)}
+              onClick={() => onShowTimelineChange(!showTimeline)}
             >
               {showTimeline ? 'Hide full path' : 'View full path'}
             </button>
