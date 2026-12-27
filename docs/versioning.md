@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.8.2`.
+Release history for KuroMS Ironman Tool. Current version: `v2.9.0`.
+
+## v2.9.0 — Ironman Guide and organized math reference
+
+- Added an **Ironman Guide** dialog (**Should you play Ironman?**) based on `docs/should_you_play_ironman.md`, last updated 19 Dec 2026: opens from the header **Ironman Guide** button, a **New to Ironman?** callout in Quick Start, and a footer **Ironman Guide** button
+- Guide layout includes a sticky **On this page** table of contents, TL;DR callout, sections for what Ironman is, Group Ironman, QoL features, Hardcore Ironman, pros/cons, who Ironman is for, next steps, and job/attribute recommendations, with styled green/red cards and check/cross badges replacing Discord emoji markup; the guide ends on the job/attribute lists without tool shortcuts
+- Reorganized **How the math works** into four tabs (**Range & stats**, **Damage & skills**, **Farming & DPM**, **Gear progression**) inside a scrollable height-limited dialog, with arrow/Home/End keyboard tab navigation and reset to **Range & stats** on open
+- Grouped the long **Gear progression** reference under **Stat model and scrolling**, **Fusion and prime breakdown**, and **Range gain and gear %** sub-sections while preserving every formula and note
+- Updated requirements, user guide, and tests
 
 ## v2.8.2 — Light and dark theme toggle
 

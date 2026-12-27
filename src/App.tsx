@@ -27,8 +27,8 @@ import {
   type ThemeMode,
 } from './theme';
 
-const APP_VERSION = '2.8.2';
-const APP_UPDATED = '2026-12-27';
+const APP_VERSION = '2.9.0';
+const APP_UPDATED = '2026-12-28';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'scs', label: 'SCS Optimizer' },
