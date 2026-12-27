@@ -86,10 +86,9 @@ function formatSigned(value: number | null): string {
   return formatNumber(value, 0);
 }
 
-function formatItemStatDifference(value: number): string {
-  const rounded = Math.round(value * 100) / 100;
-  if (rounded > 0) return `+${formatNumber(rounded, 2)}`;
-  return formatNumber(rounded, 2);
+function formatItemStatAdvantage(value: number): string {
+  const rounded = Math.round(Math.abs(value) * 100) / 100;
+  return `+${formatNumber(rounded, 2)}`;
 }
 
 function gapClassName(value: number | null): string {
@@ -361,10 +360,17 @@ export function CharacterComparePanel({
                 role="rowheader"
                 title={
                   row.statDiffs.length > 0
-                    ? `Stat Δ (Player 1 − Player 2): ${row.statDiffs
-                        .map(
-                          (diff) =>
-                            `${diff.label} ${formatItemStatDifference(diff.difference)}`,
+                    ? `Stat advantage: ${row.statDiffs
+                        .map((diff) =>
+                          diff.difference > 0
+                            ? `Player 1 leads ${diff.label} by ${formatNumber(
+                                diff.difference,
+                                2,
+                              )}`
+                            : `Player 2 leads ${diff.label} by ${formatNumber(
+                                Math.abs(diff.difference),
+                                2,
+                              )}`,
                         )
                         .join(' · ')}`
                     : undefined
@@ -377,7 +383,7 @@ export function CharacterComparePanel({
                 {row.statDiffs.length > 0 && (
                   <span className="character-compare-slot-diffs">
                     <span className="character-compare-slot-diff-label">
-                      Δ P1−P2
+                      Δ advantage
                     </span>
                     <span className="character-compare-slot-diff-grid">
                       <span className="character-compare-slot-diff-column is-p1">
@@ -389,7 +395,7 @@ export function CharacterComparePanel({
                               className="character-compare-slot-diff is-positive"
                             >
                               {diff.label}{' '}
-                              {formatItemStatDifference(diff.difference)}
+                              {formatItemStatAdvantage(diff.difference)}
                             </span>
                           ))}
                       </span>
@@ -402,7 +408,7 @@ export function CharacterComparePanel({
                               className="character-compare-slot-diff is-negative"
                             >
                               {diff.label}{' '}
-                              {formatItemStatDifference(diff.difference)}
+                              {formatItemStatAdvantage(diff.difference)}
                             </span>
                           ))}
                       </span>
