@@ -178,6 +178,7 @@ export interface CharacterInfoState {
   hasEchoOfHero: boolean;
   hasCallOfTheWild: boolean;
   hasEmpressPrayer: boolean;
+  mapleWarriorLevel: number;
 }
 
 export interface AppState {

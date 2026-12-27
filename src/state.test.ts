@@ -138,6 +138,7 @@ describe('state storage', () => {
     expect(defaults.characterInfo.hasEchoOfHero).toBe(false);
     expect(defaults.characterInfo.hasCallOfTheWild).toBe(true);
     expect(defaults.characterInfo.hasEmpressPrayer).toBe(true);
+    expect(defaults.characterInfo.mapleWarriorLevel).toBe(50);
 
     fakeStorage({
       [V17_KEY]: JSON.stringify({
@@ -149,6 +150,7 @@ describe('state storage', () => {
     expect(migrated.characterInfo.hasEchoOfHero).toBe(false);
     expect(migrated.characterInfo.hasCallOfTheWild).toBe(true);
     expect(migrated.characterInfo.hasEmpressPrayer).toBe(true);
+    expect(migrated.characterInfo.mapleWarriorLevel).toBe(50);
   });
 
   it('persists boss preset and HP scaling with safe defaults', () => {
@@ -575,6 +577,7 @@ describe('state storage', () => {
     expect(current.characterInfo.hasEchoOfHero).toBe(true);
     expect(current.characterInfo.hasCallOfTheWild).toBe(false);
     expect(current.characterInfo.hasEmpressPrayer).toBe(false);
+    expect(current.characterInfo.mapleWarriorLevel).toBe(50);
     expect(current.bonuses.skillMultipliers).toEqual([
       { id: 'shadow', name: 'Shadow Partner', value: 50, bossOnly: true },
     ]);

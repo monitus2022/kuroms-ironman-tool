@@ -4429,6 +4429,23 @@ th.num {
   accent-color: var(--accent);
 }
 
+.gear-maple-warrior-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.gear-maple-warrior-field select {
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.18rem 0.35rem;
+  background: var(--panel);
+  color: #5e402b;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .gear-progression-top-grid {
   grid-column: 1 / -1;
   display: grid;
