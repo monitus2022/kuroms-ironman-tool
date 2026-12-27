@@ -14,8 +14,8 @@
           "label": "Advanced Diamond",
           "stats": {
             "watk": [
-              3,
-              3
+              7,
+              7
             ]
           }
         },
@@ -24,8 +24,8 @@
           "label": "Advanced Sapphire",
           "stats": {
             "matk": [
-              3,
-              3
+              7,
+              7
             ]
           }
         },
@@ -34,11 +34,11 @@
           "label": "Advanced Black Crystal",
           "stats": {
             "watk": [
-              1,
+              0,
               3
             ],
             "matk": [
-              1,
+              0,
               3
             ]
           }

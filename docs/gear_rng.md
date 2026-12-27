@@ -76,9 +76,9 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
 - All gears crafted by `Maker` skill are under RNG of:
   - Gear stat range, i.e. the range in the bracket (e.g. 1-3)
   - Bonuses granted by advanced gems consumed while crafting, including:
-    - Advanced Diamond - +3 Watt
-    - Advanced Sapphire - +3 Matt
-    - Advanced Black Crystal - +(1-3) Watt and Matt
+    - Advanced Diamond - +7 Watt
+    - Advanced Sapphire - +7 Matt
+    - Advanced Black Crystal - +(0-3) Watt and Matt
     - Advanced Power Crystal - +5 Str
     - Advanced Wisdom Crystal - +5 Int
     - Advanced Dex Crystal - +5 Dex
@@ -97,7 +97,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - No fail chance; only adds a small meso fee, and never causes a Maker craft to fail
 - BiS sheet `Stim/Gems` reconciliation:
   - Crafted non-weapon max W.Att = Black Crystal `+3` + Production Stimulator `+2` = `5` (matches armor `Stim/Gems = 5`)
-  - Crafted weapon max W.Att = Diamond `+3` + Black Crystal `+3` + Production Stimulator `+2` = `8` (matches weapon `Stim/Gems = 8`)
+  - Crafted weapon max W.Att = Diamond `+7` + Black Crystal `+3` + Production Stimulator `+2` = `12`
   - Superior slots (`S.Stim/Gems`) max W.Att = `14`, tracked separately
 
 ## Leveling RNG
