@@ -371,6 +371,26 @@ function GearAuditTable({
     });
   };
 
+  const handleSortSelect = (value: string) => {
+    if (!value) {
+      setSort(null);
+      return;
+    }
+    const key = value as GearSortKey;
+    setSort({ key, direction: defaultSortDirection(key) });
+  };
+
+  const toggleSortDirection = () => {
+    setSort((previous) =>
+      previous
+        ? {
+            ...previous,
+            direction: previous.direction === 'asc' ? 'desc' : 'asc',
+          }
+        : previous,
+    );
+  };
+
   const rows: GearAuditRow[] = items.map((item) => {
     const key = gearItemKey(item);
     const selectedFused = isItemFusedSelected(item, key, fusedSelections);
@@ -418,7 +438,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -475,6 +495,50 @@ function GearAuditTable({
             ))}
           </div>
         </div>
+      </div>
+      <div className="gear-audit-sort-row">
+        <label className="gear-audit-sort-field">
+          <span>Sort by</span>
+          <select
+            value={sort?.key ?? ''}
+            aria-label="Sort Gear Audit by column"
+            onChange={(event) => handleSortSelect(event.target.value)}
+          >
+            <option value="">Default gear order</option>
+            <option value="slot">Slot</option>
+            <option value="item">Item</option>
+            <option value="fused">Fused</option>
+            {statColumns.map((column) => (
+              <option key={column.key} value={`stat:${column.key}`}>
+                {column.label}
+              </option>
+            ))}
+            <option value="rawGap">
+              {usesRangeGain ? 'Range gain' : 'Raw gap'}
+            </option>
+            <option value="percentile">Gear %</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          className="secondary-button gear-sort-direction"
+          disabled={!sort}
+          aria-label={
+            sort
+              ? `Sort direction: ${
+                  sort.direction === 'asc' ? 'ascending' : 'descending'
+                }`
+              : 'Sort direction unavailable until a column is selected'
+          }
+          onClick={toggleSortDirection}
+        >
+          {sort?.direction === 'asc'
+            ? 'Ascending ↑'
+            : sort?.direction === 'desc'
+              ? 'Descending ↓'
+              : 'Direction'}
+        </button>
+        <span className="gear-sort-hint">or click any column header</span>
       </div>
       <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
         <table className="gear-audit-table">

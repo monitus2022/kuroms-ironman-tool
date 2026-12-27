@@ -8,6 +8,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.7.0`.
 - Timeline runs from Blackgate gear through Damien, skips Pink Bean with an explanatory note, groups Crimson Root Abyss with its four bosses and six required pieces (equipped/missing), and shows Completed / Current / Next / Future states derived from equipped boss gear only without raw order numbers
 - Current CRA shows recommended next CRA bosses; Lotus and Damien carry an **Upcoming** badge from curated data; boss nodes expose key drops via title tooltip
 - Fusible equipped items now auto-select **Fused** when their current Watt/Matt is higher than the unfused prime attack (other stats ignored); manual per-IGN toggles override that default
+- Added a visible **Sort by** column dropdown and **Ascending / Descending** direction control above Gear Audit, synced with clickable column headers, with stronger sort-indicator styling
 - Wide layouts use an inner horizontal scroll rail with no page overflow; narrow layouts stack vertically
 - Updated curated boss data, domain timeline builder and tests, requirements, `docs/formula.md`, How the math works, user guide, and curated data README
 
