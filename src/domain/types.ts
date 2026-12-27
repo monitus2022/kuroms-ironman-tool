@@ -124,6 +124,7 @@ export interface BossTabState {
   skills: SkillSet;
   bossName: string;
   bossHp: Num;
+  timeLimitMinutes: Num;
   bossPresetId: string;
   bossHpScale: BossHpScale;
 }

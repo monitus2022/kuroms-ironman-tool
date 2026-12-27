@@ -214,7 +214,7 @@ Numeric validation applies to all numeric inputs:
 - Boss Results includes DPM table (Skill, Type, Damage/cast, Casts/min, DPM, `% of total`), DPM contribution horizontal bar chart, total boss DPM, estimated kill time with a visual kill-time meter against the 20-minute limit (marker at 20m, green under / warning over; the `20m limit` label is positioned under its actual marker tick, and meter accessibility exposes exact kill time/limit verdict via `aria-valuetext`), and DPM distribution simulation (same manual-run behavior and plain-language labels).
 - All skill target counts are forced to 1; Boss Damage replaces Normal Damage.
 - Boss kill time = `(boss HP / total DPM) × 60` seconds; show `—` if invalid/zero.
-- Compare estimated kill time against the standard **20-minute boss time limit**: show Under/Over/At the 20m limit with the time difference. When kill time cannot be calculated, show a direct prompt (`Enter Boss HP...` or `Enter valid DPM...`) instead of a generic 20m note.
+- Boss Results includes a persisted **Boss time limit (minutes)** input defaulting to `20`. Compare estimated kill time against that custom limit: show Under/Over/At the limit with the time difference, dynamic limit labels on the meter/marker, and use the same limit for SCS Progression Impact boss milestones. When kill time cannot be calculated, show a direct prompt (`Enter Boss HP...` or `Enter valid DPM...`).
 
 ## SCS Optimizer
 

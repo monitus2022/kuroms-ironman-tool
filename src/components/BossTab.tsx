@@ -7,6 +7,7 @@ import {
 } from '../data/bosses';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import { calculateDpm, calculateMultipliers } from '../domain/calculator';
+import { formatBossTimeLimit, getBossTimeLimitMinutes } from '../domain/bossTime';
 import { estimateKillTimeSeconds } from '../domain/farming';
 import { calculateDamageRange, toNum } from '../domain/formula';
 import type { AppState, BossHpScale } from '../domain/types';
@@ -22,8 +23,6 @@ import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
-
-const BOSS_TIME_LIMIT_SECONDS = 20 * 60;
 
 interface BossTabProps {
   state: AppState;
@@ -51,11 +50,14 @@ export function BossTab({ state, setState }: BossTabProps) {
   const isManualDpm = boss.dpmMode === 'manual';
   const effectiveDpm = isManualDpm ? toNum(boss.manualDpm) : dpm.totalDpm;
   const bossHpValue = toNum(boss.bossHp);
+  const timeLimitMinutes = getBossTimeLimitMinutes(boss.timeLimitMinutes);
+  const timeLimitSeconds = timeLimitMinutes * 60;
+  const timeLimitLabel = formatBossTimeLimit(timeLimitSeconds);
   const missingBossHp = !(bossHpValue > 0);
   const missingDpm = !(effectiveDpm > 0);
   const killTime = estimateKillTimeSeconds(bossHpValue, effectiveDpm);
   const limitDeltaSeconds =
-    killTime === null ? null : killTime - BOSS_TIME_LIMIT_SECONDS;
+    killTime === null ? null : killTime - timeLimitSeconds;
   const timeLimitClass =
     limitDeltaSeconds === null
       ? 'neutral'
@@ -63,13 +65,13 @@ export function BossTab({ state, setState }: BossTabProps) {
         ? 'over'
         : 'ok';
   const timeScaleMax =
-    killTime === null ? null : Math.max(BOSS_TIME_LIMIT_SECONDS, killTime);
+    killTime === null ? null : Math.max(timeLimitSeconds, killTime);
   const timeMeterValue =
     killTime !== null && timeScaleMax
       ? (killTime / timeScaleMax) * 100
       : 0;
   const timeLimitMarker =
-    timeScaleMax !== null ? (BOSS_TIME_LIMIT_SECONDS / timeScaleMax) * 100 : 100;
+    timeScaleMax !== null ? (timeLimitSeconds / timeScaleMax) * 100 : 100;
   const markerLabelClass =
     timeLimitMarker >= 85
       ? 'boss-time-marker-label align-end'
@@ -77,19 +79,19 @@ export function BossTab({ state, setState }: BossTabProps) {
         ? 'boss-time-marker-label align-start'
         : 'boss-time-marker-label';
   const isOverTimeLimit =
-    killTime !== null && killTime > BOSS_TIME_LIMIT_SECONDS + 0.5;
+    killTime !== null && killTime > timeLimitSeconds + 0.5;
   const timeLimitNote =
     killTime === null || limitDeltaSeconds === null
       ? missingBossHp
         ? 'Enter Boss HP in the Boss section above to estimate kill time.'
         : missingDpm
           ? 'Enter valid DPM from skills or Manual DPM to estimate kill time.'
-          : 'Standard KuroMS boss kill time limit: 20 minutes.'
+          : `Boss kill time limit: ${timeLimitLabel}.`
       : Math.abs(limitDeltaSeconds) <= 0.5
-        ? 'At the 20m boss kill time limit'
+        ? `At the ${timeLimitLabel} boss kill time limit`
         : limitDeltaSeconds > 0
-          ? `Over 20m boss limit by ${formatDurationSeconds(limitDeltaSeconds)}`
-          : `Under 20m boss limit by ${formatDurationSeconds(-limitDeltaSeconds)}`;
+          ? `Over ${timeLimitLabel} boss limit by ${formatDurationSeconds(limitDeltaSeconds)}`
+          : `Under ${timeLimitLabel} boss limit by ${formatDurationSeconds(-limitDeltaSeconds)}`;
 
   const updateBoss = (patch: Partial<AppState['boss']>) => {
     setState((prev) => ({ ...prev, boss: { ...prev.boss, ...patch } }));
@@ -226,6 +228,23 @@ export function BossTab({ state, setState }: BossTabProps) {
           </div>
         </div>
 
+        <div className="boss-time-limit-field">
+          <label className="field">
+            <span>
+              Boss time limit (minutes)
+              <HelpHint text="Maximum time allowed for the boss fight. Defaults to 20 minutes. Used for the kill-time comparison, meter marker, and boss milestone in SCS Progression Impact." />
+            </span>
+            <NumInput
+              value={boss.timeLimitMinutes}
+              min={0}
+              step="any"
+              placeholder="20"
+              aria-label="Boss time limit (minutes)"
+              onValueChange={(value) => updateBoss({ timeLimitMinutes: value })}
+            />
+          </label>
+        </div>
+
         {isManualDpm && (
           <div className="manual-dpm-panel">
             <label className="field manual-dpm-field">
@@ -308,7 +327,7 @@ export function BossTab({ state, setState }: BossTabProps) {
         {killTime !== null && timeScaleMax !== null && (
           <div className="boss-time-visual">
             <div className="boss-time-visual-header">
-              <span>Kill time vs 20m limit</span>
+              <span>Kill time vs {timeLimitLabel} limit</span>
               <strong className={timeLimitClass === 'over' ? 'over' : 'ok'}>
                 {formatDurationSeconds(killTime)}
               </strong>
@@ -317,15 +336,15 @@ export function BossTab({ state, setState }: BossTabProps) {
               value={timeMeterValue}
               marker={timeLimitMarker}
               tone={timeLimitClass === 'over' ? 'warning' : 'green'}
-              label="Boss kill time relative to 20 minute limit"
-              valueText={`Kill time ${formatDurationSeconds(killTime)}. 20 minute limit. ${timeLimitNote}`}
+              label={`Boss kill time relative to ${timeLimitLabel} limit`}
+              valueText={`Kill time ${formatDurationSeconds(killTime)}. ${timeLimitLabel} limit. ${timeLimitNote}`}
             />
             <div className="boss-time-marker-row">
               <span
                 className={markerLabelClass}
                 style={{ left: `${timeLimitMarker}%` }}
               >
-                20m limit marker
+                {timeLimitLabel} limit marker
               </span>
             </div>
             <div className="boss-time-visual-foot">

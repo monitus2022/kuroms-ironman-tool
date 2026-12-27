@@ -251,6 +251,7 @@ export function createDefaultState(): AppState {
       skills: defaultBossSkills(),
       bossName: '',
       bossHp: '',
+      timeLimitMinutes: 20,
       bossPresetId: '',
       bossHpScale: 1,
     },
@@ -720,6 +721,11 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
         parsed.boss?.manualDpm === '' || typeof parsed.boss?.manualDpm === 'number'
           ? parsed.boss.manualDpm
           : defaults.boss.manualDpm,
+      timeLimitMinutes:
+        parsed.boss?.timeLimitMinutes === '' ||
+        typeof parsed.boss?.timeLimitMinutes === 'number'
+          ? parsed.boss.timeLimitMinutes
+          : defaults.boss.timeLimitMinutes,
       skills: normalizeSkillSet(parsed.boss?.skills, defaults.boss.skills),
       bossPresetId:
         typeof parsed.boss?.bossPresetId === 'string'
@@ -922,6 +928,11 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
         bossRest.manualDpm === '' || typeof bossRest.manualDpm === 'number'
           ? bossRest.manualDpm
           : defaults.boss.manualDpm,
+      timeLimitMinutes:
+        bossRest.timeLimitMinutes === '' ||
+        typeof bossRest.timeLimitMinutes === 'number'
+          ? bossRest.timeLimitMinutes
+          : defaults.boss.timeLimitMinutes,
       skills: normalizeSkillSet(legacyBoss.skills, defaults.boss.skills),
       bossPresetId:
         typeof bossRest.bossPresetId === 'string'

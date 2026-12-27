@@ -279,6 +279,11 @@ button {
   margin-top: 0.75rem;
 }
 
+.boss-time-limit-field {
+  max-width: 300px;
+  margin-bottom: 0.75rem;
+}
+
 .manual-dpm-field {
   max-width: 360px;
 }
