@@ -130,10 +130,8 @@ Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. U
 
 ## Farming Calculator
 
-### Saved character summary and JSON output
+### Saved character summary
 - In Calculate DPM mode, show a compact **Using saved character** summary (class, weapon, estimated range) with an **Edit character** button linking to My Character.
-- In the top-right site header, show a **Copy input JSON** button on both **Farming Calculator** and **Boss Calculator** tabs, in either DPM mode, so it persists while switching between them. It copies formatted JSON containing current inputs (`schemaVersion`, `mode`, `dpmMode`, `manualDpm`, `character`, `bonuses`, active `skills`, `range`) and must not include simulation results.
-- Hide the JSON button on SCS and My Character. If clipboard access fails, fall back to legacy copy behavior and show a short copied/failed label.
 
 ### Farming modes
 A farming mode selector appears at the top of the Farming tab with two modes:

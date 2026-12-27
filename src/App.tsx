@@ -3,7 +3,6 @@ import { BossTab } from './components/BossTab';
 import { CharacterInfoTab } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
 import { CharacterPanel } from './components/CharacterPanel';
-import { CopySimulationInputButton } from './components/CopySimulationInputButton';
 import { CharacterSummaryBar } from './components/CharacterSummaryBar';
 import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
@@ -12,10 +11,7 @@ import { MathDocsDialog } from './components/MathDocsDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
-import { getClassDef, getWeaponWithMultiplier } from './data/classes';
-import { calculateDamageRange, toNum } from './domain/formula';
-import { buildSimulationInputSnapshot } from './domain/snapshot';
-import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
+import type { AppState, DpmMode, TabKey } from './domain/types';
 import {
   createDefaultState,
   isCharacterSetupReady,
@@ -50,23 +46,6 @@ export default function App() {
     state.character.setupComplete || isCharacterSetupReady(state.character);
   const showCharacterOnboarding =
     tab !== 'character' && needsCharacterSetup && !characterSetupReady;
-  const calculatorMode: Mode | null =
-    tab === 'boss' ? 'boss' : tab === 'farming' ? 'farming' : null;
-  const simulationInput = (() => {
-    if (!calculatorMode) return null;
-    const { character } = state;
-    const classDef = getClassDef(character.classKey);
-    const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-    const range = calculateDamageRange(
-      character.stats,
-      classDef,
-      weapon.multiplier,
-      toNum(character.weaponAttack),
-      toNum(character.masteryPercent),
-    );
-    return buildSimulationInputSnapshot(state, calculatorMode, range);
-  })();
-
   const setFarmingDpmMode = (dpmMode: DpmMode) => {
     setState((prev) => ({
       ...prev,
@@ -112,7 +91,6 @@ export default function App() {
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
             How the math works
           </button>
-          {simulationInput && <CopySimulationInputButton inputSnapshot={simulationInput} />}
           <span className="badge">Saved locally in this browser</span>
         </div>
       </header>
