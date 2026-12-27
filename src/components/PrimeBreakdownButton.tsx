@@ -176,7 +176,9 @@ export function PrimeBreakdownButton({
             {breakdown ? (
               <>
                 <ul className="gear-breakdown-list">
-                  {breakdown.components.map((component) => (
+                  {breakdown.components
+                    .filter((component) => component.value !== 0)
+                    .map((component) => (
                     <li key={component.key}>
                       <div className="gear-breakdown-line">
                         <span>{component.label}</span>
