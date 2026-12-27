@@ -1,3 +1,4 @@
+import type { CharacterInfoCard } from './characterInfo';
 import type {
   AuditedGearItem,
   GearProgressionReport,
@@ -69,18 +70,53 @@ function baseSlotLabel(slotLabel: string): string {
   return slotLabel.replace(/ #\d+$/, '');
 }
 
-function indexGearItems(items: AuditedGearItem[]) {
-  const counts = new Map<string, number>();
+function duplicateQualityScore(
+  item: AuditedGearItem,
+  report: GearProgressionReport,
+) {
+  const attackKey = report.statColumns.find(
+    (column) => column.role === 'attack',
+  )?.key;
+  const attack = item.stats.find((stat) => stat.key === attackKey)?.current ?? 0;
+  const currentStatSum = item.stats.reduce(
+    (sum, stat) => sum + stat.current,
+    0,
+  );
+  return { attack, currentStatSum };
+}
+
+function indexGearItems(
+  items: AuditedGearItem[],
+  report: GearProgressionReport,
+) {
+  const groups = new Map<string, AuditedGearItem[]>();
+  for (const item of items) {
+    const base = baseSlotLabel(item.slotLabel);
+    const group = groups.get(base);
+    if (group) group.push(item);
+    else groups.set(base, [item]);
+  }
   const entries: Array<{
     base: string;
     index: number;
     item: AuditedGearItem;
   }> = [];
-  for (const item of items) {
-    const base = baseSlotLabel(item.slotLabel);
-    const index = (counts.get(base) ?? 0) + 1;
-    counts.set(base, index);
-    entries.push({ base, index, item });
+  for (const [base, group] of groups) {
+    const sorted = [...group].sort((a, b) => {
+      if (a.recognized !== b.recognized) return a.recognized ? -1 : 1;
+      const aScore = duplicateQualityScore(a, report);
+      const bScore = duplicateQualityScore(b, report);
+      if (aScore.attack !== bScore.attack) {
+        return bScore.attack - aScore.attack;
+      }
+      if (aScore.currentStatSum !== bScore.currentStatSum) {
+        return bScore.currentStatSum - aScore.currentStatSum;
+      }
+      return a.name.localeCompare(b.name);
+    });
+    sorted.forEach((item, index) => {
+      entries.push({ base, index: index + 1, item });
+    });
   }
   return entries;
 }
@@ -124,8 +160,8 @@ export function buildGearComparisonRows(
   left: GearComparisonSide,
   right: GearComparisonSide,
 ): GearComparisonRow[] {
-  const leftEntries = indexGearItems(left.report.items);
-  const rightEntries = indexGearItems(right.report.items);
+  const leftEntries = indexGearItems(left.report.items, left.report);
+  const rightEntries = indexGearItems(right.report.items, right.report);
 
   const baseOrder: string[] = [];
   const addBases = (entries: ReturnType<typeof indexGearItems>) => {
@@ -174,4 +210,88 @@ export function buildGearComparisonRows(
     }
   }
   return rows;
+}
+
+
+export interface GearComparisonStatRow {
+  key: string;
+  label: string;
+  leftBase: number | null;
+  leftEquipment: number;
+  leftTotal: number | null;
+  rightBase: number | null;
+  rightEquipment: number;
+  rightTotal: number | null;
+  difference: number | null;
+}
+
+const BASE_STAT_KEYS = new Set(['str', 'dex', 'int', 'luk']);
+
+function equipmentStatTotal(
+  card: CharacterInfoCard,
+  statKey: string,
+): number {
+  const items = [
+    ...card.equipment.gear,
+    ...card.equipment.cosmetic,
+    ...card.equipment.pet,
+  ];
+  return items.reduce((sum, item) => {
+    const value = item.stats[statKey];
+    return sum + (typeof value === 'number' && Number.isFinite(value) ? value : 0);
+  }, 0);
+}
+
+function cardBaseStat(
+  card: CharacterInfoCard,
+  statKey: string,
+): number | null {
+  if (!BASE_STAT_KEYS.has(statKey)) return 0;
+  const value = card.stats[statKey as 'str' | 'dex' | 'int' | 'luk'];
+  return value === null || value === undefined ? null : value;
+}
+
+/**
+ * Compare shared relevant stat totals for two characters. Totals are public
+ * card base stats + displayed equipment stats (no skills/passives/set bonuses).
+ */
+export function buildGearComparisonStatRows(
+  leftCard: CharacterInfoCard,
+  leftReport: GearProgressionReport,
+  rightCard: CharacterInfoCard,
+  rightReport: GearProgressionReport,
+): GearComparisonStatRow[] {
+  const columns: Array<{ key: string; label: string }> = [];
+  const seen = new Set<string>();
+  for (const column of [...leftReport.statColumns, ...rightReport.statColumns]) {
+    if (seen.has(column.key)) continue;
+    seen.add(column.key);
+    columns.push({ key: column.key, label: column.label });
+  }
+  const statOrder = ['str', 'dex', 'int', 'luk', 'watk', 'matk'];
+  columns.sort(
+    (a, b) => statOrder.indexOf(a.key) - statOrder.indexOf(b.key),
+  );
+  return columns.map(({ key, label }) => {
+    const leftBase = cardBaseStat(leftCard, key);
+    const rightBase = cardBaseStat(rightCard, key);
+    const leftEquipment = equipmentStatTotal(leftCard, key);
+    const rightEquipment = equipmentStatTotal(rightCard, key);
+    const leftTotal = leftBase === null ? null : leftBase + leftEquipment;
+    const rightTotal = rightBase === null ? null : rightBase + rightEquipment;
+    return {
+      key,
+      label,
+      leftBase,
+      leftEquipment,
+      leftTotal,
+      rightBase,
+      rightEquipment,
+      rightTotal,
+      difference:
+        leftTotal === null || rightTotal === null
+          ? null
+          : leftTotal - rightTotal,
+    };
+  });
 }

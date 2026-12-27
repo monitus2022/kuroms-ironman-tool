@@ -5761,6 +5761,7 @@ th.num {
 }
 
 .character-compare-overview-card,
+.character-compare-stat-card,
 .character-compare-gear-card {
   grid-column: 1 / -1;
 }
@@ -6061,4 +6062,56 @@ th.num {
   .character-info-compare-form {
     grid-template-columns: 1fr;
   }
+}
+
+
+.character-compare-stat-value {
+  display: flex;
+  align-items: center;
+  min-height: 2.3rem;
+  color: #5b2b16;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.character-compare-left.character-compare-stat-value {
+  justify-content: flex-end;
+  padding-right: 0.9rem;
+  text-align: right;
+}
+
+.character-compare-right.character-compare-stat-value {
+  justify-content: flex-start;
+  padding-left: 0.9rem;
+  text-align: left;
+}
+
+.character-compare-stat-center {
+  gap: 0.25rem;
+}
+
+.character-compare-diff {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.02rem 0.38rem;
+  background: var(--panel);
+  font-size: 0.65rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.character-compare-diff.is-positive {
+  border-color: #9ac29b;
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.character-compare-diff.is-negative {
+  border-color: #e0b0a4;
+  background: #fdf1ed;
+  color: #913a22;
+}
+
+.character-compare-diff.is-zero {
+  color: var(--muted);
 }

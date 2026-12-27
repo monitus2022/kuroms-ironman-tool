@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
 import {
   buildGearComparisonRows,
+  buildGearComparisonStatRows,
   gearItemKey,
 } from './gearComparison';
 import { buildGearProgressionReport } from './gearProgression';
@@ -59,15 +60,15 @@ describe('gear comparison', () => {
     const leftReport = buildGearProgressionReport(
       cardWithGear([
         gearItem(1000001, 'Left Hat', 'cap', { luk: 10 }),
-        gearItem(900001, 'Shared Ring', 'ring', { luk: 20 }),
+        gearItem(900001, 'Shared Ring', 'ring', { luk: 25 }),
         gearItem(900002, 'Left Weapon', 'weapon', { luk: 30 }),
       ]),
     );
     const rightReport = buildGearProgressionReport(
       cardWithGear([
         gearItem(1000002, 'Right Hat', 'cap', { luk: 12 }),
-        gearItem(900001, 'Shared Ring', 'ring', { luk: 20 }),
-        gearItem(900003, 'Extra Ring', 'ring', { luk: 25 }),
+        gearItem(900001, 'Shared Ring', 'ring', { luk: 25 }),
+        gearItem(900001, 'Shared Ring', 'ring', { luk: 25 }),
         gearItem(900004, 'Right Belt', 'belt', { luk: 15 }),
       ]),
     );
@@ -90,7 +91,7 @@ describe('gear comparison', () => {
     expect(rows[1].left?.item.name).toBe('Shared Ring');
     expect(rows[1].right?.item.name).toBe('Shared Ring');
     expect(rows[2].left).toBeNull();
-    expect(rows[2].right?.item.name).toBe('Extra Ring');
+    expect(rows[2].right?.item.name).toBe('Shared Ring');
     expect(rows[3].left?.item.name).toBe('Left Weapon');
     expect(rows[3].right).toBeNull();
     expect(rows[4].left).toBeNull();
@@ -126,3 +127,85 @@ describe('gear comparison', () => {
     expect(overrideRows[0].right?.selectedFused).toBe(true);
   });
 });
+
+  it('places higher-quality duplicate slot items first and recognized combat items before decorations', () => {
+    const leftReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(999999, 'Decorative Weapon', 'weapon', { watk: 0 }),
+        gearItem(1332130, 'Raven Horn Baselard', 'weapon', { watk: 316 }),
+      ]),
+    );
+    const rightReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1332130, 'Raven Horn Baselard', 'weapon', { watk: 316 }),
+      ]),
+    );
+    const rows = buildGearComparisonRows(
+      { report: leftReport, fusedSelections: {} },
+      { report: rightReport, fusedSelections: {} },
+    );
+    expect(rows.map((row) => row.slotLabel)).toEqual(['Weapon #1', 'Weapon #2']);
+    expect(rows[0].left?.item.name).toBe('Raven Horn Baselard');
+    expect(rows[0].right?.item.name).toBe('Raven Horn Baselard');
+    expect(rows[0].sameItem).toBe(true);
+    expect(rows[1].left?.item.name).toBe('Decorative Weapon');
+    expect(rows[1].right).toBeNull();
+  });
+
+  it('computes shared stat and attack totals with base + equipment and differences', () => {
+    const leftCard = cardWithGear([
+      gearItem(1000001, 'Left Hat', 'cap', { dex: 10, luk: 100 }),
+      gearItem(900002, 'Left Weapon', 'weapon', { watk: 300 }),
+    ]);
+    leftCard.stats.luk = 1000;
+    leftCard.stats.dex = 40;
+    const rightCard = cardWithGear([
+      gearItem(1000002, 'Right Hat', 'cap', { dex: 15, luk: 80 }),
+      gearItem(900003, 'Right Weapon', 'weapon', { watk: 250 }),
+    ]);
+    rightCard.stats.luk = 900;
+    rightCard.stats.dex = 50;
+    const leftReport = buildGearProgressionReport(leftCard);
+    const rightReport = buildGearProgressionReport(rightCard);
+    const rows = buildGearComparisonStatRows(
+      leftCard,
+      leftReport,
+      rightCard,
+      rightReport,
+    );
+    expect(rows).toEqual([
+      {
+        key: 'dex',
+        label: 'DEX',
+        leftBase: 40,
+        leftEquipment: 10,
+        leftTotal: 50,
+        rightBase: 50,
+        rightEquipment: 15,
+        rightTotal: 65,
+        difference: -15,
+      },
+      {
+        key: 'luk',
+        label: 'LUK',
+        leftBase: 1000,
+        leftEquipment: 100,
+        leftTotal: 1100,
+        rightBase: 900,
+        rightEquipment: 80,
+        rightTotal: 980,
+        difference: 120,
+      },
+      {
+        key: 'watk',
+        label: 'Watt',
+        leftBase: 0,
+        leftEquipment: 300,
+        leftTotal: 300,
+        rightBase: 0,
+        rightEquipment: 250,
+        rightTotal: 250,
+        difference: 50,
+      },
+    ]);
+  });
