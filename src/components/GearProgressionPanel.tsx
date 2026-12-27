@@ -891,9 +891,13 @@ export function GearProgressionPanel({
                     : undefined
                 }
               >
-                <span className="gear-timeline-marker" aria-hidden="true">
-                  {timelineMarker(node)}
-                </span>
+                <div className="gear-timeline-track" aria-hidden="true">
+                  <span className="gear-timeline-line gear-timeline-line-before" />
+                  <span className="gear-timeline-marker">
+                    {timelineMarker(node)}
+                  </span>
+                  <span className="gear-timeline-line gear-timeline-line-after" />
+                </div>
                 <div className="gear-timeline-content">
                   <span className="gear-timeline-state">
                     {timelineStatusLabel(node)}
