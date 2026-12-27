@@ -293,11 +293,6 @@ export default function App() {
       <IronmanGuideDialog
         open={ironmanGuideOpen}
         onClose={() => setIronmanGuideOpen(false)}
-        onNavigate={(nextTab) => {
-          setIronmanGuideOpen(false);
-          setTab(nextTab);
-          window.scrollTo(0, 0);
-        }}
       />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
       <PatchNotesDialog

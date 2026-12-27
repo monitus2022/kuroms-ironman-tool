@@ -133,7 +133,7 @@ Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. U
 - Final Damage: `Hyperburn title, Empress weapon`
 
 ### Help and documentation UI
-- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas, including the Watt-to-stat reference ratio, plain-language DPM scaling with a generic example for saved rotations, and Gear Progression prime/Gear %/range-gain formulas.
+- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas, including the Watt-to-stat reference ratio, plain-language DPM scaling with a generic example for saved rotations, and Gear Progression prime/Gear %/range-gain formulas. The dialog organizes all content into four tabs (**Range & stats**, **Damage & skills**, **Farming & DPM**, **Gear progression**) with arrow-key tab navigation, a scrollable panel, and grouped Gear progression sub-sections so the full reference stays available without cutting any content.
 - Help hints (`?`) open on both hover and click; clicking pins them, clicking outside or pressing `Escape` closes them.
 - Hints with examples can show an image; the casts/min hint shows `assets/mt_count.png` as an example of the in-game damage statistic widget.
 - Public UI copy must not reference the repository or internal documentation files.
@@ -264,7 +264,7 @@ Numeric validation applies to all numeric inputs:
 ## Footer
 
 ### Visuals and guide
-- **Ironman Guide** button in the header opens a **Should you play Ironman?** dialog (`docs/should_you_play_ironman.md` source, last updated 19 Dec 2026) with a sticky section table of contents (what Ironman is, QoL/features, Hardcore Ironman, pros/cons, who it is for, next steps, job/attribute recommendations), styled pros/cons and play/don't-play cards, check/cross badges instead of Discord emoji markup, and bottom shortcuts to SCS Optimizer and Character Lookup. Quick Start includes a **New to Ironman?** callout opening the same guide, and the footer has an **Ironman Guide** button.
+- **Ironman Guide** button in the header opens a **Should you play Ironman?** dialog (`docs/should_you_play_ironman.md` source, last updated 19 Dec 2026) with a sticky section table of contents (what Ironman is, QoL/features, Hardcore Ironman, pros/cons, who it is for, next steps, job/attribute recommendations), styled pros/cons and play/don't-play cards, check/cross badges instead of Discord emoji markup, and job/attribute cards. Quick Start includes a **New to Ironman?** callout opening the same guide, and the footer has an **Ironman Guide** button.
 - **Quick Start** button sits next to the **My Character** tab in the navigation (which has a distinct blue tab-button style) with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a compact flowchart-style SCS four-step guide (set character, check roll, plan policy, inspect & pin) plus concise clickable shortcut cards that close the guide and switch to Boss, Farming, Character Lookup/Gear Progression, and My Character, and an in-guide link to open How the math works; it avoids long explanations and does not duplicate formulas.
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.

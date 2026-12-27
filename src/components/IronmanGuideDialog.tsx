@@ -1,10 +1,8 @@
 import { useEffect, useRef } from 'react';
-import type { TabKey } from '../domain/types';
 
 interface IronmanGuideDialogProps {
   open: boolean;
   onClose: () => void;
-  onNavigate: (tab: TabKey) => void;
 }
 
 const GUIDE_SECTIONS = [
@@ -76,11 +74,7 @@ const JOB_GROUPS = [
   },
 ] as const;
 
-export function IronmanGuideDialog({
-  open,
-  onClose,
-  onNavigate,
-}: IronmanGuideDialogProps) {
+export function IronmanGuideDialog({ open, onClose }: IronmanGuideDialogProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -487,32 +481,6 @@ export function IronmanGuideDialog({
                       </ul>
                     </div>
                   ))}
-                </div>
-              </section>
-
-              <section className="ironman-guide-cta" aria-label="Plan your Ironman">
-                <div>
-                  <h3>Ready to plan your Ironman?</h3>
-                  <p>
-                    Use SCS Optimizer to plan Superior Chaos Scroll rolls, or Character Lookup
-                    to review gear progression.
-                  </p>
-                </div>
-                <div className="ironman-guide-cta-actions">
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => onNavigate('scs')}
-                  >
-                    Open SCS Optimizer
-                  </button>
-                  <button
-                    type="button"
-                    className="secondary-button"
-                    onClick={() => onNavigate('characterInfo')}
-                  >
-                    Character Lookup
-                  </button>
                 </div>
               </section>
             </div>

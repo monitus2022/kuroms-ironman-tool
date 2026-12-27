@@ -2738,6 +2738,85 @@ th.num {
   white-space: pre-wrap;
 }
 
+.math-docs-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, 100%);
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+}
+
+.math-docs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.28rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-alt);
+}
+
+.math-docs-tab {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.42rem 0.75rem;
+  background: transparent;
+  color: var(--text-label);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.math-docs-tab:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+  color: var(--text-strong);
+}
+
+.math-docs-tab.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 4px 12px var(--shadow-tab-active);
+}
+
+.math-docs-tab:focus-visible {
+  outline: 2px solid var(--focus-ring-strong);
+  outline-offset: 2px;
+}
+
+.math-docs-scroll {
+  margin-top: 0.85rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  overscroll-behavior: contain;
+}
+
+.math-docs-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.math-docs-section {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, var(--panel), var(--surface-warm-end));
+}
+
+.math-docs-section > :first-child {
+  margin-top: 0;
+}
+
+.math-docs-subheading {
+  margin: 0.85rem 0 0.35rem;
+  color: var(--text-gold-brown);
+  font-size: 0.84rem;
+}
+
 .guide-panel {
   width: min(980px, 100%);
 }
@@ -3082,8 +3161,7 @@ th.num {
   line-height: 1.5;
 }
 
-.ironman-guide-section,
-.ironman-guide-cta {
+.ironman-guide-section {
   scroll-margin-top: 0.25rem;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -3091,8 +3169,7 @@ th.num {
   background: linear-gradient(135deg, var(--panel), var(--surface-warm-end));
 }
 
-.ironman-guide-section h3,
-.ironman-guide-cta h3 {
+.ironman-guide-section h3 {
   margin: 0 0 0.45rem;
   color: var(--text-strong);
   font-size: 0.98rem;
@@ -3263,33 +3340,6 @@ th.num {
   line-height: 1.45;
 }
 
-.ironman-guide-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-color: var(--border-accent);
-  background: var(--surface-gold-wash);
-}
-
-.ironman-guide-cta p {
-  margin: 0.2rem 0 0;
-  color: var(--text-body);
-  font-size: 0.82rem;
-  line-height: 1.45;
-}
-
-.ironman-guide-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.ironman-guide-cta-actions .secondary-button {
-  margin-top: 0;
-}
-
 @media (max-width: 820px) {
   .ironman-guide-layout {
     grid-template-columns: 1fr;
@@ -3379,6 +3429,20 @@ th.num {
 
   .docs-backdrop {
     padding: 1rem 0.75rem;
+  }
+
+  .math-docs-panel {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .math-docs-tabs {
+    width: 100%;
+  }
+
+  .math-docs-tab {
+    flex: 1 1 calc(50% - 0.35rem);
+    text-align: center;
   }
 
   .two-columns,
