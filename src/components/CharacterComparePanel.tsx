@@ -1,0 +1,546 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { CharacterInfoCard } from '../domain/characterInfo';
+import { getCharacterJobLabel } from '../domain/characterInfo';
+import {
+  buildGearComparisonRows,
+  hasMatchingStatProfiles,
+  type GearComparisonCell,
+} from '../domain/gearComparison';
+import {
+  buildGearProgressionReport,
+  type GearProgressionReport,
+} from '../domain/gearProgression';
+import {
+  getLookupRangeBasisUnavailableMessage,
+  getMapleWarriorBoostPercent,
+  MAPLE_WARRIOR_LEVELS,
+  resolveLookupRangeBasis,
+  type LookupRangeBasisDetails,
+  type LookupRangeBasisUnavailableReason,
+} from '../domain/gearRangeBasis';
+import type { AppState, CharacterLookupSettings } from '../domain/types';
+import { formatNumber, formatPercent } from '../format';
+import {
+  createDefaultCharacterLookupSettings,
+  getCharacterLookupKey,
+} from '../state';
+import { HelpHint } from './HelpHint';
+
+interface CharacterComparePanelProps {
+  leftCard: CharacterInfoCard;
+  rightCard: CharacterInfoCard;
+  state: AppState;
+}
+
+type SharedRangeSettings = Pick<
+  CharacterLookupSettings,
+  | 'hasEchoOfHero'
+  | 'hasCallOfTheWild'
+  | 'hasEmpressPrayer'
+  | 'mapleWarriorLevel'
+>;
+
+interface CompareSideData {
+  card: CharacterInfoCard;
+  settings: CharacterLookupSettings;
+  rangeBasis: LookupRangeBasisDetails | null;
+  unavailableReason: LookupRangeBasisUnavailableReason | null;
+  report: GearProgressionReport;
+}
+
+function defaultSharedRangeSettings(): SharedRangeSettings {
+  const defaults = createDefaultCharacterLookupSettings();
+  return {
+    hasEchoOfHero: defaults.hasEchoOfHero,
+    hasCallOfTheWild: defaults.hasCallOfTheWild,
+    hasEmpressPrayer: defaults.hasEmpressPrayer,
+    mapleWarriorLevel: defaults.mapleWarriorLevel,
+  };
+}
+
+function buildCompareSide(
+  card: CharacterInfoCard,
+  state: AppState,
+  sharedRange: SharedRangeSettings | null,
+): CompareSideData {
+  const lookupKey = getCharacterLookupKey(card.name || state.characterInfo.ign);
+  const savedSettings =
+    state.characterInfo.lookupByIgn[lookupKey] ??
+    createDefaultCharacterLookupSettings();
+  const settings = sharedRange
+    ? { ...savedSettings, ...sharedRange }
+    : savedSettings;
+  const resolution = resolveLookupRangeBasis(card, {
+    mapleWarriorLevel: settings.mapleWarriorLevel,
+    buffs: {
+      hasEchoOfHero: settings.hasEchoOfHero,
+      hasCallOfTheWild: settings.hasCallOfTheWild,
+      hasEmpressPrayer: settings.hasEmpressPrayer,
+    },
+  });
+  const report = buildGearProgressionReport(
+    card,
+    resolution.basis?.weights ?? null,
+  );
+  return {
+    card,
+    settings,
+    rangeBasis: resolution.basis,
+    unavailableReason: resolution.unavailableReason,
+    report,
+  };
+}
+
+function stageDisplayName(report: GearProgressionReport): string {
+  const stage = report.stage;
+  if (stage.kind !== 'standard') return stage.name;
+  return stage.order === 0 ? 'Blackgate gear' : stage.name;
+}
+
+function activeBuffLabels(settings: CharacterLookupSettings): string[] {
+  const labels: string[] = [];
+  if (settings.hasCallOfTheWild) labels.push('Call of the Wild');
+  else if (settings.hasEchoOfHero) labels.push('Echo of Hero');
+  if (settings.hasEmpressPrayer) labels.push("Empress's Prayer");
+  return labels;
+}
+
+function formatSigned(value: number | null): string {
+  if (value === null) return '—';
+  if (value > 0) return `+${formatNumber(value, 0)}`;
+  return formatNumber(value, 0);
+}
+
+function formatItemStatAdvantage(value: number): string {
+  const rounded = Math.round(Math.abs(value) * 100) / 100;
+  return `+${formatNumber(rounded, 2)}`;
+}
+
+function gapClassName(value: number | null): string {
+  if (value === null) return '';
+  if (value > 0) return 'gear-gap-positive';
+  if (value === 0) return 'gear-gap-zero';
+  return 'gear-gap-negative';
+}
+
+function CompareSideOverview({
+  label,
+  side,
+  usingSharedSettings,
+}: {
+  label: string;
+  side: CompareSideData;
+  usingSharedSettings: boolean;
+}) {
+  const { card, settings, rangeBasis, unavailableReason, report } = side;
+  const stage = report.stage;
+  const recognizedCount = report.items.filter((item) => item.recognized).length;
+  const unknownCount = report.items.filter((item) => item.primeUnknown).length;
+  const recommendedBossNames = report.recommendedBosses.map((boss) => boss.name);
+  const stageSub =
+    stage.kind === 'cra-in-progress'
+      ? `Missing CRA pieces: ${(stage.craMissing ?? []).join(', ') || '—'}`
+      : stage.evidence.length > 0
+        ? `Evidence: ${stage.evidence
+            .slice(0, 3)
+            .map((item) => item.name)
+            .join(', ')}${stage.evidence.length > 3 ? '…' : ''}`
+        : 'No progression gear recognized yet';
+  const buffNames = activeBuffLabels(settings);
+  const unavailableMessage = getLookupRangeBasisUnavailableMessage(unavailableReason);
+
+  return (
+    <div className="character-compare-side-card">
+      <div className="character-compare-side-head">
+        <div>
+          <span className="character-compare-player-label">{label}</span>
+          <h3>{card.name}</h3>
+          <p>
+            {getCharacterJobLabel(card.job)} · Level {formatNumber(card.level, 0)}
+            {card.guildName ? ` · Guild ${card.guildName}` : ''}
+          </p>
+        </div>
+        <span className="badge">
+          {rangeBasis ? 'Max-range basis' : 'Raw gap fallback'}
+        </span>
+      </div>
+      <div className="character-compare-summary-grid">
+        <div className="stat-box accent">
+          <span>Detected stage</span>
+          <strong>{stageDisplayName(report)}</strong>
+          <small className="stat-sub">{stageSub}</small>
+        </div>
+        <div className="stat-box">
+          <span>Next boss</span>
+          <strong>
+            {recommendedBossNames.length > 0
+              ? recommendedBossNames.join(' / ')
+              : '—'}
+          </strong>
+          <small className="stat-sub">
+            {report.nextBoss ? 'Next progression target' : 'No further boss in progression list'}
+          </small>
+        </div>
+        <div className="stat-box">
+          <span>Gear pieces checked</span>
+          <strong>{report.items.length}</strong>
+          <small className="stat-sub">
+            {recognizedCount} recognized · {unknownCount} prime unknown
+          </small>
+        </div>
+      </div>
+      <p className="character-compare-settings">
+        <span>Relevant stats</span>{' '}
+        {report.statColumns.map((column) => column.label).join(' / ')}
+      </p>
+      <p
+        className="character-compare-settings"
+        title={unavailableMessage ?? undefined}
+      >
+        <span>{usingSharedSettings ? 'Shared comparison settings' : 'Lookup settings'}</span>{' '}
+        Maple / Monkey Warrior Lv{' '}
+        {settings.mapleWarriorLevel} ·{' '}
+        {buffNames.length > 0 ? buffNames.join(' + ') : 'No Watt buffs'}
+        {!rangeBasis ? ' · Raw gap fallback ignores these settings' : ''}
+      </p>
+    </div>
+  );
+}
+
+function CompareItemCell({ cell }: { cell: GearComparisonCell | null }) {
+  if (!cell) {
+    return <span className="character-compare-missing">No equipped item</span>;
+  }
+  const { item, selectedFused, stats, percentile, netGain, rangeBasisAvailable } =
+    cell;
+  return (
+    <div className="character-compare-item">
+      <div className="character-compare-item-head">
+        <strong>{item.name}</strong>
+        <div className="character-compare-badges">
+          {item.isSuperior && <span className="gear-mini-badge">Superior</span>}
+          {item.primeUnknown && (
+            <span className="gear-mini-badge gear-unknown-badge">
+              Prime unknown
+            </span>
+          )}
+          {item.fusible && (
+            <span
+              className={`character-compare-fused-badge${
+                selectedFused ? ' is-fused' : ''
+              }`}
+            >
+              {selectedFused ? 'Fused' : 'Unfused'}
+            </span>
+          )}
+        </div>
+      </div>
+      {!item.recognized ? (
+        <p className="character-compare-item-note">
+          Not in curated gear data — prime comparison unavailable
+        </p>
+      ) : (
+        <>
+          <div className="character-compare-stats">
+            {stats.map((stat) => (
+              <span key={stat.key} className="character-compare-stat">
+                <span className="character-compare-stat-label">{stat.label}</span>{' '}
+                <span>{formatNumber(stat.current, 0)}</span>{' '}
+                <span className="gear-stat-arrow">→</span>{' '}
+                <span>{stat.prime === null ? '—' : formatNumber(stat.prime, 0)}</span>
+                {stat.gap !== null && (
+                  <span
+                    className={`character-compare-gap ${gapClassName(stat.gap)}`}
+                  >
+                    ({formatSigned(stat.gap)})
+                  </span>
+                )}
+              </span>
+            ))}
+          </div>
+          {(percentile !== null || netGain !== null) && (
+            <div className="character-compare-metrics">
+              {percentile !== null && (
+                <span className="character-compare-metric">
+                  Gear {formatPercent(percentile, 1)}
+                </span>
+              )}
+              {netGain !== null && (
+                <span
+                  className={`character-compare-metric ${gapClassName(netGain)}`}
+                >
+                  {rangeBasisAvailable ? 'Net range' : 'Net raw'}{' '}
+                  {formatSigned(netGain)}
+                </span>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+export function CharacterComparePanel({
+  leftCard,
+  rightCard,
+  state,
+}: CharacterComparePanelProps) {
+  const lookupByIgn = state.characterInfo.lookupByIgn;
+  const [useSharedRange, setUseSharedRange] = useState(true);
+  const [sharedRange, setSharedRange] = useState<SharedRangeSettings>(
+    defaultSharedRangeSettings,
+  );
+  useEffect(() => {
+    setUseSharedRange(true);
+    setSharedRange(defaultSharedRangeSettings());
+  }, [leftCard.name, rightCard.name]);
+  const sharedOverride = useSharedRange ? sharedRange : null;
+  const left = useMemo(
+    () => buildCompareSide(leftCard, state, sharedOverride),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [leftCard, lookupByIgn, sharedOverride],
+  );
+  const right = useMemo(
+    () => buildCompareSide(rightCard, state, sharedOverride),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rightCard, lookupByIgn, sharedOverride],
+  );
+  const rangeBuffOptions: Array<{
+    key: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer';
+    label: string;
+  }> = [
+    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
+    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
+    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
+  ];
+  const rows = useMemo(
+    () =>
+      buildGearComparisonRows(
+        {
+          report: left.report,
+          fusedSelections: left.settings.fusedSelections,
+        },
+        {
+          report: right.report,
+          fusedSelections: right.settings.fusedSelections,
+        },
+      ),
+    [left, right],
+  );
+  const sameStatProfile = hasMatchingStatProfiles(left.report, right.report);
+
+  return (
+    <>
+      <section className="card character-compare-overview-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Character Comparison</h2>
+            <HelpHint text="Read-only comparison of two public characters. Range gain and Gear % are calculated independently per character from its stats and equipment; the shared range settings override in Gear Comparison applies to both sides when enabled, while fused selections stay per character. Absolute range values are not directly comparable across different jobs or base stats." />
+          </div>
+          <span className="badge">Read-only comparison</span>
+        </div>
+        <div className="character-compare-overview-grid">
+          <CompareSideOverview
+            label="Player 1"
+            side={left}
+            usingSharedSettings={useSharedRange}
+          />
+          <CompareSideOverview
+            label="Player 2"
+            side={right}
+            usingSharedSettings={useSharedRange}
+          />
+        </div>
+        <p className="sim-meta">
+          Net range and Gear % are separate per-character estimates; they are
+          not a combined power ranking. Stages use equipped boss gear only.
+        </p>
+      </section>
+
+      <section className="card character-compare-gear-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Gear Comparison</h2>
+            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and saved settings. The shared Maple / Watt buff controls above temporarily apply the same range settings to both sides without changing saved Lookup settings. When both items are recognized and stat profiles match, stat advantages are shown inside the center Slot cell." />
+          </div>
+          <span className="badge">{rows.length} slot rows</span>
+        </div>
+        <div
+          className="character-compare-shared-settings"
+          role="group"
+          aria-label="Shared comparison range settings"
+        >
+          <label className="character-compare-shared-toggle">
+            <input
+              type="checkbox"
+              checked={useSharedRange}
+              onChange={(event) => setUseSharedRange(event.target.checked)}
+            />
+            <span>Use same range settings for both</span>
+          </label>
+          <label className="gear-maple-warrior-field">
+            <span>Maple / Monkey Warrior</span>
+            <select
+              value={sharedRange.mapleWarriorLevel}
+              aria-label="Shared Maple Warrior or Monkey Warrior level"
+              disabled={!useSharedRange}
+              onChange={(event) =>
+                setSharedRange((previous) => ({
+                  ...previous,
+                  mapleWarriorLevel: Number(event.target.value),
+                }))
+              }
+            >
+              {MAPLE_WARRIOR_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="gear-range-buff-options">
+            {rangeBuffOptions.map((option) => (
+              <label className="gear-range-buff-option" key={option.key}>
+                <input
+                  type="checkbox"
+                  checked={sharedRange[option.key]}
+                  disabled={!useSharedRange}
+                  onChange={(event) =>
+                    setSharedRange((previous) => ({
+                      ...previous,
+                      [option.key]: event.target.checked,
+                    }))
+                  }
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+        {!sameStatProfile && (
+          <p className="character-compare-profile-note" role="note">
+            Different stat profiles: Player 1 uses{' '}
+            {left.report.statColumns.map((column) => column.label).join(' / ')}{' '}
+            while Player 2 uses{' '}
+            {right.report.statColumns.map((column) => column.label).join(' / ')}.
+            Per-gear stat advantages are hidden because the main stats differ;
+            gear items, stages, and each side&apos;s own stats are still shown.
+          </p>
+        )}
+        <div
+          className="character-compare-table"
+          role="table"
+          aria-label="Gear comparison by slot"
+        >
+          <div
+            className="character-compare-row character-compare-header"
+            role="row"
+          >
+            <div
+              className="character-compare-side-cell character-compare-left"
+              role="columnheader"
+            >
+              Player 1 — {leftCard.name}
+            </div>
+            <div
+              className="character-compare-slot-cell character-compare-slot-head"
+              role="columnheader"
+            >
+              Slot / Δ
+            </div>
+            <div
+              className="character-compare-side-cell character-compare-right"
+              role="columnheader"
+            >
+              Player 2 — {rightCard.name}
+            </div>
+          </div>
+          {rows.map((row) => (
+            <div
+              key={row.id}
+              className="character-compare-row"
+              role="row"
+            >
+              <div
+                className="character-compare-side-cell character-compare-left"
+                role="cell"
+              >
+                <CompareItemCell cell={row.left} />
+              </div>
+              <div
+                className="character-compare-slot-cell"
+                role="rowheader"
+                title={
+                  row.statDiffs.length > 0
+                    ? `Stat advantage: ${row.statDiffs
+                        .map((diff) =>
+                          diff.difference > 0
+                            ? `Player 1 leads ${diff.label} by ${formatNumber(
+                                diff.difference,
+                                2,
+                              )}`
+                            : `Player 2 leads ${diff.label} by ${formatNumber(
+                                Math.abs(diff.difference),
+                                2,
+                              )}`,
+                        )
+                        .join(' · ')}`
+                    : undefined
+                }
+              >
+                <strong>{row.slotLabel}</strong>
+                {row.sameItem && (
+                  <span className="character-compare-same">Same item</span>
+                )}
+                {row.statDiffs.length > 0 && (
+                  <span className="character-compare-slot-diffs">
+                    <span className="character-compare-slot-diff-grid">
+                      <span className="character-compare-slot-diff-column is-p1">
+                        {row.statDiffs
+                          .filter((diff) => diff.difference > 0)
+                          .map((diff) => (
+                            <span
+                              key={diff.key}
+                              className="character-compare-slot-diff is-positive"
+                            >
+                              {diff.label}{' '}
+                              {formatItemStatAdvantage(diff.difference)}
+                            </span>
+                          ))}
+                      </span>
+                      <span className="character-compare-slot-diff-column is-p2">
+                        {row.statDiffs
+                          .filter((diff) => diff.difference < 0)
+                          .map((diff) => (
+                            <span
+                              key={diff.key}
+                              className="character-compare-slot-diff is-negative"
+                            >
+                              {diff.label}{' '}
+                              {formatItemStatAdvantage(diff.difference)}
+                            </span>
+                          ))}
+                      </span>
+                    </span>
+                  </span>
+                )}
+              </div>
+              <div
+                className="character-compare-side-cell character-compare-right"
+                role="cell"
+              >
+                <CompareItemCell cell={row.right} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="sim-meta">
+          Read-only comparison. Fused selections remain per character. Net range
+          values are calculated separately per character and are not directly
+          comparable across different jobs or base stats.
+        </p>
+      </section>
+    </>
+  );
+}

@@ -273,6 +273,40 @@ describe('gear progression audit', () => {
     ).toBe(false);
   });
 
+  it('treats Ruin Force Shield as a fixed non-upgradeable Demon Slayer shield', () => {
+    const prime = getGearItemPrimeValues('1099015', 'luk');
+    expect(prime?.fusible).toBe(false);
+    expect(prime?.unfused).toEqual({
+      str: 160,
+      dex: 160,
+      int: 160,
+      luk: 160,
+      watk: 160,
+      matk: 160,
+    });
+    const scrollBreakdown = prime?.breakdowns.unfused.watk;
+    expect(
+      scrollBreakdown?.components.find((component) => component.key === 'scrolling'),
+    ).toMatchObject({ value: 0, detail: 'No upgrade slots' });
+
+    const audit = auditGearItem(
+      gearItem(1099015, 'Ruin Force Shield', 'shield', {
+        str: 160,
+        dex: 160,
+        int: 160,
+        luk: 160,
+        watk: 160,
+        matk: 160,
+      }),
+      'luk',
+      'Shield',
+    );
+    expect(audit.recognized).toBe(true);
+    expect(audit.primeUnknown).toBe(false);
+    expect(audit.rangeGainUnfused).toBeNull();
+    expect(audit.rawGapUnfused).toBe(0);
+  });
+
   it('uses fixed 10-slot totals for no-hammer Evolution and Naricain accessories', () => {
     const medal = getGearItemPrimeValues('1142513', 'luk');
     expect(medal?.unfused.luk).toBe(266);

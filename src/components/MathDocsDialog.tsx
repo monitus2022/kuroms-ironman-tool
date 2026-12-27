@@ -310,7 +310,9 @@ scrolling slots = TUC + hammer slots`}</pre>
               <li>
                 <strong>Fixed-slot exceptions:</strong> Evolution Lab Master, Evolution
                 Pendant, and Mark of Naricain have 10 slots, no hammer slots, and no
-                absorption (they are not boss drops).
+                absorption (they are not boss drops). Ruin Force Shield (1099015), the
+                Demon Slayer default shield, is fixed with +160 STR/DEX/INT/LUK and
+                +160 Watt/Matt, 0 upgrade slots, and is not fusible or boss gear.
               </li>
               <li>
                 <strong>Fusion:</strong> fused prime adds 20% of the best matching
