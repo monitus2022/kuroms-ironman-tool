@@ -70,6 +70,8 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula. If main stat, Weapon attack, or Mastery % is missing/zero, display `—` with a prompt instead of misleading `0 - 0` or partial-minimum values.
 6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint. If primary stat or Weapon attack is missing/zero, display `—` with a prompt; clamp calculated Power at `0` so exclusions cannot display negative Power.
 
+- The Character card header includes a **Reset to default** button with a confirmation prompt. It resets all **My Character** inputs (character stats/buffs, damage bonuses, and Quick Range what-if fields) to defaults and leaves other tab data (Farming, Boss, SCS, Character Lookup) untouched.
+
 ### Power off-hand exclusions
 - Optional off-hand exclusion inputs appear only when:
   - Base class is Thief and weapon is Dagger (Thief), or

@@ -20,9 +20,10 @@ import { NumInput } from './NumInput';
 interface CharacterPanelProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  onReset: () => void;
 }
 
-export function CharacterPanel({ state, setState }: CharacterPanelProps) {
+export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps) {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
@@ -113,6 +114,15 @@ export function CharacterPanel({ state, setState }: CharacterPanelProps) {
         <div className="card-title">
           <h2>Character</h2>
           <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers." />
+        </div>
+        <div className="result-header-actions">
+          <button
+            type="button"
+            className="secondary-button character-reset-button"
+            onClick={onReset}
+          >
+            Reset to default
+          </button>
         </div>
       </div>
 

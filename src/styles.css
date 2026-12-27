@@ -1693,6 +1693,12 @@ button {
   background: #f9e9be;
 }
 
+.character-reset-button {
+  margin-top: 0;
+  padding: 0.32rem 0.6rem;
+  font-size: 0.74rem;
+}
+
 .result-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
