@@ -253,7 +253,9 @@ maximum-range weight per +1 pre-buff Watt =
 range gain = Σ max(0, selected prime − current) × range gain per point
 
 gear % = clamp(
-  (Σ current − Σ base min) / (Σ selected prime − Σ base min) × 100,
+  (Σ current × weight − Σ base min × weight)
+  / (Σ selected prime × weight − Σ base min × weight)
+  × 100,
   0,
   100
 )
@@ -302,9 +304,11 @@ scrolling slots = TUC + hammer slots`}</pre>
                 fusion donor bonus when Fused is checked.
               </li>
               <li>
-                <strong>Gear %:</strong> absolute base-roll minimum is 0%, selected unfused
-                or fused prime is 100%, clamped 0–100%; unknown rolls or unknown primes
-                show — instead of a guessed value.
+                <strong>Gear %:</strong> normalizes current progress between the absolute
+                base-roll minimum (0%) and the selected unfused or fused prime (100%),
+                using the same max-range weights as Range gain (raw stat-point fallback
+                when range weights are unavailable), clamped 0–100%; unknown rolls or
+                unknown primes show — instead of a guessed value.
               </li>
               <li>
                 <strong>Suggestions:</strong> remake/buy ranking uses estimated maximum

@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.5`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.6`.
+
+## v2.6.6 — Max-range-weighted Gear %
+
+- Updated **Gear %** to use the same maximum-range stat weights as Range gain, normalizing weighted current progress between the absolute base-roll minimum (0%) and selected unfused/fused prime (100%), with unweighted stat-point fallback when range weights are unavailable
+- Updated Gear Audit help hints, Equipment Stats Range Gain Basis note, **How the math works**, `docs/formula.md`, and requirements for weighted Gear %
 
 ## v2.6.5 — Lookup-based range gain and Maple Warrior dropdown
 

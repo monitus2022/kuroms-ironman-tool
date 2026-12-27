@@ -268,6 +268,25 @@ describe('gear progression audit', () => {
     expect(audit.percentileFused).toBeNull();
   });
 
+  it('weights Gear % by max-range weights when provided', () => {
+    const columns = getGearStatColumns(cardWithGear([]));
+    const audit = auditGearItem(
+      gearItem(1092088, 'Empress Thief Shield', 'shield', {
+        dex: 149,
+        luk: 149,
+        watk: 159,
+      }),
+      'luk',
+      'Shield',
+      columns,
+      { primary: 100, secondary: 10, attack: 500 },
+    );
+    expect(audit.percentileUnfused).toBeCloseTo(
+      (95890 - 15480) / (98830 - 15480) * 100,
+      5,
+    );
+  });
+
   it('returns auditable prime breakdown components for unfused and fused values', () => {
     const shieldAudit = auditGearItem(
       gearItem(1092088, 'Empress Thief Shield', 'shield', { luk: 149, watk: 159 }),

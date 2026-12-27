@@ -1100,6 +1100,8 @@ function formatCurrentSummary(
 function gearPercentile(
   stats: GearAuditStat[],
   selectedFused: boolean,
+  statColumns: GearStatColumn[],
+  rangeWeights: GearRangeWeights | null,
 ): number | null {
   if (stats.length === 0) return null;
   let currentTotal = 0;
@@ -1108,9 +1110,12 @@ function gearPercentile(
   for (const stat of stats) {
     const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
     if (stat.baseMin === null || prime === null) return null;
-    currentTotal += stat.current;
-    minTotal += stat.baseMin;
-    primeTotal += prime;
+    const column = statColumns.find((entry) => entry.key === stat.key);
+    const weight =
+      rangeWeights && column ? rangeGainPerPoint(column, rangeWeights) : 1;
+    currentTotal += stat.current * weight;
+    minTotal += stat.baseMin * weight;
+    primeTotal += prime * weight;
   }
   if (primeTotal <= minTotal) {
     return currentTotal >= primeTotal ? 100 : 0;
@@ -1239,8 +1244,13 @@ export function auditGearItem(
     rawGapFused,
     rangeGainUnfused,
     rangeGainFused,
-    percentileUnfused: gearPercentile(stats, false),
-    percentileFused: gearPercentile(stats, true),
+    percentileUnfused: gearPercentile(
+      stats,
+      false,
+      statColumns,
+      rangeWeights,
+    ),
+    percentileFused: gearPercentile(stats, true, statColumns, rangeWeights),
     currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
   };
 }

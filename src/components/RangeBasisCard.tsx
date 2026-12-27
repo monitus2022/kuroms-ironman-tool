@@ -102,8 +102,9 @@ export function RangeBasisCard({
             </dd>
           </dl>
           <p className="sim-meta">
-            Uses maximum-range weights with no mastery assumption. Ignores other job
-            passives, set bonuses, and unlisted buffs.
+            Uses maximum-range weights for Gear Progression Range gain and Gear % with
+            no mastery assumption. Ignores other job passives, set bonuses, and unlisted
+            buffs.
           </p>
         </>
       )}
