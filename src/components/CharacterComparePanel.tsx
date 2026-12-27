@@ -312,7 +312,7 @@ export function CharacterComparePanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Gear Comparison</h2>
-            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and saved settings." />
+            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and saved settings. When both items are recognized, current-stat differences (Player 1 minus Player 2) are shown inside the center Slot cell." />
           </div>
           <span className="badge">{rows.length} slot rows</span>
         </div>
@@ -335,7 +335,7 @@ export function CharacterComparePanel({
               className="character-compare-slot-cell character-compare-slot-head"
               role="columnheader"
             >
-              Slot
+              Slot / Δ
             </div>
             <div
               className="character-compare-side-cell character-compare-right"
@@ -359,10 +359,39 @@ export function CharacterComparePanel({
               <div
                 className="character-compare-slot-cell"
                 role="rowheader"
+                title={
+                  row.statDiffs.length > 0
+                    ? `Stat Δ (Player 1 − Player 2): ${row.statDiffs
+                        .map(
+                          (diff) =>
+                            `${diff.label} ${formatItemStatDifference(diff.difference)}`,
+                        )
+                        .join(' · ')}`
+                    : undefined
+                }
               >
                 <strong>{row.slotLabel}</strong>
                 {row.sameItem && (
                   <span className="character-compare-same">Same item</span>
+                )}
+                {row.statDiffs.length > 0 && (
+                  <span className="character-compare-slot-diffs">
+                    <span className="character-compare-slot-diff-label">
+                      Δ P1−P2
+                    </span>
+                    <span className="character-compare-diff-chips">
+                      {row.statDiffs.map((diff) => (
+                        <span
+                          key={diff.key}
+                          className={`character-compare-diff-chip ${
+                            diff.difference > 0 ? 'is-positive' : 'is-negative'
+                          }`}
+                        >
+                          {diff.label} {formatItemStatDifference(diff.difference)}
+                        </span>
+                      ))}
+                    </span>
+                  </span>
                 )}
               </div>
               <div
@@ -371,29 +400,6 @@ export function CharacterComparePanel({
               >
                 <CompareItemCell cell={row.right} />
               </div>
-              {row.statDiffs.length > 0 && (
-                <div
-                  className="character-compare-diff-row"
-                  role="cell"
-                  aria-colspan={3}
-                >
-                  <span className="character-compare-diff-label">
-                    Stat Δ (Player 1 − Player 2):
-                  </span>
-                  <span className="character-compare-diff-chips">
-                    {row.statDiffs.map((diff) => (
-                      <span
-                        key={diff.key}
-                        className={`character-compare-diff-chip ${
-                          diff.difference > 0 ? 'is-positive' : 'is-negative'
-                        }`}
-                      >
-                        {diff.label} {formatItemStatDifference(diff.difference)}
-                      </span>
-                    ))}
-                  </span>
-                </div>
-              )}
             </div>
           ))}
         </div>
