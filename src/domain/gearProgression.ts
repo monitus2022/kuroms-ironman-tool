@@ -102,6 +102,7 @@ interface BossProgressionEntry {
   order: number;
   keyItemIds: string[];
   progressionStage?: boolean;
+  upcoming?: boolean;
 }
 
 const ITEM_REFERENCES =
@@ -201,6 +202,31 @@ export interface NextBossRecommendation {
   keyItemIds: string[];
 }
 
+export type ProgressionTimelineStatus =
+  | 'completed'
+  | 'current'
+  | 'next'
+  | 'future';
+
+export type ProgressionTimelineNodeKind = 'start' | 'boss' | 'group';
+
+export interface ProgressionTimelinePiece {
+  label: string;
+  equipped: boolean;
+}
+
+export interface ProgressionTimelineNode {
+  id: string;
+  name: string;
+  kind: ProgressionTimelineNodeKind;
+  status: ProgressionTimelineStatus;
+  upcoming: boolean;
+  bosses?: string[];
+  pieces?: ProgressionTimelinePiece[];
+  nextBosses?: string[];
+  keyDrops?: string[];
+}
+
 const CRA_REQUIRED_CATEGORIES = [
   'hat',
   'top',
@@ -284,6 +310,7 @@ export interface GearProgressionReport {
   stage: DetectedGearStage;
   nextBoss: NextBossRecommendation | null;
   recommendedBosses: NextBossRecommendation[];
+  timeline: ProgressionTimelineNode[];
   statColumns: GearStatColumn[];
   rangeWeights: GearRangeWeights | null;
   items: AuditedGearItem[];
@@ -1053,6 +1080,103 @@ export function getNextBossRecommendations(
   return recommendation ? [recommendation] : [];
 }
 
+const CRA_GROUP_BOSS_ORDERS = new Set([10, 11, 12, 13]);
+const CRA_GROUP_ID = 'crimson-root-abyss';
+const CRA_GROUP_BOSS_NAMES = PROGRESSION_BOSSES.filter((boss) =>
+  CRA_GROUP_BOSS_ORDERS.has(boss.order),
+).map((boss) => boss.name);
+
+/**
+ * Build the full opt-in gear progression timeline from the curated boss data.
+ * Pink Bean is skipped, CRA is one grouped node, and statuses reflect the
+ * detected equipped-gear stage (not cleared boss records).
+ */
+export function buildProgressionTimeline(
+  stage: DetectedGearStage,
+): ProgressionTimelineNode[] {
+  const nodes: ProgressionTimelineNode[] = [
+    {
+      id: 'blackgate-gear',
+      name: 'Blackgate gear',
+      kind: 'start',
+      status: 'future',
+      upcoming: false,
+    },
+  ];
+  let insertedCra = false;
+  for (const boss of PROGRESSION_BOSSES) {
+    if (CRA_GROUP_BOSS_ORDERS.has(boss.order)) {
+      if (!insertedCra) {
+        insertedCra = true;
+        nodes.push({
+          id: CRA_GROUP_ID,
+          name: 'Crimson Root Abyss',
+          kind: 'group',
+          status: 'future',
+          upcoming: false,
+          bosses: CRA_GROUP_BOSS_NAMES,
+        });
+      }
+      continue;
+    }
+    const keyDrops = boss.keyItemIds
+      .map(getGearItemName)
+      .filter((name) => !name.startsWith('Item '));
+    nodes.push({
+      id: boss.id,
+      name: boss.name,
+      kind: 'boss',
+      status: 'future',
+      upcoming: boss.upcoming === true,
+      ...(keyDrops.length > 0 ? { keyDrops } : {}),
+    });
+  }
+
+  const isCraInProgress = stage.kind === 'cra-in-progress';
+  const isCraComplete = stage.kind === 'cra-complete';
+  const currentNodeId =
+    isCraInProgress || isCraComplete
+      ? CRA_GROUP_ID
+      : stage.kind === 'standard' && stage.order === 0
+        ? 'blackgate-gear'
+        : (PROGRESSION_BOSSES.find((boss) => boss.order === stage.order)?.id ??
+          null);
+  const foundCurrentIndex = nodes.findIndex((node) => node.id === currentNodeId);
+  const currentIndex = foundCurrentIndex === -1 ? 0 : foundCurrentIndex;
+
+  nodes.forEach((node, index) => {
+    if (index < currentIndex) node.status = 'completed';
+    else if (index === currentIndex) node.status = 'current';
+    else if (
+      !isCraInProgress &&
+      index === currentIndex + 1
+    ) {
+      node.status = 'next';
+    } else {
+      node.status = 'future';
+    }
+  });
+
+  const craNode = nodes.find((node) => node.id === CRA_GROUP_ID);
+  if (craNode) {
+    if (isCraInProgress || isCraComplete) {
+      const missing = new Set(stage.craMissing ?? []);
+      craNode.pieces = CRA_REQUIRED_CATEGORIES.map((category) => {
+        const label = CRA_CATEGORY_LABELS[category];
+        return { label, equipped: !missing.has(label) };
+      });
+    }
+    if (isCraInProgress) {
+      const nextBosses = getNextBossRecommendations(stage).map(
+        (boss) => boss.name,
+      );
+      if (nextBosses.length > 0) craNode.nextBosses = nextBosses;
+    }
+  }
+
+  return nodes;
+}
+
 export function getNextBossRecommendation(
   stage: DetectedGearStage,
 ): NextBossRecommendation | null {
@@ -1240,6 +1364,7 @@ export function buildGearProgressionReport(
   const stage = detectGearStage(card);
   const recommendedBosses = getNextBossRecommendations(stage);
   const nextBoss = recommendedBosses[0] ?? null;
+  const timeline = buildProgressionTimeline(stage);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
   const items = card.equipment.gear.map((gearItem) =>
     auditGearItem(
@@ -1263,6 +1388,7 @@ export function buildGearProgressionReport(
     stage,
     nextBoss,
     recommendedBosses,
+    timeline,
     statColumns,
     rangeWeights,
     items,

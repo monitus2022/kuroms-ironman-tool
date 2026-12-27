@@ -249,7 +249,10 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               detection uses equipped item IDs against boss drops, gear sets, and non-boss
               timing notes; Crimson Root Abyss is one grouped stage that requires the CRA
               hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit before Lotus is
-              recommended.
+              recommended. The opt-in <strong>Full Progression Path</strong> timeline
+              shows the same stages from Blackgate gear through Damien, skips Pink Bean,
+              groups CRA, and derives Completed / Current / Next / Future states from
+              equipped boss gear only.
             </p>
             <pre className="formula-block">{`prime stat = base max + leveling max + absorption max + scrolling max + superior gems + fusion donor bonus
 

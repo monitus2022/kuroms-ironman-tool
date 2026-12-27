@@ -332,7 +332,7 @@ Hyper Stat:
 
 ## Gear Progression calculations
 
-Gear Progression (inside Character Lookup) audits the public character card read-only. Stage detection maps equipped item IDs to boss drops, sets, and non-boss timings; Crimson Root Abyss is grouped and requires CRA hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit before Lotus is recommended.
+Gear Progression (inside Character Lookup) audits the public character card read-only. Stage detection maps equipped item IDs to boss drops, sets, and non-boss timings; Crimson Root Abyss is grouped and requires CRA hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit before Lotus is recommended. The opt-in **Full Progression Path** timeline lists Blackgate gear through Damien (skipping Pink Bean, grouping CRA, and marking upcoming Lotus/Damien nodes) with Completed / Current / Next / Future states derived from the same equipped-gear-only stage detection.
 
 Prime stats use:
 

@@ -8,6 +8,7 @@ import {
   type GearAuditStat,
   type GearRangeWeights,
   type GearStatColumn,
+  type ProgressionTimelineNode,
 } from '../domain/gearProgression';
 import {
   getLookupRangeBasisUnavailableMessage,
@@ -589,6 +590,25 @@ type RangeBuffKey =
   | 'hasCallOfTheWild'
   | 'hasEmpressPrayer';
 
+function timelineStatusLabel(node: ProgressionTimelineNode): string {
+  if (node.status === 'completed') return 'Completed';
+  if (node.status === 'next') return 'Next';
+  if (node.status === 'future') return 'Future';
+  if (node.kind === 'start') return 'Starting point';
+  if (node.kind === 'group') {
+    const complete = node.pieces?.every((piece) => piece.equipped) ?? false;
+    return complete ? 'Complete' : 'In progress';
+  }
+  return 'You are here';
+}
+
+function timelineMarker(node: ProgressionTimelineNode): string {
+  if (node.status === 'completed') return '✓';
+  if (node.status === 'current') return '●';
+  if (node.status === 'next') return '→';
+  return '○';
+}
+
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
   rangeWeights: GearRangeWeights | null;
@@ -616,6 +636,10 @@ export function GearProgressionPanel({
     () => buildGearProgressionReport(card, rangeWeights),
     [card, rangeWeights],
   );
+  const [showTimeline, setShowTimeline] = useState(false);
+  useEffect(() => {
+    setShowTimeline(false);
+  }, [card.name]);
   const usesRangeGain = report.rangeWeights !== null;
   const unavailableReasonMessage =
     getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
@@ -655,7 +679,18 @@ export function GearProgressionPanel({
             <h2>Progression Review</h2>
             <HelpHint text="Stage detection looks at equipped gear IDs against boss drops, gear sets, and non-boss recommended timings from the progression docs. It is a gear-based recommendation, not a record of which bosses have actually been cleared. CRA is one grouped stage: all six CRA pieces (hat, top, bottom, weapon, saddle, spirit) are required before Lotus is recommended. Prime values combine base roll, max leveling, max absorption, max scrolling, superior gems, and the fused donor bonus where applicable; current stats come from the public character card and are item-only." />
           </div>
-          <span className="badge">Read-only</span>
+          <div className="result-header-actions gear-timeline-header-actions">
+            <button
+              type="button"
+              className="secondary-button gear-timeline-toggle"
+              aria-expanded={showTimeline}
+              aria-controls="gear-progression-timeline"
+              onClick={() => setShowTimeline((previous) => !previous)}
+            >
+              {showTimeline ? 'Hide full path' : 'View full path'}
+            </button>
+            <span className="badge">Read-only</span>
+          </div>
         </div>
 
         <div className="result-grid gear-progression-summary">
@@ -746,6 +781,97 @@ export function GearProgressionPanel({
         )}
       </section>
       </div>
+
+      <section
+        className="card gear-timeline-card"
+        id="gear-progression-timeline"
+        hidden={!showTimeline}
+        aria-labelledby="gear-timeline-title"
+      >
+        <div className="card-header">
+          <div className="card-title">
+            <h2 id="gear-timeline-title">Full Progression Path</h2>
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Crimson Root Abyss is one grouped stage requiring all six CRA pieces. Statuses reflect equipped boss gear only, not boss clears." />
+          </div>
+          <span className="badge">Gear-based</span>
+        </div>
+        <div
+          className="gear-timeline-scroll"
+          tabIndex={0}
+          aria-label="Full gear progression timeline"
+        >
+          <ol className="gear-timeline">
+            {report.timeline.map((node) => (
+              <li
+                key={node.id}
+                className={`gear-timeline-node is-${node.status} kind-${node.kind}${
+                  node.upcoming ? ' is-upcoming' : ''
+                }`}
+                title={
+                  node.keyDrops && node.keyDrops.length > 0
+                    ? `Key drops: ${node.keyDrops.join(', ')}`
+                    : undefined
+                }
+              >
+                <span className="gear-timeline-marker" aria-hidden="true">
+                  {timelineMarker(node)}
+                </span>
+                <div className="gear-timeline-content">
+                  <span className="gear-timeline-state">
+                    {timelineStatusLabel(node)}
+                  </span>
+                  <strong className="gear-timeline-name">{node.name}</strong>
+                  {node.upcoming && (
+                    <span className="gear-mini-badge gear-upcoming-badge">
+                      Upcoming
+                    </span>
+                  )}
+                  {node.kind === 'group' && node.bosses && (
+                    <span className="gear-timeline-sub">
+                      {node.bosses.join(' · ')}
+                    </span>
+                  )}
+                  {node.kind === 'group' &&
+                    (node.pieces ? (
+                      <ul
+                        className="gear-timeline-pieces"
+                        aria-label={`${node.name} required pieces`}
+                      >
+                        {node.pieces.map((piece) => (
+                          <li
+                            key={piece.label}
+                            className={
+                              piece.equipped ? 'is-equipped' : 'is-missing'
+                            }
+                          >
+                            <span aria-hidden="true">
+                              {piece.equipped ? '✓' : '○'}
+                            </span>{' '}
+                            {piece.label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className="gear-timeline-sub">
+                        All six CRA pieces required
+                      </span>
+                    ))}
+                  {node.nextBosses && node.nextBosses.length > 0 && (
+                    <span className="gear-timeline-sub gear-timeline-next-bosses">
+                      Next CRA bosses: {node.nextBosses.join(' / ')}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="sim-meta">
+          Pink Bean is not part of the gear progression path because it drops no
+          boss equipment. Statuses use equipped boss gear only, not boss clear
+          records.
+        </p>
+      </section>
 
       <GearAuditTable
         items={report.items}

@@ -147,6 +147,82 @@ describe('gear progression audit', () => {
     expect(completeStage.order).toBe(13);
     const completeReport = buildGearProgressionReport(completeCard);
     expect(completeReport.nextBoss?.name).toBe('Lotus');
+
+    expect(partialReport.timeline.map((node) => node.id)).toEqual([
+      'blackgate-gear',
+      'castellan-toad',
+      'chaos-zakum',
+      'chaos-horntail',
+      'von-leon',
+      'cygnus',
+      'arkarium',
+      'gollux',
+      'magnus',
+      'crimson-root-abyss',
+      'lotus',
+      'damien',
+    ]);
+    const partialCra = partialReport.timeline.find(
+      (node) => node.id === 'crimson-root-abyss',
+    );
+    expect(partialCra?.kind).toBe('group');
+    expect(partialCra?.status).toBe('current');
+    expect(partialCra?.bosses).toEqual([
+      'Crimson Queen',
+      'Von Bon',
+      'Chaos Pierre',
+      'Chaos Vellum',
+    ]);
+    expect(partialCra?.pieces).toHaveLength(6);
+    expect(partialCra?.pieces?.filter((piece) => piece.equipped)).toEqual([
+      { label: 'CRA hat', equipped: true },
+      { label: 'CRA top', equipped: true },
+    ]);
+    expect(partialCra?.nextBosses).toEqual(['Chaos Pierre', 'Chaos Vellum']);
+    expect(
+      partialReport.timeline.find((node) => node.id === 'chaos-zakum')?.status,
+    ).toBe('completed');
+    expect(
+      partialReport.timeline.find((node) => node.id === 'lotus')?.status,
+    ).toBe('future');
+
+    const completeCra = completeReport.timeline.find(
+      (node) => node.id === 'crimson-root-abyss',
+    );
+    expect(completeCra?.status).toBe('current');
+    expect(completeCra?.pieces?.every((piece) => piece.equipped)).toBe(true);
+    expect(completeCra?.nextBosses).toBeUndefined();
+    expect(
+      completeReport.timeline.find((node) => node.id === 'lotus'),
+    ).toMatchObject({ status: 'next', upcoming: true });
+    expect(
+      completeReport.timeline.find((node) => node.id === 'damien'),
+    ).toMatchObject({ status: 'future', upcoming: true });
+
+    const zakumStageReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {
+          str: 35,
+          luk: 35,
+          watk: 10,
+        }),
+      ]),
+    );
+    expect(
+      zakumStageReport.timeline.find((node) => node.id === 'chaos-zakum')
+        ?.status,
+    ).toBe('current');
+    expect(
+      zakumStageReport.timeline.find((node) => node.id === 'chaos-horntail')
+        ?.status,
+    ).toBe('next');
+    expect(
+      zakumStageReport.timeline.find((node) => node.id === 'crimson-root-abyss')
+        ?.status,
+    ).toBe('future');
+    expect(
+      zakumStageReport.timeline.find((node) => node.id === 'pink-bean'),
+    ).toBeUndefined();
   });
 
   it('computes prime values for Chaos Zakum Helmet', () => {
