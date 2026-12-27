@@ -19,8 +19,8 @@ export const BOSS_PRESETS: BossPreset[] = [
   {
     id: 'gollux',
     name: 'Gollux',
-    fullHp: 420_000_000_000,
-    note: 'All parts: Head 300b + Alpha 20b + Abdomen 50b + Shoulder 50b',
+    fullHp: 300_000_000_000,
+    note: 'Head HP only; other Gollux parts are not included in this preset.',
   },
   { id: 'magnus', name: 'Magnus', fullHp: 1_500_000_000_000 },
   { id: 'crimson-queen', name: 'Crimson Queen', fullHp: 4_500_000_000_000 },

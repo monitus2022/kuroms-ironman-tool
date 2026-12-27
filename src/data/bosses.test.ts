@@ -11,7 +11,7 @@ describe('boss HP presets', () => {
     expect(BOSS_PRESETS).toHaveLength(13);
     expect(getBossPreset('castellan-toad')?.fullHp).toBe(1_000_000_000);
     expect(getBossPreset('chaos-zakum')?.fullHp).toBe(26_400_000_000);
-    expect(getBossPreset('gollux')?.fullHp).toBe(420_000_000_000);
+    expect(getBossPreset('gollux')?.fullHp).toBe(300_000_000_000);
     expect(getBossPreset('magnus')?.fullHp).toBe(1_500_000_000_000);
     expect(getBossPreset('chaos-vellum')?.fullHp).toBe(5_000_000_000_000);
     expect(getBossPreset('lotus')).toBeNull();
@@ -24,5 +24,7 @@ describe('boss HP presets', () => {
     expect(getScaledBossHp(zakum.fullHp, 6)).toBe(zakum.fullHp);
     const pinkBean = getBossPreset('pink-bean')!;
     expect(getScaledBossHp(pinkBean.fullHp, 1)).toBe(666_666_667);
+    const gollux = getBossPreset('gollux')!;
+    expect(getScaledBossHp(gollux.fullHp, 1)).toBe(50_000_000_000);
   });
 });
