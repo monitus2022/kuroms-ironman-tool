@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.9.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.9.1`.
+
+## v2.9.1 — CRA absorption, spirit prime stats, and official Maker gem rules
+
+- Updated curated Maker crafting rules from official Kurobot data: **Advanced Diamond / Sapphire** give `+3 Watt / +3 Matt` (weapons only); **Power / DEX / Wisdom / LUK Crystal** give `+5` to their stat; **Garnet / Opal** give `+5 Accuracy / +5 Avoidability`; **Amethyst / AquaMarine** give `+5 Speed / +3 Jump`; **Topaz / Emerald** give `+30 MaxHP / +30 MaxMP`; **Secret Crystal** gives `-3 Required Level`; **Advanced Black Crystal** gives `+1 to +3` positive-only to each existing combat/defense/mobility stat; **Advanced Dark Crystal** gives `+1 to +5` positive-only to each existing stat
+- Restored the weapon `Stim/Gems` max reconciliation: `3 + 3 + 2 = 8`
+- Added **Fafnir Saddle** and all four **CRA Spirits** (Crimson Queen, Pierre, Von Bon, Vellum) to Superior boss-gear absorption: `4 absorbs × +3 max` all stats/attack, included in prime breakdown
+- Changed CRA Spirit prime scrolling to use the character's main stat even when the spirit's small base stat belongs to another class (for example, a LUK Thief using a STR Von Bon Spirit); Von Bon Spirit prime for a LUK Thief now includes LUK scrolling and absorption
+- Updated requirements and tests
 
 ## v2.9.0 — Ironman Guide and organized math reference
 
