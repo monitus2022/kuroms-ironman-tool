@@ -139,8 +139,8 @@ export default function App() {
         {tab === 'character' && (
           <>
             <CharacterPanel state={state} setState={setState} />
-            <RangeQuickCalculatorCard state={state} setState={setState} />
             <DamageBonusesPanel state={state} setState={setState} />
+            <RangeQuickCalculatorCard state={state} setState={setState} />
           </>
         )}
 

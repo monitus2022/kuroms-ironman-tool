@@ -25,7 +25,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 - On loading older saved state without `setupComplete`, filled essential fields (main stat, Weapon attack, Mastery %, Crit rate %, Crit damage %) infer `true` (so existing users are not interrupted); fresh/empty state defaults to `false`. An explicit saved boolean is preserved.
 
 ### Quick Range Calculator
-- Card in **My Character** immediately below Character: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
+- Card at the bottom of **My Character** below Damage Bonuses: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
 
