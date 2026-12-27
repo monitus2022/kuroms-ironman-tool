@@ -4983,3 +4983,36 @@ th.num {
 .gear-row-unknown {
   background: rgba(247, 229, 181, 0.22);
 }
+
+@media (max-width: 420px) {
+  .gear-breakdown-popover {
+    max-width: calc(100vw - 12px);
+    padding: 0.42rem 0.5rem;
+    font-size: 0.68rem;
+  }
+
+  .gear-breakdown-list li {
+    padding: 0.24rem 0;
+  }
+
+  .gear-breakdown-detail {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .gear-breakdown-popover {
+    padding: 0.32rem 0.42rem;
+    font-size: 0.64rem;
+    line-height: 1.22;
+  }
+
+  .gear-breakdown-list li {
+    padding: 0.16rem 0;
+  }
+
+  .gear-breakdown-detail {
+    font-size: 0.57rem;
+    line-height: 1.25;
+  }
+}

@@ -173,12 +173,17 @@ export interface ScsState {
   marketPrice: Num;
 }
 
-export interface CharacterInfoState {
-  ign: string;
+export interface CharacterLookupSettings {
   hasEchoOfHero: boolean;
   hasCallOfTheWild: boolean;
   hasEmpressPrayer: boolean;
   mapleWarriorLevel: number;
+  fusedSelections: Record<string, boolean>;
+}
+
+export interface CharacterInfoState {
+  ign: string;
+  lookupByIgn: Record<string, CharacterLookupSettings>;
 }
 
 export interface AppState {

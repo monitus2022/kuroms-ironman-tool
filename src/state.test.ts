@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MOBS } from './data/mobs';
-import { createDefaultState, loadState } from './state';
+import {
+  createDefaultCharacterLookupSettings,
+  createDefaultState,
+  getCharacterLookupSettings,
+  loadState,
+} from './state';
 
 const V18_KEY = 'kuroms-ironman-tool-state-v18';
 const V17_KEY = 'kuroms-ironman-tool-state-v17';
@@ -133,12 +138,14 @@ describe('state storage', () => {
     expect('fd' in state.bonuses).toBe(false);
   });
 
-  it('defaults Character Lookup Ironman Watt buffs on', () => {
+  it('defaults Character Lookup Ironman Watt buffs on per character', () => {
     const defaults = createDefaultState();
-    expect(defaults.characterInfo.hasEchoOfHero).toBe(false);
-    expect(defaults.characterInfo.hasCallOfTheWild).toBe(true);
-    expect(defaults.characterInfo.hasEmpressPrayer).toBe(true);
-    expect(defaults.characterInfo.mapleWarriorLevel).toBe(50);
+    const defaultLookup = createDefaultCharacterLookupSettings();
+    expect(defaultLookup.hasEchoOfHero).toBe(false);
+    expect(defaultLookup.hasCallOfTheWild).toBe(true);
+    expect(defaultLookup.hasEmpressPrayer).toBe(true);
+    expect(defaultLookup.mapleWarriorLevel).toBe(50);
+    expect(defaultLookup.fusedSelections).toEqual({});
 
     fakeStorage({
       [V17_KEY]: JSON.stringify({
@@ -147,10 +154,58 @@ describe('state storage', () => {
       }),
     });
     const migrated = loadState();
-    expect(migrated.characterInfo.hasEchoOfHero).toBe(false);
-    expect(migrated.characterInfo.hasCallOfTheWild).toBe(true);
-    expect(migrated.characterInfo.hasEmpressPrayer).toBe(true);
-    expect(migrated.characterInfo.mapleWarriorLevel).toBe(50);
+    const migratedLookup = getCharacterLookupSettings(migrated, 'EclairFarron');
+    expect(migratedLookup.hasEchoOfHero).toBe(false);
+    expect(migratedLookup.hasCallOfTheWild).toBe(true);
+    expect(migratedLookup.hasEmpressPrayer).toBe(true);
+    expect(migratedLookup.mapleWarriorLevel).toBe(50);
+  });
+
+  it('persists lookup settings and fused flags per IGN', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: {
+          ign: 'PlayerA',
+          lookupByIgn: {
+            playera: {
+              hasEchoOfHero: true,
+              hasCallOfTheWild: false,
+              hasEmpressPrayer: true,
+              mapleWarriorLevel: 20,
+              fusedSelections: { 'slot-item': true, ignored: 'nope' },
+            },
+            playerb: {
+              hasEchoOfHero: false,
+              hasCallOfTheWild: true,
+              hasEmpressPrayer: false,
+              mapleWarriorLevel: 50,
+              fusedSelections: {},
+            },
+          },
+        },
+      }),
+    });
+    const state = loadState();
+    expect(getCharacterLookupSettings(state, 'PlayerA')).toEqual({
+      hasEchoOfHero: true,
+      hasCallOfTheWild: false,
+      hasEmpressPrayer: true,
+      mapleWarriorLevel: 20,
+      fusedSelections: { 'slot-item': true },
+    });
+    expect(getCharacterLookupSettings(state, 'PlayerB')).toMatchObject({
+      hasEchoOfHero: false,
+      hasCallOfTheWild: true,
+      hasEmpressPrayer: false,
+      mapleWarriorLevel: 50,
+    });
+    expect(getCharacterLookupSettings(state, 'Unknown')).toMatchObject({
+      hasCallOfTheWild: true,
+      hasEmpressPrayer: true,
+      mapleWarriorLevel: 50,
+    });
   });
 
   it('persists boss preset and HP scaling with safe defaults', () => {
@@ -574,10 +629,11 @@ describe('state storage', () => {
     });
     const current = loadState();
     expect(current.characterInfo.ign).toBe('EclairFarron');
-    expect(current.characterInfo.hasEchoOfHero).toBe(true);
-    expect(current.characterInfo.hasCallOfTheWild).toBe(false);
-    expect(current.characterInfo.hasEmpressPrayer).toBe(false);
-    expect(current.characterInfo.mapleWarriorLevel).toBe(50);
+    const currentLookup = getCharacterLookupSettings(current, 'EclairFarron');
+    expect(currentLookup.hasEchoOfHero).toBe(true);
+    expect(currentLookup.hasCallOfTheWild).toBe(false);
+    expect(currentLookup.hasEmpressPrayer).toBe(false);
+    expect(currentLookup.mapleWarriorLevel).toBe(50);
     expect(current.bonuses.skillMultipliers).toEqual([
       { id: 'shadow', name: 'Shadow Partner', value: 50, bossOnly: true },
     ]);
