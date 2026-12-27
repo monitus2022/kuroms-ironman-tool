@@ -157,7 +157,7 @@ export function BossTab({ state, setState }: BossTabProps) {
               <option value="">Custom / manual HP</option>
               {BOSS_PRESETS.map((preset) => (
                 <option key={preset.id} value={preset.id}>
-                  {preset.name} — {formatShortNumber(preset.fullHp)} (6/6)
+                  {preset.name}
                 </option>
               ))}
             </select>
