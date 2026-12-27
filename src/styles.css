@@ -275,6 +275,10 @@ button {
   color: #fff7df;
 }
 
+.boss-hp-fields {
+  margin-top: 0.75rem;
+}
+
 .manual-dpm-field {
   max-width: 360px;
 }

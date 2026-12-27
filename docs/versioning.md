@@ -8,6 +8,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.2`.
 - Used concise slot notation in scrolling breakdowns — e.g. `16 slots (14+2)` for hammerable gear and `10 slots` for no-hammer items — and bolded all bonus values like `+6` and `+20`
 - Updated **How the math works**, `docs/formula.md`, requirements, and version notes for the prime breakdown dialog
 - Added a persistent Boss Calculator warning that the skill-based DPM formula is still under construction while **Let me input my DPM** continues to work
+- Added a **Boss preset** dropdown using 6/6 HP values from progression docs and a **Boss HP scaling** selector from `1/6` to `6/6` (Ironman solo `1/6` keeps 6/6 loot); manual HP edits switch to Custom
 
 ## v2.6.1 — Dedicated-scroll prime targets and Gear Progression math docs
 

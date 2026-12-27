@@ -1,13 +1,20 @@
 import type { Dispatch, SetStateAction } from 'react';
+import {
+  BOSS_HP_SCALES,
+  BOSS_PRESETS,
+  getBossPreset,
+  getScaledBossHp,
+} from '../data/bosses';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import { calculateDpm, calculateMultipliers } from '../domain/calculator';
 import { estimateKillTimeSeconds } from '../domain/farming';
 import { calculateDamageRange, toNum } from '../domain/formula';
-import type { AppState } from '../domain/types';
+import type { AppState, BossHpScale } from '../domain/types';
 import {
   formatDurationSeconds,
   formatNumber,
   formatSharePercent,
+  formatShortNumber,
 } from '../format';
 import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
@@ -88,6 +95,31 @@ export function BossTab({ state, setState }: BossTabProps) {
     setState((prev) => ({ ...prev, boss: { ...prev.boss, ...patch } }));
   };
 
+  const selectedBoss = getBossPreset(boss.bossPresetId);
+
+  const handleBossPresetChange = (presetId: string) => {
+    const preset = getBossPreset(presetId);
+    if (!preset) {
+      updateBoss({ bossPresetId: '' });
+      return;
+    }
+    updateBoss({
+      bossPresetId: preset.id,
+      bossName: preset.name,
+      bossHp: getScaledBossHp(preset.fullHp, boss.bossHpScale),
+    });
+  };
+
+  const handleBossScaleChange = (rawScale: string) => {
+    const scale = Number(rawScale) as BossHpScale;
+    if (!BOSS_HP_SCALES.includes(scale)) return;
+    const patch: Partial<AppState['boss']> = { bossHpScale: scale };
+    if (selectedBoss) {
+      patch.bossHp = getScaledBossHp(selectedBoss.fullHp, scale);
+    }
+    updateBoss(patch);
+  };
+
   return (
     <div className="tab-content">
       <section className="card boss-formula-warning-card" role="note">
@@ -113,6 +145,52 @@ export function BossTab({ state, setState }: BossTabProps) {
         </div>
         <div className="form-grid two-columns">
           <label className="field">
+            <span>
+              Boss preset
+              <HelpHint text="Boss HP values come from docs/player_progression.md and are the 6/6 HP for a full 6-player expedition. Selecting a boss fills its name and scaled HP; you can still edit the name or HP manually." />
+            </span>
+            <select
+              value={selectedBoss?.id ?? ''}
+              aria-label="Boss preset"
+              onChange={(event) => handleBossPresetChange(event.target.value)}
+            >
+              <option value="">Custom / manual HP</option>
+              {BOSS_PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.name} — {formatShortNumber(preset.fullHp)} (6/6)
+                </option>
+              ))}
+            </select>
+            <small className="field-note">
+              {selectedBoss?.note ??
+                'Source HP is the full 6/6 expedition HP.'}
+            </small>
+          </label>
+          <label className="field">
+            <span>
+              Boss HP scaling
+              <HelpHint text="KuroMS lets you scale boss HP from 1/6 to 6/6. Higher scaling drops more loot. Ironman players enter solo, and 1/6 still gives the same loot as 6/6." />
+            </span>
+            <select
+              value={boss.bossHpScale}
+              aria-label="Boss HP scaling"
+              disabled={!selectedBoss}
+              onChange={(event) => handleBossScaleChange(event.target.value)}
+            >
+              {BOSS_HP_SCALES.map((scale) => (
+                <option key={scale} value={scale}>
+                  {scale}/6{scale === 1 ? ' — Ironman solo' : scale === 6 ? ' — full party' : ''}
+                </option>
+              ))}
+            </select>
+            <small className="field-note">
+              Higher scaling drops more loot. Ironman solo 1/6 gives the same
+              loot as 6/6.
+            </small>
+          </label>
+        </div>
+        <div className="form-grid two-columns boss-hp-fields">
+          <label className="field">
             <span>Boss name (optional label)</span>
             <input
               type="text"
@@ -124,7 +202,7 @@ export function BossTab({ state, setState }: BossTabProps) {
           <label className="field">
             <span>
               Boss HP
-              <HelpHint text="Enter the boss's total HP in digits. Example: 5000000000 = 5B HP. Commas are added in the preview below. The estimate depends on the HP you enter; custom KuroMS bosses may differ." />
+              <HelpHint text="Enter the boss's total HP in digits. Example: 5000000000 = 5B HP. Commas are added in the preview below. Editing this manually switches the preset to Custom / manual HP." />
             </span>
             <NumInput
               value={boss.bossHp}
@@ -132,11 +210,15 @@ export function BossTab({ state, setState }: BossTabProps) {
               step="any"
               placeholder="e.g. 5000000000"
               aria-label="Boss HP"
-              onValueChange={(value) => updateBoss({ bossHp: value })}
+              onValueChange={(value) =>
+                updateBoss({ bossHp: value, bossPresetId: '' })
+              }
             />
             <small className="field-note">
               {bossHpValue > 0
-                ? `${formatNumber(bossHpValue, 0)} total HP`
+                ? selectedBoss
+                  ? `${selectedBoss.name}: ${formatShortNumber(selectedBoss.fullHp)} (6/6) × ${boss.bossHpScale}/6 = ${formatNumber(bossHpValue, 0)} total HP`
+                  : `${formatNumber(bossHpValue, 0)} total HP`
                 : 'Enter digits only; commas are added in this preview.'}
             </small>
           </label>
