@@ -4642,17 +4642,17 @@ th.num {
   position: fixed;
   z-index: 120;
   width: max-content;
-  max-width: min(440px, calc(100vw - 16px));
-  max-height: min(72vh, 520px);
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: min(55vh, 340px);
   overflow-y: auto;
   border: 1px solid #d8b35f;
-  border-radius: 12px;
-  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  padding: 0.5rem 0.6rem;
   background: var(--panel);
   color: #4e2f1d;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  box-shadow: 0 12px 32px rgba(52, 28, 12, 0.24);
+  font-size: 0.72rem;
+  line-height: 1.32;
+  box-shadow: 0 10px 26px rgba(52, 28, 12, 0.22);
 }
 
 .gear-breakdown-header {
@@ -4673,13 +4673,13 @@ th.num {
 
 .gear-breakdown-header strong {
   color: #5b2b16;
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   overflow-wrap: anywhere;
 }
 
 .gear-breakdown-header span {
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.62rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -4721,7 +4721,7 @@ th.num {
 
 .gear-breakdown-list li {
   border-bottom: 1px solid var(--border);
-  padding: 0.42rem 0;
+  padding: 0.3rem 0;
 }
 
 .gear-breakdown-list li:last-child {
@@ -4747,9 +4747,9 @@ th.num {
 
 .gear-breakdown-detail {
   display: block;
-  margin-top: 0.12rem;
+  margin-top: 0.08rem;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -4776,13 +4776,13 @@ th.num {
 
 .gear-breakdown-total strong {
   color: var(--accent-dark);
-  font-size: 0.92rem;
+  font-size: 0.82rem;
 }
 
 .gear-breakdown-note {
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
   color: var(--muted);
-  font-size: 0.7rem;
+  font-size: 0.64rem;
   line-height: 1.4;
 }
 
