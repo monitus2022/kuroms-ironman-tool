@@ -689,7 +689,6 @@ export function GearProgressionPanel({
             >
               {showTimeline ? 'Hide full path' : 'View full path'}
             </button>
-            <span className="badge">Read-only</span>
           </div>
         </div>
 
