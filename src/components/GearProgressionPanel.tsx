@@ -403,7 +403,7 @@ function GearAuditTable({
       >
         <span className="gear-range-buff-title">
           Range gain Watt buffs
-          <HelpHint text="Independent from My Character. Toggle which Watt buffs apply to the looked-up character when weighting Watt gaps in Gear Progression Range gain." />
+          <HelpHint text="Independent from My Character. Toggle which Watt buffs apply to the looked-up character when weighting Watt gaps in Gear Progression Range gain. For Ironman characters, @buffme provides Call of the Wild and Empress's Prayer, so those two are enabled by default." />
         </span>
         {rangeBuffOptions.map((option) => (
           <label className="gear-range-buff-option" key={option.key}>

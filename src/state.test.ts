@@ -133,6 +133,24 @@ describe('state storage', () => {
     expect('fd' in state.bonuses).toBe(false);
   });
 
+  it('defaults Character Lookup Ironman Watt buffs on', () => {
+    const defaults = createDefaultState();
+    expect(defaults.characterInfo.hasEchoOfHero).toBe(false);
+    expect(defaults.characterInfo.hasCallOfTheWild).toBe(true);
+    expect(defaults.characterInfo.hasEmpressPrayer).toBe(true);
+
+    fakeStorage({
+      [V17_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: { ign: 'EclairFarron' },
+      }),
+    });
+    const migrated = loadState();
+    expect(migrated.characterInfo.hasEchoOfHero).toBe(false);
+    expect(migrated.characterInfo.hasCallOfTheWild).toBe(true);
+    expect(migrated.characterInfo.hasEmpressPrayer).toBe(true);
+  });
+
   it('persists boss preset and HP scaling with safe defaults', () => {
     const defaults = createDefaultState();
     fakeStorage({
