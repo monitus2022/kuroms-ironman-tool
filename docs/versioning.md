@@ -1,6 +1,12 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.8.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.8.1`.
+
+## v2.8.1 — Semantic CSS color tokens and Chaseroid Blue farming mob
+
+- Refactored `src/styles.css` colors into semantic CSS custom properties defined in `:root` (page/text/surfaces, borders/badges, navigation accents, SCS threshold colors, chart/meter colors, focus rings/shadows/overlays); all existing light-mode values were preserved exactly, leaving no raw hex or `rgba()` colors outside token definitions
+- Documented the CSS token convention for future theming work
+- Added **Chaseroid Blue** (KuroDB mob ID `8250004`, Black Heaven Deck) to the bundled Farming mob list: HP `4.5b`, drops **Scrap Metal 10%** and **Black Wing Machine 10%**
 
 ## v2.8.0 — Compare two characters, gear stat advantages, and Ruin Force Shield
 
