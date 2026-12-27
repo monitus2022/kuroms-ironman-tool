@@ -316,7 +316,9 @@ scrolling slots = TUC + hammer slots`}</pre>
                 <strong>Fusion:</strong> fused prime adds 20% of the best matching
                 previous-set donor&apos;s final stats (base, leveling, scrolling,
                 absorption, and superior gems), rounded to nearest integer; same job/slot,
-                weapon class must match.
+                weapon class must match. Fused is auto-checked for fusible items when the
+                current item&apos;s Watt/Matt is higher than its unfused prime attack
+                (other stats are ignored); manual toggles override the automatic default.
               </li>
               <li>
                 <strong>Prime breakdown:</strong> click any prime value in the Gear Audit

@@ -295,6 +295,7 @@ export interface AuditedGearItem {
   recognized: boolean;
   isSuperior: boolean;
   fusible: boolean;
+  autoFused: boolean;
   primeUnknown: boolean;
   stats: GearAuditStat[];
   rawGapUnfused: number | null;
@@ -1260,6 +1261,7 @@ export function auditGearItem(
       recognized: false,
       isSuperior: false,
       fusible: false,
+      autoFused: false,
       primeUnknown: true,
       stats: [],
       rawGapUnfused: null,
@@ -1328,6 +1330,13 @@ export function auditGearItem(
       breakdownFused: primeValues?.breakdowns.fused?.[key] ?? null,
     });
   }
+  const attackColumn = statColumns.find((column) => column.role === 'attack');
+  const attackStat = stats.find((stat) => stat.key === attackColumn?.key);
+  const autoFused =
+    fusible &&
+    attackStat !== undefined &&
+    attackStat.primeUnfused !== null &&
+    attackStat.current > attackStat.primeUnfused;
   return {
     position: gearItem.position,
     slot: gearItem.slot,
@@ -1338,6 +1347,7 @@ export function auditGearItem(
     recognized: true,
     isSuperior,
     fusible,
+    autoFused,
     primeUnknown,
     stats,
     rawGapUnfused,

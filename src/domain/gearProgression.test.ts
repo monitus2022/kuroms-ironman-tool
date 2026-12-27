@@ -247,6 +247,32 @@ describe('gear progression audit', () => {
     expect(golluxPendant?.unfused.matk).toBe(197);
   });
 
+  it('auto-selects fused only when current attack exceeds the unfused prime attack', () => {
+    const prime = getGearItemPrimeValues('1332130', 'luk');
+    expect(prime?.fusible).toBe(true);
+    const attack = prime?.unfused.watk ?? 0;
+    expect(attack).toBeGreaterThan(0);
+
+    const reportFor = (stats: Record<string, number>) =>
+      buildGearProgressionReport(
+        cardWithGear([gearItem(1332130, 'Raven Horn Baselard', 'weapon', stats)]),
+      );
+
+    expect(
+      reportFor({ dex: 1, luk: 1, watk: attack + 1 }).items[0].autoFused,
+    ).toBe(true);
+    expect(
+      reportFor({ dex: 1, luk: 1, watk: attack }).items[0].autoFused,
+    ).toBe(false);
+    expect(
+      reportFor({
+        dex: (prime?.unfused.dex ?? 0) + 100,
+        luk: (prime?.unfused.luk ?? 0) + 100,
+        watk: attack - 1,
+      }).items[0].autoFused,
+    ).toBe(false);
+  });
+
   it('uses fixed 10-slot totals for no-hammer Evolution and Naricain accessories', () => {
     const medal = getGearItemPrimeValues('1142513', 'luk');
     expect(medal?.unfused.luk).toBe(266);

@@ -122,6 +122,18 @@ function selectedUpgradeGap(
     : item.rawGapUnfused;
 }
 
+function isItemFusedSelected(
+  item: AuditedGearItem,
+  key: string,
+  fusedSelections: Record<string, boolean>,
+): boolean {
+  if (!item.fusible) return false;
+  if (Object.prototype.hasOwnProperty.call(fusedSelections, key)) {
+    return fusedSelections[key] === true;
+  }
+  return item.autoFused;
+}
+
 function rowStatGap(row: GearAuditRow, statKey: GearStatColumn['key']): number | null {
   const stat = row.item.stats.find((entry) => entry.key === statKey);
   if (!stat) return null;
@@ -331,7 +343,7 @@ function GearAuditTable({
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
   fusedSelections: Record<string, boolean>;
-  onToggleFused: (key: string) => void;
+  onToggleFused: (key: string, fused: boolean) => void;
   usesRangeGain: boolean;
   unavailableReasonMessage: string | null;
   rangeBuffs: Record<RangeBuffKey, boolean>;
@@ -361,7 +373,7 @@ function GearAuditTable({
 
   const rows: GearAuditRow[] = items.map((item) => {
     const key = gearItemKey(item);
-    const selectedFused = fusedSelections[key] === true && item.fusible;
+    const selectedFused = isItemFusedSelected(item, key, fusedSelections);
     return {
       item,
       key,
@@ -406,7 +418,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -499,8 +511,8 @@ function GearAuditTable({
                     >
                       <input
                         type="checkbox"
-                        checked={fusedSelections[key] === true}
-                        onChange={() => onToggleFused(key)}
+                        checked={selectedFused}
+                        onChange={() => onToggleFused(key, !selectedFused)}
                         aria-label={`${item.name} fused`}
                       />
                       <span>Fused</span>
@@ -574,7 +586,10 @@ function GearAuditTable({
         )}
       <p className="sim-meta">
         Fused prime adds the best matching donor from the previous set (same job;
-        weapon class required). Toggling Fused updates the stat gaps, the{' '}
+        weapon class required). Fused is auto-selected when the current item's
+        Watt/Matt is higher than the unfused prime attack (other stats are
+        ignored), and manual toggles override that default. Toggling Fused updates
+        the stat gaps, the{' '}
         {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, and the
         suggestions above.
         {usesRangeGain
@@ -620,7 +635,7 @@ interface GearProgressionPanelProps {
   mapleWarriorLevel: number;
   onMapleWarriorLevelChange: (level: number) => void;
   fusedSelections: Record<string, boolean>;
-  onToggleFused: (key: string) => void;
+  onToggleFused: (key: string, fused: boolean) => void;
 }
 
 export function GearProgressionPanel({
@@ -649,7 +664,7 @@ export function GearProgressionPanel({
   const suggestions = [...report.items]
     .map((item) => {
       const key = gearItemKey(item);
-      const fused = fusedSelections[key] === true && item.fusible;
+      const fused = isItemFusedSelected(item, key, fusedSelections);
       const gap = selectedUpgradeGap(item, fused, usesRangeGain);
       return { item, key, fused, gap };
     })

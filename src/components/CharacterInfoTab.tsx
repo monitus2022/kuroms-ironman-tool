@@ -441,12 +441,12 @@ function CharacterInfoResult({
       mapleWarriorLevel: level,
     }));
   };
-  const toggleFused = (key: string) => {
+  const toggleFused = (key: string, fused: boolean) => {
     updateLookupSettings((current) => ({
       ...current,
       fusedSelections: {
         ...current.fusedSelections,
-        [key]: !current.fusedSelections[key],
+        [key]: fused,
       },
     }));
   };
