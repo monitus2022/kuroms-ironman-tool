@@ -10,8 +10,10 @@ import {
   type GearStatColumn,
 } from '../domain/gearProgression';
 import {
+  getLookupRangeBasisUnavailableMessage,
   getMapleWarriorBoostPercent,
   MAPLE_WARRIOR_LEVELS,
+  type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
 import { formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
@@ -296,7 +298,7 @@ function GearAuditHeaderRow({
         sort={sort}
         onSort={onSort}
         label={usesRangeGain ? 'Range gain' : 'Raw gap'}
-        legend={usesRangeGain ? 'est. max range' : 'positive gaps'}
+        legend={usesRangeGain ? 'net max range' : 'net raw stats'}
         className="num"
         interactive={interactive}
       />
@@ -319,6 +321,7 @@ function GearAuditTable({
   fusedSelections,
   onToggleFused,
   usesRangeGain,
+  unavailableReasonMessage,
   rangeBuffs,
   onRangeBuffChange,
   mapleWarriorLevel,
@@ -329,6 +332,7 @@ function GearAuditTable({
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string) => void;
   usesRangeGain: boolean;
+  unavailableReasonMessage: string | null;
   rangeBuffs: Record<RangeBuffKey, boolean>;
   onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
   mapleWarriorLevel: number;
@@ -401,47 +405,63 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "The Range gain column estimates maximum range gain using the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption). The remake/buy suggestions above use this same estimated maximum range gain." : "Range gain could not be estimated for this character (unsupported job/missing gear data); currently the Raw gap column sums positive missing points and drives the suggestions."} Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
+      {!usesRangeGain && (
+        <p className="gear-range-fallback-note" role="note">
+          {unavailableReasonMessage ??
+            'Range gain is unavailable for this character; showing raw stat gaps.'}{' '}
+          Range gain settings are disabled while raw gaps are shown.
+        </p>
+      )}
       <div
-        className="gear-range-buff-toolbar"
+        className={`gear-range-buff-toolbar${
+          usesRangeGain ? '' : ' is-inactive'
+        }`}
         role="group"
         aria-label="Character Lookup Range gain Watt buffs"
+        aria-disabled={usesRangeGain ? undefined : true}
       >
         <span className="gear-range-buff-title">
           Range gain settings
           <HelpHint text="Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt sum with active lookup Watt buffs, and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Buff toggles are independent from My Character; Ironman @buffme provides Call of the Wild and Empress's Prayer by default." />
         </span>
-        <label className="gear-maple-warrior-field">
-          <span>Maple / Monkey Warrior</span>
-          <select
-            value={mapleWarriorLevel}
-            aria-label="Maple Warrior or Monkey Warrior level"
-            onChange={(event) =>
-              onMapleWarriorLevelChange(Number(event.target.value))
-            }
-          >
-            {MAPLE_WARRIOR_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
-              </option>
-            ))}
-          </select>
-        </label>
-        {rangeBuffOptions.map((option) => (
-          <label className="gear-range-buff-option" key={option.key}>
-            <input
-              type="checkbox"
-              checked={rangeBuffs[option.key]}
+        <div className="gear-range-buff-controls">
+          <label className="gear-maple-warrior-field">
+            <span>Maple / Monkey Warrior</span>
+            <select
+              value={mapleWarriorLevel}
+              aria-label="Maple Warrior or Monkey Warrior level"
+              disabled={!usesRangeGain}
               onChange={(event) =>
-                onRangeBuffChange(option.key, event.target.checked)
+                onMapleWarriorLevelChange(Number(event.target.value))
               }
-            />
-            <span>{option.label}</span>
+            >
+              {MAPLE_WARRIOR_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
+                </option>
+              ))}
+            </select>
           </label>
-        ))}
+          <div className="gear-range-buff-options">
+            {rangeBuffOptions.map((option) => (
+              <label className="gear-range-buff-option" key={option.key}>
+                <input
+                  type="checkbox"
+                  checked={rangeBuffs[option.key]}
+                  disabled={!usesRangeGain}
+                  onChange={(event) =>
+                    onRangeBuffChange(option.key, event.target.checked)
+                  }
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </div>
       </div>
       <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
         <table className="gear-audit-table">
@@ -507,7 +527,7 @@ function GearAuditTable({
                 </td>
                 <td
                   className="num gear-percentile-cell"
-                  title="Current summed stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%)"
+                  title="Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net Range gain for the replacement impact."
                 >
                   {percentile === null ? '—' : formatPercent(percentile, 1)}
                 </td>
@@ -524,12 +544,10 @@ function GearAuditTable({
               left: `${stickyOverlay.left}px`,
               width: `${stickyOverlay.width}px`,
             }}
-            aria-hidden="true"
           >
             <div
               ref={stickyScrollRef}
               className="character-info-sticky-header-scroll"
-              style={{ width: `${stickyOverlay.width}px` }}
             >
               <table
                 className="gear-audit-table gear-audit-sticky-table"
@@ -546,7 +564,6 @@ function GearAuditTable({
                     sort={sort}
                     onSort={handleSort}
                     usesRangeGain={usesRangeGain}
-                    interactive={false}
                   />
                 </thead>
               </table>
@@ -560,8 +577,8 @@ function GearAuditTable({
         {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, and the
         suggestions above.
         {usesRangeGain
-          ? ' Range gain estimates maximum range using the looked-up character base stats, Maple Warrior / Monkey Warrior boost, equipment stats sum, gear attack with lookup Watt buffs, and equipped weapon multiplier (no mastery assumption).'
-          : ' Range gain is unavailable for this character (for example, unsupported job formula or missing gear stats); showing raw stat gaps.'}
+          ? ' Range gain is the net estimated max-range change from replacing the current item with the selected prime, including negative stat gaps; negative rows are not suggested. It uses the looked-up character base stats, Maple Warrior / Monkey Warrior boost, equipment stats sum, gear attack with lookup Watt buffs, and equipped weapon multiplier (no mastery assumption).'
+          : ' Raw gap is the net unweighted stat change from replacing current stats with the selected prime; negative rows are not suggested. Range gain is unavailable for this character because its range basis could not be estimated.'}
       </p>
     </section>
   );
@@ -575,6 +592,7 @@ type RangeBuffKey =
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
   rangeWeights: GearRangeWeights | null;
+  rangeBasisUnavailableReason?: LookupRangeBasisUnavailableReason | null;
   rangeBuffs: Record<RangeBuffKey, boolean>;
   onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
   mapleWarriorLevel: number;
@@ -586,6 +604,7 @@ interface GearProgressionPanelProps {
 export function GearProgressionPanel({
   card,
   rangeWeights,
+  rangeBasisUnavailableReason = null,
   rangeBuffs,
   onRangeBuffChange,
   mapleWarriorLevel,
@@ -598,6 +617,8 @@ export function GearProgressionPanel({
     [card, rangeWeights],
   );
   const usesRangeGain = report.rangeWeights !== null;
+  const unavailableReasonMessage =
+    getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
   const recognizedCount = report.items.filter((item) => item.recognized).length;
   const unknownCount = report.items.filter((item) => item.primeUnknown).length;
 
@@ -689,14 +710,16 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Remake / Buy Suggestions</h2>
-            <HelpHint text={usesRangeGain ? "Sorted by estimated maximum range gain from missing stats to the selected unfused or fused prime, using the looked-up character stat/equipment basis, Maple Warrior / Monkey Warrior boost, gear attack with lookup Watt buffs, and equipped weapon multiplier (maximum range, no mastery assumption). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by raw recoverable stat gap to the selected unfused or fused prime. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
+            <HelpHint text={usesRangeGain ? "Sorted by net estimated maximum range change from replacing each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). Uses the looked-up character stat/equipment basis, Maple Warrior / Monkey Warrior boost, gear attack with lookup Watt buffs, and equipped weapon multiplier (maximum range, no mastery assumption). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by net unweighted stat change from replacing each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
           </div>
-          <span className="badge">{suggestions.length} with gaps</span>
+          <span className="badge">
+            {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
+          </span>
         </div>
         {topSuggestions.length === 0 ? (
           <p className="sim-placeholder">
-            No known gear gaps found. Unknown prime values are excluded from
-            ranking.
+            No net-positive gear upgrades found. Unknown prime values are
+            excluded from ranking.
           </p>
         ) : (
           <ol className="gear-suggestion-list">
@@ -707,7 +730,7 @@ export function GearProgressionPanel({
                 </div>
                 <span className="gear-suggestion-gap">
                   +{formatNumber(gap, 0)}{' '}
-                  {usesRangeGain ? 'est. max range gain' : 'raw stat gap'}
+                  {usesRangeGain ? 'est. max range gain' : 'net raw stat gain'}
                   {item.fusible ? ` · ${fused ? 'fused' : 'unfused'}` : ''}
                 </span>
               </li>
@@ -716,9 +739,9 @@ export function GearProgressionPanel({
         )}
         {suggestions.length > topSuggestions.length && (
           <p className="sim-meta">
-            Showing top {topSuggestions.length} of {suggestions.length} gear pieces
-            with a recoverable gap. Use the Fused checkboxes in the table to update
-            the ranking.
+            Showing top {topSuggestions.length} of {suggestions.length} net
+            upgrade{suggestions.length === 1 ? '' : 's'}. Use the Fused checkboxes in
+            the table to update the ranking.
           </p>
         )}
       </section>
@@ -730,6 +753,7 @@ export function GearProgressionPanel({
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}
         usesRangeGain={usesRangeGain}
+        unavailableReasonMessage={unavailableReasonMessage}
         rangeBuffs={rangeBuffs}
         onRangeBuffChange={onRangeBuffChange}
         mapleWarriorLevel={mapleWarriorLevel}

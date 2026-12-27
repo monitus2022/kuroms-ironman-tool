@@ -8,6 +8,7 @@ interface LevelBonusFieldProps {
   level: Num;
   maxPercentAt10?: number;
   maxLevel?: number;
+  ariaLabel?: string;
   formatValue?: (level: Num) => string;
   onChange: (level: Num) => void;
 }
@@ -17,6 +18,7 @@ export function LevelBonusField({
   level,
   maxPercentAt10 = 0,
   maxLevel = MAX_LEVEL,
+  ariaLabel,
   formatValue,
   onChange,
 }: LevelBonusFieldProps) {
@@ -36,7 +38,7 @@ export function LevelBonusField({
           min={0}
           max={maxLevel}
           step={1}
-          aria-label={`${label} level`}
+          aria-label={ariaLabel ?? `${label} level`}
           onValueChange={(value) => {
             if (value === '') {
               onChange('');

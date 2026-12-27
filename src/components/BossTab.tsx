@@ -98,6 +98,12 @@ export function BossTab({ state, setState }: BossTabProps) {
   };
 
   const selectedBoss = getBossPreset(boss.bossPresetId);
+  const trimmedBossName = boss.bossName.trim();
+  const bossResultLabel = trimmedBossName
+    ? `${trimmedBossName}${selectedBoss ? '' : ' (custom HP)'}`
+    : !selectedBoss && bossHpValue > 0
+      ? 'Custom HP'
+      : '';
 
   const handleBossPresetChange = (presetId: string) => {
     const preset = getBossPreset(presetId);
@@ -149,7 +155,7 @@ export function BossTab({ state, setState }: BossTabProps) {
           <label className="field">
             <span>
               Boss preset
-              <HelpHint text="Boss HP values come from docs/player_progression.md and are the 6/6 HP for a full 6-player expedition. Selecting a boss fills its name and scaled HP; you can still edit the name or HP manually." />
+              <HelpHint text="KuroMS boss HP values are listed for a full 6-player expedition (6/6). Selecting a boss fills its name and scaled HP; you can still edit the name or HP manually." />
             </span>
             <select
               value={selectedBoss?.id ?? ''}
@@ -318,7 +324,10 @@ export function BossTab({ state, setState }: BossTabProps) {
             <strong>{formatNumber(effectiveDpm, 0)}</strong>
           </div>
           <div className="stat-box wide">
-            <span>Estimated kill time{boss.bossName ? ` — ${boss.bossName}` : ''}</span>
+            <span>
+              Estimated kill time
+              {bossResultLabel ? ` — ${bossResultLabel}` : ''}
+            </span>
             <strong>{formatDurationSeconds(killTime)}</strong>
             <small className={`time-limit-note ${timeLimitClass}`}>{timeLimitNote}</small>
           </div>

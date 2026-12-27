@@ -4,6 +4,7 @@ import {
   createDefaultCharacterLookupSettings,
   createDefaultState,
   getCharacterLookupSettings,
+  isCharacterSetupReady,
   loadState,
 } from './state';
 
@@ -488,10 +489,10 @@ describe('state storage', () => {
 
     const state = loadState();
     expect(state.bonuses.gearNormalDamage).toEqual([
-      expect.objectContaining({ name: 'Gear / source', value: 0 }),
+      expect.objectContaining({ name: '', value: 0 }),
     ]);
     expect(state.bonuses.gearBossDamage).toEqual([
-      expect.objectContaining({ name: 'Gear / source', value: 0 }),
+      expect.objectContaining({ name: '', value: 0 }),
     ]);
     expect(state.bonuses.gearFinalDamage).toEqual([
       expect.objectContaining({ name: 'Event item / others', value: 0 }),
@@ -811,6 +812,38 @@ describe('state storage', () => {
     expect(state.boss.manualDpm).toBe(150_000_000_000);
   });
 
+  it('clears legacy Gear / source placeholder names while loading gear buckets', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: {
+          ...defaults.bonuses,
+          gearNormalDamage: [{ id: 'gear-normal', name: 'Gear / source', value: 0 }],
+          gearBossDamage: [{ id: 'gear-boss', name: 'Gear / source', value: 0 }],
+        },
+      }),
+    });
+    const state = loadState();
+    expect(state.bonuses.gearNormalDamage[0].name).toBe('');
+    expect(state.bonuses.gearBossDamage[0].name).toBe('');
+  });
+
+  it('treats required character inputs as ready even before the setup flag is set', () => {
+    const character = createDefaultState().character;
+    expect(isCharacterSetupReady(character)).toBe(false);
+    expect(
+      isCharacterSetupReady({
+        ...character,
+        stats: { ...character.stats, luk: 2500 },
+        weaponAttack: 600,
+        masteryPercent: 95,
+        critRate: 90,
+        critDamage: 85,
+      }),
+    ).toBe(true);
+  });
+
   it('derives character setup completion for older saves and preserves explicit flags', () => {
     const defaults = createDefaultState();
     const filledCharacter = {
@@ -908,8 +941,8 @@ describe('state storage', () => {
     expect(state.bonuses.gearNormalDamage).toHaveLength(1);
     expect(state.bonuses.gearBossDamage).toHaveLength(1);
     expect(state.bonuses.gearFinalDamage).toHaveLength(1);
-    expect(state.bonuses.gearNormalDamage[0].name).toBe('Gear / source');
-    expect(state.bonuses.gearBossDamage[0].name).toBe('Gear / source');
+    expect(state.bonuses.gearNormalDamage[0].name).toBe('');
+    expect(state.bonuses.gearBossDamage[0].name).toBe('');
     expect(state.bonuses.gearFinalDamage[0].name).toBe('Event item / others');
     expect(state.bonuses.gearNormalDamage[0].value).toBe(0);
     expect(state.bonuses.gearBossDamage[0].value).toBe(0);

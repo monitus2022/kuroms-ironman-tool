@@ -16,7 +16,12 @@ import { getClassDef, getWeaponWithMultiplier } from './data/classes';
 import { calculateDamageRange, toNum } from './domain/formula';
 import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
-import { createDefaultState, loadState, saveState } from './state';
+import {
+  createDefaultState,
+  isCharacterSetupReady,
+  loadState,
+  saveState,
+} from './state';
 
 const APP_VERSION = '2.6.9';
 const APP_UPDATED = '2026-12-27';
@@ -41,8 +46,10 @@ export default function App() {
     tab === 'scs' ||
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
+  const characterSetupReady =
+    state.character.setupComplete || isCharacterSetupReady(state.character);
   const showCharacterOnboarding =
-    tab !== 'character' && needsCharacterSetup && !state.character.setupComplete;
+    tab !== 'character' && needsCharacterSetup && !characterSetupReady;
   const calculatorMode: Mode | null =
     tab === 'boss' ? 'boss' : tab === 'farming' ? 'farming' : null;
   const simulationInput = (() => {
@@ -204,7 +211,19 @@ export default function App() {
         )}
       </main>
 
-      <UserGuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <UserGuideDialog
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        onNavigate={(nextTab) => {
+          setTab(nextTab);
+          setGuideOpen(false);
+          window.scrollTo(0, 0);
+        }}
+        onOpenMathDocs={() => {
+          setGuideOpen(false);
+          setDocsOpen(true);
+        }}
+      />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
 
       <footer className="app-footer">

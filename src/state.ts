@@ -219,8 +219,8 @@ export function createDefaultState(): AppState {
       guildBossDamage: DEFAULT_GUILD_BOSS_DAMAGE,
       hasSoulSplitter: true,
       gearFinalDamage: [makeBucket('gear-event', 'Event item / others', 0)],
-      gearNormalDamage: [makeBucket('gear-normal', 'Gear / source', 0)],
-      gearBossDamage: [makeBucket('gear-boss', 'Gear / source', 0)],
+      gearNormalDamage: [makeBucket('gear-normal', '', 0)],
+      gearBossDamage: [makeBucket('gear-boss', '', 0)],
       skillMultipliers: [
         makeBucket('skill-combat-orders', 'Combat Orders', 5, false),
         makeBucket('skill-holy-shield', 'Holy Shield', 2, false),
@@ -313,6 +313,12 @@ function mergeBuckets(fallback: Bucket[], incoming: unknown): Bucket[] {
     }));
 }
 
+function normalizeGearPlaceholderNames(buckets: Bucket[]): Bucket[] {
+  return buckets.map((bucket) =>
+    bucket.name.trim() === 'Gear / source' ? { ...bucket, name: '' } : bucket,
+  );
+}
+
 function normalizeSkillMultipliers(
   incoming: unknown,
   fallback: Bucket[] = [],
@@ -363,6 +369,22 @@ function normalizeSkillSet(incoming: unknown, defaults: SkillSet): SkillSet {
         ? parsed.meterFmaCasts
         : defaults.meterFmaCasts,
   };
+}
+
+export function isCharacterSetupReady(
+  character: Pick<
+    CharacterState,
+    'classKey' | 'stats' | 'weaponAttack' | 'masteryPercent' | 'critRate' | 'critDamage'
+  >,
+): boolean {
+  const classDef = getClassDef(character.classKey);
+  return (
+    toNum(character.stats[classDef.mainStat]) > 0 &&
+    toNum(character.weaponAttack) > 0 &&
+    toNum(character.masteryPercent) > 0 &&
+    toNum(character.critRate) > 0 &&
+    toNum(character.critDamage) > 0
+  );
 }
 
 function hydrateCharacter(
@@ -441,12 +463,14 @@ function hydrateCharacter(
     ...defaults.stats,
     ...(parsedStats ?? {}),
   };
-  const derivedSetupComplete =
-    toNum(stats[classDef.mainStat]) > 0 &&
-    toNum(characterRest.weaponAttack ?? defaults.weaponAttack) > 0 &&
-    toNum(characterRest.masteryPercent ?? defaults.masteryPercent) > 0 &&
-    toNum(characterRest.critRate ?? defaults.critRate) > 0 &&
-    toNum(characterRest.critDamage ?? defaults.critDamage) > 0;
+  const derivedSetupComplete = isCharacterSetupReady({
+    classKey,
+    stats,
+    weaponAttack: characterRest.weaponAttack ?? defaults.weaponAttack,
+    masteryPercent: characterRest.masteryPercent ?? defaults.masteryPercent,
+    critRate: characterRest.critRate ?? defaults.critRate,
+    critDamage: characterRest.critDamage ?? defaults.critDamage,
+  });
   const parseQuickDelta = (value: unknown, fallback: Num): Num => {
     if (value === '') return '';
     return typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -790,17 +814,23 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
     bonuses: {
       ...defaults.bonuses,
       ...bonusRest,
-      gearFinalDamage: mergeBuckets(
-        defaults.bonuses.gearFinalDamage,
-        parsed.bonuses?.gearFinalDamage,
+      gearFinalDamage: normalizeGearPlaceholderNames(
+        mergeBuckets(
+          defaults.bonuses.gearFinalDamage,
+          parsed.bonuses?.gearFinalDamage,
+        ),
       ),
-      gearNormalDamage: mergeBuckets(
-        defaults.bonuses.gearNormalDamage,
-        parsed.bonuses?.gearNormalDamage,
+      gearNormalDamage: normalizeGearPlaceholderNames(
+        mergeBuckets(
+          defaults.bonuses.gearNormalDamage,
+          parsed.bonuses?.gearNormalDamage,
+        ),
       ),
-      gearBossDamage: mergeBuckets(
-        defaults.bonuses.gearBossDamage,
-        parsed.bonuses?.gearBossDamage,
+      gearBossDamage: normalizeGearPlaceholderNames(
+        mergeBuckets(
+          defaults.bonuses.gearBossDamage,
+          parsed.bonuses?.gearBossDamage,
+        ),
       ),
       skillMultipliers,
     },

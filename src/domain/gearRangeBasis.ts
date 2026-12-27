@@ -91,6 +91,31 @@ export interface LookupRangeBasisDetails {
   activeBuffLabels: string[];
 }
 
+export type LookupRangeBasisUnavailableReason =
+  | 'unsupported-job'
+  | 'missing-weapon'
+  | 'missing-stats';
+
+export interface LookupRangeBasisResolution {
+  basis: LookupRangeBasisDetails | null;
+  unavailableReason: LookupRangeBasisUnavailableReason | null;
+}
+
+export function getLookupRangeBasisUnavailableMessage(
+  reason: LookupRangeBasisUnavailableReason | null,
+): string | null {
+  switch (reason) {
+    case 'unsupported-job':
+      return "Range gain is unavailable because this job uses a damage formula that is not publicly known (for example, Magician). Showing raw stat gaps.";
+    case 'missing-weapon':
+      return 'Range gain is unavailable because no equipped weapon with a known multiplier was found on the public card. Showing raw stat gaps.';
+    case 'missing-stats':
+      return 'Range gain is unavailable because the public card is missing base main stat or gear attack stats. Showing raw stat gaps.';
+    default:
+      return null;
+  }
+}
+
 /**
  * Estimate maximum-range weights from the looked-up character's public card:
  * boosted base stats + sum of displayed equipment stats, gear attack with
@@ -98,19 +123,23 @@ export interface LookupRangeBasisDetails {
  * avoids assuming a job mastery percentage; other passives and set bonuses
  * are intentionally not invented.
  */
-export function calculateLookupRangeBasis(
+export function resolveLookupRangeBasis(
   card: CharacterInfoCard,
   options: LookupRangeBasisOptions,
-): LookupRangeBasisDetails | null {
+): LookupRangeBasisResolution {
   const profile = getGearStatColumns(card);
   const primaryColumn = profile.find((column) => column.role === 'primary');
   const attackColumn = profile.find((column) => column.role === 'attack');
   // Magician damage formula is not publicly known in the tool docs.
-  if (!primaryColumn || attackColumn?.key !== 'watk') return null;
+  if (!primaryColumn || attackColumn?.key !== 'watk') {
+    return { basis: null, unavailableReason: 'unsupported-job' };
+  }
 
   const weapon = card.equipment.gear.find((item) => item.slot === 'weapon');
   const weaponMultiplier = weaponMultiplierForItemId(weapon?.itemId ?? null);
-  if (!weaponMultiplier) return null;
+  if (!weaponMultiplier) {
+    return { basis: null, unavailableReason: 'missing-weapon' };
+  }
 
   const equipmentStats = sumItemStats([
     ...card.equipment.gear,
@@ -146,7 +175,7 @@ export function calculateLookupRangeBasis(
     mainKey !== 'int' &&
     mainKey !== 'luk'
   ) {
-    return null;
+    return { basis: null, unavailableReason: 'unsupported-job' };
   }
   const secondaryStatKeys: Array<'str' | 'dex' | 'int' | 'luk'> =
     mainKey === 'luk'
@@ -162,7 +191,9 @@ export function calculateLookupRangeBasis(
     0,
   );
   const gearAttack = equipmentStats[attackColumn.key] ?? 0;
-  if (!(mainStat > 0) || !(gearAttack > 0)) return null;
+  if (!(mainStat > 0) || !(gearAttack > 0)) {
+    return { basis: null, unavailableReason: 'missing-stats' };
+  }
 
   const watkMultiplier = calculateWeaponAttackMultiplier(options.buffs);
   const panelWatt = gearAttack * watkMultiplier;
@@ -176,7 +207,7 @@ export function calculateLookupRangeBasis(
     !(rangePerSecondaryStat > 0) ||
     !(rangePerPreBuffWatt > 0)
   ) {
-    return null;
+    return { basis: null, unavailableReason: 'missing-stats' };
   }
 
   const activeBuffLabels: string[] = [];
@@ -190,33 +221,43 @@ export function calculateLookupRangeBasis(
   }
 
   return {
-    weights: {
-      primary: rangePerMainStat,
-      secondary: rangePerSecondaryStat,
-      attack: rangePerPreBuffWatt,
+    unavailableReason: null,
+    basis: {
+      weights: {
+        primary: rangePerMainStat,
+        secondary: rangePerSecondaryStat,
+        attack: rangePerPreBuffWatt,
+      },
+      mapleWarriorLevel,
+      mapleWarriorBoostPercent,
+      baseStats,
+      boostedBaseStats,
+      equipmentStats,
+      finalStats,
+      mainStatKey: mainKey,
+      secondaryStatKeys,
+      attackKey: attackColumn.key,
+      mainStat,
+      secondaryStat,
+      gearAttack,
+      watkMultiplier,
+      panelWatt,
+      weaponName: weapon?.name ?? 'Equipped weapon',
+      weaponMultiplier,
+      rangePerMainStat,
+      rangePerSecondaryStat,
+      rangePerPanelWatk,
+      rangePerPreBuffWatt,
+      activeBuffLabels,
     },
-    mapleWarriorLevel,
-    mapleWarriorBoostPercent,
-    baseStats,
-    boostedBaseStats,
-    equipmentStats,
-    finalStats,
-    mainStatKey: mainKey,
-    secondaryStatKeys,
-    attackKey: attackColumn.key,
-    mainStat,
-    secondaryStat,
-    gearAttack,
-    watkMultiplier,
-    panelWatt,
-    weaponName: weapon?.name ?? 'Equipped weapon',
-    weaponMultiplier,
-    rangePerMainStat,
-    rangePerSecondaryStat,
-    rangePerPanelWatk,
-    rangePerPreBuffWatt,
-    activeBuffLabels,
   };
+}
+
+export function calculateLookupRangeBasis(
+  card: CharacterInfoCard,
+  options: LookupRangeBasisOptions,
+): LookupRangeBasisDetails | null {
+  return resolveLookupRangeBasis(card, options).basis;
 }
 
 export function calculateLookupRangeWeights(

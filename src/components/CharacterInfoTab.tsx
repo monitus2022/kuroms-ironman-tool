@@ -6,6 +6,7 @@ import {
   fetchCharacterInfo,
   formatCharacterGeneratedAt,
   formatCharacterPlaytime,
+  buildEquipmentSlotLabels,
   formatEquipmentStatLabel,
   getCharacterJobLabel,
   getEmphasizedStatKeys,
@@ -26,7 +27,7 @@ import {
   formatPercent,
   formatShortNumber,
 } from '../format';
-import { calculateLookupRangeBasis } from '../domain/gearRangeBasis';
+import { resolveLookupRangeBasis } from '../domain/gearRangeBasis';
 import { GearProgressionPanel } from './GearProgressionPanel';
 import { RangeBasisCard } from './RangeBasisCard';
 import { HelpHint } from './HelpHint';
@@ -107,11 +108,13 @@ function getEquipmentMetaSuffix(item: CharacterInfoGearItem): string {
   return parts.length > 0 ? `(${parts.join(', ')})` : '';
 }
 
-function getEquipmentRowSlotLabel(row: EquipmentTableRow): string {
-  const slotLabel = getEquipmentSlotLabel(
-    row.item.slot,
-    row.item.slotIndex,
-  );
+function getEquipmentRowSlotLabel(
+  row: EquipmentTableRow,
+  slotLabels?: Map<CharacterInfoGearItem, string>,
+): string {
+  const slotLabel =
+    slotLabels?.get(row.item) ??
+    getEquipmentSlotLabel(row.item.slot, row.item.slotIndex, row.item.name);
   if (row.category === 'cosmetic') return `${slotLabel} (cosmetic)`;
   if (row.category === 'pet' && !slotLabel.startsWith('Pet')) {
     return `Pet · ${slotLabel}`;
@@ -124,13 +127,19 @@ function formatEquipmentTableStat(value: number | undefined): string {
   return formatNumber(value, 2);
 }
 
-function NoStatItemList({ items }: { items: EquipmentTableRow[] }) {
+function NoStatItemList({
+  items,
+  slotLabels,
+}: {
+  items: EquipmentTableRow[];
+  slotLabels: Map<CharacterInfoGearItem, string>;
+}) {
   return (
     <ul className="character-info-no-stat-list">
       {items.map((row, index) => (
         <li key={`${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
           <span className="character-info-no-stat-slot">
-            {getEquipmentRowSlotLabel(row)}
+            {getEquipmentRowSlotLabel(row, slotLabels)}
           </span>{' '}
           <strong>{row.item.name}</strong>
         </li>
@@ -175,7 +184,6 @@ function StickyTableHeader({
       <div
         ref={scrollRef}
         className="character-info-sticky-header-scroll"
-        style={{ width: `${overlay.width}px` }}
       >
         <table
           className="character-info-stat-table character-info-sticky-table"
@@ -228,6 +236,7 @@ function EquipmentStatTable({
   totals,
   characterRow,
   emphasizedColumnKeys,
+  slotLabels,
 }: {
   rows: EquipmentTableRow[];
   columns: Array<{ key: string; label: string }>;
@@ -237,6 +246,7 @@ function EquipmentStatTable({
     stats: Record<string, number | null>;
   };
   emphasizedColumnKeys: string[];
+  slotLabels: Map<CharacterInfoGearItem, string>;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const columnClassName = (key: string) =>
@@ -308,7 +318,7 @@ function EquipmentStatTable({
             return (
               <tr key={`${row.category}-${row.item.position ?? 'x'}-${row.item.itemId ?? row.item.name}-${index}`}>
                 <th className="character-info-slot-cell" scope="row">
-                  {getEquipmentRowSlotLabel(row)}
+                  {getEquipmentRowSlotLabel(row, slotLabels)}
                 </th>
                 <th className="character-info-item-cell" scope="row">
                   <span>{row.item.name}</span>
@@ -376,9 +386,9 @@ function CharacterInfoResult({
     mapleWarriorLevel,
     fusedSelections,
   } = lookupSettings;
-  const rangeBasis = useMemo(
+  const rangeBasisResolution = useMemo(
     () =>
-      calculateLookupRangeBasis(card, {
+      resolveLookupRangeBasis(card, {
         mapleWarriorLevel,
         buffs: {
           hasEchoOfHero,
@@ -394,7 +404,12 @@ function CharacterInfoResult({
       hasEmpressPrayer,
     ],
   );
+  const rangeBasis = rangeBasisResolution.basis;
   const rangeWeights = rangeBasis?.weights ?? null;
+  const slotLabels = useMemo(
+    () => buildEquipmentSlotLabels(card.equipment),
+    [card],
+  );
   const updateLookupSettings = (
     updater: (current: CharacterLookupSettings) => CharacterLookupSettings,
   ) => {
@@ -678,6 +693,7 @@ function CharacterInfoResult({
                 stats: characterStats,
               }}
               emphasizedColumnKeys={emphasizedColumnKeys}
+              slotLabels={slotLabels}
             />
             <p className="character-info-sum-note" role="note">
               <strong>Do not enter this total as your final character stats.</strong>{' '}
@@ -703,7 +719,7 @@ function CharacterInfoResult({
             <summary>
               Cosmetic items (no stats) · {cosmeticNoStatRows.length}
             </summary>
-            <NoStatItemList items={cosmeticNoStatRows} />
+            <NoStatItemList items={cosmeticNoStatRows} slotLabels={slotLabels} />
           </details>
         )}
         {petNoStatRows.length > 0 && (
@@ -711,16 +727,20 @@ function CharacterInfoResult({
             <summary>
               Pet equipment (no stats) · {petNoStatRows.length}
             </summary>
-            <NoStatItemList items={petNoStatRows} />
+            <NoStatItemList items={petNoStatRows} slotLabels={slotLabels} />
           </details>
         )}
       </section>
-      <RangeBasisCard basis={rangeBasis} />
+      <RangeBasisCard
+        basis={rangeBasis}
+        unavailableReason={rangeBasisResolution.unavailableReason}
+      />
         </>
       ) : (
         <GearProgressionPanel
           card={card}
           rangeWeights={rangeWeights}
+          rangeBasisUnavailableReason={rangeBasisResolution.unavailableReason}
           rangeBuffs={{
             hasEchoOfHero,
             hasCallOfTheWild,
@@ -739,6 +759,7 @@ function CharacterInfoResult({
 
 export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
   const savedIgn = state.characterInfo.ign;
+  const [ignInput, setIgnInput] = useState(savedIgn);
   const [card, setCard] = useState<CharacterInfoCard | null>(() => {
     const normalized = normalizeCharacterIgn(savedIgn);
     return normalized ? getCachedCharacterInfo(normalized) : null;
@@ -754,22 +775,22 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
       setError('Enter a character IGN first.');
       return;
     }
-    if (persist) {
-      setState((prev) => ({
-        ...prev,
-        characterInfo: { ...prev.characterInfo, ign: normalized },
-      }));
-    }
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
     setLoading(true);
     setError(null);
-    setCard(null);
     try {
       const result = await fetchCharacterInfo(normalized);
       if (requestId !== requestIdRef.current) return;
       cacheCharacterInfo(normalized, result);
       setCard(result);
+      if (persist) {
+        setIgnInput(normalized);
+        setState((prev) => ({
+          ...prev,
+          characterInfo: { ...prev.characterInfo, ign: normalized },
+        }));
+      }
     } catch (lookupError) {
       if (requestId !== requestIdRef.current) return;
       setError(lookupErrorMessage(lookupError, normalized));
@@ -791,10 +812,10 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    void runLookup(state.characterInfo.ign, true);
+    void runLookup(ignInput, true);
   };
 
-  const canSubmit = !loading && normalizeCharacterIgn(state.characterInfo.ign) !== '';
+  const canSubmit = !loading && normalizeCharacterIgn(ignInput) !== '';
 
   return (
     <div className="tab-content character-info-tab">
@@ -802,7 +823,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
         <div className="card-header">
           <div className="card-title">
             <h2>Character Lookup</h2>
-            <HelpHint text="Looks up a public KuroMS character card by IGN for the Equipment Stats table and Gear Progression review (stage detection, next boss, and prime stat gaps). This page is read-only and never changes your saved My Character stats or calculator results. The saved IGN is remembered in this browser." />
+            <HelpHint text="Looks up a public KuroMS character card by IGN for the Equipment Stats table and Gear Progression review (stage detection, next boss, and prime stat gaps). This page is read-only and never changes your saved My Character stats or calculator results. The last successfully loaded IGN is remembered in this browser." />
           </div>
           <span className="badge">KuroMS Lookup</span>
         </div>
@@ -812,20 +833,12 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
             <span>KuroMS IGN</span>
             <input
               type="text"
-              value={state.characterInfo.ign}
+              value={ignInput}
               placeholder="e.g. EclairFarron"
               autoComplete="off"
               spellCheck={false}
               maxLength={32}
-              onChange={(event) =>
-                setState((prev) => ({
-                  ...prev,
-                  characterInfo: {
-                    ...prev.characterInfo,
-                    ign: event.target.value,
-                  },
-                }))
-              }
+              onChange={(event) => setIgnInput(event.target.value)}
             />
           </label>
           <button

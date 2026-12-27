@@ -5,7 +5,11 @@ import gearRngJson from '../../data/curated/gear-rng.json';
 import bossProgressionJson from '../../data/curated/boss-progression.json';
 import superiorItemsJson from '../../data/curated/superior-items.json';
 import { formatNumber } from '../format';
-import { getEquipmentSlotLabel, type CharacterInfoCard } from './characterInfo';
+import {
+  buildEquipmentSlotLabels,
+  getEquipmentSlotLabel,
+  type CharacterInfoCard,
+} from './characterInfo';
 
 export type GearStatKey = 'str' | 'dex' | 'int' | 'luk' | 'watk' | 'matk';
 export type GearPrimaryStat = 'str' | 'dex' | 'int' | 'luk';
@@ -1168,21 +1172,21 @@ export function auditGearItem(
     const gapUnfused = primeUnfused === null ? null : primeUnfused - current;
     const gapFused = primeFused === null ? null : primeFused - current;
     if (gapUnfused === null) rawGapUnfused = null;
-    else if (rawGapUnfused !== null) rawGapUnfused += Math.max(0, gapUnfused);
+    else if (rawGapUnfused !== null) rawGapUnfused += gapUnfused;
     if (fusible) {
       if (gapFused === null) rawGapFused = null;
-      else if (rawGapFused !== null) rawGapFused += Math.max(0, gapFused);
+      else if (rawGapFused !== null) rawGapFused += gapFused;
     }
     if (rangeWeights) {
       const perPoint = rangeGainPerPoint(column, rangeWeights);
       if (gapUnfused === null) rangeGainUnfused = null;
       else if (rangeGainUnfused !== null) {
-        rangeGainUnfused += Math.max(0, gapUnfused) * perPoint;
+        rangeGainUnfused += gapUnfused * perPoint;
       }
       if (fusible) {
         if (gapFused === null) rangeGainFused = null;
         else if (rangeGainFused !== null) {
-          rangeGainFused += Math.max(0, gapFused) * perPoint;
+          rangeGainFused += gapFused * perPoint;
         }
       }
     }
@@ -1236,11 +1240,13 @@ export function buildGearProgressionReport(
   const stage = detectGearStage(card);
   const recommendedBosses = getNextBossRecommendations(stage);
   const nextBoss = recommendedBosses[0] ?? null;
+  const slotLabels = buildEquipmentSlotLabels(card.equipment);
   const items = card.equipment.gear.map((gearItem) =>
     auditGearItem(
       gearItem,
       profile.primary,
-      getEquipmentSlotLabel(gearItem.slot, gearItem.slotIndex),
+      slotLabels.get(gearItem) ??
+        getEquipmentSlotLabel(gearItem.slot, gearItem.slotIndex, gearItem.name),
       statColumns,
       rangeWeights,
     ),

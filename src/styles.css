@@ -2467,10 +2467,63 @@ th.num {
   min-width: 0;
 }
 
+.guide-card-action {
+  position: relative;
+  transition: border-color 120ms ease, box-shadow 120ms ease, transform 120ms ease;
+}
+
+.guide-card-action:hover {
+  border-color: #d8b35f;
+  box-shadow: 0 5px 16px rgba(110, 45, 15, 0.12);
+  transform: translateY(-1px);
+}
+
+.guide-card-action:has(.guide-card-hit:focus-visible) {
+  outline: 2px solid rgba(166, 27, 27, 0.35);
+  outline-offset: 2px;
+}
+
+.guide-card-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.guide-card-heading h3 {
+  margin: 0;
+}
+
+.guide-card-open {
+  color: var(--accent-dark);
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.guide-card-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.guide-card-hit:focus {
+  outline: none;
+}
+
 .guide-card h3 {
   margin: 0 0 0.45rem;
   color: #5b2b16;
   font-size: 0.92rem;
+}
+
+.guide-card .guide-card-heading h3 {
+  margin: 0;
 }
 
 .guide-card ul {
@@ -2524,6 +2577,22 @@ th.num {
   color: var(--muted);
   font-size: 0.78rem;
   text-align: center;
+}
+
+.guide-inline-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--accent-dark);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.guide-inline-link:focus-visible {
+  outline: 2px solid rgba(166, 27, 27, 0.35);
+  outline-offset: 2px;
 }
 
 @media (max-width: 900px) {
@@ -4063,10 +4132,11 @@ th.num {
   border-radius: 0 0 10px 10px;
   background: #fff6dd;
   box-shadow: 0 4px 12px rgba(110, 45, 15, 0.14);
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .character-info-sticky-header-scroll {
+  width: 100%;
   overflow-x: hidden;
 }
 
@@ -4145,7 +4215,9 @@ th.num {
   color: var(--muted);
   font-size: 0.66rem;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .character-info-stat-table .character-info-item-cell {
@@ -4514,7 +4586,7 @@ th.num {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 0.4rem 0.7rem;
   margin-bottom: 0.55rem;
   border: 1px solid var(--border);
@@ -4524,15 +4596,48 @@ th.num {
   color: #5e402b;
   font-size: 0.75rem;
   font-weight: 700;
-  text-align: right;
+  text-align: left;
+}
+
+.gear-range-buff-toolbar.is-inactive {
+  opacity: 0.68;
+}
+
+.gear-range-fallback-note {
+  margin: 0 0 0.55rem;
+  border: 1px solid #e7cd8d;
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  background: #fff6dd;
+  color: #6b4a1f;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .gear-range-buff-title {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  flex: 0 0 auto;
   color: #5b2b16;
   font-weight: 800;
+}
+
+.gear-range-buff-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem 0.7rem;
+  margin-left: auto;
+}
+
+.gear-range-buff-options {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 0.4rem 0.7rem;
 }
 
 .gear-range-buff-option {
@@ -4555,7 +4660,9 @@ th.num {
 .gear-maple-warrior-field {
   display: inline-flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 0.3rem;
+  white-space: nowrap;
 }
 
 .gear-maple-warrior-field select {
@@ -4745,6 +4852,13 @@ th.num {
   min-width: 780px;
 }
 
+.gear-audit-table-wrap,
+.gear-audit-table,
+.character-info-stat-table-wrap,
+.character-info-stat-table {
+  overflow-anchor: none;
+}
+
 .gear-audit-sticky-table {
   min-width: 0;
   table-layout: fixed;
@@ -4816,7 +4930,9 @@ th.num {
 .gear-slot-cell {
   color: #5e402b;
   text-align: left;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .gear-item-cell {
@@ -5106,4 +5222,47 @@ th.num {
     font-size: 0.57rem;
     line-height: 1.25;
   }
+}
+
+
+@media (max-width: 520px) {
+  .gear-range-buff-options {
+    flex-wrap: wrap;
+  }
+}
+
+.num-input-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.field > .num-input-shell,
+.level-bonus-input > .num-input-shell,
+.input-with-suffix > .num-input-shell,
+.meter-cast-field > .num-input-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.num-input-shell > input {
+  width: 100%;
+}
+
+.num-input-shell[data-invalid='true'] > input {
+  border-color: #b2452d;
+}
+
+.num-input-shell .num-input-hint {
+  color: #a04418;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.25;
 }

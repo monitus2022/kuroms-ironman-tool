@@ -1,11 +1,19 @@
 import { useEffect, useRef } from 'react';
+import type { TabKey } from '../domain/types';
 
 interface UserGuideDialogProps {
   open: boolean;
   onClose: () => void;
+  onNavigate: (tab: TabKey) => void;
+  onOpenMathDocs: () => void;
 }
 
-export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
+export function UserGuideDialog({
+  open,
+  onClose,
+  onNavigate,
+  onOpenMathDocs,
+}: UserGuideDialogProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -42,7 +50,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
         <div className="docs-header">
           <div>
             <h2 id="user-guide-title">Quick Start Guide</h2>
-            <p>SCS in four steps · shortcuts for the other tools.</p>
+            <p>SCS in four steps · click a tool card to jump there.</p>
           </div>
           <button
             ref={closeButtonRef}
@@ -99,48 +107,91 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
           </div>
 
           <div className="guide-grid">
-            <section className="guide-card">
-              <h3>Boss Calculator</h3>
+            <section className="guide-card guide-card-action">
+              <div className="guide-card-heading">
+                <h3>Boss Calculator</h3>
+                <span className="guide-card-open" aria-hidden="true">Open →</span>
+              </div>
               <ul>
                 <li>Pick a <strong>Boss preset</strong> → choose HP scaling (<code>1/6</code>–<code>6/6</code>)</li>
                 <li>Ironman solo <code>1/6</code> gives the same loot as <code>6/6</code></li>
                 <li>Set boss time limit (default 20m)</li>
                 <li>Manual DPM works; skill DPM formula is under construction</li>
               </ul>
+              <button
+                type="button"
+                className="guide-card-hit"
+                aria-label="Open Boss Calculator"
+                onClick={() => onNavigate('boss')}
+              />
             </section>
 
-            <section className="guide-card">
-              <h3>Farming Calculator</h3>
+            <section className="guide-card guide-card-action">
+              <div className="guide-card-heading">
+                <h3>Farming Calculator</h3>
+                <span className="guide-card-open" aria-hidden="true">Open →</span>
+              </div>
               <ul>
                 <li>Pick mob → enter DPM → see EXP/PP/ETC per hour</li>
                 <li>Compare theoretical vs overkill-adjusted rates</li>
                 <li>Check target time and leveling projection</li>
               </ul>
+              <button
+                type="button"
+                className="guide-card-hit"
+                aria-label="Open Farming Calculator"
+                onClick={() => onNavigate('farming')}
+              />
             </section>
 
-            <section className="guide-card">
-              <h3>Character Lookup</h3>
+            <section className="guide-card guide-card-action">
+              <div className="guide-card-heading">
+                <h3>Character Lookup</h3>
+                <span className="guide-card-open" aria-hidden="true">Open →</span>
+              </div>
               <ul>
                 <li>Enter IGN → <strong>Gear Progression</strong> opens by default</li>
                 <li>See stage, next boss, max-range suggestions, and click any prime for its breakdown</li>
                 <li>Switch to <strong>Equipment Stats</strong> for the table + Range Gain Basis</li>
-                <li>Read-only; Group Ironman characters are not listed</li>
+                <li>Read-only; Group Ironman characters can&apos;t be looked up here</li>
               </ul>
+              <button
+                type="button"
+                className="guide-card-hit"
+                aria-label="Open Character Lookup"
+                onClick={() => onNavigate('characterInfo')}
+              />
             </section>
 
-            <section className="guide-card">
-              <h3>My Character extras</h3>
+            <section className="guide-card guide-card-action">
+              <div className="guide-card-heading">
+                <h3>My Character</h3>
+                <span className="guide-card-open" aria-hidden="true">Open →</span>
+              </div>
               <ul>
                 <li>Choose active Watt buffs and skill multipliers</li>
                 <li><strong>Quick Range Calculator</strong> is at the bottom</li>
                 <li><strong>Reset to default</strong> clears all My Character inputs</li>
               </ul>
+              <button
+                type="button"
+                className="guide-card-hit"
+                aria-label="Open My Character"
+                onClick={() => onNavigate('character')}
+              />
             </section>
           </div>
 
           <p className="guide-footer-note">
-            Need formulas or assumptions? Close this guide and open{' '}
-            <strong>How the math works</strong> in the header.
+            Need formulas or assumptions?{' '}
+            <button
+              type="button"
+              className="guide-inline-link"
+              onClick={onOpenMathDocs}
+            >
+              Open How the math works
+            </button>
+            .
           </p>
         </div>
       </div>
