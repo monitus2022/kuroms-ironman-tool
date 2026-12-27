@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.6.0
+> **Version:** v2.6.1
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -119,7 +119,7 @@ Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. U
 - Final Damage: `Hyperburn title, Empress weapon`
 
 ### Help and documentation UI
-- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas, including the Watt-to-stat reference ratio and plain-language DPM scaling with a generic example for saved rotations.
+- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog at the top right explains formulas, including the Watt-to-stat reference ratio, plain-language DPM scaling with a generic example for saved rotations, and Gear Progression prime/Gear %/raw-gap formulas.
 - Help hints (`?`) open on both hover and click; clicking pins them, clicking outside or pressing `Escape` closes them.
 - Hints with examples can show an image; the casts/min hint shows `assets/mt_count.png` as an example of the in-game damage statistic widget.
 - Public UI copy must not reference the repository or internal documentation files.
@@ -255,7 +255,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.6.0 · Updated 2026-12-27`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.6.1 · Updated 2026-12-27`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
 - Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style

@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.1`.
+
+## v2.6.1 — Dedicated-scroll prime targets and Gear Progression math docs
+
+- Updated Gear Progression prime targets so slots with dedicated static special scrolls use those bonuses instead of random MCS/SCS ceilings: **Athena Pierce** scrolls for Von Leon/Empress weapons, kataras, and Empress shields; **Ruin's/Tyrant's/Forest's** scrolls for earrings and gloves; and **Fafnir/AbsoLab** weapon scrolls where applicable
+- Corrected **AbsoLab gloves** to use the Tyrant's Glove Scroll, updated Tyrant's Glove Scroll eligibility, and added AbsoLab Weapon Scroll documentation
+- Expanded **How the math works** with a **Gear progression** section covering stage detection, prime components, special-scroll targets, hammer/absorption rules, fusion donor bonuses, raw gap, Gear % percentile, unknown handling, and remake/buy suggestions
+- Added matching Gear Progression formulas to `docs/formula.md` and updated requirements/version notes
 
 ## v2.6.0 — Gear Progression, curated gear data, and special-scroll primes
 
@@ -8,7 +15,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.0`.
 - Added a note under the Character Lookup search bar explaining that Group Ironman characters are not shared in the public character lookup and cannot be found by IGN
 - Added per-item prime gear auditing with unfused and fused values: current stats from the public card, base roll ranges on hover, per-item **Fused** toggle, unknown-prime handling, and **Remake / Buy Suggestions** ranked by raw recoverable stat gap (always remakes for Ironman or buys new for regular servers; never recommends rescrolling)
 - Gear audit table shows only the character's primary stat, secondary stat, and Watt/Matt in STR/DEX/INT/LUK order, includes **Raw gap** totals and a sortable **Gear %** column on every row (base-roll minimum = 0%, selected prime = 100%), supports click-to-sort column headers, and keeps its header fixed while scrolling; top summary panels place **Progression Review** (three stacked boxes) on the left and **Remake / Buy Suggestions** on the right
-- Prime calculations combine base roll max, max leveling, max absorption, max scrolling, superior gems, and nearest-integer fusion donor bonuses, including per-stat roll overrides, static dedicated scrolls for **Athena Pierce** slots, earrings, gloves, and Fafnir/AbsoLab weapons, special scrolls for **Dominator Pendant** (Fragment of Distorted Time) and **Superior Engraved Gollux Pendant** (Advanced Gollux Scroll), and fixed 10-slot/no-hammer totals for **Evolution Lab Master**, **Evolution Pendant**, and **Mark of Naricain**
+- Prime calculations combine base roll max, max leveling, max absorption, max scrolling, superior gems, and nearest-integer fusion donor bonuses, including per-stat roll overrides, dedicated special scrolls for **Dominator Pendant** (Fragment of Distorted Time) and **Superior Engraved Gollux Pendant** (Advanced Gollux Scroll), and fixed 10-slot/no-hammer totals for **Evolution Lab Master**, **Evolution Pendant**, and **Mark of Naricain**
 - Completed curated gear datasets: 242 individual item references with per-stat rolls, gear set membership, fusion paths, superior-item eligibility, leveling/absorption/scroll/crafting rules, and 15-boss progression data; updated gear RNG/progression docs including boss numbering, non-boss timings, helmet progression, special scrolls, figurines, emblems, superior rules, and removed invalid Empress hat fusion
 - Updated documentation for the new Character Lookup views, gear audit columns/sorting, curated data schema, and release history
 

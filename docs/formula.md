@@ -316,3 +316,29 @@ Hyper Stat:
 - Boss Damage +10%
 - Normal Damage +10%
 - Other unrelated stats
+
+## Gear Progression calculations
+
+Gear Progression (inside Character Lookup) audits the public character card read-only. Stage detection maps equipped item IDs to boss drops, sets, and non-boss timings; Crimson Root Abyss is grouped and requires CRA hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit before Lotus is recommended.
+
+Prime stats use:
+
+```text
+prime stat = base max + leveling max + absorption max + scrolling max
+             + superior gems + fusion donor bonus
+
+base max = KuroDB midpoint + base roll
+leveling max = max per-level gain * max level
+absorption max = max per-roll gain * max absorptions (boss drops only)
+superior gems max = +11 all stats (+7 chosen main stat) and +14 attack
+fusion donor bonus = round(donor final stat * 20%) using nearest-integer rounding
+```
+
+- Slots with a dedicated 100% special scroll use its static bonus for prime instead of the random MCS/SCS ceiling: Athena Pierce (Von Leon/Empress weapons, kataras, Empress shields), Ruin's/Tyrant's/Forest's (earrings and gloves), Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and Fafnir/AbsoLab weapon scrolls.
+- Other Superior items use the Superior Chaos Scroll target (chosen stat +20, attack +10 per slot); other eligible items use Miraculous Chaos Scroll max (+7 all stats and attack per slot).
+- Scrolling slots use `TUC + 2` hammer slots, except Evolution Lab Master, Evolution Pendant, and Mark of Naricain (fixed 10 slots, no hammers, no absorption because they are not boss drops).
+- `raw gap = sum(max(0, selected prime - current))` across displayed stats; the table Raw gap column and remake/buy suggestion ranking use this same value.
+- `Gear % = clamp((sum(current) - sum(base min)) / (sum(selected prime) - sum(base min)) * 100, 0, 100)`: absolute base-roll minimum is 0%, selected prime is 100%.
+- Displayed stats are the character's primary stat, secondary stat, and Watt/Matt in STR/DEX/INT/LUK order. Unknown items/roll ranges show **Prime unknown** rather than guessed values.
+- Suggestions always assume remaking gear for Ironman or buying a new copy for regular servers; rescrolling is never recommended.
+
