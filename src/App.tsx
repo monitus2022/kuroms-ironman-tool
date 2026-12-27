@@ -19,7 +19,7 @@ import {
   saveState,
 } from './state';
 
-const APP_VERSION = '2.6.9';
+const APP_VERSION = '2.6.10';
 const APP_UPDATED = '2026-12-27';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
