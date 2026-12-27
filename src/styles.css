@@ -4023,13 +4023,13 @@ th.num {
 }
 
 .character-info-stat-table .character-info-slot-cell,
-.character-info-stat-table thead .character-info-first-cols-heading {
+.character-info-stat-table thead .character-info-slot-header-cell {
   position: sticky;
   left: 0;
   z-index: 2;
 }
 
-.character-info-stat-table thead .character-info-first-cols-heading {
+.character-info-stat-table thead .character-info-slot-header-cell {
   z-index: 3;
   background: #fff6dd;
 }
@@ -4038,20 +4038,15 @@ th.num {
   width: 112px;
   min-width: 112px;
   max-width: 112px;
-}
-
-.character-info-stat-table .character-info-item-cell {
-  position: sticky;
-  left: 112px;
-  z-index: 2;
   background: var(--panel);
   box-shadow: 2px 0 6px rgba(52, 28, 12, 0.12);
 }
 
-.character-info-stat-table .character-info-total-row th {
-  position: sticky;
-  left: 0;
-  z-index: 2;
+.character-info-stat-table thead .character-info-slot-heading,
+.character-info-stat-table thead .character-info-item-heading {
+  color: #5b2b16;
+  text-align: left;
+  letter-spacing: 0.02em;
 }
 
 .character-info-stat-table .character-info-slot-cell {

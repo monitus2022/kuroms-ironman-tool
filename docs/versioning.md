@@ -6,7 +6,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.4`.
 
 - Removed internal scrolling from the prime breakdown popover so the full calculation is always visible
 - Replaced Gear Progression raw-gap ranking with estimated average **range gain**, weighted by the saved My Character range ratios for main stat, secondary stat, and pre-buff Watt (with active Watt buffs); falls back to raw gap when My Character range inputs are missing
-- Froze the first two columns (Slot and Item) during horizontal scrolling in both Gear Audit and Equipment Stats, including their sticky headers
+- Froze the first two columns (Slot and Item) during horizontal scrolling in Gear Audit, and the Slot column only in Equipment Stats, including their sticky headers
 - Added independent **Range gain Watt buffs** toggles inside Character Lookup (Echo of Hero / Call of the Wild / Empress's Prayer), separate from My Character buff toggles; Call of the Wild and Empress's Prayer default on because Ironman @buffme provides them
 - Updated requirements and release version notes
 

@@ -184,10 +184,16 @@ function StickyTableHeader({
           <thead>
             <tr>
               <th
-                colSpan={2}
-                className="character-info-gear-heading character-info-first-cols-heading"
+                className="character-info-slot-heading character-info-slot-header-cell"
+                scope="col"
               >
-                {'Gear \\ Stats'}
+                Slot
+              </th>
+              <th
+                className="character-info-item-heading character-info-gear-heading"
+                scope="col"
+              >
+                Item
               </th>
               {columns.map((column) => (
                 <th
@@ -248,10 +254,16 @@ function EquipmentStatTable({
         <thead>
           <tr>
             <th
-              colSpan={2}
-              className="character-info-gear-heading character-info-first-cols-heading"
+              className="character-info-slot-heading character-info-slot-header-cell"
+              scope="col"
             >
-              {'Gear \\ Stats'}
+              Slot
+            </th>
+            <th
+              className="character-info-item-heading character-info-gear-heading"
+              scope="col"
+            >
+              Item
             </th>
             {columns.map((column) => (
               <th
