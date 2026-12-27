@@ -682,6 +682,28 @@ button {
   height: 1rem;
 }
 
+.app-footer a.app-footer-github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #3b2a1e;
+  font-size: 0.74rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.app-footer a.app-footer-github-link:hover {
+  color: #1f1712;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-footer-github-icon {
+  display: block;
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
 .card-title {
   display: flex;
   align-items: center;
