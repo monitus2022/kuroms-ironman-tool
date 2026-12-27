@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import {
@@ -22,6 +22,7 @@ import {
   formatPercent,
   formatShortNumber,
 } from '../format';
+import { calculateWatkStatReference } from '../domain/scsRatios';
 import { GearProgressionPanel } from './GearProgressionPanel';
 import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
@@ -328,9 +329,25 @@ function EquipmentStatTable({
   );
 }
 
-function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
+function CharacterInfoResult({
+  card,
+  state,
+}: {
+  card: CharacterInfoCard;
+  state: AppState;
+}) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
   const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
+  const rangeWeights = useMemo(() => {
+    const reference = calculateWatkStatReference(state);
+    return reference
+      ? {
+          primary: reference.rangePerMainStat,
+          secondary: reference.rangePerSecondaryStat,
+          attack: reference.rangePerScsWatk,
+        }
+      : null;
+  }, [state]);
   const jobLabel = getCharacterJobLabel(card.job);
   const expPercent =
     card.expPercent !== null && Number.isFinite(card.expPercent)
@@ -617,6 +634,7 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
       ) : (
         <GearProgressionPanel
           card={card}
+          rangeWeights={rangeWeights}
           fusedSelections={fusedSelections}
           onToggleFused={(key) =>
             setFusedSelections((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -749,7 +767,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
       </section>
 
       {card ? (
-        <CharacterInfoResult card={card} />
+        <CharacterInfoResult card={card} state={state} />
       ) : (
         !loading &&
         !error && (

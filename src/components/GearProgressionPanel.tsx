@@ -6,6 +6,7 @@ import {
   getGearItemName,
   type AuditedGearItem,
   type GearAuditStat,
+  type GearRangeWeights,
   type GearStatColumn,
 } from '../domain/gearProgression';
 import { formatNumber, formatPercent } from '../format';
@@ -91,7 +92,7 @@ interface GearAuditRow {
   item: AuditedGearItem;
   key: string;
   selectedFused: boolean;
-  rawGap: number | null;
+  upgradeGap: number | null;
   percentile: number | null;
 }
 
@@ -99,7 +100,16 @@ function defaultSortDirection(key: GearSortKey): 'asc' | 'desc' {
   return key === 'slot' || key === 'item' ? 'asc' : 'desc';
 }
 
-function selectedRawGap(item: AuditedGearItem, selectedFused: boolean): number | null {
+function selectedUpgradeGap(
+  item: AuditedGearItem,
+  selectedFused: boolean,
+  usesRangeGain: boolean,
+): number | null {
+  if (usesRangeGain) {
+    return selectedFused && item.rangeGainFused !== null
+      ? item.rangeGainFused
+      : item.rangeGainUnfused;
+  }
   return selectedFused && item.rawGapFused !== null
     ? item.rawGapFused
     : item.rawGapUnfused;
@@ -134,8 +144,8 @@ function compareAuditRows(
     aValue = a.selectedFused ? 1 : 0;
     bValue = b.selectedFused ? 1 : 0;
   } else if (sort.key === 'rawGap') {
-    aValue = a.rawGap;
-    bValue = b.rawGap;
+    aValue = a.upgradeGap;
+    bValue = b.upgradeGap;
   } else if (sort.key === 'percentile') {
     aValue = a.percentile;
     bValue = b.percentile;
@@ -231,11 +241,13 @@ function GearAuditHeaderRow({
   statColumns,
   sort,
   onSort,
+  usesRangeGain,
   interactive = true,
 }: {
   statColumns: GearStatColumn[];
   sort: GearSortState | null;
   onSort: (key: GearSortKey) => void;
+  usesRangeGain: boolean;
   interactive?: boolean;
 }) {
   return (
@@ -277,8 +289,8 @@ function GearAuditHeaderRow({
         sortKey="rawGap"
         sort={sort}
         onSort={onSort}
-        label="Raw gap"
-        legend="positive gaps"
+        label={usesRangeGain ? 'Range gain' : 'Raw gap'}
+        legend={usesRangeGain ? 'est. avg range' : 'positive gaps'}
         className="num"
         interactive={interactive}
       />
@@ -300,11 +312,13 @@ function GearAuditTable({
   statColumns,
   fusedSelections,
   onToggleFused,
+  usesRangeGain,
 }: {
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string) => void;
+  usesRangeGain: boolean;
 }) {
   const [sort, setSort] = useState<GearSortState | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -328,7 +342,7 @@ function GearAuditTable({
       item,
       key,
       selectedFused,
-      rawGap: selectedRawGap(item, selectedFused),
+      upgradeGap: selectedUpgradeGap(item, selectedFused, usesRangeGain),
       percentile: selectedFused
         ? item.percentileFused
         : item.percentileUnfused,
@@ -339,13 +353,14 @@ function GearAuditTable({
     : rows;
   const stickySignature = [
     statColumns.map((column) => column.key).join(','),
+    usesRangeGain ? 'range' : 'raw',
     sort?.key ?? '',
     sort?.direction ?? '',
     sortedRows.length,
     sortedRows
       .map(
         (row) =>
-          `${row.key}:${row.selectedFused ? 1 : 0}:${row.rawGap ?? 'x'}:${row.percentile ?? 'x'}`,
+          `${row.key}:${row.selectedFused ? 1 : 0}:${row.upgradeGap ?? 'x'}:${row.percentile ?? 'x'}`,
       )
       .join('|'),
   ].join(';');
@@ -360,7 +375,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text="Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. The Raw gap column sums the positive missing points across the shown stats for the selected unfused or fused prime, matching the remake/buy suggestions above. Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only." />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "The Range gain column weights missing points by your saved My Character's range ratios from the Quick Range Calculator: +1 main stat, +1 secondary stat, and +1 pre-buff Watt with active Watt buffs. The remake/buy suggestions above use this same estimated average range gain." : "Set up My Character main stat, Weapon attack, and Mastery % to rank by estimated average range gain; currently the Raw gap column sums positive missing points and drives the suggestions."} Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -371,10 +386,11 @@ function GearAuditTable({
               statColumns={statColumns}
               sort={sort}
               onSort={handleSort}
+              usesRangeGain={usesRangeGain}
             />
           </thead>
           <tbody>
-            {sortedRows.map(({ item, key, selectedFused, rawGap, percentile }) => (
+            {sortedRows.map(({ item, key, selectedFused, upgradeGap, percentile }) => (
               <tr key={key} className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
                 <th className="gear-slot-cell" scope="row">
                   {item.slotLabel}
@@ -422,8 +438,8 @@ function GearAuditTable({
                     />
                   ))
                 )}
-                <td className={`num gear-raw-gap-cell ${gapClassName(rawGap)}`}>
-                  {rawGap === null ? '—' : formatGap(rawGap)}
+                <td className={`num gear-raw-gap-cell ${gapClassName(upgradeGap)}`}>
+                  {upgradeGap === null ? '—' : formatGap(upgradeGap)}
                 </td>
                 <td
                   className="num gear-percentile-cell"
@@ -467,6 +483,7 @@ function GearAuditTable({
                     statColumns={statColumns}
                     sort={sort}
                     onSort={handleSort}
+                    usesRangeGain={usesRangeGain}
                     interactive={false}
                   />
                 </thead>
@@ -477,8 +494,12 @@ function GearAuditTable({
         )}
       <p className="sim-meta">
         Fused prime adds the best matching donor from the previous set (same job;
-        weapon class required). Toggling Fused updates the stat gaps, the Raw gap
-        column, the sort order, and the suggestions above.
+        weapon class required). Toggling Fused updates the stat gaps, the{' '}
+        {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, and the
+        suggestions above.
+        {usesRangeGain
+          ? ' Range gain uses your saved My Character main/secondary/Watt range ratios (same as Quick Range Calculator), so Watt is weighted higher than raw stat points.'
+          : ' Set up My Character to weight gaps by estimated range gain.'}
       </p>
     </section>
   );
@@ -486,16 +507,22 @@ function GearAuditTable({
 
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
+  rangeWeights: GearRangeWeights | null;
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string) => void;
 }
 
 export function GearProgressionPanel({
   card,
+  rangeWeights,
   fusedSelections,
   onToggleFused,
 }: GearProgressionPanelProps) {
-  const report = useMemo(() => buildGearProgressionReport(card), [card]);
+  const report = useMemo(
+    () => buildGearProgressionReport(card, rangeWeights),
+    [card, rangeWeights],
+  );
+  const usesRangeGain = report.rangeWeights !== null;
   const recognizedCount = report.items.filter((item) => item.recognized).length;
   const unknownCount = report.items.filter((item) => item.primeUnknown).length;
 
@@ -503,10 +530,7 @@ export function GearProgressionPanel({
     .map((item) => {
       const key = gearItemKey(item);
       const fused = fusedSelections[key] === true && item.fusible;
-      const gap =
-        fused && item.rawGapFused !== null
-          ? item.rawGapFused
-          : item.rawGapUnfused;
+      const gap = selectedUpgradeGap(item, fused, usesRangeGain);
       return { item, key, fused, gap };
     })
     .filter(
@@ -590,7 +614,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Remake / Buy Suggestions</h2>
-            <HelpHint text="Sorted by the largest raw recoverable stat gap between current item stats and the selected prime (unfused or fused). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." />
+            <HelpHint text={usesRangeGain ? "Sorted by estimated average range gain from missing stats to the selected unfused or fused prime, weighted using your saved My Character range ratios (main stat, secondary stat, and pre-buff Watt with active Watt buffs). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Set up My Character stats to weight gaps by estimated average range gain. Until then, sorted by raw recoverable stat gap to the selected unfused or fused prime. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
           </div>
           <span className="badge">{suggestions.length} with gaps</span>
         </div>
@@ -607,7 +631,8 @@ export function GearProgressionPanel({
                   <strong>{item.slotLabel}</strong> — {item.name}
                 </div>
                 <span className="gear-suggestion-gap">
-                  +{formatNumber(gap, 0)} raw stat gap
+                  +{formatNumber(gap, 0)}{' '}
+                  {usesRangeGain ? 'est. avg range gain' : 'raw stat gap'}
                   {item.fusible ? ` · ${fused ? 'fused' : 'unfused'}` : ''}
                 </span>
               </li>
@@ -629,6 +654,7 @@ export function GearProgressionPanel({
         statColumns={report.statColumns}
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}
+        usesRangeGain={usesRangeGain}
       />
     </>
   );

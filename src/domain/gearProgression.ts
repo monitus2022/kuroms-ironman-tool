@@ -17,6 +17,15 @@ export interface GearStatColumn {
   role: GearStatRole;
 }
 
+export interface GearRangeWeights {
+  /** Estimated average range gain per +1 primary stat. */
+  primary: number;
+  /** Estimated average range gain per +1 secondary stat. */
+  secondary: number;
+  /** Estimated average range gain per +1 pre-buff Watt/Matt. */
+  attack: number;
+}
+
 const GEAR_STAT_LABELS: Record<GearStatKey, string> = {
   str: 'STR',
   dex: 'DEX',
@@ -288,6 +297,8 @@ export interface AuditedGearItem {
   stats: GearAuditStat[];
   rawGapUnfused: number | null;
   rawGapFused: number | null;
+  rangeGainUnfused: number | null;
+  rangeGainFused: number | null;
   percentileUnfused: number | null;
   percentileFused: number | null;
   currentSummary: string;
@@ -298,6 +309,7 @@ export interface GearProgressionReport {
   nextBoss: NextBossRecommendation | null;
   recommendedBosses: NextBossRecommendation[];
   statColumns: GearStatColumn[];
+  rangeWeights: GearRangeWeights | null;
   items: AuditedGearItem[];
   suggestions: AuditedGearItem[];
 }
@@ -1112,6 +1124,15 @@ function gearPercentile(
   );
 }
 
+function rangeGainPerPoint(
+  column: GearStatColumn,
+  rangeWeights: GearRangeWeights,
+): number {
+  if (column.role === 'primary') return rangeWeights.primary;
+  if (column.role === 'secondary') return rangeWeights.secondary;
+  return rangeWeights.attack;
+}
+
 export function auditGearItem(
   gearItem: CharacterInfoCard['equipment']['gear'][number],
   characterMainStat: GearStatKey,
@@ -1119,6 +1140,7 @@ export function auditGearItem(
   statColumns: GearStatColumn[] = defaultStatColumnsForMainStat(
     characterMainStat,
   ),
+  rangeWeights: GearRangeWeights | null = null,
 ): AuditedGearItem {
   const itemId = gearItem.itemId === null ? null : String(gearItem.itemId);
   const item = itemId ? ITEM_BY_ID.get(itemId) : undefined;
@@ -1137,6 +1159,8 @@ export function auditGearItem(
       stats: [],
       rawGapUnfused: null,
       rawGapFused: null,
+      rangeGainUnfused: null,
+      rangeGainFused: null,
       percentileUnfused: null,
       percentileFused: null,
       currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
@@ -1148,8 +1172,11 @@ export function auditGearItem(
   const stats: GearAuditStat[] = [];
   let rawGapUnfused: number | null = 0;
   let rawGapFused: number | null = fusible ? 0 : null;
+  let rangeGainUnfused: number | null = rangeWeights ? 0 : null;
+  let rangeGainFused: number | null = rangeWeights && fusible ? 0 : null;
   let primeUnknown = false;
-  for (const { key, label } of statColumns) {
+  for (const column of statColumns) {
+    const { key, label } = column;
     const current = gearItem.stats[key] ?? 0;
     const base = baseRange(item, key);
     const primeUnfused = primeValues?.unfused[key] ?? null;
@@ -1168,6 +1195,19 @@ export function auditGearItem(
     if (fusible) {
       if (gapFused === null) rawGapFused = null;
       else if (rawGapFused !== null) rawGapFused += Math.max(0, gapFused);
+    }
+    if (rangeWeights) {
+      const perPoint = rangeGainPerPoint(column, rangeWeights);
+      if (gapUnfused === null) rangeGainUnfused = null;
+      else if (rangeGainUnfused !== null) {
+        rangeGainUnfused += Math.max(0, gapUnfused) * perPoint;
+      }
+      if (fusible) {
+        if (gapFused === null) rangeGainFused = null;
+        else if (rangeGainFused !== null) {
+          rangeGainFused += Math.max(0, gapFused) * perPoint;
+        }
+      }
     }
     stats.push({
       key,
@@ -1197,13 +1237,18 @@ export function auditGearItem(
     stats,
     rawGapUnfused,
     rawGapFused,
+    rangeGainUnfused,
+    rangeGainFused,
     percentileUnfused: gearPercentile(stats, false),
     percentileFused: gearPercentile(stats, true),
     currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
   };
 }
 
-export function buildGearProgressionReport(card: CharacterInfoCard): GearProgressionReport {
+export function buildGearProgressionReport(
+  card: CharacterInfoCard,
+  rangeWeights: GearRangeWeights | null = null,
+): GearProgressionReport {
   const profile = characterStatProfile(card);
   const statColumns = statColumnsFromProfile(profile);
   const stage = detectGearStage(card);
@@ -1215,16 +1260,23 @@ export function buildGearProgressionReport(card: CharacterInfoCard): GearProgres
       profile.primary,
       getEquipmentSlotLabel(gearItem.slot, gearItem.slotIndex),
       statColumns,
+      rangeWeights,
     ),
   );
+  const scoreOf = (item: AuditedGearItem) =>
+    rangeWeights ? item.rangeGainUnfused : item.rawGapUnfused;
   const suggestions = [...items]
-    .filter((item) => item.rawGapUnfused !== null && item.rawGapUnfused > 0)
-    .sort((a, b) => (b.rawGapUnfused ?? 0) - (a.rawGapUnfused ?? 0));
+    .filter((item) => {
+      const score = scoreOf(item);
+      return score !== null && score > 0;
+    })
+    .sort((a, b) => (scoreOf(b) ?? 0) - (scoreOf(a) ?? 0));
   return {
     stage,
     nextBoss,
     recommendedBosses,
     statColumns,
+    rangeWeights,
     items,
     suggestions,
   };

@@ -5,6 +5,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.4`.
 ## v2.6.4 — Prime breakdown popover scroll fix
 
 - Removed internal scrolling from the prime breakdown popover so the full calculation is always visible
+- Replaced Gear Progression raw-gap ranking with estimated average **range gain**, weighted by the saved My Character range ratios for main stat, secondary stat, and pre-buff Watt (with active Watt buffs); falls back to raw gap when My Character range inputs are missing
 - Updated requirements and release version notes
 
 ## v2.6.3 — Public GitHub repository link

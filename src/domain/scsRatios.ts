@@ -11,6 +11,7 @@ import type { AppState, Mode } from './types';
 export interface WatkStatReference {
   mainStatPerScsWatk: number;
   rangePerMainStat: number;
+  rangePerSecondaryStat: number;
   rangePerScsWatk: number;
   watkMultiplier: number;
   farmingDpmPerMainStat: number | null;
@@ -60,6 +61,7 @@ export function calculateWatkStatReference(
   const effectiveMastery = (masteryPercent * 0.9) / 100;
   const mainCoefficient = weapon.multiplier * (1 + effectiveMastery) / 2;
   const rangePerMainStat = (mainCoefficient * weaponAttack) / 100;
+  const rangePerSecondaryStat = weaponAttack / 100;
   const rangePerPanelWatk = (main * mainCoefficient + secondary) / 100;
   if (!(rangePerMainStat > 0) || !(rangePerPanelWatk > 0)) return null;
   const watkMultiplier = calculateWeaponAttackMultiplier(character);
@@ -94,6 +96,7 @@ export function calculateWatkStatReference(
   return {
     mainStatPerScsWatk,
     rangePerMainStat,
+    rangePerSecondaryStat,
     rangePerScsWatk,
     watkMultiplier,
     farmingDpmPerMainStat: farmingGains.main,

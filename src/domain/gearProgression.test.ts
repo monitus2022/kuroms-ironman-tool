@@ -325,6 +325,24 @@ describe('gear progression audit', () => {
     expect(fusedBreakdown?.components.at(-1)?.detail).toContain('20% of');
   });
 
+  it('weights range gain by main, secondary, and Watt range ratios', () => {
+    const columns = getGearStatColumns(cardWithGear([]));
+    const audit = auditGearItem(
+      gearItem(1092088, 'Empress Thief Shield', 'shield', {
+        dex: 149,
+        luk: 149,
+        watk: 159,
+      }),
+      'luk',
+      'Shield',
+      columns,
+      { primary: 100, secondary: 10, attack: 500 },
+    );
+    expect(audit.rawGapUnfused).toBe(13);
+    expect(audit.rangeGainUnfused).toBe(4 * 100 + 4 * 10 + 5 * 500);
+    expect(audit.rangeGainFused).toBeNull();
+  });
+
   it('creates an audit gap from current stats to prime', () => {
     const audit = auditGearItem(
       gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {
