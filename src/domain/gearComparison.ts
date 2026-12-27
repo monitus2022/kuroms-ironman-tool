@@ -74,6 +74,18 @@ export interface GearComparisonSide {
   fusedSelections: Record<string, boolean>;
 }
 
+export function hasMatchingStatProfiles(
+  leftReport: GearProgressionReport,
+  rightReport: GearProgressionReport,
+): boolean {
+  return (
+    leftReport.statColumns.length === rightReport.statColumns.length &&
+    leftReport.statColumns.every(
+      (column, index) => column.key === rightReport.statColumns[index]?.key,
+    )
+  );
+}
+
 function baseSlotLabel(slotLabel: string): string {
   return slotLabel.replace(/ #\d+$/, '');
 }
@@ -261,9 +273,9 @@ export function buildGearComparisonRows(
     if (!baseOrder.includes(base)) baseOrder.push(base);
   }
 
-  const sharedStatColumns = left.report.statColumns.filter((column) =>
-    right.report.statColumns.some((entry) => entry.key === column.key),
-  );
+  const sharedStatColumns = hasMatchingStatProfiles(left.report, right.report)
+    ? left.report.statColumns
+    : [];
 
   const rows: GearComparisonRow[] = [];
   for (const base of baseOrder) {

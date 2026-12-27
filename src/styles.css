@@ -6032,15 +6032,6 @@ th.num {
   width: 100%;
 }
 
-.character-compare-slot-diff-label {
-  color: var(--muted);
-  font-size: 0.57rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
 .character-compare-slot-diff-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -6136,3 +6127,16 @@ th.num {
 
 
 
+
+
+.character-compare-profile-note {
+  margin: 0 0 0.6rem;
+  border: 1px solid #e7cd8d;
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  background: #fff6dd;
+  color: #6b4a1f;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+}

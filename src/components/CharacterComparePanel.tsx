@@ -3,6 +3,7 @@ import type { CharacterInfoCard } from '../domain/characterInfo';
 import { getCharacterJobLabel } from '../domain/characterInfo';
 import {
   buildGearComparisonRows,
+  hasMatchingStatProfiles,
   type GearComparisonCell,
 } from '../domain/gearComparison';
 import {
@@ -162,6 +163,10 @@ function CompareSideOverview({
           </small>
         </div>
       </div>
+      <p className="character-compare-settings">
+        <span>Relevant stats</span>{' '}
+        {report.statColumns.map((column) => column.label).join(' / ')}
+      </p>
       <p
         className="character-compare-settings"
         title={unavailableMessage ?? undefined}
@@ -279,12 +284,7 @@ export function CharacterComparePanel({
       ),
     [left, right],
   );
-  const sameStatProfile =
-    left.report.statColumns.length === right.report.statColumns.length &&
-    left.report.statColumns.every(
-      (column, index) =>
-        column.key === right.report.statColumns[index]?.key,
-    );
+  const sameStatProfile = hasMatchingStatProfiles(left.report, right.report);
 
   return (
     <>
@@ -315,6 +315,16 @@ export function CharacterComparePanel({
           </div>
           <span className="badge">{rows.length} slot rows</span>
         </div>
+        {!sameStatProfile && (
+          <p className="character-compare-profile-note" role="note">
+            Different stat profiles: Player 1 uses{' '}
+            {left.report.statColumns.map((column) => column.label).join(' / ')}{' '}
+            while Player 2 uses{' '}
+            {right.report.statColumns.map((column) => column.label).join(' / ')}.
+            Per-gear stat advantages are hidden because the main stats differ;
+            gear items, stages, and each side&apos;s own stats are still shown.
+          </p>
+        )}
         <div
           className="character-compare-table"
           role="table"
@@ -382,9 +392,6 @@ export function CharacterComparePanel({
                 )}
                 {row.statDiffs.length > 0 && (
                   <span className="character-compare-slot-diffs">
-                    <span className="character-compare-slot-diff-label">
-                      Δ advantage
-                    </span>
                     <span className="character-compare-slot-diff-grid">
                       <span className="character-compare-slot-diff-column is-p1">
                         {row.statDiffs
@@ -430,8 +437,6 @@ export function CharacterComparePanel({
           and fused flags. Net range values are calculated separately per
           character and are not directly comparable across different jobs or
           base stats.
-          {!sameStatProfile &&
-            ' Different stat profiles detected: gear stat differences compare only shared stats, and same-base-job comparison is recommended.'}
         </p>
       </section>
     </>

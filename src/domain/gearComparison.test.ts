@@ -3,6 +3,7 @@ import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
 import {
   buildGearComparisonRows,
   gearItemKey,
+  hasMatchingStatProfiles,
 } from './gearComparison';
 import { buildGearProgressionReport } from './gearProgression';
 
@@ -30,7 +31,10 @@ function gearItem(
   };
 }
 
-function cardWithGear(gear: CharacterInfoGearItem[]): CharacterInfoCard {
+function cardWithGear(
+  gear: CharacterInfoGearItem[],
+  job = 422,
+): CharacterInfoCard {
   return {
     id: 1,
     name: 'Test',
@@ -40,7 +44,7 @@ function cardWithGear(gear: CharacterInfoGearItem[]): CharacterInfoCard {
     expRemaining: null,
     expPercent: null,
     maxLevel: 300,
-    job: 422,
+    job,
     fame: null,
     rank: null,
     guildName: '',
@@ -215,6 +219,46 @@ describe('gear comparison', () => {
       { report: leftReport, fusedSelections: {} },
       { report: rightReport, fusedSelections: {} },
     );
+    expect(rows[0].statDiffs).toEqual([]);
+  });
+
+  it('hides per-gear stat advantages when the two characters have different stat profiles', () => {
+    const leftReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
+          dex: 44,
+          luk: 148,
+          watk: 316,
+        }),
+      ]),
+    );
+    const rightReport = buildGearProgressionReport(
+      cardWithGear(
+        [
+          gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
+            str: 44,
+            dex: 148,
+            watk: 300,
+          }),
+        ],
+        112,
+      ),
+    );
+    expect(hasMatchingStatProfiles(leftReport, rightReport)).toBe(false);
+    const rows = buildGearComparisonRows(
+      { report: leftReport, fusedSelections: {} },
+      { report: rightReport, fusedSelections: {} },
+    );
+    expect(rows[0].left?.stats.map((stat) => stat.key)).toEqual([
+      'dex',
+      'luk',
+      'watk',
+    ]);
+    expect(rows[0].right?.stats.map((stat) => stat.key)).toEqual([
+      'str',
+      'dex',
+      'watk',
+    ]);
     expect(rows[0].statDiffs).toEqual([]);
   });
 });

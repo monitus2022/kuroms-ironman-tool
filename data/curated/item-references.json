@@ -2998,6 +2998,40 @@
       "wzSource": "Character.wz"
     },
     {
+      "itemId": "1099015",
+      "name": "Ruin Force Shield",
+      "category": "Shield",
+      "reqLevel": 10,
+      "reqJob": 1,
+      "tuc": 0,
+      "reqStats": {
+        "str": null,
+        "dex": null,
+        "int": null,
+        "luk": null
+      },
+      "baseStats": {
+        "str": 160,
+        "dex": 160,
+        "int": 160,
+        "luk": 160,
+        "hp": 0,
+        "mp": 0,
+        "watk": 160,
+        "matk": 160,
+        "wdef": 0,
+        "mdef": 0,
+        "acc": 0,
+        "avoid": 0,
+        "speed": 0,
+        "jump": 0
+      },
+      "attributeRoll": 0,
+      "attackRoll": 0,
+      "description": "The Demon Slayer's own shield, given at level 10. All stats +160, weapon and magic attack +160. Bound to this character: it cannot be traded, sold or stored for another character, and it cannot be upgraded.",
+      "wzSource": "Character.wz"
+    },
+    {
       "itemId": "1102275",
       "name": "Lionheart Battle Cape",
       "category": "Cape",
