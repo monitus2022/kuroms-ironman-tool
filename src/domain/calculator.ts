@@ -250,7 +250,6 @@ export interface OverkillAdjustmentRow {
   name: string;
   fullDpm: number;
   adjustedDpm: number;
-  castsToKill: number;
   efficiency: number;
 }
 
@@ -261,68 +260,201 @@ export interface OverkillAdjustmentResult {
   rows: OverkillAdjustmentRow[];
 }
 
+const OVERKILL_CYCLE_CASTS = 1200;
+const OVERKILL_SIMULATION_LANES = 4;
+const OVERKILL_SIMULATION_CYCLES = 4;
+
+interface OverkillRotationSkill {
+  rowIndex: number;
+  row: SkillDpmRow;
+  fullDpm: number;
+  perTargetCastDamage: number;
+  castsPerMinute: number;
+}
+
 /**
  * Deterministic estimate of farming DPM after overkill waste.
- * Assumes each skill hits its maximum targets and each cast's damage is applied
- * against one mob's HP; the final cast needed to kill a mob overkills it.
+ * Simulates the repeating cast rotation in cast order against mob HP, assuming
+ * every skill hits its maximum targets and maps are saturated. A killing cast
+ * only counts the mob's remaining HP, so excess damage is wasted.
  */
 export function estimateOverkillAdjustedDpm(
   dpm: DpmResult,
   breakdown: MultiplierBreakdown,
   mobHp: number,
 ): OverkillAdjustmentResult {
-  if (!(mobHp > 0) || !(dpm.totalDpm > 0)) {
+  const fullRows = dpm.rows.map((row, rowIndex) => {
+    const extraLineRate =
+      row.kind === 'fma' ? 0 : breakdown.hyper3ExtraLineRate;
+    const extraMultiplier = 1 + (Number.isFinite(extraLineRate) ? extraLineRate : 0);
     return {
-      theoreticalDpm: dpm.totalDpm,
-      adjustedDpm: dpm.totalDpm,
-      efficiency: 1,
-      rows: dpm.rows.map((row) => ({
-        id: row.id,
-        name: row.name,
-        fullDpm: row.dpm,
-        adjustedDpm: row.dpm,
-        castsToKill: 0,
-        efficiency: 1,
-      })),
+      rowIndex,
+      row,
+      fullDpm: row.dpm * extraMultiplier,
+      perTargetCastDamage: row.perTargetDamagePerCast * extraMultiplier,
+      castsPerMinute: row.castsPerMinute,
     };
+  });
+
+  const unchanged = (): OverkillAdjustmentResult => ({
+    theoreticalDpm: dpm.totalDpm,
+    adjustedDpm: dpm.totalDpm,
+    efficiency: 1,
+    rows: fullRows.map(({ row, fullDpm }) => ({
+      id: row.id,
+      name: row.name,
+      fullDpm,
+      adjustedDpm: fullDpm,
+      efficiency: 1,
+    })),
+  });
+
+  if (!(Number.isFinite(mobHp) && mobHp > 0) || !(dpm.totalDpm > 0)) {
+    return unchanged();
   }
 
-  let adjustedDpm = 0;
-  const rows: OverkillAdjustmentRow[] = dpm.rows.map((row) => {
-    const extraLineRate = row.kind === 'fma' ? 0 : breakdown.hyper3ExtraLineRate;
-    const fullDpm = row.dpm * (1 + extraLineRate);
-    const perTargetCastDamage = row.perTargetDamagePerCast * (1 + extraLineRate);
+  const active: OverkillRotationSkill[] = fullRows.filter(
+    (item) =>
+      item.perTargetCastDamage > 0 &&
+      item.fullDpm > 0 &&
+      Number.isFinite(item.castsPerMinute) &&
+      item.castsPerMinute > 0,
+  );
+  if (active.length === 0) return unchanged();
 
-    if (!(perTargetCastDamage > 0) || !(fullDpm > 0)) {
+  const totalRate = active.reduce((sum, item) => sum + item.castsPerMinute, 0);
+  if (!(Number.isFinite(totalRate) && totalRate > 0)) return unchanged();
+
+  // Build one repeating rotation cycle whose cast counts match each skill's
+  // share of casts per minute, evenly interleaved across the cycle.
+  const cycleCasts = Math.max(OVERKILL_CYCLE_CASTS, active.length * 8);
+  const remainingCasts = cycleCasts - active.length;
+  const extraCounts = active.map(
+    (item) => (item.castsPerMinute / totalRate) * remainingCasts,
+  );
+  const counts = extraCounts.map((value) => Math.floor(value) + 1);
+  const unallocated =
+    cycleCasts - counts.reduce((sum, count) => sum + count, 0);
+  const remainderOrder = extraCounts
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort(
+      (a, b) =>
+        b.fraction - a.fraction || active[a.index].rowIndex - active[b.index].rowIndex,
+    );
+  for (let k = 0; k < unallocated; k += 1) {
+    counts[remainderOrder[k % remainderOrder.length].index] += 1;
+  }
+
+  const events: Array<{ time: number; skillIndex: number; damage: number }> = [];
+  active.forEach((item, skillIndex) => {
+    const count = counts[skillIndex];
+    for (let k = 0; k < count; k += 1) {
+      events.push({
+        time: (k + 0.5) / count,
+        skillIndex,
+        damage: item.perTargetCastDamage,
+      });
+    }
+  });
+  events.sort((a, b) => a.time - b.time || a.skillIndex - b.skillIndex);
+
+  const rotationSkill: number[] = [];
+  const rotationDamage: number[] = [];
+  for (const event of events) {
+    rotationSkill.push(event.skillIndex);
+    rotationDamage.push(event.damage);
+  }
+
+  const cycleRawBySkill = active.map(
+    (item, skillIndex) => counts[skillIndex] * item.perTargetCastDamage,
+  );
+  const cycleRawDamage = cycleRawBySkill.reduce((sum, value) => sum + value, 0);
+  if (!(cycleRawDamage > 0)) return unchanged();
+
+  const cycleLength = rotationDamage.length;
+  const rawBySkill = new Array<number>(active.length).fill(0);
+  const usefulBySkill = new Array<number>(active.length).fill(0);
+
+  for (let lane = 0; lane < OVERKILL_SIMULATION_LANES; lane += 1) {
+    const offset =
+      (Math.floor((lane * cycleLength) / OVERKILL_SIMULATION_LANES) + lane) %
+      cycleLength;
+    let hp = mobHp;
+    let cyclesDone = 0;
+
+    while (cyclesDone < OVERKILL_SIMULATION_CYCLES) {
+      if (hp > cycleRawDamage) {
+        // A cast can only kill by accumulating the cycle's total damage, so
+        // full cycles with hp > cycle damage are entirely useful and can be
+        // fast-forwarded without iterating every cast.
+        const skip = Math.min(
+          Math.ceil(hp / cycleRawDamage) - 1,
+          OVERKILL_SIMULATION_CYCLES - cyclesDone,
+        );
+        if (skip > 0) {
+          for (let skillIndex = 0; skillIndex < active.length; skillIndex += 1) {
+            const skippedRaw = cycleRawBySkill[skillIndex] * skip;
+            rawBySkill[skillIndex] += skippedRaw;
+            usefulBySkill[skillIndex] += skippedRaw;
+          }
+          hp -= cycleRawDamage * skip;
+          cyclesDone += skip;
+          continue;
+        }
+      }
+
+      for (let k = 0; k < cycleLength; k += 1) {
+        const position = (offset + k) % cycleLength;
+        const skillIndex = rotationSkill[position];
+        const damage = rotationDamage[position];
+        rawBySkill[skillIndex] += damage;
+        if (damage >= hp) {
+          usefulBySkill[skillIndex] += hp;
+          hp = mobHp;
+        } else {
+          usefulBySkill[skillIndex] += damage;
+          hp -= damage;
+        }
+      }
+      cyclesDone += 1;
+    }
+  }
+
+  const activeIndexByRow = new Map<number, number>();
+  active.forEach((item, skillIndex) => activeIndexByRow.set(item.rowIndex, skillIndex));
+
+  let adjustedDpm = 0;
+  const rows: OverkillAdjustmentRow[] = fullRows.map(
+    ({ rowIndex, row, fullDpm }) => {
+      const skillIndex = activeIndexByRow.get(rowIndex);
+      const raw = skillIndex === undefined ? 0 : rawBySkill[skillIndex];
+      if (skillIndex === undefined || !(raw > 0)) {
+        return {
+          id: row.id,
+          name: row.name,
+          fullDpm,
+          adjustedDpm: fullDpm,
+          efficiency: 1,
+        };
+      }
+      const efficiency = Math.min(1, usefulBySkill[skillIndex] / raw);
+      const adjusted = fullDpm * efficiency;
+      adjustedDpm += adjusted;
       return {
         id: row.id,
         name: row.name,
         fullDpm,
-        adjustedDpm: fullDpm,
-        castsToKill: 0,
-        efficiency: 1,
+        adjustedDpm: adjusted,
+        efficiency,
       };
-    }
+    },
+  );
 
-    const castsToKill = Math.ceil(mobHp / perTargetCastDamage);
-    const efficiency = Math.min(1, mobHp / (castsToKill * perTargetCastDamage));
-    const adjusted = fullDpm * efficiency;
-    adjustedDpm += adjusted;
-
-    return {
-      id: row.id,
-      name: row.name,
-      fullDpm,
-      adjustedDpm: adjusted,
-      castsToKill,
-      efficiency,
-    };
-  });
-
+  const cappedAdjustedDpm = Math.min(dpm.totalDpm, adjustedDpm);
   return {
     theoreticalDpm: dpm.totalDpm,
-    adjustedDpm,
-    efficiency: dpm.totalDpm > 0 ? adjustedDpm / dpm.totalDpm : 1,
+    adjustedDpm: cappedAdjustedDpm,
+    efficiency: dpm.totalDpm > 0 ? cappedAdjustedDpm / dpm.totalDpm : 1,
     rows,
   };
 }
