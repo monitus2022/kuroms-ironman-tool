@@ -7,6 +7,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.2`.
 - Added clickable prime values in the Gear Audit table that open a compact per-stat breakdown dialog showing only non-zero contributors (base roll, leveling, absorption, scrolling source and slots, superior gems, optional fusion donor bonus) and the total
 - Used concise slot notation in scrolling breakdowns — e.g. `16 slots (14+2)` for hammerable gear and `10 slots` for no-hammer items — and bolded all bonus values like `+6` and `+20`
 - Updated **How the math works**, `docs/formula.md`, requirements, and version notes for the prime breakdown dialog
+- Added a persistent Boss Calculator warning that the skill-based DPM formula is still under construction while **Let me input my DPM** continues to work
 
 ## v2.6.1 — Dedicated-scroll prime targets and Gear Progression math docs
 

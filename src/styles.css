@@ -577,6 +577,22 @@ button {
   font-size: 0.95rem;
 }
 
+.boss-formula-warning-card {
+  border-color: #d9ad55;
+  background: #fff7e4;
+}
+
+.boss-formula-warning-card p {
+  margin: 0;
+  color: #6c3d16;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.boss-formula-warning-card strong {
+  color: #8a3c12;
+}
+
 .result-disclaimers {
   display: flex;
   flex-direction: column;

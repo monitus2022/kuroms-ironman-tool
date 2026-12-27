@@ -90,6 +90,14 @@ export function BossTab({ state, setState }: BossTabProps) {
 
   return (
     <div className="tab-content">
+      <section className="card boss-formula-warning-card" role="note">
+        <p>
+          <strong>Under construction:</strong> the formula for calculating DPM
+          from skills is still under construction and may not match in-game
+          results. <strong>Let me input my DPM</strong> still works normally.
+        </p>
+      </section>
+
       {!isManualDpm && (
         <SkillEditor
           mode="boss"
@@ -143,15 +151,6 @@ export function BossTab({ state, setState }: BossTabProps) {
             <span className="badge">Single target</span>
           </div>
         </div>
-
-        {!isManualDpm && (
-          <div className="result-disclaimers">
-            <p className="result-disclaimer">
-              Stat-based DPM is a theoretical calculation and is still under testing. Actual in-game
-              results may differ.
-            </p>
-          </div>
-        )}
 
         {isManualDpm && (
           <div className="manual-dpm-panel">

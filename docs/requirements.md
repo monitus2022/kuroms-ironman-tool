@@ -186,7 +186,7 @@ Numeric validation applies to all numeric inputs:
 - DPM values are shown as exact full numbers; the redundant Short DPM column is removed. `% of total` shows each skill/extra line contribution and `100%`/`—` for total.
 - Compact rounded numbers are used only in visual summaries such as the DPM contribution chart (`t`, `b`, `m`, `k`, with meaningful decimals like `3.64b`, `12.3k`, `1.25t`); values below 1000 remain unchanged. Compact labels never truncate `2.8b` to `2b`.
 - In Calculate DPM mode, show the per-skill DPM table, then a **Theoretical vs Overkill-adjusted** comparison table (columns: Metric, Theoretical, Overkill-adjusted) with row-by-row values for Total DPM, Kills/min (soft cap 999), Kills/hour, EXP/hour, PP/hour, and each ETC drop's drops/hour. Include an efficiency badge and help hint on the comparison panel. The old Farming Results disclaimer lines are removed because the adjusted estimate and its help hint explain overkill directly.
-- Boss Calculate DPM results keep the note that stat-based DPM is a theoretical calculation still under testing.
+- Boss Calculator shows a persistent warning at the top that the formula for calculating DPM from skills is still under construction, while **Let me input my DPM** still works normally.
 - Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
 - **DPM contribution visual chart:** horizontal color-coded bars for each skill and the Hyper 3 extra line, with `% of total` and compact rounded DPM labels.
 - **Overkill efficiency meter:** visual bar in the overkill-adjusted panel showing efficiency alongside the percentage badge.
