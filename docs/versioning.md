@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.8.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.8.2`.
+
+## v2.8.2 — Light and dark theme toggle
+
+- Added a header **Dark mode / Light mode** toggle with a sun/moon icon and `aria-pressed` state; **Light** remains the default on first visit
+- Persisted the user's theme choice in browser `localStorage` under `kuroms-ironman-tool-theme`, with an inline head script applying dark mode before first paint on reload to avoid a light flash
+- Added a neutral charcoal/warm-slate dark palette by overriding the semantic CSS tokens in `:root[data-theme='dark']` with `color-scheme: dark`: warm gold headings/accents, deep red active tabs and buttons with warm cream labels, and adjusted text, border, surface, SCS, chart, status, focus-ring, shadow, and overlay tokens
+- Toggling updates `data-theme` on `document.documentElement` and `<meta name="theme-color">` so modals, popovers, sticky headers, and frozen table columns inherit the active theme; light-mode colors are unchanged
+- Updated requirements, user guide, and theme tests
 
 ## v2.8.1 — Semantic CSS color tokens and Chaseroid Blue farming mob
 

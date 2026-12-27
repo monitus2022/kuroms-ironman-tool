@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
+Use the header **Dark mode / Light mode** button to switch themes. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
 
 ## SCS flow
 

@@ -19,8 +19,14 @@ import {
   loadState,
   saveState,
 } from './state';
+import {
+  applyTheme,
+  readStoredTheme,
+  saveTheme,
+  type ThemeMode,
+} from './theme';
 
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.8.2';
 const APP_UPDATED = '2026-12-27';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
@@ -37,6 +43,7 @@ export default function App() {
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
@@ -65,6 +72,18 @@ export default function App() {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((previous) => {
+      const next: ThemeMode = previous === 'dark' ? 'light' : 'dark';
+      saveTheme(next);
+      return next;
+    });
+  };
 
   const resetMyCharacter = () => {
     if (
@@ -103,6 +122,45 @@ export default function App() {
           </button>
         </div>
         <div className="header-actions">
+          <button
+            type="button"
+            className="docs-button theme-toggle-button"
+            aria-pressed={theme === 'dark'}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            onClick={toggleTheme}
+          >
+            {theme === 'dark' ? (
+              <svg
+                className="theme-toggle-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <circle cx="12" cy="12" r="4" fill="currentColor" />
+                <path
+                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : (
+              <svg
+                className="theme-toggle-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
+                  fill="currentColor"
+                />
+              </svg>
+            )}
+            {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+          </button>
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
             How the math works
           </button>
