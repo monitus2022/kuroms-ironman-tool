@@ -1040,6 +1040,28 @@ button {
   height: 0.95rem;
 }
 
+.app-footer-guide-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--footer-github);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.app-footer-guide-link:hover {
+  color: var(--footer-github-hover);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-footer-guide-link:focus-visible {
+  outline: 2px solid var(--focus-ring-strong);
+  outline-offset: 2px;
+}
+
 .card-title {
   display: flex;
   align-items: center;
@@ -2929,6 +2951,376 @@ th.num {
 .guide-inline-link:focus-visible {
   outline: 2px solid var(--focus-ring-strong);
   outline-offset: 2px;
+}
+
+.guide-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border: 1px solid var(--border-accent);
+  border-radius: 12px;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface-gold-wash);
+}
+
+.guide-callout h3 {
+  margin: 0 0 0.2rem;
+  color: var(--text-strong);
+  font-size: 0.92rem;
+}
+
+.guide-callout p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.guide-callout .secondary-button {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+
+.ironman-guide-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(1040px, 100%);
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+}
+
+.ironman-guide-scroll {
+  margin-top: 0.9rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+  overscroll-behavior: contain;
+}
+
+.ironman-guide-layout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: start;
+}
+
+.ironman-guide-toc {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.65rem;
+  background: var(--panel-alt);
+}
+
+.ironman-guide-toc-title {
+  margin: 0 0 0.3rem;
+  padding: 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ironman-guide-toc-link {
+  border: 0;
+  border-radius: 7px;
+  padding: 0.34rem 0.4rem;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ironman-guide-toc-link:hover {
+  background: var(--surface-gold-soft);
+  color: var(--accent-dark);
+}
+
+.ironman-guide-toc-link:focus-visible {
+  outline: 2px solid var(--focus-ring-strong);
+  outline-offset: 1px;
+}
+
+.ironman-guide-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.ironman-guide-tldr {
+  border: 1px solid var(--border-accent);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  background: var(--surface-gold-wash);
+}
+
+.ironman-guide-tldr-label {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  color: var(--accent-dark);
+  font-size: 0.7rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.ironman-guide-tldr p {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.ironman-guide-section,
+.ironman-guide-cta {
+  scroll-margin-top: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  background: linear-gradient(135deg, var(--panel), var(--surface-warm-end));
+}
+
+.ironman-guide-section h3,
+.ironman-guide-cta h3 {
+  margin: 0 0 0.45rem;
+  color: var(--text-strong);
+  font-size: 0.98rem;
+}
+
+.ironman-guide-subheading {
+  margin: 0.85rem 0 0.35rem;
+  color: var(--text-gold-brown);
+  font-size: 0.84rem;
+}
+
+.ironman-guide-section p {
+  margin: 0.45rem 0 0;
+  color: var(--text-body);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.ironman-guide-section h3 + p,
+.ironman-guide-section h4 + p {
+  margin-top: 0;
+}
+
+.ironman-guide-section ul,
+.ironman-guide-section ol {
+  margin: 0.45rem 0 0;
+  padding-left: 1.25rem;
+  color: var(--text-body);
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.ironman-guide-section li + li {
+  margin-top: 0.25rem;
+}
+
+.ironman-guide-section li > ul,
+.ironman-guide-section li > ol {
+  margin-top: 0.25rem;
+}
+
+.ironman-guide-section code {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.03rem 0.26rem;
+  background: var(--panel-alt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.76rem;
+}
+
+.ironman-guide-analogy {
+  color: var(--text-muted-brown) !important;
+  font-style: italic;
+}
+
+.ironman-guide-section p.ironman-guide-note {
+  margin-top: 0.65rem;
+  border-left: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  background: var(--surface-gold-wash);
+  font-size: 0.82rem;
+}
+
+.ironman-guide-section p.ironman-guide-note strong {
+  color: var(--text-strong);
+}
+
+.ironman-guide-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  align-items: start;
+  margin-top: 0.55rem;
+}
+
+.ironman-guide-side {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  background: var(--panel-alt);
+}
+
+.ironman-guide-pros {
+  border-color: var(--border-success-glow);
+  background: var(--surface-success-soft);
+}
+
+.ironman-guide-cons {
+  border-color: var(--border-danger-soft);
+  background: var(--surface-danger-soft);
+}
+
+.ironman-guide-side-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.84rem;
+}
+
+.ironman-guide-pros .ironman-guide-side-title {
+  color: var(--success-strong);
+}
+
+.ironman-guide-cons .ironman-guide-side-title {
+  color: var(--text-negative);
+}
+
+.ironman-guide-mark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.ironman-guide-check {
+  background: var(--success-strong);
+  color: var(--panel);
+}
+
+.ironman-guide-cross {
+  background: var(--text-negative);
+  color: var(--panel);
+}
+
+.ironman-guide-side ul,
+.ironman-guide-side ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.ironman-guide-jobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin-top: 0.55rem;
+}
+
+.ironman-guide-job-group {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  background: var(--panel-alt);
+}
+
+.ironman-guide-job-group h4 {
+  margin: 0 0 0.25rem;
+  color: var(--accent-dark);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
+
+.ironman-guide-job-group ul {
+  margin: 0;
+  padding-left: 1rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.ironman-guide-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-color: var(--border-accent);
+  background: var(--surface-gold-wash);
+}
+
+.ironman-guide-cta p {
+  margin: 0.2rem 0 0;
+  color: var(--text-body);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.ironman-guide-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ironman-guide-cta-actions .secondary-button {
+  margin-top: 0;
+}
+
+@media (max-width: 820px) {
+  .ironman-guide-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .ironman-guide-toc {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .ironman-guide-toc-title {
+    width: 100%;
+    margin-bottom: 0.1rem;
+  }
+
+  .ironman-guide-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .ironman-guide-panel {
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+  }
+
+  .ironman-guide-jobs {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 900px) {

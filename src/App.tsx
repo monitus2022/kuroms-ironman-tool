@@ -7,6 +7,7 @@ import { CharacterSummaryBar } from './components/CharacterSummaryBar';
 import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
+import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
@@ -42,6 +43,7 @@ export default function App() {
   const [tab, setTab] = useState<TabKey>('scs');
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [ironmanGuideOpen, setIronmanGuideOpen] = useState(false);
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
 
@@ -161,6 +163,15 @@ export default function App() {
             )}
             {theme === 'dark' ? 'Light mode' : 'Dark mode'}
           </button>
+          <button
+            type="button"
+            className="docs-button"
+            aria-haspopup="dialog"
+            aria-expanded={ironmanGuideOpen}
+            onClick={() => setIronmanGuideOpen(true)}
+          >
+            Ironman Guide
+          </button>
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
             How the math works
           </button>
@@ -274,6 +285,19 @@ export default function App() {
           setGuideOpen(false);
           setDocsOpen(true);
         }}
+        onOpenIronmanGuide={() => {
+          setGuideOpen(false);
+          setIronmanGuideOpen(true);
+        }}
+      />
+      <IronmanGuideDialog
+        open={ironmanGuideOpen}
+        onClose={() => setIronmanGuideOpen(false)}
+        onNavigate={(nextTab) => {
+          setIronmanGuideOpen(false);
+          setTab(nextTab);
+          window.scrollTo(0, 0);
+        }}
       />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
       <PatchNotesDialog
@@ -334,6 +358,16 @@ export default function App() {
             </svg>
             <span>GitHub</span>
           </a>
+          <span className="app-footer-separator" aria-hidden="true">
+            ·
+          </span>
+          <button
+            type="button"
+            className="app-footer-guide-link"
+            onClick={() => setIronmanGuideOpen(true)}
+          >
+            Ironman Guide
+          </button>
         </p>
         <p>
           All game terms and related copyrights belong to Nexon, the creator of the original
