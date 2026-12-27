@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CharacterInfoCard } from '../domain/characterInfo';
 import { getCharacterJobLabel } from '../domain/characterInfo';
 import {
@@ -12,6 +12,8 @@ import {
 } from '../domain/gearProgression';
 import {
   getLookupRangeBasisUnavailableMessage,
+  getMapleWarriorBoostPercent,
+  MAPLE_WARRIOR_LEVELS,
   resolveLookupRangeBasis,
   type LookupRangeBasisDetails,
   type LookupRangeBasisUnavailableReason,
@@ -30,6 +32,14 @@ interface CharacterComparePanelProps {
   state: AppState;
 }
 
+type SharedRangeSettings = Pick<
+  CharacterLookupSettings,
+  | 'hasEchoOfHero'
+  | 'hasCallOfTheWild'
+  | 'hasEmpressPrayer'
+  | 'mapleWarriorLevel'
+>;
+
 interface CompareSideData {
   card: CharacterInfoCard;
   settings: CharacterLookupSettings;
@@ -38,14 +48,28 @@ interface CompareSideData {
   report: GearProgressionReport;
 }
 
+function defaultSharedRangeSettings(): SharedRangeSettings {
+  const defaults = createDefaultCharacterLookupSettings();
+  return {
+    hasEchoOfHero: defaults.hasEchoOfHero,
+    hasCallOfTheWild: defaults.hasCallOfTheWild,
+    hasEmpressPrayer: defaults.hasEmpressPrayer,
+    mapleWarriorLevel: defaults.mapleWarriorLevel,
+  };
+}
+
 function buildCompareSide(
   card: CharacterInfoCard,
   state: AppState,
+  sharedRange: SharedRangeSettings | null,
 ): CompareSideData {
   const lookupKey = getCharacterLookupKey(card.name || state.characterInfo.ign);
-  const settings =
+  const savedSettings =
     state.characterInfo.lookupByIgn[lookupKey] ??
     createDefaultCharacterLookupSettings();
+  const settings = sharedRange
+    ? { ...savedSettings, ...sharedRange }
+    : savedSettings;
   const resolution = resolveLookupRangeBasis(card, {
     mapleWarriorLevel: settings.mapleWarriorLevel,
     buffs: {
@@ -102,9 +126,11 @@ function gapClassName(value: number | null): string {
 function CompareSideOverview({
   label,
   side,
+  usingSharedSettings,
 }: {
   label: string;
   side: CompareSideData;
+  usingSharedSettings: boolean;
 }) {
   const { card, settings, rangeBasis, unavailableReason, report } = side;
   const stage = report.stage;
@@ -171,7 +197,8 @@ function CompareSideOverview({
         className="character-compare-settings"
         title={unavailableMessage ?? undefined}
       >
-        <span>Lookup settings</span> Maple / Monkey Warrior Lv{' '}
+        <span>{usingSharedSettings ? 'Shared comparison settings' : 'Lookup settings'}</span>{' '}
+        Maple / Monkey Warrior Lv{' '}
         {settings.mapleWarriorLevel} ·{' '}
         {buffNames.length > 0 ? buffNames.join(' + ') : 'No Watt buffs'}
         {!rangeBasis ? ' · Raw gap fallback ignores these settings' : ''}
@@ -260,16 +287,33 @@ export function CharacterComparePanel({
   state,
 }: CharacterComparePanelProps) {
   const lookupByIgn = state.characterInfo.lookupByIgn;
+  const [useSharedRange, setUseSharedRange] = useState(true);
+  const [sharedRange, setSharedRange] = useState<SharedRangeSettings>(
+    defaultSharedRangeSettings,
+  );
+  useEffect(() => {
+    setUseSharedRange(true);
+    setSharedRange(defaultSharedRangeSettings());
+  }, [leftCard.name, rightCard.name]);
+  const sharedOverride = useSharedRange ? sharedRange : null;
   const left = useMemo(
-    () => buildCompareSide(leftCard, state),
+    () => buildCompareSide(leftCard, state, sharedOverride),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [leftCard, lookupByIgn],
+    [leftCard, lookupByIgn, sharedOverride],
   );
   const right = useMemo(
-    () => buildCompareSide(rightCard, state),
+    () => buildCompareSide(rightCard, state, sharedOverride),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rightCard, lookupByIgn],
+    [rightCard, lookupByIgn, sharedOverride],
   );
+  const rangeBuffOptions: Array<{
+    key: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer';
+    label: string;
+  }> = [
+    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
+    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
+    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
+  ];
   const rows = useMemo(
     () =>
       buildGearComparisonRows(
@@ -296,9 +340,73 @@ export function CharacterComparePanel({
           </div>
           <span className="badge">Read-only comparison</span>
         </div>
+        <div
+          className="character-compare-shared-settings"
+          role="group"
+          aria-label="Shared comparison range settings"
+        >
+          <label className="character-compare-shared-toggle">
+            <input
+              type="checkbox"
+              checked={useSharedRange}
+              onChange={(event) => setUseSharedRange(event.target.checked)}
+            />
+            <span>Use same range settings for both</span>
+          </label>
+          <label className="gear-maple-warrior-field">
+            <span>Maple / Monkey Warrior</span>
+            <select
+              value={sharedRange.mapleWarriorLevel}
+              aria-label="Shared Maple Warrior or Monkey Warrior level"
+              disabled={!useSharedRange}
+              onChange={(event) =>
+                setSharedRange((previous) => ({
+                  ...previous,
+                  mapleWarriorLevel: Number(event.target.value),
+                }))
+              }
+            >
+              {MAPLE_WARRIOR_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="gear-range-buff-options">
+            {rangeBuffOptions.map((option) => (
+              <label className="gear-range-buff-option" key={option.key}>
+                <input
+                  type="checkbox"
+                  checked={sharedRange[option.key]}
+                  disabled={!useSharedRange}
+                  onChange={(event) =>
+                    setSharedRange((previous) => ({
+                      ...previous,
+                      [option.key]: event.target.checked,
+                    }))
+                  }
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+          <p className="character-compare-shared-note">
+            Temporary for this comparison; saved per-character Lookup settings
+            are not changed. Fused selections remain per character.
+          </p>
+        </div>
         <div className="character-compare-overview-grid">
-          <CompareSideOverview label="Player 1" side={left} />
-          <CompareSideOverview label="Player 2" side={right} />
+          <CompareSideOverview
+            label="Player 1"
+            side={left}
+            usingSharedSettings={useSharedRange}
+          />
+          <CompareSideOverview
+            label="Player 2"
+            side={right}
+            usingSharedSettings={useSharedRange}
+          />
         </div>
         <p className="sim-meta">
           Each character uses its own saved Lookup settings and fused states.
@@ -433,10 +541,11 @@ export function CharacterComparePanel({
           ))}
         </div>
         <p className="sim-meta">
-          Read-only comparison using each character&apos;s saved Lookup settings
-          and fused flags. Net range values are calculated separately per
-          character and are not directly comparable across different jobs or
-          base stats.
+          Read-only comparison. Fused selections remain per character; Maple
+          and Watt buff settings follow the shared override above when enabled
+          (never changing saved Lookup settings). Net range values are calculated
+          separately per character and are not directly comparable across
+          different jobs or base stats.
         </p>
       </section>
     </>
