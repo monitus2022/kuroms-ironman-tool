@@ -5855,7 +5855,7 @@ th.num {
 
 .character-compare-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 148px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 168px minmax(0, 1fr);
   grid-template-areas: 'left slot right';
   align-items: stretch;
   border-bottom: 1px solid var(--border);
@@ -6027,8 +6027,8 @@ th.num {
 .character-compare-slot-diffs {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.18rem;
+  align-items: stretch;
+  gap: 0.2rem;
   width: 100%;
 }
 
@@ -6037,35 +6037,48 @@ th.num {
   font-size: 0.57rem;
   font-weight: 800;
   letter-spacing: 0.02em;
+  text-align: center;
   text-transform: uppercase;
 }
 
-.character-compare-diff-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.18rem 0.25rem;
+.character-compare-slot-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, auto);
+  column-gap: 0.35rem;
+  row-gap: 0.12rem;
+  width: 100%;
 }
 
-.character-compare-diff-chip {
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.02rem 0.34rem;
-  background: var(--panel-alt);
-  font-size: 0.62rem;
+.character-compare-slot-diff-column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.character-compare-slot-diff-column.is-p1 {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.character-compare-slot-diff-column.is-p2 {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.character-compare-slot-diff {
+  font-size: 0.66rem;
   font-weight: 800;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
-.character-compare-diff-chip.is-positive {
-  border-color: #9ac29b;
-  background: var(--scs-value-bg);
+.character-compare-slot-diff.is-positive {
   color: var(--scs-value-accent);
 }
 
-.character-compare-diff-chip.is-negative {
-  border-color: #e0b0a4;
-  background: #fdf1ed;
+.character-compare-slot-diff.is-negative {
   color: #913a22;
 }
 
@@ -6112,13 +6125,6 @@ th.num {
     padding: 0.35rem 0.55rem;
   }
 
-  .character-compare-slot-diffs {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-  }
 }
 
 @media (max-width: 520px) {

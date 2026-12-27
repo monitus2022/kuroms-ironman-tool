@@ -379,17 +379,33 @@ export function CharacterComparePanel({
                     <span className="character-compare-slot-diff-label">
                       Δ P1−P2
                     </span>
-                    <span className="character-compare-diff-chips">
-                      {row.statDiffs.map((diff) => (
-                        <span
-                          key={diff.key}
-                          className={`character-compare-diff-chip ${
-                            diff.difference > 0 ? 'is-positive' : 'is-negative'
-                          }`}
-                        >
-                          {diff.label} {formatItemStatDifference(diff.difference)}
-                        </span>
-                      ))}
+                    <span className="character-compare-slot-diff-grid">
+                      <span className="character-compare-slot-diff-column is-p1">
+                        {row.statDiffs
+                          .filter((diff) => diff.difference > 0)
+                          .map((diff) => (
+                            <span
+                              key={diff.key}
+                              className="character-compare-slot-diff is-positive"
+                            >
+                              {diff.label}{' '}
+                              {formatItemStatDifference(diff.difference)}
+                            </span>
+                          ))}
+                      </span>
+                      <span className="character-compare-slot-diff-column is-p2">
+                        {row.statDiffs
+                          .filter((diff) => diff.difference < 0)
+                          .map((diff) => (
+                            <span
+                              key={diff.key}
+                              className="character-compare-slot-diff is-negative"
+                            >
+                              {diff.label}{' '}
+                              {formatItemStatDifference(diff.difference)}
+                            </span>
+                          ))}
+                      </span>
                     </span>
                   </span>
                 )}
