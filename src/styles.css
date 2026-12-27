@@ -4695,23 +4695,10 @@ th.num {
   min-width: 112px;
   max-width: 112px;
   background: var(--panel);
-}
-
-.gear-audit-table thead th.gear-slot-header-cell {
-  z-index: 3;
-  background: var(--panel-alt);
-}
-
-.gear-audit-table .gear-item-cell,
-.gear-audit-table thead th.gear-item-header-cell {
-  position: sticky;
-  left: 112px;
-  z-index: 2;
-  background: var(--panel);
   box-shadow: 2px 0 6px rgba(52, 28, 12, 0.12);
 }
 
-.gear-audit-table thead th.gear-item-header-cell {
+.gear-audit-table thead th.gear-slot-header-cell {
   z-index: 3;
   background: var(--panel-alt);
 }
