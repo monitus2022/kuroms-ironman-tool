@@ -76,14 +76,21 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
 - All gears crafted by `Maker` skill are under RNG of:
   - Gear stat range, i.e. the range in the bracket (e.g. 1-3)
   - Bonuses granted by advanced gems consumed while crafting, including:
-    - Advanced Diamond - +3 Watt
-    - Advanced Sapphire - +3 Matt
-    - Advanced Black Crystal - +(1-3) Watt and Matt
-    - Advanced Power Crystal - +5 Str
-    - Advanced Wisdom Crystal - +5 Int
-    - Advanced Dex Crystal - +5 Dex
-    - Advanced Luk Crystal - +5 Luk
-    - Advanced Dark Crystal - +(0-5) All stats
+    - Advanced Diamond - +3 Watt (weapons only)
+    - Advanced Sapphire - +3 Matt (weapons only)
+    - Advanced Black Crystal - +1 to +3 (positive only) to each existing combat/defense/mobility stat (Watt, Matt, W.Def, M.Def, Speed, Jump, MaxHP, MaxMP > 0)
+    - Advanced Power Crystal - +5 STR
+    - Advanced Wisdom Crystal - +5 INT
+    - Advanced Dex Crystal - +5 DEX
+    - Advanced Luk Crystal - +5 LUK
+    - Advanced Garnet - +5 Accuracy
+    - Advanced Opal - +5 Avoidability
+    - Advanced Amethyst - +5 Speed
+    - Advanced AquaMarine - +3 Jump
+    - Advanced Topaz - +30 MaxHP
+    - Advanced Emerald - +30 MaxMP
+    - Secret Crystal - -3 Required Level
+    - Advanced Dark Crystal - +1 to +5 (positive only) to each existing stat (STR, DEX, INT, LUK, Accuracy, Avoidability > 0)
 - Gear dropped directly by bosses do not have the above RNG, since it's roll within range (e.g. 1-3) can be reset by Innocence Scroll. However, if gears crafted by `Maker` skill were applied an Innocence Scroll, all the bonuses granted by advanced gems disappear, therefore it is not advised to do so.
 
 - Weapon and non-weapon crafting use different advanced gems:
@@ -152,7 +159,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 
 - **Standard boss gear:** max **4 absorbs** (`4 × +2 W.Att max = 8`): Chaos Zakum Helmet, Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace, Enraged Zakum Belt.
 - **Von Leon accessories:** max **5 absorbs** confirmed in-game (`5 × +2 W.Att max = 10`): Ifia's Earrings, Ifia's Ring.
-- **Superior / late-game boss gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt.
+- **Superior / late-game boss gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt, Fafnir Saddle, and Crimson Queen / Pierre / Von Bon / Vellum Spirits.
 - **Other non-superior items with `12` absorb (`4 absorbs × +3 W.Att max`):** Cygnus Kohinoor Ring, Lionheart Battle Shoulder. All Empress items are not superior, including crafted and dropped items.
 - **Sheet-derived early counts:** Golden Flower Ring `3`, Figurine totems `3` (totals `6` at max `+2`). Figurines confirmed in-game as 3 absorbs: Beodog, Mansa, Adler, Billy Figurine.
 - **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem.

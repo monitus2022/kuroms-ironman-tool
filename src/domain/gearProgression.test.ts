@@ -375,6 +375,47 @@ describe('gear progression audit', () => {
     expect(absolabWeapon?.unfused.watk).toBe(424);
   });
 
+  it('gives Fafnir Saddle and CRA Spirits Superior absorption duplicates', () => {
+    const saddle = getGearItemPrimeValues('1912102', 'luk');
+    expect(saddle?.unfused.luk).toBe(278);
+    expect(saddle?.unfused.dex).toBe(71);
+    expect(saddle?.unfused.watk).toBe(174);
+    expect(
+      saddle?.breakdowns.unfused.luk?.components.find(
+        (component) => component.key === 'absorption',
+      ),
+    ).toMatchObject({ value: 12, detail: '4 absorbs × +3 max' });
+
+    for (const spiritId of ['1922100', '1922101', '1922102', '1922103']) {
+      const spirit = getGearItemPrimeValues(spiritId, 'luk');
+      expect(
+        spirit?.breakdowns.unfused.luk?.components.find(
+          (component) => component.key === 'absorption',
+        ),
+      ).toMatchObject({ value: 12, detail: '4 absorbs × +3 max' });
+    }
+  });
+
+  it('uses the character main stat for CRA Spirit prime scrolling', () => {
+    const vonBon = getGearItemPrimeValues('1922102', 'luk');
+    expect(vonBon?.unfused.luk).toBe(275);
+    expect(vonBon?.unfused.dex).toBe(68);
+    expect(vonBon?.unfused.watk).toBe(174);
+
+    const lukBreakdown = vonBon?.breakdowns.unfused.luk;
+    expect(lukBreakdown?.total).toBe(275);
+    expect(
+      lukBreakdown?.components.find((component) => component.key === 'scrolling'),
+    ).toMatchObject({
+      value: 200,
+      detail:
+        '10 slots (8+2) × +20 — Superior Chaos Scroll (chosen main stat +20 max per slot)',
+    });
+    expect(
+      lukBreakdown?.components.find((component) => component.key === 'absorption'),
+    ).toMatchObject({ value: 12, detail: '4 absorbs × +3 max' });
+  });
+
   it('computes fused prime for an Empress item from a Von Leon donor', () => {
     const prime = getGearItemPrimeValues('1072485', 'str');
     expect(prime?.fusible).toBe(true);
