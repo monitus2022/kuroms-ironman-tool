@@ -5313,6 +5313,7 @@ th.num {
   overflow-x: auto;
   padding: 0.5rem 0.1rem 0.35rem;
   border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .gear-timeline-scroll:focus-visible {
@@ -5516,7 +5517,7 @@ th.num {
   font-weight: 700;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1450px) {
   .gear-timeline-scroll {
     overflow-x: visible;
     padding: 0.25rem 0;
@@ -6179,15 +6180,6 @@ th.num {
 .character-compare-shared-settings .gear-maple-warrior-field,
 .character-compare-shared-settings .gear-range-buff-options {
   flex: 0 0 auto;
-}
-
-.character-compare-shared-note {
-  flex: 1 0 100%;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.68rem;
-  font-weight: 600;
-  line-height: 1.35;
 }
 
 @media (max-width: 760px) {

@@ -336,9 +336,35 @@ export function CharacterComparePanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Character Comparison</h2>
-            <HelpHint text="Read-only comparison of two public characters. Each side uses its own saved Character Lookup settings (Maple / Monkey Warrior level, Watt buff toggles, and fused states). Range gain and Gear % are calculated independently per character from that character's stats and equipment, so absolute range values are not directly comparable across different jobs or base stats." />
+            <HelpHint text="Read-only comparison of two public characters. Range gain and Gear % are calculated independently per character from its stats and equipment; the shared range settings override in Gear Comparison applies to both sides when enabled, while fused selections stay per character. Absolute range values are not directly comparable across different jobs or base stats." />
           </div>
           <span className="badge">Read-only comparison</span>
+        </div>
+        <div className="character-compare-overview-grid">
+          <CompareSideOverview
+            label="Player 1"
+            side={left}
+            usingSharedSettings={useSharedRange}
+          />
+          <CompareSideOverview
+            label="Player 2"
+            side={right}
+            usingSharedSettings={useSharedRange}
+          />
+        </div>
+        <p className="sim-meta">
+          Net range and Gear % are separate per-character estimates; they are
+          not a combined power ranking. Stages use equipped boss gear only.
+        </p>
+      </section>
+
+      <section className="card character-compare-gear-card">
+        <div className="card-header">
+          <div className="card-title">
+            <h2>Gear Comparison</h2>
+            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and saved settings. The shared Maple / Watt buff controls above temporarily apply the same range settings to both sides without changing saved Lookup settings. When both items are recognized and stat profiles match, stat advantages are shown inside the center Slot cell." />
+          </div>
+          <span className="badge">{rows.length} slot rows</span>
         </div>
         <div
           className="character-compare-shared-settings"
@@ -391,37 +417,6 @@ export function CharacterComparePanel({
               </label>
             ))}
           </div>
-          <p className="character-compare-shared-note">
-            Temporary for this comparison; saved per-character Lookup settings
-            are not changed. Fused selections remain per character.
-          </p>
-        </div>
-        <div className="character-compare-overview-grid">
-          <CompareSideOverview
-            label="Player 1"
-            side={left}
-            usingSharedSettings={useSharedRange}
-          />
-          <CompareSideOverview
-            label="Player 2"
-            side={right}
-            usingSharedSettings={useSharedRange}
-          />
-        </div>
-        <p className="sim-meta">
-          Each character uses its own saved Lookup settings and fused states.
-          Net range and Gear % are separate per-character estimates; they are
-          not a combined power ranking. Stages use equipped boss gear only.
-        </p>
-      </section>
-
-      <section className="card character-compare-gear-card">
-        <div className="card-header">
-          <div className="card-title">
-            <h2>Gear Comparison</h2>
-            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and saved settings. When both items are recognized, current-stat differences (Player 1 minus Player 2) are shown inside the center Slot cell." />
-          </div>
-          <span className="badge">{rows.length} slot rows</span>
         </div>
         {!sameStatProfile && (
           <p className="character-compare-profile-note" role="note">
@@ -541,11 +536,9 @@ export function CharacterComparePanel({
           ))}
         </div>
         <p className="sim-meta">
-          Read-only comparison. Fused selections remain per character; Maple
-          and Watt buff settings follow the shared override above when enabled
-          (never changing saved Lookup settings). Net range values are calculated
-          separately per character and are not directly comparable across
-          different jobs or base stats.
+          Read-only comparison. Fused selections remain per character. Net range
+          values are calculated separately per character and are not directly
+          comparable across different jobs or base stats.
         </p>
       </section>
     </>
