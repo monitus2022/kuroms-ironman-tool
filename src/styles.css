@@ -4690,8 +4690,7 @@ th.num {
   z-index: 120;
   width: max-content;
   max-width: min(360px, calc(100vw - 16px));
-  max-height: min(55vh, 340px);
-  overflow-y: auto;
+  overflow: visible;
   border: 1px solid #d8b35f;
   border-radius: 10px;
   padding: 0.5rem 0.6rem;

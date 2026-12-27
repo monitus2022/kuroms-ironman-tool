@@ -5,6 +5,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.6.3`.
 ## v2.6.3 — Public GitHub repository link
 
 - Re-added the GitHub repository link with GitHub icon to the website footer (`https://github.com/monitus2022/kuroms-ironman-tool`), alongside the site credit and Discord contact
+- Removed internal scrolling from the prime breakdown popover so the full calculation is always visible
 - Updated footer requirements and release version notes
 
 ## v2.6.2 — Clickable prime breakdowns
