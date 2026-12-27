@@ -274,5 +274,5 @@ Numeric validation applies to all numeric inputs:
 ## Persistence and visual style
 
 - All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, and Character Lookup IGN. Gear Progression lookup settings (Maple Warrior / Monkey Warrior level, Watt buff toggles, and fused selections) are persisted per IGN, with legacy global lookup settings migrated to the saved IGN.
-- Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
+- Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme. Component colors are defined as semantic CSS custom properties in `:root` (`src/styles.css`); new themes should override those tokens instead of adding hardcoded colors to rules.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.
