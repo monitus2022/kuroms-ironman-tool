@@ -1,6 +1,12 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.6`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.7`.
+
+## v2.6.7 — Boss-equipment-only stage detection
+
+- Progression stage detection now counts **boss equipment only** (boss drops and boss-crafted gear sets); non-boss items no longer advance the stage even if their recommended timing is later
+- Added regression coverage for Cygnus boss gear with later non-boss items detected at Cygnus / next boss Arkarium
+- Updated requirements and version notes
 
 ## v2.6.6 — Max-range-weighted Gear %
 

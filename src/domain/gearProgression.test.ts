@@ -69,6 +69,28 @@ describe('gear progression audit', () => {
     expect(report.nextBoss?.name).toBe('Chaos Horntail');
   });
 
+  it('ignores non-boss equipment when detecting progression stage', () => {
+    const nonBossOnly = cardWithGear([
+      gearItem(1202281, "Lireni's Wish", 'totem', { luk: 67, watk: 61 }),
+      gearItem(1122440, 'Mark of Naricain', 'pendant', { luk: 240, watk: 147 }),
+    ]);
+    expect(detectGearStage(nonBossOnly).order).toBe(0);
+    expect(detectGearStage(nonBossOnly).name).toBe('Blackgate gear');
+
+    const cygnusWithNonBoss = cardWithGear([
+      gearItem(1112597, 'Cygnus Kohinoor Ring', 'ring', { luk: 50, watk: 50 }),
+      gearItem(1202281, "Lireni's Wish", 'totem', { luk: 67, watk: 61 }),
+      gearItem(1122440, 'Mark of Naricain', 'pendant', { luk: 240, watk: 147 }),
+      gearItem(1182087, 'Crystal Ventus Badge', 'badge', { luk: 53, watk: 57 }),
+    ]);
+    const stage = detectGearStage(cygnusWithNonBoss);
+    expect(stage.order).toBe(6);
+    expect(stage.name).toBe('Cygnus');
+    expect(stage.evidence.map((item) => item.itemId)).toEqual(['1112597']);
+    const report = buildGearProgressionReport(cygnusWithNonBoss);
+    expect(report.nextBoss?.name).toBe('Arkarium');
+  });
+
   it('treats CRA as one grouped stage until all required CRA pieces are present', () => {
     const partialCard = cardWithGear([
       gearItem(1003112, 'Chaos Zakum Helmet', 'cap', { str: 35, luk: 35, watk: 10 }),
