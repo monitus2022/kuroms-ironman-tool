@@ -314,13 +314,22 @@ function GearAuditTable({
   fusedSelections,
   onToggleFused,
   usesRangeGain,
+  rangeBuffs,
+  onRangeBuffChange,
 }: {
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string) => void;
   usesRangeGain: boolean;
+  rangeBuffs: Record<RangeBuffKey, boolean>;
+  onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
 }) {
+  const rangeBuffOptions: Array<{ key: RangeBuffKey; label: string }> = [
+    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
+    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
+    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
+  ];
   const [sort, setSort] = useState<GearSortState | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -386,6 +395,28 @@ function GearAuditTable({
           <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "The Range gain column weights missing points by your saved My Character's range ratios from the Quick Range Calculator: +1 main stat, +1 secondary stat, and +1 pre-buff Watt with active Watt buffs. The remake/buy suggestions above use this same estimated average range gain." : "Set up My Character main stat, Weapon attack, and Mastery % to rank by estimated average range gain; currently the Raw gap column sums positive missing points and drives the suggestions."} Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
+      </div>
+      <div
+        className="gear-range-buff-toolbar"
+        role="group"
+        aria-label="Character Lookup Range gain Watt buffs"
+      >
+        <span className="gear-range-buff-title">
+          Range gain Watt buffs
+          <HelpHint text="Independent from My Character. Toggle which Watt buffs apply to the looked-up character when weighting Watt gaps in Gear Progression Range gain." />
+        </span>
+        {rangeBuffOptions.map((option) => (
+          <label className="gear-range-buff-option" key={option.key}>
+            <input
+              type="checkbox"
+              checked={rangeBuffs[option.key]}
+              onChange={(event) =>
+                onRangeBuffChange(option.key, event.target.checked)
+              }
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
       </div>
       <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
         <table className="gear-audit-table">
@@ -565,36 +596,8 @@ export function GearProgressionPanel({
         .slice(0, 5)
     : [];
 
-  const rangeBuffOptions: Array<{ key: RangeBuffKey; label: string }> = [
-    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
-    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
-    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
-  ];
-
   return (
     <>
-      <div
-        className="gear-range-buff-toolbar"
-        role="group"
-        aria-label="Character Lookup Range gain Watt buffs"
-      >
-        <span className="gear-range-buff-title">
-          Range gain Watt buffs
-          <HelpHint text="Independent from My Character. Toggle which Watt buffs apply to the looked-up character when weighting Watt gaps in Gear Progression Range gain." />
-        </span>
-        {rangeBuffOptions.map((option) => (
-          <label className="gear-range-buff-option" key={option.key}>
-            <input
-              type="checkbox"
-              checked={rangeBuffs[option.key]}
-              onChange={(event) =>
-                onRangeBuffChange(option.key, event.target.checked)
-              }
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
-      </div>
       <div className="gear-progression-top-grid">
       <section className="card gear-progression-overview-card">
         <div className="card-header">
@@ -698,6 +701,8 @@ export function GearProgressionPanel({
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}
         usesRangeGain={usesRangeGain}
+        rangeBuffs={rangeBuffs}
+        onRangeBuffChange={onRangeBuffChange}
       />
     </>
   );
