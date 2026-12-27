@@ -151,6 +151,13 @@ function StickyTableHeader({
     '.character-info-stat-table',
     columnSignature,
   );
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current && overlay) {
+      scrollRef.current.scrollLeft = overlay.scrollLeft;
+    }
+  }, [overlay]);
 
   if (!overlay) return null;
 
@@ -161,11 +168,9 @@ function StickyTableHeader({
       aria-hidden="true"
     >
       <div
+        ref={scrollRef}
         className="character-info-sticky-header-scroll"
-        style={{
-          width: `${overlay.tableWidth}px`,
-          transform: `translateX(-${overlay.scrollLeft}px)`,
-        }}
+        style={{ width: `${overlay.width}px` }}
       >
         <table
           className="character-info-stat-table character-info-sticky-table"
@@ -178,8 +183,14 @@ function StickyTableHeader({
           </colgroup>
           <thead>
             <tr>
-              <th colSpan={2} className="character-info-gear-heading">
-                {'Gear \\ Stats'}
+              <th className="character-info-slot-heading" scope="col">
+                Slot
+              </th>
+              <th
+                className="character-info-item-heading character-info-gear-heading"
+                scope="col"
+              >
+                Item
               </th>
               {columns.map((column) => (
                 <th
@@ -239,8 +250,14 @@ function EquipmentStatTable({
         >
         <thead>
           <tr>
-            <th colSpan={2} className="character-info-gear-heading">
-              {'Gear \\ Stats'}
+            <th className="character-info-slot-heading" scope="col">
+              Slot
+            </th>
+            <th
+              className="character-info-item-heading character-info-gear-heading"
+              scope="col"
+            >
+              Item
             </th>
             {columns.map((column) => (
               <th

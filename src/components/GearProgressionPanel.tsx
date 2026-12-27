@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CharacterInfoCard } from '../domain/characterInfo';
 import {
@@ -264,6 +264,7 @@ function GearAuditHeaderRow({
         sort={sort}
         onSort={onSort}
         label="Item"
+        className="gear-item-header-cell"
         interactive={interactive}
       />
       <GearSortHeader
@@ -369,6 +370,13 @@ function GearAuditTable({
     '.gear-audit-table',
     stickySignature,
   );
+  const stickyScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (stickyScrollRef.current && stickyOverlay) {
+      stickyScrollRef.current.scrollLeft = stickyOverlay.scrollLeft;
+    }
+  }, [stickyOverlay]);
 
   return (
     <section className="card">
@@ -463,11 +471,9 @@ function GearAuditTable({
             aria-hidden="true"
           >
             <div
+              ref={stickyScrollRef}
               className="character-info-sticky-header-scroll"
-              style={{
-                width: `${stickyOverlay.tableWidth}px`,
-                transform: `translateX(-${stickyOverlay.scrollLeft}px)`,
-              }}
+              style={{ width: `${stickyOverlay.width}px` }}
             >
               <table
                 className="gear-audit-table gear-audit-sticky-table"
