@@ -16,15 +16,16 @@ import {
   MAPLE_WARRIOR_LEVELS,
   type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
+import {
+  gearItemKey,
+  resolveFusedSelection,
+  selectedUpgradeGap,
+} from '../domain/gearComparison';
 import { formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { PrimeBreakdownButton } from './PrimeBreakdownButton';
 import { useStickyTableHeader } from './useStickyTableHeader';
 
-
-function gearItemKey(item: AuditedGearItem): string {
-  return `${item.position ?? 'x'}-${item.slot}-${item.slotIndex ?? 'x'}-${item.itemId ?? item.name}`;
-}
 
 function formatGap(value: number | null): string {
   if (value === null) return '—';
@@ -105,33 +106,6 @@ interface GearAuditRow {
 
 function defaultSortDirection(key: GearSortKey): 'asc' | 'desc' {
   return key === 'slot' || key === 'item' ? 'asc' : 'desc';
-}
-
-function selectedUpgradeGap(
-  item: AuditedGearItem,
-  selectedFused: boolean,
-  usesRangeGain: boolean,
-): number | null {
-  if (usesRangeGain) {
-    return selectedFused && item.rangeGainFused !== null
-      ? item.rangeGainFused
-      : item.rangeGainUnfused;
-  }
-  return selectedFused && item.rawGapFused !== null
-    ? item.rawGapFused
-    : item.rawGapUnfused;
-}
-
-function isItemFusedSelected(
-  item: AuditedGearItem,
-  key: string,
-  fusedSelections: Record<string, boolean>,
-): boolean {
-  if (!item.fusible) return false;
-  if (Object.prototype.hasOwnProperty.call(fusedSelections, key)) {
-    return fusedSelections[key] === true;
-  }
-  return item.autoFused;
 }
 
 function rowStatGap(row: GearAuditRow, statKey: GearStatColumn['key']): number | null {
@@ -393,7 +367,7 @@ function GearAuditTable({
 
   const rows: GearAuditRow[] = items.map((item) => {
     const key = gearItemKey(item);
-    const selectedFused = isItemFusedSelected(item, key, fusedSelections);
+    const selectedFused = resolveFusedSelection(item, key, fusedSelections);
     return {
       item,
       key,
@@ -728,7 +702,7 @@ export function GearProgressionPanel({
   const suggestions = [...report.items]
     .map((item) => {
       const key = gearItemKey(item);
-      const fused = isItemFusedSelected(item, key, fusedSelections);
+      const fused = resolveFusedSelection(item, key, fusedSelections);
       const gap = selectedUpgradeGap(item, fused, usesRangeGain);
       return { item, key, fused, gap };
     })
