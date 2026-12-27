@@ -22,8 +22,9 @@ import {
   formatPercent,
   formatShortNumber,
 } from '../format';
-import { calculateLookupRangeWeights } from '../domain/gearRangeBasis';
+import { calculateLookupRangeBasis } from '../domain/gearRangeBasis';
 import { GearProgressionPanel } from './GearProgressionPanel';
+import { RangeBasisCard } from './RangeBasisCard';
 import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
 import { VisualMeter } from './VisualMeter';
@@ -363,9 +364,9 @@ function CharacterInfoResult({
 }) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
   const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
-  const rangeWeights = useMemo(
+  const rangeBasis = useMemo(
     () =>
-      calculateLookupRangeWeights(card, {
+      calculateLookupRangeBasis(card, {
         mapleWarriorLevel: state.characterInfo.mapleWarriorLevel,
         buffs: {
           hasEchoOfHero: state.characterInfo.hasEchoOfHero,
@@ -375,6 +376,7 @@ function CharacterInfoResult({
       }),
     [card, state.characterInfo],
   );
+  const rangeWeights = rangeBasis?.weights ?? null;
   const updateRangeBuff = (
     buff: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer',
     checked: boolean,
@@ -672,6 +674,7 @@ function CharacterInfoResult({
           </details>
         )}
       </section>
+      <RangeBasisCard basis={rangeBasis} />
         </>
       ) : (
         <GearProgressionPanel

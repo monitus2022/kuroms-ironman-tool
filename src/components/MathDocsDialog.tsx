@@ -243,13 +243,12 @@ absorption max = max per-roll gain × max absorptions (boss drops only)
 lookup total stat = base stat × (1 + Maple/Monkey Warrior %)
                     + sum of equipment item stats
 lookup panel Watt ≈ gear Watt/Matt sum × active lookup Watt buff multiplier
-weapon coefficient = equipped weapon multiplier × (1 + 0.45) / 2
-  (assumes 50% job mastery; other passives/set bonuses are not invented)
 
-range gain per +1 primary stat = weapon coefficient × panel Watt / 100
-range gain per +1 secondary stat = panel Watt / 100
-range gain per +1 pre-buff Watt =
-  (main stat × weapon coefficient + secondary stats) / 100
+maximum-range weight per +1 primary stat =
+  equipped weapon multiplier × panel Watt / 100
+maximum-range weight per +1 secondary stat = panel Watt / 100
+maximum-range weight per +1 pre-buff Watt =
+  (main stat × weapon multiplier + secondary stats) / 100
   × active lookup Watt buff multiplier
 range gain = Σ max(0, selected prime − current) × range gain per point
 
@@ -312,12 +311,14 @@ scrolling slots = TUC + hammer slots`}</pre>
                 range gain from missing stats, based on the looked-up character: base
                 stats boosted by the selected Maple Warrior / Monkey Warrior level (10–50
                 → 5–25%), plus the displayed equipment stats sum, gear Watt/Matt with the
-                independent Character Lookup Watt buff toggles, equipped weapon
-                multiplier, and an assumed 50% mastery. Other passives and set bonuses are
-                not invented; if a character’s range basis cannot be estimated (for
-                example, the magician formula is not publicly known), it falls back to
-                the unweighted raw stat gap. Suggestions always assume remaking gear on
-                Ironman or buying a new copy on regular servers (never rescrolling).
+                independent Character Lookup Watt buff toggles, and equipped weapon
+                multiplier. It uses maximum-range weights, so no job mastery percentage
+                is assumed; other passives and set bonuses are not invented. If a
+                character’s range basis cannot be estimated (for example, the magician
+                formula is not publicly known), it falls back to the unweighted raw stat
+                gap. Equipment Stats shows the full Range Gain Basis list. Suggestions
+                always assume remaking gear on Ironman or buying a new copy on regular
+                servers (never rescrolling).
               </li>
             </ul>
           </section>

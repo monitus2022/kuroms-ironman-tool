@@ -76,9 +76,9 @@ describe('lookup range basis', () => {
       },
     });
     expect(weights).not.toBeNull();
-    expect(weights!.primary).toBeCloseTo(145.5298416, 5);
+    expect(weights!.primary).toBeCloseTo(200.730816, 5);
     expect(weights!.secondary).toBeCloseTo(55.75856, 5);
-    expect(weights!.attack).toBeCloseTo(344.0312876, 5);
+    expect(weights!.attack).toBeCloseTo(443.430416, 5);
     expect(getMapleWarriorBoostPercent(10)).toBe(5);
     expect(getMapleWarriorBoostPercent(50)).toBe(25);
 
@@ -91,7 +91,7 @@ describe('lookup range basis', () => {
       },
     });
     expect(lowerBuff).not.toBeNull();
-    expect(lowerBuff!.primary).toBeCloseTo(127.2114, 5);
+    expect(lowerBuff!.primary).toBeCloseTo(175.464, 5);
     expect(lowerBuff!.attack).toBeLessThan(weights!.attack);
   });
 

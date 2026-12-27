@@ -6,7 +6,6 @@ import {
 import { getGearStatColumns, type GearRangeWeights } from './gearProgression';
 
 export const MAPLE_WARRIOR_LEVELS = [10, 20, 30, 40, 50] as const;
-export const LOOKUP_ASSUMED_MASTERY_PERCENT = 50;
 
 export function normalizeMapleWarriorLevel(value: unknown): number {
   return MAPLE_WARRIOR_LEVELS.includes(value as (typeof MAPLE_WARRIOR_LEVELS)[number])
@@ -67,16 +66,42 @@ export interface LookupRangeBasisOptions {
   buffs: WeaponAttackBuffFlags;
 }
 
+export interface LookupRangeBasisDetails {
+  weights: GearRangeWeights;
+  mapleWarriorLevel: number;
+  mapleWarriorBoostPercent: number;
+  baseStats: Record<'str' | 'dex' | 'int' | 'luk', number>;
+  boostedBaseStats: Record<'str' | 'dex' | 'int' | 'luk', number>;
+  equipmentStats: Record<string, number>;
+  finalStats: Record<'str' | 'dex' | 'int' | 'luk', number>;
+  mainStatKey: 'str' | 'dex' | 'int' | 'luk';
+  secondaryStatKeys: Array<'str' | 'dex' | 'int' | 'luk'>;
+  attackKey: 'watk' | 'matk';
+  mainStat: number;
+  secondaryStat: number;
+  gearAttack: number;
+  watkMultiplier: number;
+  panelWatt: number;
+  weaponName: string;
+  weaponMultiplier: number;
+  rangePerMainStat: number;
+  rangePerSecondaryStat: number;
+  rangePerPanelWatk: number;
+  rangePerPreBuffWatt: number;
+  activeBuffLabels: string[];
+}
+
 /**
- * Estimate average range weights from the looked-up character's public card:
+ * Estimate maximum-range weights from the looked-up character's public card:
  * boosted base stats + sum of displayed equipment stats, gear attack with
- * active Watt buffs, equipped weapon multiplier, and 50% assumed mastery.
- * Other passives and set bonuses are intentionally not invented.
+ * active Watt buffs, and equipped weapon multiplier. Using maximum range
+ * avoids assuming a job mastery percentage; other passives and set bonuses
+ * are intentionally not invented.
  */
-export function calculateLookupRangeWeights(
+export function calculateLookupRangeBasis(
   card: CharacterInfoCard,
   options: LookupRangeBasisOptions,
-): GearRangeWeights | null {
+): LookupRangeBasisDetails | null {
   const profile = getGearStatColumns(card);
   const primaryColumn = profile.find((column) => column.role === 'primary');
   const attackColumn = profile.find((column) => column.role === 'attack');
@@ -87,17 +112,31 @@ export function calculateLookupRangeWeights(
   const weaponMultiplier = weaponMultiplierForItemId(weapon?.itemId ?? null);
   if (!weaponMultiplier) return null;
 
-  const gearStats = sumItemStats([
+  const equipmentStats = sumItemStats([
     ...card.equipment.gear,
     ...card.equipment.cosmetic,
     ...card.equipment.pet,
   ]);
-  const boostMultiplier = 1 + getMapleWarriorBoostPercent(options.mapleWarriorLevel) / 100;
+  const mapleWarriorLevel = normalizeMapleWarriorLevel(options.mapleWarriorLevel);
+  const mapleWarriorBoostPercent = getMapleWarriorBoostPercent(mapleWarriorLevel);
+  const boostMultiplier = 1 + mapleWarriorBoostPercent / 100;
+  const baseStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
+    str: card.stats.str ?? 0,
+    dex: card.stats.dex ?? 0,
+    int: card.stats.int ?? 0,
+    luk: card.stats.luk ?? 0,
+  };
+  const boostedBaseStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
+    str: baseStats.str * boostMultiplier,
+    dex: baseStats.dex * boostMultiplier,
+    int: baseStats.int * boostMultiplier,
+    luk: baseStats.luk * boostMultiplier,
+  };
   const finalStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
-    str: (card.stats.str ?? 0) * boostMultiplier + (gearStats.str ?? 0),
-    dex: (card.stats.dex ?? 0) * boostMultiplier + (gearStats.dex ?? 0),
-    int: (card.stats.int ?? 0) * boostMultiplier + (gearStats.int ?? 0),
-    luk: (card.stats.luk ?? 0) * boostMultiplier + (gearStats.luk ?? 0),
+    str: boostedBaseStats.str + (equipmentStats.str ?? 0),
+    dex: boostedBaseStats.dex + (equipmentStats.dex ?? 0),
+    int: boostedBaseStats.int + (equipmentStats.int ?? 0),
+    luk: boostedBaseStats.luk + (equipmentStats.luk ?? 0),
   };
 
   const mainKey = primaryColumn.key;
@@ -109,7 +148,7 @@ export function calculateLookupRangeWeights(
   ) {
     return null;
   }
-  const secondaryKeys: Array<'str' | 'dex' | 'int' | 'luk'> =
+  const secondaryStatKeys: Array<'str' | 'dex' | 'int' | 'luk'> =
     mainKey === 'luk'
       ? ['str', 'dex']
       : mainKey === 'str'
@@ -118,21 +157,18 @@ export function calculateLookupRangeWeights(
           ? ['str']
           : ['luk'];
   const mainStat = finalStats[mainKey];
-  const secondaryStat = secondaryKeys.reduce(
+  const secondaryStat = secondaryStatKeys.reduce(
     (sum, key) => sum + finalStats[key],
     0,
   );
-  const gearAttack = gearStats.watk ?? 0;
+  const gearAttack = equipmentStats[attackColumn.key] ?? 0;
   if (!(mainStat > 0) || !(gearAttack > 0)) return null;
 
   const watkMultiplier = calculateWeaponAttackMultiplier(options.buffs);
   const panelWatt = gearAttack * watkMultiplier;
-  const effectiveMasteryFraction = (LOOKUP_ASSUMED_MASTERY_PERCENT * 0.9) / 100;
-  const mainCoefficient =
-    (weaponMultiplier * (1 + effectiveMasteryFraction)) / 2;
-  const rangePerMainStat = (mainCoefficient * panelWatt) / 100;
+  const rangePerMainStat = (weaponMultiplier * panelWatt) / 100;
   const rangePerSecondaryStat = panelWatt / 100;
-  const rangePerPanelWatk = (mainStat * mainCoefficient + secondaryStat) / 100;
+  const rangePerPanelWatk = (mainStat * weaponMultiplier + secondaryStat) / 100;
   const rangePerPreBuffWatt = rangePerPanelWatk * watkMultiplier;
 
   if (
@@ -143,9 +179,49 @@ export function calculateLookupRangeWeights(
     return null;
   }
 
+  const activeBuffLabels: string[] = [];
+  if (options.buffs.hasCallOfTheWild) {
+    activeBuffLabels.push('Call of the Wild');
+  } else if (options.buffs.hasEchoOfHero) {
+    activeBuffLabels.push('Echo of Hero');
+  }
+  if (options.buffs.hasEmpressPrayer) {
+    activeBuffLabels.push("Empress's Prayer");
+  }
+
   return {
-    primary: rangePerMainStat,
-    secondary: rangePerSecondaryStat,
-    attack: rangePerPreBuffWatt,
+    weights: {
+      primary: rangePerMainStat,
+      secondary: rangePerSecondaryStat,
+      attack: rangePerPreBuffWatt,
+    },
+    mapleWarriorLevel,
+    mapleWarriorBoostPercent,
+    baseStats,
+    boostedBaseStats,
+    equipmentStats,
+    finalStats,
+    mainStatKey: mainKey,
+    secondaryStatKeys,
+    attackKey: attackColumn.key,
+    mainStat,
+    secondaryStat,
+    gearAttack,
+    watkMultiplier,
+    panelWatt,
+    weaponName: weapon?.name ?? 'Equipped weapon',
+    weaponMultiplier,
+    rangePerMainStat,
+    rangePerSecondaryStat,
+    rangePerPanelWatk,
+    rangePerPreBuffWatt,
+    activeBuffLabels,
   };
+}
+
+export function calculateLookupRangeWeights(
+  card: CharacterInfoCard,
+  options: LookupRangeBasisOptions,
+): GearRangeWeights | null {
+  return calculateLookupRangeBasis(card, options)?.weights ?? null;
 }
