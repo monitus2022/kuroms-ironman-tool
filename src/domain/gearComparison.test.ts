@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
 import {
   buildGearComparisonRows,
-  buildGearComparisonStatRows,
   gearItemKey,
 } from './gearComparison';
 import { buildGearProgressionReport } from './gearProgression';
@@ -126,9 +125,8 @@ describe('gear comparison', () => {
     expect(overrideRows[0].left?.selectedFused).toBe(false);
     expect(overrideRows[0].right?.selectedFused).toBe(true);
   });
-});
 
-  it('places higher-quality duplicate slot items first and recognized combat items before decorations', () => {
+  it('places combat weapons before decorative unknown weapons', () => {
     const leftReport = buildGearProgressionReport(
       cardWithGear([
         gearItem(999999, 'Decorative Weapon', 'weapon', { watk: 0 }),
@@ -152,60 +150,71 @@ describe('gear comparison', () => {
     expect(rows[1].right).toBeNull();
   });
 
-  it('computes shared stat and attack totals with base + equipment and differences', () => {
-    const leftCard = cardWithGear([
-      gearItem(1000001, 'Left Hat', 'cap', { dex: 10, luk: 100 }),
-      gearItem(900002, 'Left Weapon', 'weapon', { watk: 300 }),
-    ]);
-    leftCard.stats.luk = 1000;
-    leftCard.stats.dex = 40;
-    const rightCard = cardWithGear([
-      gearItem(1000002, 'Right Hat', 'cap', { dex: 15, luk: 80 }),
-      gearItem(900003, 'Right Weapon', 'weapon', { watk: 250 }),
-    ]);
-    rightCard.stats.luk = 900;
-    rightCard.stats.dex = 50;
-    const leftReport = buildGearProgressionReport(leftCard);
-    const rightReport = buildGearProgressionReport(rightCard);
-    const rows = buildGearComparisonStatRows(
-      leftCard,
-      leftReport,
-      rightCard,
-      rightReport,
+  it('pairs common non-weapon items together even when quality order differs', () => {
+    const leftReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1112664, "Guardian's Eternal Ring", 'ring', { watk: 200 }),
+        gearItem(1113075, 'Superior Gollux Ring', 'ring', { watk: 100 }),
+      ]),
     );
-    expect(rows).toEqual([
-      {
-        key: 'dex',
-        label: 'DEX',
-        leftBase: 40,
-        leftEquipment: 10,
-        leftTotal: 50,
-        rightBase: 50,
-        rightEquipment: 15,
-        rightTotal: 65,
-        difference: -15,
-      },
-      {
-        key: 'luk',
-        label: 'LUK',
-        leftBase: 1000,
-        leftEquipment: 100,
-        leftTotal: 1100,
-        rightBase: 900,
-        rightEquipment: 80,
-        rightTotal: 980,
-        difference: 120,
-      },
-      {
-        key: 'watk',
-        label: 'Watt',
-        leftBase: 0,
-        leftEquipment: 300,
-        leftTotal: 300,
-        rightBase: 0,
-        rightEquipment: 250,
-        rightTotal: 250,
-        difference: 50,
-      },
+    const rightReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1112613, "Crusader's Zeal Ring", 'ring', { watk: 220 }),
+        gearItem(1113075, 'Superior Gollux Ring', 'ring', { watk: 100 }),
+      ]),
+    );
+    const rows = buildGearComparisonRows(
+      { report: leftReport, fusedSelections: {} },
+      { report: rightReport, fusedSelections: {} },
+    );
+    expect(rows.map((row) => row.slotLabel)).toEqual(['Ring #1', 'Ring #2']);
+    expect(rows[0].sameItem).toBe(true);
+    expect(rows[0].left?.item.name).toBe('Superior Gollux Ring');
+    expect(rows[0].right?.item.name).toBe('Superior Gollux Ring');
+    expect(rows[1].sameItem).toBe(false);
+    expect(rows[1].left?.item.name).toBe("Guardian's Eternal Ring");
+    expect(rows[1].right?.item.name).toBe("Crusader's Zeal Ring");
+  });
+
+  it('computes per-gear current stat differences for Player 1 minus Player 2', () => {
+    const leftReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
+          dex: 44,
+          luk: 148,
+          watk: 316,
+        }),
+      ]),
+    );
+    const rightReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
+          dex: 50,
+          luk: 140,
+          watk: 300,
+        }),
+      ]),
+    );
+    const rows = buildGearComparisonRows(
+      { report: leftReport, fusedSelections: {} },
+      { report: rightReport, fusedSelections: {} },
+    );
+    expect(rows[0].statDiffs).toEqual([
+      { key: 'dex', label: 'DEX', left: 44, right: 50, difference: -6 },
+      { key: 'luk', label: 'LUK', left: 148, right: 140, difference: 8 },
+      { key: 'watk', label: 'Watt', left: 316, right: 300, difference: 16 },
     ]);
   });
+
+  it('skips stat differences when item slots cannot be compared', () => {
+    const leftReport = buildGearProgressionReport(
+      cardWithGear([gearItem(1332130, 'Raven Horn Baselard', 'weapon', { watk: 316 })]),
+    );
+    const rightReport = buildGearProgressionReport(cardWithGear([]));
+    const rows = buildGearComparisonRows(
+      { report: leftReport, fusedSelections: {} },
+      { report: rightReport, fusedSelections: {} },
+    );
+    expect(rows[0].statDiffs).toEqual([]);
+  });
+});

@@ -3,7 +3,6 @@ import type { CharacterInfoCard } from '../domain/characterInfo';
 import { getCharacterJobLabel } from '../domain/characterInfo';
 import {
   buildGearComparisonRows,
-  buildGearComparisonStatRows,
   type GearComparisonCell,
 } from '../domain/gearComparison';
 import {
@@ -87,27 +86,10 @@ function formatSigned(value: number | null): string {
   return formatNumber(value, 0);
 }
 
-function formatStatValue(value: number | null): string {
-  return value === null ? '—' : formatNumber(value, 2);
-}
-
-function formatStatDifference(value: number | null): string {
-  if (value === null) return '—';
+function formatItemStatDifference(value: number): string {
   const rounded = Math.round(value * 100) / 100;
   if (rounded > 0) return `+${formatNumber(rounded, 2)}`;
   return formatNumber(rounded, 2);
-}
-
-function statBreakdownTitle(
-  base: number | null,
-  equipment: number,
-  total: number | null,
-): string | undefined {
-  if (base === null || total === null) return undefined;
-  return `Card base ${formatNumber(base, 2)} + equipment ${formatNumber(
-    equipment,
-    2,
-  )} = ${formatNumber(total, 2)}`;
 }
 
 function gapClassName(value: number | null): string {
@@ -298,16 +280,12 @@ export function CharacterComparePanel({
       ),
     [left, right],
   );
-  const statRows = useMemo(
-    () =>
-      buildGearComparisonStatRows(
-        left.card,
-        left.report,
-        right.card,
-        right.report,
-      ),
-    [left, right],
-  );
+  const sameStatProfile =
+    left.report.statColumns.length === right.report.statColumns.length &&
+    left.report.statColumns.every(
+      (column, index) =>
+        column.key === right.report.statColumns[index]?.key,
+    );
 
   return (
     <>
@@ -327,103 +305,6 @@ export function CharacterComparePanel({
           Each character uses its own saved Lookup settings and fused states.
           Net range and Gear % are separate per-character estimates; they are
           not a combined power ranking. Stages use equipped boss gear only.
-        </p>
-      </section>
-
-      <section className="card character-compare-stat-card">
-        <div className="card-header">
-          <div className="card-title">
-            <h2>Stat Comparison</h2>
-            <HelpHint text="Compares shared relevant stat totals for the two characters. Totals = public card base stats + displayed equipment stats, excluding skill buffs, passives, set bonuses, and Maple Warrior boosts. Watt/Matt is equipment attack total. The middle difference is Player 1 minus Player 2. Compare same-job characters for the cleanest stat comparison." />
-          </div>
-          <span className="badge">{statRows.length} stats</span>
-        </div>
-        <div
-          className="character-compare-table character-compare-stat-table"
-          role="table"
-          aria-label="Stat total comparison"
-        >
-          <div
-            className="character-compare-row character-compare-header"
-            role="row"
-          >
-            <div
-              className="character-compare-side-cell character-compare-left"
-              role="columnheader"
-            >
-              Player 1 — {leftCard.name}
-            </div>
-            <div
-              className="character-compare-slot-cell character-compare-slot-head"
-              role="columnheader"
-            >
-              Stat / Δ
-            </div>
-            <div
-              className="character-compare-side-cell character-compare-right"
-              role="columnheader"
-            >
-              Player 2 — {rightCard.name}
-            </div>
-          </div>
-          {statRows.map((row) => {
-            const diffClass =
-              row.difference === null || row.difference === 0
-                ? 'is-zero'
-                : row.difference > 0
-                  ? 'is-positive'
-                  : 'is-negative';
-            return (
-              <div
-                key={row.key}
-                className="character-compare-row"
-                role="row"
-              >
-                <div
-                  className="character-compare-side-cell character-compare-left character-compare-stat-value"
-                  role="cell"
-                  title={statBreakdownTitle(
-                    row.leftBase,
-                    row.leftEquipment,
-                    row.leftTotal,
-                  )}
-                >
-                  {formatStatValue(row.leftTotal)}
-                </div>
-                <div
-                  className="character-compare-slot-cell character-compare-stat-center"
-                  role="rowheader"
-                >
-                  <strong>{row.label}</strong>
-                  <span
-                    className={`character-compare-diff ${diffClass}`}
-                    aria-label={`Player 1 minus Player 2: ${formatStatDifference(
-                      row.difference,
-                    )}`}
-                  >
-                    Δ {formatStatDifference(row.difference)}
-                  </span>
-                </div>
-                <div
-                  className="character-compare-side-cell character-compare-right character-compare-stat-value"
-                  role="cell"
-                  title={statBreakdownTitle(
-                    row.rightBase,
-                    row.rightEquipment,
-                    row.rightTotal,
-                  )}
-                >
-                  {formatStatValue(row.rightTotal)}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <p className="sim-meta">
-          Totals = public card base stats + displayed equipment stats (excludes
-          skills, passives, set bonuses, and Maple buffs). Middle difference =
-          Player 1 − Player 2. Compare same-base-job characters for meaningful
-          stat differences.
         </p>
       </section>
 
@@ -490,6 +371,29 @@ export function CharacterComparePanel({
               >
                 <CompareItemCell cell={row.right} />
               </div>
+              {row.statDiffs.length > 0 && (
+                <div
+                  className="character-compare-diff-row"
+                  role="cell"
+                  aria-colspan={3}
+                >
+                  <span className="character-compare-diff-label">
+                    Stat Δ (Player 1 − Player 2):
+                  </span>
+                  <span className="character-compare-diff-chips">
+                    {row.statDiffs.map((diff) => (
+                      <span
+                        key={diff.key}
+                        className={`character-compare-diff-chip ${
+                          diff.difference > 0 ? 'is-positive' : 'is-negative'
+                        }`}
+                      >
+                        {diff.label} {formatItemStatDifference(diff.difference)}
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              )}
             </div>
           ))}
         </div>
@@ -498,6 +402,8 @@ export function CharacterComparePanel({
           and fused flags. Net range values are calculated separately per
           character and are not directly comparable across different jobs or
           base stats.
+          {!sameStatProfile &&
+            ' Different stat profiles detected: gear stat differences compare only shared stats, and same-base-job comparison is recommended.'}
         </p>
       </section>
     </>
