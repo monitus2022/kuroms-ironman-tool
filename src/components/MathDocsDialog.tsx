@@ -307,7 +307,7 @@ scrolling slots = TUC + hammer slots`}</pre>
                 show — instead of a guessed value.
               </li>
               <li>
-                <strong>Suggestions:</strong> remake/buy ranking uses estimated average
+                <strong>Suggestions:</strong> remake/buy ranking uses estimated maximum
                 range gain from missing stats, based on the looked-up character: base
                 stats boosted by the selected Maple Warrior / Monkey Warrior level (10–50
                 → 5–25%), plus the displayed equipment stats sum, gear Watt/Matt with the

@@ -261,6 +261,6 @@ Numeric validation applies to all numeric inputs:
 
 ## Persistence and visual style
 
-- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, and the Character Lookup IGN.
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, Character Lookup IGN, independent lookup Watt buff toggles, and Maple Warrior / Monkey Warrior level.
 - Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.
