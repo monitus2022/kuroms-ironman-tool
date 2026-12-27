@@ -159,7 +159,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 
 - **Standard boss gear:** max **4 absorbs** (`4 × +2 W.Att max = 8`): Chaos Zakum Helmet, Condensed Power Crystal, Silver Blossom Ring, Chaos Horntail Necklace, Enraged Zakum Belt.
 - **Von Leon accessories:** max **5 absorbs** confirmed in-game (`5 × +2 W.Att max = 10`): Ifia's Earrings, Ifia's Ring.
-- **Superior / late-game boss gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt.
+- **Superior / late-game boss gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt, Fafnir Saddle, and Crimson Queen / Pierre / Von Bon / Vellum Spirits.
 - **Other non-superior items with `12` absorb (`4 absorbs × +3 W.Att max`):** Cygnus Kohinoor Ring, Lionheart Battle Shoulder. All Empress items are not superior, including crafted and dropped items.
 - **Sheet-derived early counts:** Golden Flower Ring `3`, Figurine totems `3` (totals `6` at max `+2`). Figurines confirmed in-game as 3 absorbs: Beodog, Mansa, Adler, Billy Figurine.
 - **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem.

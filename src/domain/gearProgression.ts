@@ -495,6 +495,10 @@ function itemSlotKey(item: ItemReference): string {
 }
 
 function mainStatForWeaponScroll(item: ItemReference, characterMainStat: GearStatKey): GearStatKey {
+  // CRA Spirits have a small flavor stat matching one class, but players use
+  // them on any job for their gear. Prime scrolling should follow the
+  // character's main stat instead of the spirit's own base stat.
+  if (CRA_SPIRIT_IDS.has(item.itemId)) return characterMainStat;
   const candidates: GearStatKey[] = ['str', 'dex', 'int', 'luk'];
   const nonzero = candidates.filter((key) => (item.baseStats[key] ?? 0) > 0);
   if (nonzero.includes(characterMainStat)) return characterMainStat;
