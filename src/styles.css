@@ -4754,6 +4754,11 @@ th.num {
   overflow-wrap: anywhere;
 }
 
+.gear-breakdown-bonus {
+  color: #6b431f;
+  font-weight: 800;
+}
+
 .gear-breakdown-total {
   display: flex;
   align-items: baseline;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import type { ReactNode } from 'react';
 import type { GearAuditStat } from '../domain/gearProgression';
 import { formatNumber } from '../format';
 
@@ -16,6 +17,29 @@ interface PopoverCoords {
 
 const VIEWPORT_PADDING = 8;
 const POPOVER_GAP = 8;
+const BONUS_PATTERN = /(^|[^\d])(\+\d+(?:\.\d+)?)/g;
+
+function renderBreakdownDetail(detail: string) {
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  for (const match of detail.matchAll(BONUS_PATTERN)) {
+    const index = match.index ?? 0;
+    const prefix = match[1];
+    const bonus = match[2];
+    if (prefix) {
+      parts.push(detail.slice(lastIndex, index) + prefix);
+      lastIndex = index + prefix.length;
+    }
+    parts.push(
+      <strong className="gear-breakdown-bonus" key={`${index}-${bonus}`}>
+        {bonus}
+      </strong>,
+    );
+    lastIndex = index + prefix.length + bonus.length;
+  }
+  if (lastIndex < detail.length) parts.push(detail.slice(lastIndex));
+  return parts;
+}
 
 export function PrimeBreakdownButton({
   itemName,
@@ -163,7 +187,7 @@ export function PrimeBreakdownButton({
                         </strong>
                       </div>
                       <span className="gear-breakdown-detail">
-                        {component.detail}
+                        {renderBreakdownDetail(component.detail)}
                       </span>
                     </li>
                   ))}
