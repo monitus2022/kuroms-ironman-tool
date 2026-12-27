@@ -1,6 +1,12 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.8`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.9`.
+
+## v2.6.9 — Rotation-aware overkill-adjusted farming DPM
+
+- Replaced the independent per-skill overkill estimate with a deterministic cast-rotation simulation: builds a repeating 1200-cast rotation from each skill's casts-per-minute share, applies per-target cast damage in cast order against mob HP, counts only remaining HP on killing casts, and weights each skill's rotation efficiency by its theoretical DPM
+- Added fast-forwarding for full no-kill cycles at very high mob HP, and documented assumptions matching saturated maps with every skill hitting maximum targets
+- Updated the Farming help hint, **How the math works**, SCS Progression Impact wording, `docs/formula.md`, requirements, and domain tests for mixed rotations, one-shot overkill, and high-HP cycles
 
 ## v2.6.8 — Per-character lookup settings, My Character reset, and Quick Start refresh
 

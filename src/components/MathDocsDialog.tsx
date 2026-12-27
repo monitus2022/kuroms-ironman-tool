@@ -204,8 +204,9 @@ main_stat_per_scs_watt =
             <h3>Overkill-adjusted farming estimate</h3>
             <p>
               Theoretical DPM treats all damage as useful. In-game, the final cast against a mob
-              can overkill it. In Calculate DPM mode the app builds a repeating cast rotation from
-              each skill's casts per minute and simulates it in order against mob HP:
+              can overkill it. In Calculate DPM mode the app builds a repeating 1200-cast rotation
+              from each skill&apos;s casts per minute share and simulates it in cast order against
+              mob HP from 4 starting phases for 4 cycles each:
             </p>
             <pre className="formula-block">{`C_i = expected damage per cast per target
       (includes Hyper 3 extra line for non-FMA skills)
@@ -228,6 +229,10 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               <li>
                 Uses average range and expected crit; excess damage on a killing cast is wasted and
                 does not carry to another mob.
+              </li>
+              <li>
+                When mob HP exceeds one full cycle&apos;s damage, whole no-kill cycles are
+                fast-forwarded because all of their damage is useful.
               </li>
               <li>
                 Assumes each target receives casts in the same repeating rotation order; actual
