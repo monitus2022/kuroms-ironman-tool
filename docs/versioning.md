@@ -1,6 +1,18 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.7.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.8.0`.
+
+## v2.8.0 — Compare two characters, gear stat advantages, and Ruin Force Shield
+
+- Added an opt-in **Compare two** mode (second mode option) in Character Lookup with two IGN inputs, independent lookup loading/errors, existing 5-minute cache reuse, single-request handling for duplicate IGNs, read-only results, and no overwrite of the saved single-lookup IGN
+- Added read-only **Character Comparison** overview cards showing player label, name, job/level/guild, detected gear stage, next boss / missing CRA pieces, gear piece counts, Relevant stats, range-basis availability/fallback reason, and effective Lookup settings
+- Added **Gear Comparison** with shared **Slot / Δ** column in the middle, Player 1 details left and Player 2 details right; non-weapon duplicate slots pair common item names first (common rings/pendants together) then quality, while duplicate weapons sort combat gear before decorations and higher attack/current stats first; missing sides show `No equipped item` and matching IDs show `Same item`
+- Added per-gear current-stat comparison inside the centered slot cell as a directional 2-column × 2-row advantage grid: Player 1-favoring stats are left-aligned left, Player 2-favoring stats are right-aligned right, both display positive `+` magnitudes (no negative signs), color-coded with a tooltip naming the leader and amount; zero differences are omitted
+- Hid per-gear stat advantages when the two characters have different stat profiles (for example Warrior STR/DEX/Watt vs Thief DEX/LUK/Watt), with a visible profile note and Relevant stats per side so each character's own gear stats remain readable
+- Added **Gear Comparison** shared range settings override, enabled by default with Maple Lv 50, Call of the Wild + Empress's Prayer on and Echo off: shared Maple dropdown and Watt buff checkboxes temporarily apply to both sides without changing saved per-IGN Lookup settings; unchecking uses each side's saved settings; fused states stay per character and override resets per character pair
+- Added **Ruin Force Shield** (1099015) to curated item references from KuroDB: Demon Slayer default Shield, required level 10, fixed +160 STR/DEX/INT/LUK and +160 Watt/Matt, 0 upgrade slots, untradeable/non-upgradeable, not boss gear/fusible; prime equals its fixed stats
+- Fixed Full Progression Path connector gaps and changed narrow-screen timeline layout to stack vertically at 1450px and below so the full path page-scrolls without clipping; wide screens retain the horizontal rail
+- Updated requirements, formulas, gear RNG notes, How the math works, user guide, tests, and patch notes
 
 ## v2.7.0 — Progression timeline, auto-fused gear, and sorting controls
 
