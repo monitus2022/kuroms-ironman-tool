@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildEquipmentSlotLabels,
   CharacterInfoLookupError,
   fetchCharacterInfo,
   formatCharacterPlaytime,
@@ -9,6 +10,7 @@ import {
   getEquipmentSlotLabel,
   getEquipmentStatColumns,
   hasEquipmentTableStats,
+  type CharacterInfoCard,
 } from './characterInfo';
 
 function minimalPayload() {
@@ -162,8 +164,54 @@ describe('Character Lookup domain', () => {
     expect(getCharacterJobLabel(999)).toBe('Job 999');
     expect(getEquipmentSlotLabel('ring', 2)).toBe('Ring #2');
     expect(getEquipmentSlotLabel('faceAcc', null)).toBe('Face Accessory');
+    expect(getEquipmentSlotLabel('other', null, 'Von Bon Spirit')).toBe('Spirit');
+    expect(
+      getEquipmentSlotLabel('other', null, 'Arcane Symbol: Vanishing Journey'),
+    ).toBe('Arcane Symbol');
     expect(formatCharacterPlaytime(621_846_128)).toBe('172h 44m');
     expect(formatCharacterPlaytime(null)).toBe('—');
+  });
+
+  it('builds consistent numbered slot labels and names Spirit and Arcane Symbol slots', () => {
+    const makeItem = (
+      name: string,
+      slot: string,
+      slotIndex: number | null = null,
+    ) => ({
+      position: 1,
+      itemId: 1,
+      name,
+      slot,
+      slotIndex,
+      layer: 'gear',
+      group: 'gear',
+      cosmetic: false,
+      stats: {},
+      upgrades: null,
+      slotsLeft: null,
+      hammers: null,
+      itemLevel: null,
+      gems: null,
+    });
+    const hat1 = makeItem('Rudolph\'s Horn', 'cap');
+    const hat2 = makeItem('Royal Assassin Hood', 'cap');
+    const pendant1 = makeItem('Mark of Naricain', 'pendant');
+    const pendant2 = makeItem('Dominator Pendant', 'pendant', 1);
+    const spirit = makeItem('Von Bon Spirit', 'other');
+    const symbol = makeItem('Arcane Symbol: Esfera', 'other');
+    const cosmeticPet = makeItem('Luna Crystal Key', 'petEquip');
+    const labels = buildEquipmentSlotLabels({
+      gear: [hat1, hat2, pendant1, pendant2, spirit, symbol],
+      cosmetic: [cosmeticPet],
+      pet: [],
+    } as CharacterInfoCard['equipment']);
+    expect(labels.get(hat1)).toBe('Hat #1');
+    expect(labels.get(hat2)).toBe('Hat #2');
+    expect(labels.get(pendant1)).toBe('Pendant #1');
+    expect(labels.get(pendant2)).toBe('Pendant #2');
+    expect(labels.get(spirit)).toBe('Spirit');
+    expect(labels.get(symbol)).toBe('Arcane Symbol');
+    expect(labels.get(cosmeticPet)).toBe('Pet Equip');
   });
 
   it('filters ignored table stats and orders known stats before extras', () => {

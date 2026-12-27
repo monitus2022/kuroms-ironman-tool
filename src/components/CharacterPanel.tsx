@@ -14,6 +14,7 @@ import {
   toNum,
 } from '../domain/formula';
 import { formatNumber } from '../format';
+import { isCharacterSetupReady } from '../state';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 
@@ -32,6 +33,15 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
     weapon.id,
   );
   const weaponAttackMultiplier = calculateWeaponAttackMultiplier(character);
+  const activeBuffNames = [
+    character.hasCallOfTheWild
+      ? 'Call of the Wild'
+      : character.hasEchoOfHero
+        ? 'Echo of Hero'
+        : null,
+    character.hasEmpressPrayer ? "Empress's Prayer" : null,
+  ].filter((label): label is string => label !== null);
+  const echoInactive = character.hasEchoOfHero && character.hasCallOfTheWild;
   const weaponAttackValue = toNum(character.weaponAttack);
   const masteryValue = toNum(character.masteryPercent);
   const mainStatValue = toNum(character.stats[classDef.mainStat]);
@@ -68,18 +78,27 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
     excludedStatForPower(classDef.powerSecondary),
   );
 
+  const withSetupReadiness = (character: AppState['character']) => ({
+    ...character,
+    setupComplete:
+      character.setupComplete || isCharacterSetupReady(character),
+  });
+
   const updateCharacter = (patch: Partial<AppState['character']>) => {
-    setState((prev) => ({ ...prev, character: { ...prev.character, ...patch } }));
+    setState((prev) => {
+      const character = withSetupReadiness({ ...prev.character, ...patch });
+      return { ...prev, character };
+    });
   };
 
   const updateStat = (key: StatKey, value: Num) => {
-    setState((prev) => ({
-      ...prev,
-      character: {
+    setState((prev) => {
+      const character = withSetupReadiness({
         ...prev.character,
         stats: { ...prev.character.stats, [key]: value },
-      },
-    }));
+      });
+      return { ...prev, character };
+    });
   };
 
   const handleClassChange = (classKey: ClassKey) => {
@@ -230,8 +249,14 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
             </div>
             <small className="field-note">
               Final panel Watt already includes buffs · multiplier ×
-              {formatNumber(weaponAttackMultiplier, 3)} is used for raw off-hand Watt
-              exclusions and SCS gains.
+              {formatNumber(weaponAttackMultiplier, 3)}
+              {activeBuffNames.length > 0
+                ? ` (${activeBuffNames.join(' + ')})`
+                : ' (no buffs selected)'}{' '}
+              is used for raw off-hand Watt exclusions and SCS gains.
+              {echoInactive
+                ? ' Echo of Hero shares a slot with Call of the Wild and is inactive while both are checked.'
+                : ''}
             </small>
           </div>
 

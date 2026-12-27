@@ -395,6 +395,47 @@ describe('gear progression audit', () => {
     expect(audit.rangeGainFused).toBeNull();
   });
 
+  it('uses net signed gaps for range gain and excludes net-loss replacements from suggestions', () => {
+    const item = gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
+      dex: 44,
+      luk: 148,
+      watk: 316,
+    });
+    const columns = getGearStatColumns(cardWithGear([]));
+    const weights = { primary: 206, secondary: 57.22, attack: 447.67 };
+    const audit = auditGearItem(item, 'luk', 'Weapon', columns, weights);
+    expect(audit.rawGapUnfused).toBe(8 - 18 - 48);
+    expect(audit.rangeGainUnfused).toBeCloseTo(
+      8 * 57.22 - 18 * 206 - 48 * 447.67,
+      6,
+    );
+    expect(audit.rangeGainUnfused).toBeLessThan(0);
+    const report = buildGearProgressionReport(cardWithGear([item]), weights);
+    expect(report.suggestions).toHaveLength(0);
+  });
+
+  it('keeps net-positive upgrades while excluding sidegrades from suggestions', () => {
+    const lossItem = gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
+      dex: 44,
+      luk: 148,
+      watk: 316,
+    });
+    const gainItem = gearItem(1092088, 'Empress Thief Shield', 'shield', {
+      dex: 149,
+      luk: 149,
+      watk: 159,
+    });
+    const weights = { primary: 206, secondary: 57.22, attack: 447.67 };
+    const report = buildGearProgressionReport(
+      cardWithGear([lossItem, gainItem]),
+      weights,
+    );
+    expect(report.suggestions.map((entry) => entry.name)).toEqual([
+      'Empress Thief Shield',
+    ]);
+    expect(report.suggestions[0].rangeGainUnfused).toBeGreaterThan(0);
+  });
+
   it('creates an audit gap from current stats to prime', () => {
     const audit = auditGearItem(
       gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {

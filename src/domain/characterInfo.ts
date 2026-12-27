@@ -197,14 +197,56 @@ export function getCharacterJobLabel(job: number | null): string {
   return JOB_LABELS[job] ?? `Job ${job}`;
 }
 
+function getBaseEquipmentSlotLabel(slot: string, itemName = ''): string {
+  if (slot === 'other') {
+    if (/spirit/i.test(itemName)) return 'Spirit';
+    if (/^arcane symbol/i.test(itemName)) return 'Arcane Symbol';
+  }
+  return (
+    EQUIPMENT_SLOT_LABELS[slot] ??
+    slot.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (char) => char.toUpperCase())
+  );
+}
+
 export function getEquipmentSlotLabel(
   slot: string,
   slotIndex: number | null,
+  itemName?: string,
 ): string {
-  const label =
-    EQUIPMENT_SLOT_LABELS[slot] ??
-    slot.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (char) => char.toUpperCase());
+  const label = getBaseEquipmentSlotLabel(slot, itemName);
   return slotIndex !== null ? `${label} #${slotIndex}` : label;
+}
+
+/**
+ * Build consistent display labels for every equipped item on a card. Duplicate
+ * base slots (for example two Hats or four Pendants) are numbered sequentially
+ * in card order, while single items keep their existing slot label.
+ */
+export function buildEquipmentSlotLabels(
+  equipment: CharacterInfoCard['equipment'],
+): Map<CharacterInfoGearItem, string> {
+  const allItems = [
+    ...equipment.gear,
+    ...equipment.cosmetic,
+    ...equipment.pet,
+  ];
+  const groups = new Map<string, CharacterInfoGearItem[]>();
+  for (const item of allItems) {
+    const base = getBaseEquipmentSlotLabel(item.slot, item.name);
+    const group = groups.get(base);
+    if (group) group.push(item);
+    else groups.set(base, [item]);
+  }
+  const labels = new Map<CharacterInfoGearItem, string>();
+  for (const [base, items] of groups) {
+    if (items.length > 1) {
+      items.forEach((item, index) => labels.set(item, `${base} #${index + 1}`));
+    } else {
+      const item = items[0];
+      labels.set(item, getEquipmentSlotLabel(item.slot, item.slotIndex, item.name));
+    }
+  }
+  return labels;
 }
 
 export function formatEquipmentStatLabel(statKey: string): string {

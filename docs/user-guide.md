@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Formulas and assumptions live in **How the math works** in the app header.
+Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
 
 ## SCS flow
 
@@ -25,5 +25,5 @@ Formulas and assumptions live in **How the math works** in the app header.
 
 - **Boss Calculator** — pick a **Boss preset** → choose HP scaling (`1/6`–`6/6`; Ironman solo `1/6` gives same loot as `6/6`) → set boss time limit (default 20m). Manual DPM works; skill DPM formula is under construction.
 - **Farming Calculator** — mob → DPM → EXP/PP/ETC per hour, overkill-adjusted comparison, target time, leveling projection.
-- **Character Lookup** — enter IGN. **Gear Progression** opens by default: stage, next boss, max-range remake/buy suggestions, sortable gear audit, click any prime for breakdown. Switch to **Equipment Stats** for the item table and **Range Gain Basis**. Read-only; Group Ironman characters are not shared in the public lookup.
-- **My Character extras** — buffs & passives, skill multipliers, **Quick Range Calculator** at the bottom, and **Reset to default** for all My Character inputs.
+- **Character Lookup** — enter IGN. **Gear Progression** opens by default: stage, next boss, net max-range upgrade suggestions, sortable gear audit, click any prime for breakdown. Switch to **Equipment Stats** for the item table and **Range Gain Basis**. Read-only; Group Ironman characters can't be looked up in the public lookup.
+- **My Character** — buffs & passives, skill multipliers, **Quick Range Calculator** at the bottom, and **Reset to default** for all My Character inputs.

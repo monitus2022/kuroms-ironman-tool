@@ -3,7 +3,6 @@ import { BossTab } from './components/BossTab';
 import { CharacterInfoTab } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
 import { CharacterPanel } from './components/CharacterPanel';
-import { CopySimulationInputButton } from './components/CopySimulationInputButton';
 import { CharacterSummaryBar } from './components/CharacterSummaryBar';
 import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
@@ -12,13 +11,15 @@ import { MathDocsDialog } from './components/MathDocsDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
-import { getClassDef, getWeaponWithMultiplier } from './data/classes';
-import { calculateDamageRange, toNum } from './domain/formula';
-import { buildSimulationInputSnapshot } from './domain/snapshot';
-import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
-import { createDefaultState, loadState, saveState } from './state';
+import type { AppState, DpmMode, TabKey } from './domain/types';
+import {
+  createDefaultState,
+  isCharacterSetupReady,
+  loadState,
+  saveState,
+} from './state';
 
-const APP_VERSION = '2.6.9';
+const APP_VERSION = '2.6.10';
 const APP_UPDATED = '2026-12-27';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
@@ -41,25 +42,10 @@ export default function App() {
     tab === 'scs' ||
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
+  const characterSetupReady =
+    state.character.setupComplete || isCharacterSetupReady(state.character);
   const showCharacterOnboarding =
-    tab !== 'character' && needsCharacterSetup && !state.character.setupComplete;
-  const calculatorMode: Mode | null =
-    tab === 'boss' ? 'boss' : tab === 'farming' ? 'farming' : null;
-  const simulationInput = (() => {
-    if (!calculatorMode) return null;
-    const { character } = state;
-    const classDef = getClassDef(character.classKey);
-    const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-    const range = calculateDamageRange(
-      character.stats,
-      classDef,
-      weapon.multiplier,
-      toNum(character.weaponAttack),
-      toNum(character.masteryPercent),
-    );
-    return buildSimulationInputSnapshot(state, calculatorMode, range);
-  })();
-
+    tab !== 'character' && needsCharacterSetup && !characterSetupReady;
   const setFarmingDpmMode = (dpmMode: DpmMode) => {
     setState((prev) => ({
       ...prev,
@@ -99,13 +85,12 @@ export default function App() {
       <header className="app-header">
         <div>
           <h1>KuroMS Ironman Tool</h1>
-          <p>SCS scroll planning, damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
+          <p>Plan scrolls and review your character.</p>
         </div>
         <div className="header-actions">
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
             How the math works
           </button>
-          {simulationInput && <CopySimulationInputButton inputSnapshot={simulationInput} />}
           <span className="badge">Saved locally in this browser</span>
         </div>
       </header>
@@ -204,7 +189,19 @@ export default function App() {
         )}
       </main>
 
-      <UserGuideDialog open={guideOpen} onClose={() => setGuideOpen(false)} />
+      <UserGuideDialog
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        onNavigate={(nextTab) => {
+          setTab(nextTab);
+          setGuideOpen(false);
+          window.scrollTo(0, 0);
+        }}
+        onOpenMathDocs={() => {
+          setGuideOpen(false);
+          setDocsOpen(true);
+        }}
+      />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
 
       <footer className="app-footer">

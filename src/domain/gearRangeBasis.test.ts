@@ -3,6 +3,7 @@ import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
 import {
   calculateLookupRangeWeights,
   getMapleWarriorBoostPercent,
+  resolveLookupRangeBasis,
 } from './gearRangeBasis';
 
 function gearItem(
@@ -115,5 +116,44 @@ describe('lookup range basis', () => {
       },
     });
     expect(mage).toBeNull();
+    expect(
+      resolveLookupRangeBasis(sampleCard(222, 1372084), {
+        mapleWarriorLevel: 50,
+        buffs: {
+          hasEchoOfHero: false,
+          hasCallOfTheWild: true,
+          hasEmpressPrayer: true,
+        },
+      }).unavailableReason,
+    ).toBe('unsupported-job');
+  });
+
+  it('explains missing weapon and missing stats fallback reasons', () => {
+    const noWeapon = sampleCard();
+    noWeapon.equipment.gear = [];
+    expect(
+      resolveLookupRangeBasis(noWeapon, {
+        mapleWarriorLevel: 50,
+        buffs: {
+          hasEchoOfHero: false,
+          hasCallOfTheWild: true,
+          hasEmpressPrayer: true,
+        },
+      }).unavailableReason,
+    ).toBe('missing-weapon');
+
+    const noStats = sampleCard();
+    noStats.stats.luk = 0;
+    noStats.equipment.gear[0].stats = { luk: 0, watk: 0 };
+    expect(
+      resolveLookupRangeBasis(noStats, {
+        mapleWarriorLevel: 50,
+        buffs: {
+          hasEchoOfHero: false,
+          hasCallOfTheWild: true,
+          hasEmpressPrayer: true,
+        },
+      }).unavailableReason,
+    ).toBe('missing-stats');
   });
 });

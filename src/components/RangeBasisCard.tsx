@@ -1,4 +1,8 @@
-import type { LookupRangeBasisDetails } from '../domain/gearRangeBasis';
+import {
+  getLookupRangeBasisUnavailableMessage,
+  type LookupRangeBasisDetails,
+  type LookupRangeBasisUnavailableReason,
+} from '../domain/gearRangeBasis';
 import { formatNumber } from '../format';
 import { HelpHint } from './HelpHint';
 
@@ -24,9 +28,14 @@ function formatStatList(stats: Record<'str' | 'dex' | 'int' | 'luk', number>): s
 
 export function RangeBasisCard({
   basis,
+  unavailableReason,
 }: {
   basis: LookupRangeBasisDetails | null;
+  unavailableReason?: LookupRangeBasisUnavailableReason | null;
 }) {
+  const unavailableMessage =
+    getLookupRangeBasisUnavailableMessage(unavailableReason ?? null) ??
+    'Range gain basis is unavailable for this character; Gear Progression falls back to raw stat gaps.';
   return (
     <section className="card character-info-range-basis-card">
       <div className="card-header">
@@ -38,11 +47,7 @@ export function RangeBasisCard({
       </div>
 
       {!basis ? (
-        <p className="sim-placeholder">
-          Range gain basis is unavailable for this character — for example, the
-          Magician formula is not publicly known or required stats/gear are missing.
-          Gear Progression will fall back to raw stat gaps.
-        </p>
+        <p className="sim-placeholder">{unavailableMessage}</p>
       ) : (
         <>
           <dl className="character-info-range-basis-list">

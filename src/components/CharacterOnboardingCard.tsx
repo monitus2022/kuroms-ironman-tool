@@ -6,7 +6,7 @@ import {
   getWeaponWithMultiplier,
 } from '../data/classes';
 import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
-import { toNum } from '../domain/formula';
+import { isCharacterSetupReady } from '../state';
 import { NumInput } from './NumInput';
 
 interface CharacterOnboardingCardProps {
@@ -23,17 +23,7 @@ export function CharacterOnboardingCard({
   const { character } = state;
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-  const mainStatValue = toNum(character.stats[classDef.mainStat]);
-  const weaponAttackValue = toNum(character.weaponAttack);
-  const masteryValue = toNum(character.masteryPercent);
-  const critRateValue = toNum(character.critRate);
-  const critDamageValue = toNum(character.critDamage);
-  const isReady =
-    mainStatValue > 0 &&
-    weaponAttackValue > 0 &&
-    masteryValue > 0 &&
-    critRateValue > 0 &&
-    critDamageValue > 0;
+  const isReady = isCharacterSetupReady(character);
 
   const updateCharacter = (patch: Partial<AppState['character']>) => {
     setState((prev) => ({ ...prev, character: { ...prev.character, ...patch } }));

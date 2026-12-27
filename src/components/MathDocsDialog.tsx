@@ -267,7 +267,8 @@ maximum-range weight per +1 secondary stat = panel Watt / 100
 maximum-range weight per +1 pre-buff Watt =
   (main stat × weapon multiplier + secondary stats) / 100
   × active lookup Watt buff multiplier
-range gain = Σ max(0, selected prime − current) × range gain per point
+range gain = Σ (selected prime − current) × range gain per point
+  (signed net replacement change; negative = range loss)
 
 gear % = clamp(
   (Σ current × weight − Σ base min × weight)
@@ -321,25 +322,28 @@ scrolling slots = TUC + hammer slots`}</pre>
                 fusion donor bonus when Fused is checked.
               </li>
               <li>
+                <strong>Range gain and suggestions:</strong> Range gain is the net
+                estimated maximum range change from replacing the current item with the
+                selected prime, including negative gaps where current stats exceed prime.
+                Remake/buy suggestions list only net-positive upgrades and rank them by
+                that net gain; negative rows stay visible in the table as losses. It uses
+                the looked-up character’s boosted base stats, displayed equipment stats
+                sum, gear Watt/Matt with the independent lookup Watt buff toggles, and
+                equipped weapon multiplier (maximum-range weights, no mastery
+                assumption). If the range basis cannot be estimated (unsupported job
+                formula, missing weapon, or missing stats), it falls back to the signed
+                unweighted raw stat change, disables the settings controls, and explains
+                the reason. Suggestions always assume remaking gear on Ironman or buying
+                a new copy on regular servers (never rescrolling).
+              </li>
+              <li>
                 <strong>Gear %:</strong> normalizes current progress between the absolute
                 base-roll minimum (0%) and the selected unfused or fused prime (100%),
                 using the same max-range weights as Range gain (raw stat-point fallback
-                when range weights are unavailable), clamped 0–100%; unknown rolls or
-                unknown primes show — instead of a guessed value.
-              </li>
-              <li>
-                <strong>Suggestions:</strong> remake/buy ranking uses estimated maximum
-                range gain from missing stats, based on the looked-up character: base
-                stats boosted by the selected Maple Warrior / Monkey Warrior level (10–50
-                → 5–25%), plus the displayed equipment stats sum, gear Watt/Matt with the
-                independent Character Lookup Watt buff toggles, and equipped weapon
-                multiplier. It uses maximum-range weights, so no job mastery percentage
-                is assumed; other passives and set bonuses are not invented. If a
-                character’s range basis cannot be estimated (for example, the magician
-                formula is not publicly known), it falls back to the unweighted raw stat
-                gap. Equipment Stats shows the full Range Gain Basis list. Suggestions
-                always assume remaking gear on Ironman or buying a new copy on regular
-                servers (never rescrolling).
+                when range weights are unavailable), clamped 0–100%. A row can show 100%
+                while its net Range gain is negative when current weighted stats already
+                meet or exceed prime; unknown rolls or unknown primes show — instead of
+                a guessed value.
               </li>
             </ul>
           </section>

@@ -47,12 +47,14 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="level-bonus-list">
             <LevelBonusField
               label="MT Reinforce"
+              ariaLabel="Hyper 1 MT Reinforce level"
               level={bonuses.hyper1MtReinforceLevel}
               maxPercentAt10={HYPER1_MAX_REINFORCE}
               onChange={(level) => updateBonuses({ hyper1MtReinforceLevel: level })}
             />
             <LevelBonusField
               label="Spread"
+              ariaLabel="Hyper 1 Spread level"
               level={bonuses.hyper1SpreadLevel}
               maxLevel={HYPER1_SPREAD_MAX_LEVEL}
               formatValue={(level) => `${mtSignatureTargets(level)} targets`}
@@ -60,6 +62,7 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
             />
             <LevelBonusField
               label="ST Reinforce"
+              ariaLabel="Hyper 1 ST Reinforce level"
               level={bonuses.hyper1StReinforceLevel}
               maxPercentAt10={HYPER1_MAX_REINFORCE}
               onChange={(level) => updateBonuses({ hyper1StReinforceLevel: level })}
@@ -77,12 +80,14 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="level-bonus-list">
             <LevelBonusField
               label="Reinforce"
+              ariaLabel="Hyper 2 Reinforce level"
               level={bonuses.hyper2FinalDamageLevel}
               maxPercentAt10={HYPER2_MAX_FD}
               onChange={(level) => updateBonuses({ hyper2FinalDamageLevel: level })}
             />
             <LevelBonusField
               label="Bossrush"
+              ariaLabel="Hyper 2 Bossrush level"
               level={bonuses.hyper2BossDamageLevel}
               maxPercentAt10={HYPER2_BOSS_DAMAGE_MAX}
               onChange={(level) => updateBonuses({ hyper2BossDamageLevel: level })}
@@ -100,12 +105,14 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="level-bonus-list">
             <LevelBonusField
               label="Extra Lines"
+              ariaLabel="Hyper 3 Extra Lines level"
               level={bonuses.hyper3ExtraLinesLevel}
               maxPercentAt10={HYPER3_EXTRA_LINES_MAX}
               onChange={(level) => updateBonuses({ hyper3ExtraLinesLevel: level })}
             />
             <LevelBonusField
               label="Final Damage"
+              ariaLabel="Hyper 3 Final Damage level"
               level={bonuses.hyper3FinalDamageLevel}
               maxPercentAt10={HYPER3_MAX_FD}
               onChange={(level) => updateBonuses({ hyper3FinalDamageLevel: level })}
@@ -123,18 +130,21 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="level-bonus-list">
             <LevelBonusField
               label="Final Damage"
+              ariaLabel="Hyper Stat Final Damage level"
               level={bonuses.hyperStatFinalDamageLevel}
               maxPercentAt10={HYPER_STAT_MAX_FD}
               onChange={(level) => updateBonuses({ hyperStatFinalDamageLevel: level })}
             />
             <LevelBonusField
               label="Normal Damage"
+              ariaLabel="Hyper Stat Normal Damage level"
               level={bonuses.hyperStatNormalDamageLevel}
               maxPercentAt10={HYPER_STAT_MAX_TARGET_DAMAGE}
               onChange={(level) => updateBonuses({ hyperStatNormalDamageLevel: level })}
             />
             <LevelBonusField
               label="Boss Damage"
+              ariaLabel="Hyper Stat Boss Damage level"
               level={bonuses.hyperStatBossDamageLevel}
               maxPercentAt10={HYPER_STAT_MAX_TARGET_DAMAGE}
               onChange={(level) => updateBonuses({ hyperStatBossDamageLevel: level })}
@@ -273,7 +283,7 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
                 buckets={bonuses.gearNormalDamage}
                 onChange={(gearNormalDamage) => updateBonuses({ gearNormalDamage })}
                 addLabel="Add normal damage"
-                newRowName="Gear / source"
+                newRowName=""
                 ariaLabelPrefix="Gear normal damage"
               />
             </div>
@@ -284,7 +294,7 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
                 buckets={bonuses.gearBossDamage}
                 onChange={(gearBossDamage) => updateBonuses({ gearBossDamage })}
                 addLabel="Add boss damage"
-                newRowName="Gear / source"
+                newRowName=""
                 ariaLabelPrefix="Gear boss damage"
               />
             </div>
@@ -295,7 +305,7 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
                 buckets={bonuses.gearFinalDamage}
                 onChange={(gearFinalDamage) => updateBonuses({ gearFinalDamage })}
                 addLabel="Add final damage"
-                newRowName="Gear / source"
+                newRowName=""
                 ariaLabelPrefix="Gear final damage"
               />
             </div>

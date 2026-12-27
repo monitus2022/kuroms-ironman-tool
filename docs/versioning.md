@@ -1,6 +1,19 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.9`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.10`.
+
+## v2.6.10 — Round 3 UX fixes and header cleanup
+
+- Fixed Gear Progression **Range gain** and **Remake / Buy Suggestions** to use signed net replacement range change including negative stat gaps; only net-positive upgrades are suggested and Gear % 100% is clarified when current stats already meet or exceed prime
+- Failed Character Lookup searches no longer overwrite the last successful IGN or remove the previously loaded character card on reload
+- Made the pinned Gear Audit sticky header interactive with working sort buttons, blocked click-through on both sticky headers, fixed horizontal scroll alignment, and prevented sort scroll jumps
+- Made Quick Start tool cards clickable shortcuts that switch tabs, added an in-guide **Open How the math works** link, and polished lookup/My Character copy
+- Added `Spirit` and `Arcane Symbol` slot labels, consistent duplicate-slot numbering, and wrapping for long Slot labels
+- Disabled range settings in raw-gap fallback with a specific unavailable reason (unsupported job, missing weapon, or missing stats)
+- Added numeric input range hints with clamp-on-blur feedback, automatic character setup readiness from My Character inputs, unique accessible row labels, and placeholder-only gear names
+- Grouped Range gain settings to avoid narrow-width wrapping, improved Boss custom-HP labels and tooltip copy, and named active buffs in the My Character helper line
+- Removed the obsolete developer **Copy input JSON** header helper and shortened the header tagline to `Plan scrolls and review your character.`
+- Added the Round 3 player UX report to `docs/tests/`
 
 ## v2.6.9 — Rotation-aware overkill-adjusted farming DPM
 
