@@ -1,12 +1,20 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.7`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.8`.
+
+## v2.6.8 — Per-character lookup settings, My Character reset, and Quick Start refresh
+
+- Persisted Gear Progression lookup settings (Maple / Monkey Warrior level, Watt buff toggles, and fused selections) **per IGN**; legacy global lookup settings migrate to the saved IGN
+- Skipped **Pink Bean** as a gear progression stage since it drops no boss equipment (Rock of Time crafting material only); Castellan Toad now recommends Chaos Zakum next
+- Removed raw progression order numbers from the UI to avoid a numbering gap after skipping Pink Bean
+- Moved **Quick Range Calculator** to the bottom of **My Character** and added a **Reset to default** button (confirmation prompt) that resets all My Character inputs while preserving other tabs
+- Compact prime-breakdown popover styles for narrow and short/landscape viewports
+- Refreshed **Quick Start** as a compact four-step SCS flow plus shortcut cards for Boss, Farming, Character Lookup, and My Character; updated user guide and requirements
 
 ## v2.6.7 — Boss-equipment-only stage detection
 
 - Progression stage detection now counts **boss equipment only** (boss drops and boss-crafted gear sets); non-boss items no longer advance the stage even if their recommended timing is later
 - Added regression coverage for Cygnus boss gear with later non-boss items detected at Cygnus / next boss Arkarium
-- Skipped **Pink Bean** as a gear progression step since it drops no boss equipment (Rock of Time crafting material only); Castellan Toad now recommends Chaos Zakum next
 - Updated requirements and version notes
 
 ## v2.6.6 — Max-range-weighted Gear %
