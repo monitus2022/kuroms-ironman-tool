@@ -240,7 +240,13 @@ base max = KuroDB midpoint + base roll
 leveling max = max per-level gain × max level
 absorption max = max per-roll gain × max absorptions (boss drops only)
 
-raw gap = Σ max(0, selected prime − current)  (displayed stats)
+range gain per +1 primary stat = main coefficient × panel Watt / 100
+range gain per +1 secondary stat = panel Watt / 100
+range gain per +1 pre-buff Watt =
+  (main stat × main coefficient + secondary stats) / 100
+  × active Watt buff multiplier
+range gain = Σ max(0, selected prime − current) × range gain per point
+
 gear % = clamp(
   (Σ current − Σ base min) / (Σ selected prime − Σ base min) × 100,
   0,
@@ -296,9 +302,13 @@ scrolling slots = TUC + hammer slots`}</pre>
                 show — instead of a guessed value.
               </li>
               <li>
-                <strong>Suggestions:</strong> remake/buy ranking uses the same raw gap over
-                displayed stats and always assumes remaking gear on Ironman or buying a new
-                copy on regular servers (never rescrolling).
+                <strong>Suggestions:</strong> remake/buy ranking uses estimated average
+                range gain from missing stats, weighted by the saved My Character range
+                ratios (same as Quick Range Calculator): main stat, secondary stat, and
+                pre-buff Watt with active Watt buffs. If My Character range inputs are
+                missing, it falls back to the unweighted raw stat gap. Suggestions always
+                assume remaking gear on Ironman or buying a new copy on regular servers
+                (never rescrolling).
               </li>
             </ul>
           </section>

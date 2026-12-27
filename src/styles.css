@@ -3976,7 +3976,7 @@ th.num {
 }
 
 .character-info-sticky-header-scroll {
-  will-change: transform;
+  overflow-x: hidden;
 }
 
 .character-info-sticky-table {
@@ -4017,6 +4017,33 @@ th.num {
 }
 
 .character-info-stat-table thead .character-info-gear-heading {
+  color: #5b2b16;
+  text-align: left;
+  letter-spacing: 0.02em;
+}
+
+.character-info-stat-table .character-info-slot-cell,
+.character-info-stat-table thead .character-info-slot-header-cell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+.character-info-stat-table thead .character-info-slot-header-cell {
+  z-index: 3;
+  background: #fff6dd;
+}
+
+.character-info-stat-table .character-info-slot-cell {
+  width: 112px;
+  min-width: 112px;
+  max-width: 112px;
+  background: var(--panel);
+  box-shadow: 2px 0 6px rgba(52, 28, 12, 0.12);
+}
+
+.character-info-stat-table thead .character-info-slot-heading,
+.character-info-stat-table thead .character-info-item-heading {
   color: #5b2b16;
   text-align: left;
   letter-spacing: 0.02em;
@@ -4360,6 +4387,48 @@ th.num {
 }
 
 /* Gear Progression */
+.gear-range-buff-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem 0.7rem;
+  margin-bottom: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.42rem 0.6rem;
+  background: var(--panel-alt);
+  color: #5e402b;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.gear-range-buff-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #5b2b16;
+  font-weight: 800;
+}
+
+.gear-range-buff-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  cursor: pointer;
+}
+
+.gear-range-buff-option input[type='checkbox'] {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
 .gear-progression-top-grid {
   grid-column: 1 / -1;
   display: grid;
@@ -4617,6 +4686,23 @@ th.num {
   line-height: 1.35;
 }
 
+.gear-audit-table .gear-slot-cell,
+.gear-audit-table thead th.gear-slot-header-cell {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 112px;
+  min-width: 112px;
+  max-width: 112px;
+  background: var(--panel);
+  box-shadow: 2px 0 6px rgba(52, 28, 12, 0.12);
+}
+
+.gear-audit-table thead th.gear-slot-header-cell {
+  z-index: 3;
+  background: var(--panel-alt);
+}
+
 .gear-mini-badge {
   display: inline-block;
   margin-left: 0.3rem;
@@ -4690,8 +4776,7 @@ th.num {
   z-index: 120;
   width: max-content;
   max-width: min(360px, calc(100vw - 16px));
-  max-height: min(55vh, 340px);
-  overflow-y: auto;
+  overflow: visible;
   border: 1px solid #d8b35f;
   border-radius: 10px;
   padding: 0.5rem 0.6rem;

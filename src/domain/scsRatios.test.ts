@@ -17,6 +17,7 @@ describe('Watt to main-stat reference', () => {
     // Dagger thief: M=3.6, effective mastery=0.45, LUK=1000, DEX+STR=300, Watt=1000.
     expect(reference!.watkMultiplier).toBeCloseTo(1.144, 6);
     expect(reference!.rangePerMainStat).toBeCloseTo(26.1, 6);
+    expect(reference!.rangePerSecondaryStat).toBeCloseTo(10, 6);
     expect(reference!.rangePerScsWatk).toBeCloseTo(33.2904, 6);
     expect(reference!.mainStatPerScsWatk).toBeCloseTo(33.2904 / 26.1, 6);
     expect(reference!.farmingDpmPerMainStat).toBeNull();
@@ -52,6 +53,18 @@ describe('Watt to main-stat reference', () => {
     expect(
       reference!.bossDpmPerScsWatk! / reference!.bossDpmPerMainStat!,
     ).toBeCloseTo(expectedGainRatio, 6);
+  });
+
+  it('accepts separate buff flags without changing saved character buffs', () => {
+    const state = setup();
+    const reference = calculateWatkStatReference(state, {
+      hasEchoOfHero: false,
+      hasCallOfTheWild: false,
+      hasEmpressPrayer: false,
+    });
+    expect(reference).not.toBeNull();
+    expect(reference!.watkMultiplier).toBeCloseTo(1, 6);
+    expect(reference!.rangePerScsWatk).toBeCloseTo(29.1, 6);
   });
 
   it('returns null until main stat, weapon attack, and mastery are entered', () => {

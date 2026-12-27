@@ -133,6 +133,24 @@ describe('state storage', () => {
     expect('fd' in state.bonuses).toBe(false);
   });
 
+  it('defaults Character Lookup Ironman Watt buffs on', () => {
+    const defaults = createDefaultState();
+    expect(defaults.characterInfo.hasEchoOfHero).toBe(false);
+    expect(defaults.characterInfo.hasCallOfTheWild).toBe(true);
+    expect(defaults.characterInfo.hasEmpressPrayer).toBe(true);
+
+    fakeStorage({
+      [V17_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: { ign: 'EclairFarron' },
+      }),
+    });
+    const migrated = loadState();
+    expect(migrated.characterInfo.hasEchoOfHero).toBe(false);
+    expect(migrated.characterInfo.hasCallOfTheWild).toBe(true);
+    expect(migrated.characterInfo.hasEmpressPrayer).toBe(true);
+  });
+
   it('persists boss preset and HP scaling with safe defaults', () => {
     const defaults = createDefaultState();
     fakeStorage({
@@ -544,11 +562,19 @@ describe('state storage', () => {
             },
           ],
         },
-        characterInfo: { ign: 'EclairFarron' },
+        characterInfo: {
+          ign: 'EclairFarron',
+          hasEchoOfHero: true,
+          hasCallOfTheWild: false,
+          hasEmpressPrayer: false,
+        },
       }),
     });
     const current = loadState();
     expect(current.characterInfo.ign).toBe('EclairFarron');
+    expect(current.characterInfo.hasEchoOfHero).toBe(true);
+    expect(current.characterInfo.hasCallOfTheWild).toBe(false);
+    expect(current.characterInfo.hasEmpressPrayer).toBe(false);
     expect(current.bonuses.skillMultipliers).toEqual([
       { id: 'shadow', name: 'Shadow Partner', value: 50, bossOnly: true },
     ]);

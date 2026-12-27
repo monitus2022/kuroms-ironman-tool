@@ -7,10 +7,12 @@ import {
   toNum,
 } from './formula';
 import type { AppState, Mode } from './types';
+import type { WeaponAttackBuffFlags } from './formula';
 
 export interface WatkStatReference {
   mainStatPerScsWatk: number;
   rangePerMainStat: number;
+  rangePerSecondaryStat: number;
   rangePerScsWatk: number;
   watkMultiplier: number;
   farmingDpmPerMainStat: number | null;
@@ -47,6 +49,7 @@ function rotationDpm(
  */
 export function calculateWatkStatReference(
   state: AppState,
+  buffFlags?: WeaponAttackBuffFlags,
 ): WatkStatReference | null {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
@@ -60,9 +63,10 @@ export function calculateWatkStatReference(
   const effectiveMastery = (masteryPercent * 0.9) / 100;
   const mainCoefficient = weapon.multiplier * (1 + effectiveMastery) / 2;
   const rangePerMainStat = (mainCoefficient * weaponAttack) / 100;
+  const rangePerSecondaryStat = weaponAttack / 100;
   const rangePerPanelWatk = (main * mainCoefficient + secondary) / 100;
   if (!(rangePerMainStat > 0) || !(rangePerPanelWatk > 0)) return null;
-  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const watkMultiplier = calculateWeaponAttackMultiplier(buffFlags ?? character);
   const rangePerScsWatk = rangePerPanelWatk * watkMultiplier;
   const mainStatPerScsWatk = rangePerScsWatk / rangePerMainStat;
   if (
@@ -94,6 +98,7 @@ export function calculateWatkStatReference(
   return {
     mainStatPerScsWatk,
     rangePerMainStat,
+    rangePerSecondaryStat,
     rangePerScsWatk,
     watkMultiplier,
     farmingDpmPerMainStat: farmingGains.main,

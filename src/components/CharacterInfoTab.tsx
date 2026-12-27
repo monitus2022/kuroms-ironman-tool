@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import {
@@ -22,6 +22,7 @@ import {
   formatPercent,
   formatShortNumber,
 } from '../format';
+import { calculateWatkStatReference } from '../domain/scsRatios';
 import { GearProgressionPanel } from './GearProgressionPanel';
 import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
@@ -150,6 +151,13 @@ function StickyTableHeader({
     '.character-info-stat-table',
     columnSignature,
   );
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current && overlay) {
+      scrollRef.current.scrollLeft = overlay.scrollLeft;
+    }
+  }, [overlay]);
 
   if (!overlay) return null;
 
@@ -160,11 +168,9 @@ function StickyTableHeader({
       aria-hidden="true"
     >
       <div
+        ref={scrollRef}
         className="character-info-sticky-header-scroll"
-        style={{
-          width: `${overlay.tableWidth}px`,
-          transform: `translateX(-${overlay.scrollLeft}px)`,
-        }}
+        style={{ width: `${overlay.width}px` }}
       >
         <table
           className="character-info-stat-table character-info-sticky-table"
@@ -177,8 +183,17 @@ function StickyTableHeader({
           </colgroup>
           <thead>
             <tr>
-              <th colSpan={2} className="character-info-gear-heading">
-                {'Gear \\ Stats'}
+              <th
+                className="character-info-slot-heading character-info-slot-header-cell"
+                scope="col"
+              >
+                Slot
+              </th>
+              <th
+                className="character-info-item-heading character-info-gear-heading"
+                scope="col"
+              >
+                Item
               </th>
               {columns.map((column) => (
                 <th
@@ -238,8 +253,17 @@ function EquipmentStatTable({
         >
         <thead>
           <tr>
-            <th colSpan={2} className="character-info-gear-heading">
-              {'Gear \\ Stats'}
+            <th
+              className="character-info-slot-heading character-info-slot-header-cell"
+              scope="col"
+            >
+              Slot
+            </th>
+            <th
+              className="character-info-item-heading character-info-gear-heading"
+              scope="col"
+            >
+              Item
             </th>
             {columns.map((column) => (
               <th
@@ -328,9 +352,40 @@ function EquipmentStatTable({
   );
 }
 
-function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
+function CharacterInfoResult({
+  card,
+  state,
+  setState,
+}: {
+  card: CharacterInfoCard;
+  state: AppState;
+  setState: Dispatch<SetStateAction<AppState>>;
+}) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
   const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
+  const rangeWeights = useMemo(() => {
+    const reference = calculateWatkStatReference(state, {
+      hasEchoOfHero: state.characterInfo.hasEchoOfHero,
+      hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
+      hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+    });
+    return reference
+      ? {
+          primary: reference.rangePerMainStat,
+          secondary: reference.rangePerSecondaryStat,
+          attack: reference.rangePerScsWatk,
+        }
+      : null;
+  }, [state]);
+  const updateRangeBuff = (
+    buff: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer',
+    checked: boolean,
+  ) => {
+    setState((prev) => ({
+      ...prev,
+      characterInfo: { ...prev.characterInfo, [buff]: checked },
+    }));
+  };
   const jobLabel = getCharacterJobLabel(card.job);
   const expPercent =
     card.expPercent !== null && Number.isFinite(card.expPercent)
@@ -617,6 +672,13 @@ function CharacterInfoResult({ card }: { card: CharacterInfoCard }) {
       ) : (
         <GearProgressionPanel
           card={card}
+          rangeWeights={rangeWeights}
+          rangeBuffs={{
+            hasEchoOfHero: state.characterInfo.hasEchoOfHero,
+            hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
+            hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+          }}
+          onRangeBuffChange={updateRangeBuff}
           fusedSelections={fusedSelections}
           onToggleFused={(key) =>
             setFusedSelections((prev) => ({ ...prev, [key]: !prev[key] }))
@@ -749,7 +811,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
       </section>
 
       {card ? (
-        <CharacterInfoResult card={card} />
+        <CharacterInfoResult card={card} state={state} setState={setState} />
       ) : (
         !loading &&
         !error && (
