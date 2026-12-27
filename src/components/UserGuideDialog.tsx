@@ -42,7 +42,7 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
         <div className="docs-header">
           <div>
             <h2 id="user-guide-title">Quick Start Guide</h2>
-            <p>Four steps to plan your SCS rolls.</p>
+            <p>SCS in four steps · shortcuts for the other tools.</p>
           </div>
           <button
             ref={closeButtonRef}
@@ -56,84 +56,84 @@ export function UserGuideDialog({ open, onClose }: UserGuideDialogProps) {
         </div>
 
         <div className="docs-body guide-body">
+          <div className="guide-flow" aria-label="SCS Optimizer flow">
+            <section className="guide-flow-card">
+              <span className="guide-step-number">1</span>
+              <h3>Set character</h3>
+              <ul>
+                <li>My Character → final panel stats, Watt, Mastery/Crit</li>
+                <li>Choose buffs + skill multipliers</li>
+                <li>Auto-saves in this browser</li>
+              </ul>
+            </section>
+
+            <section className="guide-flow-card">
+              <span className="guide-step-number">2</span>
+              <h3>Check roll</h3>
+              <ul>
+                <li>Results → <strong>Roll Checker</strong></li>
+                <li>Verdict, rank/66, gain vs <code>+20/+10</code></li>
+                <li>Watt-to-stat reference</li>
+              </ul>
+            </section>
+
+            <section className="guide-flow-card">
+              <span className="guide-step-number">3</span>
+              <h3>Plan policy</h3>
+              <ul>
+                <li><strong>Finish gear</strong> (default) or <strong>Min-Max chase</strong></li>
+                <li>Set PP budget or Farming hours</li>
+                <li><strong>Apply &amp; view</strong> viable rolls</li>
+              </ul>
+            </section>
+
+            <section className="guide-flow-card">
+              <span className="guide-step-number">4</span>
+              <h3>Inspect &amp; pin</h3>
+              <ul>
+                <li>Deep Dive: <span className="guide-chip guide-chip-rank">Blue</span> rank · <span className="guide-chip guide-chip-value">Green</span> value · <span className="guide-chip guide-chip-percent">Purple</span> % max</li>
+                <li>Compare or simulate thresholds</li>
+                <li><strong>View progression impact</strong></li>
+              </ul>
+            </section>
+          </div>
+
           <div className="guide-grid">
             <section className="guide-card">
-              <h3>1. Set your character</h3>
+              <h3>Boss Calculator</h3>
               <ul>
-                <li>
-                  Enter final in-game panel stats, Weapon attack, Mastery %, Crit rate %, and Crit
-                  damage % in <strong>My Character</strong>.
-                </li>
-                <li>
-                  First time on SCS? Complete the <strong>Set up your character first</strong>{' '}
-                  card once (same essential fields); it then disappears and remains editable in
-                  My Character.
-                </li>
-                <li>
-                  Use <strong>Quick Range Calculator</strong> in My Character to test a main-stat
-                  and Watt increase; active Watt buffs apply and you see the new range.
-                </li>
-                <li>Select active Watt buffs; they are shared with SCS Optimizer.</li>
-                <li>All inputs save automatically in this browser.</li>
+                <li>Pick a <strong>Boss preset</strong> → choose HP scaling (<code>1/6</code>–<code>6/6</code>)</li>
+                <li>Ironman solo <code>1/6</code> gives the same loot as <code>6/6</code></li>
+                <li>Set boss time limit (default 20m)</li>
+                <li>Manual DPM works; skill DPM formula is under construction</li>
               </ul>
             </section>
 
             <section className="guide-card">
-              <h3>2. Check your roll</h3>
+              <h3>Farming Calculator</h3>
               <ul>
-                <li>
-                  In <strong>SCS Optimizer → Results</strong>, choose the roll in{' '}
-                  <strong>Roll Checker</strong> for the take/pass verdict, rank out of 66, and
-                  gain vs perfect <code>+20/+10</code>.
-                </li>
-                <li>
-                  Use <strong>Watt-to-stat Reference</strong> for{' '}
-                  <code>1 SCS Watt ≈ X main stat</code> and DPM gains from saved rotations.
-                </li>
-                <li>
-                  Click <strong>View full 66-outcome table in Deep Dive</strong> to open
-                  Deep Dive and show its active tab.
-                </li>
+                <li>Pick mob → enter DPM → see EXP/PP/ETC per hour</li>
+                <li>Compare theoretical vs overkill-adjusted rates</li>
+                <li>Check target time and leveling projection</li>
               </ul>
             </section>
 
             <section className="guide-card">
-              <h3>3. Choose what to accept</h3>
+              <h3>Character Lookup</h3>
               <ul>
-                <li>
-                  <strong>Finish gear</strong> is the default and uses a broad cutoff (
-                  <code>+16/+9 or better</code>); switch to <strong>Recommend threshold</strong>{' '}
-                  for budget-based advice.
-                </li>
-                <li>
-                  <strong>Min-Max chase</strong> accepts only Top <code>1–6</code> outcomes
-                  (default <code>4</code>) and compares range increase and average PP for each
-                  Top k.
-                </li>
-                <li>
-                  Set a PP budget or Farming hours, then click{' '}
-                  <strong>Apply &amp; view all viable SCS combinations</strong> to mark the grid.
-                </li>
+                <li>Enter IGN → <strong>Gear Progression</strong> opens by default</li>
+                <li>See stage, next boss, max-range suggestions, and click any prime for its breakdown</li>
+                <li>Switch to <strong>Equipment Stats</strong> for the table + Range Gain Basis</li>
+                <li>Read-only; Group Ironman characters are not listed</li>
               </ul>
             </section>
 
             <section className="guide-card">
-              <h3>4. Inspect and refine</h3>
+              <h3>My Character extras</h3>
               <ul>
-                <li>
-                  <strong>Deep Dive</strong> opens in Range increase view. Colors:{' '}
-                  <span className="guide-chip guide-chip-rank">Blue</span> rank / top roll ·{' '}
-                  <span className="guide-chip guide-chip-value">Green</span> value ·{' '}
-                  <span className="guide-chip guide-chip-percent">Purple</span> % of max.
-                </li>
-                <li>
-                  Compare thresholds or simulate, then use{' '}
-                  <strong>View progression impact</strong> to pin a policy to Results.
-                </li>
-                <li>
-                  Farming and Boss are optional support calculators; Boss is labeled{' '}
-                  <strong>Beta</strong>.
-                </li>
+                <li>Choose active Watt buffs and skill multipliers</li>
+                <li><strong>Quick Range Calculator</strong> is at the bottom</li>
+                <li><strong>Reset to default</strong> clears all My Character inputs</li>
               </ul>
             </section>
           </div>

@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.6.7
+> **Version:** v2.6.8
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -25,7 +25,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 - On loading older saved state without `setupComplete`, filled essential fields (main stat, Weapon attack, Mastery %, Crit rate %, Crit damage %) infer `true` (so existing users are not interrupted); fresh/empty state defaults to `false`. An explicit saved boolean is preserved.
 
 ### Quick Range Calculator
-- Card in **My Character** immediately below Character: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
+- Card at the bottom of **My Character** below Damage Bonuses: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
 
@@ -40,7 +40,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 
 ### Character Lookup — Gear Progression view
 - **Gear Progression** is an internal view inside **Character Lookup** for read-only gear auditing from the same public character card lookup and saved IGN (`characterInfo.ign`); it has no separate top-level tab.
-- Detects the current gear-based progression stage from equipped **boss equipment** only (boss drops and boss-crafted gear sets); non-boss items and their recommended timing do not advance the stage. Shows evidence items and recommends the next boss by progression order.
+- Detects the current gear-based progression stage from equipped **boss equipment** only (boss drops and boss-crafted gear sets); non-boss items and their recommended timing do not advance the stage. Pink Bean is skipped as a progression step because it drops no boss equipment (crafting material only). Shows the stage name and next boss without raw order numbers (avoiding a numbering gap after skipping Pink Bean), plus evidence items.
 - Audits each equipped gear piece against practical prime values (base roll max + max leveling + max absorption + max scrolling + superior gems + optional best-match fusion donor bonus). Slots with dedicated special scrolls use those static bonuses for prime instead of random MCS/SCS ceilings: Athena Pierce scrolls for Von Leon/Empress weapons, kataras, and Empress shields; Ruin's/Tyrant's for gloves; Ruin's/Forest's for earrings; Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and Fafnir/AbsoLab weapon scrolls where applicable. The gear audit table shows only the character's primary stat, secondary stat, and Watt/Matt, ordered STR/DEX/INT/LUK regardless of which stat is primary; each stat cell shows current → selected prime (gap) with base roll range on hover, and clicking a prime value opens a breakdown dialog listing only non-zero contributors (base roll, leveling, absorption, scrolling source/slots, superior gems, optional fusion donor bonus) and the total, with all rows visible and no internal popover scrolling.
 - Fusible gear pieces have a per-item **Fused** toggle that switches the gap, Gear % percentile, and ranking to the fused prime. The gear audit table shows each item's estimated **Range gain** (matching the suggestion ranking) and **Gear %** column (max-range-weighted progress from absolute base-roll minimum 0% to selected prime 100%, raw stat-point fallback when range weights are unavailable, clamped 0–100%), supports click-to-sort column headers, keeps its header fixed at the top while scrolling like Equipment Stats, and freezes the Slot column while horizontally scrolling (including the sticky header). Range gain estimates maximum range using the looked-up character's public card: base stats boosted by the selected Maple Warrior / Monkey Warrior level dropdown (Lv 10–50 = 5–25%; default Lv 50) plus displayed equipment stats sum, gear Watt/Matt sum with independent Character Lookup Watt buff toggles (Echo of Hero / Call of the Wild / Empress's Prayer; Call/Empress default on because Ironman @buffme provides them), equipped weapon multiplier, and no assumed job mastery. Other passives/set bonuses are not invented. Equipment Stats displays the full Range Gain Basis list for transparency. It falls back to raw stat gap when the character basis cannot be estimated (e.g., unsupported magician formula or missing stats/gear). Unknown/unreleased items or unknown roll ranges show **Prime unknown** rather than fabricated gaps.
 - Top summary layout places **Progression Review** on the left (three vertically stacked boxes: detected stage, next boss recommendation, gear pieces checked) and **Remake / Buy Suggestions** on the right, collapsing to one column on narrower screens. Suggestions rank by estimated maximum range gain (or raw stat gap fallback) and always assume remaking gear on Ironman or buying a new copy on regular servers (no rescroll recommendation).
@@ -69,6 +69,8 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
    - Derived weapon attack multiplier scales all Watt-derived effects, including off-hand Watt exclusion and SCS attack gains.
 5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula. If main stat, Weapon attack, or Mastery % is missing/zero, display `—` with a prompt instead of misleading `0 - 0` or partial-minimum values.
 6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint. If primary stat or Weapon attack is missing/zero, display `—` with a prompt; clamp calculated Power at `0` so exclusions cannot display negative Power.
+
+- The Character card header includes a **Reset to default** button with a confirmation prompt. It resets all **My Character** inputs (character stats/buffs, damage bonuses, and Quick Range what-if fields) to defaults and leaves other tab data (Farming, Boss, SCS, Character Lookup) untouched.
 
 ### Power off-hand exclusions
 - Optional off-hand exclusion inputs appear only when:
@@ -252,15 +254,15 @@ Numeric validation applies to all numeric inputs:
 ## Footer
 
 ### Visuals and guide
-- **Quick Start** button sits next to the **My Character** tab in the navigation (which has a distinct blue tab-button style) with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a concise SCS-first four-step guide: set character, check roll, choose what to accept, inspect/refine in Deep Dive; it avoids long explanations and does not duplicate formulas.
+- **Quick Start** button sits next to the **My Character** tab in the navigation (which has a distinct blue tab-button style) with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a compact flowchart-style SCS four-step guide (set character, check roll, plan policy, inspect & pin) plus concise shortcut cards for Boss, Farming, Character Lookup/Gear Progression, and My Character extras; it avoids long explanations and does not duplicate formulas.
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.6.7 · Updated 2026-12-27`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.6.8 · Updated 2026-12-27`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), and the Nexon copyright notice.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
 
-- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, Character Lookup IGN, independent lookup Watt buff toggles, and Maple Warrior / Monkey Warrior level.
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, and Character Lookup IGN. Gear Progression lookup settings (Maple Warrior / Monkey Warrior level, Watt buff toggles, and fused selections) are persisted per IGN, with legacy global lookup settings migrated to the saved IGN.
 - Theme: light cream/red/gold palette; do not reintroduce the rejected dark-red-background/reversed-gold theme.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.

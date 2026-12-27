@@ -16,9 +16,9 @@ import { getClassDef, getWeaponWithMultiplier } from './data/classes';
 import { calculateDamageRange, toNum } from './domain/formula';
 import { buildSimulationInputSnapshot } from './domain/snapshot';
 import type { AppState, DpmMode, Mode, TabKey } from './domain/types';
-import { loadState, saveState } from './state';
+import { createDefaultState, loadState, saveState } from './state';
 
-const APP_VERSION = '2.6.7';
+const APP_VERSION = '2.6.8';
 const APP_UPDATED = '2026-12-27';
 
 const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
@@ -77,6 +77,22 @@ export default function App() {
   useEffect(() => {
     saveState(state);
   }, [state]);
+
+  const resetMyCharacter = () => {
+    if (
+      !window.confirm(
+        'Reset all My Character inputs (character, damage bonuses, and quick range what-if fields) to defaults?',
+      )
+    ) {
+      return;
+    }
+    const defaults = createDefaultState();
+    setState((prev) => ({
+      ...prev,
+      character: defaults.character,
+      bonuses: defaults.bonuses,
+    }));
+  };
 
   return (
     <div className="app">
@@ -138,9 +154,9 @@ export default function App() {
 
         {tab === 'character' && (
           <>
-            <CharacterPanel state={state} setState={setState} />
-            <RangeQuickCalculatorCard state={state} setState={setState} />
+            <CharacterPanel state={state} setState={setState} onReset={resetMyCharacter} />
             <DamageBonusesPanel state={state} setState={setState} />
+            <RangeQuickCalculatorCard state={state} setState={setState} />
           </>
         )}
 

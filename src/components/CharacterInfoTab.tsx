@@ -16,7 +16,11 @@ import {
   type CharacterInfoCard,
   type CharacterInfoGearItem,
 } from '../domain/characterInfo';
-import type { AppState } from '../domain/types';
+import type { AppState, CharacterLookupSettings } from '../domain/types';
+import {
+  getCharacterLookupKey,
+  getCharacterLookupSettings,
+} from '../state';
 import {
   formatNumber,
   formatPercent,
@@ -363,33 +367,70 @@ function CharacterInfoResult({
   setState: Dispatch<SetStateAction<AppState>>;
 }) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
-  const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
+  const lookupKey = getCharacterLookupKey(card.name || state.characterInfo.ign);
+  const lookupSettings = getCharacterLookupSettings(state, lookupKey);
+  const {
+    hasEchoOfHero,
+    hasCallOfTheWild,
+    hasEmpressPrayer,
+    mapleWarriorLevel,
+    fusedSelections,
+  } = lookupSettings;
   const rangeBasis = useMemo(
     () =>
       calculateLookupRangeBasis(card, {
-        mapleWarriorLevel: state.characterInfo.mapleWarriorLevel,
+        mapleWarriorLevel,
         buffs: {
-          hasEchoOfHero: state.characterInfo.hasEchoOfHero,
-          hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
-          hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+          hasEchoOfHero,
+          hasCallOfTheWild,
+          hasEmpressPrayer,
         },
       }),
-    [card, state.characterInfo],
+    [
+      card,
+      mapleWarriorLevel,
+      hasEchoOfHero,
+      hasCallOfTheWild,
+      hasEmpressPrayer,
+    ],
   );
   const rangeWeights = rangeBasis?.weights ?? null;
+  const updateLookupSettings = (
+    updater: (current: CharacterLookupSettings) => CharacterLookupSettings,
+  ) => {
+    setState((prev) => {
+      const current = getCharacterLookupSettings(prev, lookupKey);
+      return {
+        ...prev,
+        characterInfo: {
+          ...prev.characterInfo,
+          lookupByIgn: {
+            ...prev.characterInfo.lookupByIgn,
+            [lookupKey]: updater(current),
+          },
+        },
+      };
+    });
+  };
   const updateRangeBuff = (
     buff: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer',
     checked: boolean,
   ) => {
-    setState((prev) => ({
-      ...prev,
-      characterInfo: { ...prev.characterInfo, [buff]: checked },
-    }));
+    updateLookupSettings((current) => ({ ...current, [buff]: checked }));
   };
   const updateMapleWarriorLevel = (level: number) => {
-    setState((prev) => ({
-      ...prev,
-      characterInfo: { ...prev.characterInfo, mapleWarriorLevel: level },
+    updateLookupSettings((current) => ({
+      ...current,
+      mapleWarriorLevel: level,
+    }));
+  };
+  const toggleFused = (key: string) => {
+    updateLookupSettings((current) => ({
+      ...current,
+      fusedSelections: {
+        ...current.fusedSelections,
+        [key]: !current.fusedSelections[key],
+      },
     }));
   };
   const jobLabel = getCharacterJobLabel(card.job);
@@ -681,17 +722,15 @@ function CharacterInfoResult({
           card={card}
           rangeWeights={rangeWeights}
           rangeBuffs={{
-            hasEchoOfHero: state.characterInfo.hasEchoOfHero,
-            hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
-            hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+            hasEchoOfHero,
+            hasCallOfTheWild,
+            hasEmpressPrayer,
           }}
           onRangeBuffChange={updateRangeBuff}
-          mapleWarriorLevel={state.characterInfo.mapleWarriorLevel}
+          mapleWarriorLevel={mapleWarriorLevel}
           onMapleWarriorLevelChange={updateMapleWarriorLevel}
           fusedSelections={fusedSelections}
-          onToggleFused={(key) =>
-            setFusedSelections((prev) => ({ ...prev, [key]: !prev[key] }))
-          }
+          onToggleFused={toggleFused}
         />
       )}
     </>

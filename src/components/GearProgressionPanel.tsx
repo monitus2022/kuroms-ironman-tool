@@ -644,8 +644,8 @@ export function GearProgressionPanel({
               {report.stage.kind !== 'standard'
                 ? report.stage.name
                 : report.stage.order === 0
-                  ? '0 · Blackgate gear'
-                  : `${report.stage.order} · ${report.stage.name}`}
+                  ? 'Blackgate gear'
+                  : report.stage.name}
             </strong>
             <small className="stat-sub">
               {evidenceNames.length > 0
@@ -665,8 +665,8 @@ export function GearProgressionPanel({
                 ? `Missing CRA pieces: ${(report.stage.craMissing ?? []).join(', ')}`
                 : report.nextBoss
                   ? nextBossDrops.length > 0
-                    ? `Order ${report.nextBoss.order} · Key drops: ${nextBossDrops.join(', ')}`
-                    : `Order ${report.nextBoss.order}`
+                    ? `Key drops: ${nextBossDrops.join(', ')}`
+                    : 'Next progression boss'
                   : 'No further boss in the progression list'}
             </small>
           </div>

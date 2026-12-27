@@ -39,6 +39,7 @@ Here lists the current boss gear progression.
 - Boss HP: 4b
 - Crafting material drops:
   - Rock of Time (4021010)
+- Not a gear progression stage (no boss equipment drops; crafting material only)
 
 ### 3. Chaos Zakum (8800102)
 - Boss HP: 26.4b
