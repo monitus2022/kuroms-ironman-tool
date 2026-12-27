@@ -85,7 +85,7 @@ export default function App() {
       <header className="app-header">
         <div>
           <h1>KuroMS Ironman Tool</h1>
-          <p>SCS scroll planning, damage range, farming yield, and boss kill-time calculators for KuroMS Ironman.</p>
+          <p>Plan scrolls and review your character.</p>
         </div>
         <div className="header-actions">
           <button type="button" className="docs-button" onClick={() => setDocsOpen(true)}>
