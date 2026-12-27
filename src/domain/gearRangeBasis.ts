@@ -1,0 +1,227 @@
+import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
+import {
+  calculateWeaponAttackMultiplier,
+  type WeaponAttackBuffFlags,
+} from './formula';
+import { getGearStatColumns, type GearRangeWeights } from './gearProgression';
+
+export const MAPLE_WARRIOR_LEVELS = [10, 20, 30, 40, 50] as const;
+
+export function normalizeMapleWarriorLevel(value: unknown): number {
+  return MAPLE_WARRIOR_LEVELS.includes(value as (typeof MAPLE_WARRIOR_LEVELS)[number])
+    ? (value as number)
+    : 50;
+}
+
+export function getMapleWarriorBoostPercent(level: number): number {
+  const normalized = normalizeMapleWarriorLevel(level);
+  return normalized / 2;
+}
+
+function weaponMultiplierForItemId(itemId: number | null): number | null {
+  if (itemId === null) return null;
+  const prefix = Math.floor(itemId / 10000);
+  switch (prefix) {
+    case 130:
+    case 131:
+    case 132:
+      return 4.2;
+    case 140:
+    case 141:
+    case 142:
+      return 4.6;
+    case 143:
+    case 144:
+      return 5.0;
+    case 145:
+      return 3.4;
+    case 146:
+    case 147:
+    case 133:
+    case 134:
+    case 149:
+    case 153:
+      return 3.6;
+    case 148:
+      return 4.8;
+    default:
+      return null;
+  }
+}
+
+function sumItemStats(items: CharacterInfoGearItem[]): Record<string, number> {
+  const totals: Record<string, number> = {};
+  for (const item of items) {
+    for (const [key, value] of Object.entries(item.stats)) {
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        totals[key] = (totals[key] ?? 0) + value;
+      }
+    }
+  }
+  return totals;
+}
+
+export interface LookupRangeBasisOptions {
+  mapleWarriorLevel: number;
+  buffs: WeaponAttackBuffFlags;
+}
+
+export interface LookupRangeBasisDetails {
+  weights: GearRangeWeights;
+  mapleWarriorLevel: number;
+  mapleWarriorBoostPercent: number;
+  baseStats: Record<'str' | 'dex' | 'int' | 'luk', number>;
+  boostedBaseStats: Record<'str' | 'dex' | 'int' | 'luk', number>;
+  equipmentStats: Record<string, number>;
+  finalStats: Record<'str' | 'dex' | 'int' | 'luk', number>;
+  mainStatKey: 'str' | 'dex' | 'int' | 'luk';
+  secondaryStatKeys: Array<'str' | 'dex' | 'int' | 'luk'>;
+  attackKey: 'watk' | 'matk';
+  mainStat: number;
+  secondaryStat: number;
+  gearAttack: number;
+  watkMultiplier: number;
+  panelWatt: number;
+  weaponName: string;
+  weaponMultiplier: number;
+  rangePerMainStat: number;
+  rangePerSecondaryStat: number;
+  rangePerPanelWatk: number;
+  rangePerPreBuffWatt: number;
+  activeBuffLabels: string[];
+}
+
+/**
+ * Estimate maximum-range weights from the looked-up character's public card:
+ * boosted base stats + sum of displayed equipment stats, gear attack with
+ * active Watt buffs, and equipped weapon multiplier. Using maximum range
+ * avoids assuming a job mastery percentage; other passives and set bonuses
+ * are intentionally not invented.
+ */
+export function calculateLookupRangeBasis(
+  card: CharacterInfoCard,
+  options: LookupRangeBasisOptions,
+): LookupRangeBasisDetails | null {
+  const profile = getGearStatColumns(card);
+  const primaryColumn = profile.find((column) => column.role === 'primary');
+  const attackColumn = profile.find((column) => column.role === 'attack');
+  // Magician damage formula is not publicly known in the tool docs.
+  if (!primaryColumn || attackColumn?.key !== 'watk') return null;
+
+  const weapon = card.equipment.gear.find((item) => item.slot === 'weapon');
+  const weaponMultiplier = weaponMultiplierForItemId(weapon?.itemId ?? null);
+  if (!weaponMultiplier) return null;
+
+  const equipmentStats = sumItemStats([
+    ...card.equipment.gear,
+    ...card.equipment.cosmetic,
+    ...card.equipment.pet,
+  ]);
+  const mapleWarriorLevel = normalizeMapleWarriorLevel(options.mapleWarriorLevel);
+  const mapleWarriorBoostPercent = getMapleWarriorBoostPercent(mapleWarriorLevel);
+  const boostMultiplier = 1 + mapleWarriorBoostPercent / 100;
+  const baseStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
+    str: card.stats.str ?? 0,
+    dex: card.stats.dex ?? 0,
+    int: card.stats.int ?? 0,
+    luk: card.stats.luk ?? 0,
+  };
+  const boostedBaseStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
+    str: baseStats.str * boostMultiplier,
+    dex: baseStats.dex * boostMultiplier,
+    int: baseStats.int * boostMultiplier,
+    luk: baseStats.luk * boostMultiplier,
+  };
+  const finalStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
+    str: boostedBaseStats.str + (equipmentStats.str ?? 0),
+    dex: boostedBaseStats.dex + (equipmentStats.dex ?? 0),
+    int: boostedBaseStats.int + (equipmentStats.int ?? 0),
+    luk: boostedBaseStats.luk + (equipmentStats.luk ?? 0),
+  };
+
+  const mainKey = primaryColumn.key;
+  if (
+    mainKey !== 'str' &&
+    mainKey !== 'dex' &&
+    mainKey !== 'int' &&
+    mainKey !== 'luk'
+  ) {
+    return null;
+  }
+  const secondaryStatKeys: Array<'str' | 'dex' | 'int' | 'luk'> =
+    mainKey === 'luk'
+      ? ['str', 'dex']
+      : mainKey === 'str'
+        ? ['dex']
+        : mainKey === 'dex'
+          ? ['str']
+          : ['luk'];
+  const mainStat = finalStats[mainKey];
+  const secondaryStat = secondaryStatKeys.reduce(
+    (sum, key) => sum + finalStats[key],
+    0,
+  );
+  const gearAttack = equipmentStats[attackColumn.key] ?? 0;
+  if (!(mainStat > 0) || !(gearAttack > 0)) return null;
+
+  const watkMultiplier = calculateWeaponAttackMultiplier(options.buffs);
+  const panelWatt = gearAttack * watkMultiplier;
+  const rangePerMainStat = (weaponMultiplier * panelWatt) / 100;
+  const rangePerSecondaryStat = panelWatt / 100;
+  const rangePerPanelWatk = (mainStat * weaponMultiplier + secondaryStat) / 100;
+  const rangePerPreBuffWatt = rangePerPanelWatk * watkMultiplier;
+
+  if (
+    !(rangePerMainStat > 0) ||
+    !(rangePerSecondaryStat > 0) ||
+    !(rangePerPreBuffWatt > 0)
+  ) {
+    return null;
+  }
+
+  const activeBuffLabels: string[] = [];
+  if (options.buffs.hasCallOfTheWild) {
+    activeBuffLabels.push('Call of the Wild');
+  } else if (options.buffs.hasEchoOfHero) {
+    activeBuffLabels.push('Echo of Hero');
+  }
+  if (options.buffs.hasEmpressPrayer) {
+    activeBuffLabels.push("Empress's Prayer");
+  }
+
+  return {
+    weights: {
+      primary: rangePerMainStat,
+      secondary: rangePerSecondaryStat,
+      attack: rangePerPreBuffWatt,
+    },
+    mapleWarriorLevel,
+    mapleWarriorBoostPercent,
+    baseStats,
+    boostedBaseStats,
+    equipmentStats,
+    finalStats,
+    mainStatKey: mainKey,
+    secondaryStatKeys,
+    attackKey: attackColumn.key,
+    mainStat,
+    secondaryStat,
+    gearAttack,
+    watkMultiplier,
+    panelWatt,
+    weaponName: weapon?.name ?? 'Equipped weapon',
+    weaponMultiplier,
+    rangePerMainStat,
+    rangePerSecondaryStat,
+    rangePerPanelWatk,
+    rangePerPreBuffWatt,
+    activeBuffLabels,
+  };
+}
+
+export function calculateLookupRangeWeights(
+  card: CharacterInfoCard,
+  options: LookupRangeBasisOptions,
+): GearRangeWeights | null {
+  return calculateLookupRangeBasis(card, options)?.weights ?? null;
+}

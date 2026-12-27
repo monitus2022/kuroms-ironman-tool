@@ -4329,6 +4329,38 @@ th.num {
   }
 }
 
+.character-info-range-basis-list {
+  display: grid;
+  grid-template-columns: minmax(150px, max-content) minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  margin: 0.65rem 0 0;
+}
+
+.character-info-range-basis-list dt {
+  color: #5b2b16;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.character-info-range-basis-list dd {
+  margin: 0;
+  color: #4e2f1d;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 620px) {
+  .character-info-range-basis-list {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .character-info-range-basis-list dd {
+    margin-bottom: 0.4rem;
+  }
+}
+
 .character-info-subtabs {
   grid-column: 1 / -1;
   display: flex;
@@ -4427,6 +4459,23 @@ th.num {
   margin: 0;
   padding: 0;
   accent-color: var(--accent);
+}
+
+.gear-maple-warrior-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.gear-maple-warrior-field select {
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.18rem 0.35rem;
+  background: var(--panel);
+  color: #5e402b;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .gear-progression-top-grid {

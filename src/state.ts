@@ -296,6 +296,7 @@ export function createDefaultState(): AppState {
       hasEchoOfHero: false,
       hasCallOfTheWild: true,
       hasEmpressPrayer: true,
+      mapleWarriorLevel: 50,
     },
   };
 }
@@ -757,6 +758,11 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
         typeof parsed.characterInfo?.hasEmpressPrayer === 'boolean'
           ? parsed.characterInfo.hasEmpressPrayer
           : defaults.characterInfo.hasEmpressPrayer,
+      mapleWarriorLevel: [10, 20, 30, 40, 50].includes(
+        Number(parsed.characterInfo?.mapleWarriorLevel),
+      )
+        ? Number(parsed.characterInfo?.mapleWarriorLevel)
+        : defaults.characterInfo.mapleWarriorLevel,
     },
   };
 }

@@ -22,8 +22,9 @@ import {
   formatPercent,
   formatShortNumber,
 } from '../format';
-import { calculateWatkStatReference } from '../domain/scsRatios';
+import { calculateLookupRangeBasis } from '../domain/gearRangeBasis';
 import { GearProgressionPanel } from './GearProgressionPanel';
+import { RangeBasisCard } from './RangeBasisCard';
 import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
 import { VisualMeter } from './VisualMeter';
@@ -363,20 +364,19 @@ function CharacterInfoResult({
 }) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
   const [fusedSelections, setFusedSelections] = useState<Record<string, boolean>>({});
-  const rangeWeights = useMemo(() => {
-    const reference = calculateWatkStatReference(state, {
-      hasEchoOfHero: state.characterInfo.hasEchoOfHero,
-      hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
-      hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
-    });
-    return reference
-      ? {
-          primary: reference.rangePerMainStat,
-          secondary: reference.rangePerSecondaryStat,
-          attack: reference.rangePerScsWatk,
-        }
-      : null;
-  }, [state]);
+  const rangeBasis = useMemo(
+    () =>
+      calculateLookupRangeBasis(card, {
+        mapleWarriorLevel: state.characterInfo.mapleWarriorLevel,
+        buffs: {
+          hasEchoOfHero: state.characterInfo.hasEchoOfHero,
+          hasCallOfTheWild: state.characterInfo.hasCallOfTheWild,
+          hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
+        },
+      }),
+    [card, state.characterInfo],
+  );
+  const rangeWeights = rangeBasis?.weights ?? null;
   const updateRangeBuff = (
     buff: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer',
     checked: boolean,
@@ -384,6 +384,12 @@ function CharacterInfoResult({
     setState((prev) => ({
       ...prev,
       characterInfo: { ...prev.characterInfo, [buff]: checked },
+    }));
+  };
+  const updateMapleWarriorLevel = (level: number) => {
+    setState((prev) => ({
+      ...prev,
+      characterInfo: { ...prev.characterInfo, mapleWarriorLevel: level },
     }));
   };
   const jobLabel = getCharacterJobLabel(card.job);
@@ -668,6 +674,7 @@ function CharacterInfoResult({
           </details>
         )}
       </section>
+      <RangeBasisCard basis={rangeBasis} />
         </>
       ) : (
         <GearProgressionPanel
@@ -679,6 +686,8 @@ function CharacterInfoResult({
             hasEmpressPrayer: state.characterInfo.hasEmpressPrayer,
           }}
           onRangeBuffChange={updateRangeBuff}
+          mapleWarriorLevel={state.characterInfo.mapleWarriorLevel}
+          onMapleWarriorLevelChange={updateMapleWarriorLevel}
           fusedSelections={fusedSelections}
           onToggleFused={(key) =>
             setFusedSelections((prev) => ({ ...prev, [key]: !prev[key] }))
