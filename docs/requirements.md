@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.8.0
+> **Version:** v2.8.1
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
