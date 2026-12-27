@@ -1,11 +1,18 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.4`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.5`.
+
+## v2.6.5 — Lookup-based range gain and Maple Warrior dropdown
+
+- Updated Gear Progression **Range gain** to use the looked-up character card: base stats boosted by the selected **Maple Warrior / Monkey Warrior** level plus displayed equipment stats sum, gear Watt/Matt with independent lookup Watt buffs, equipped weapon multiplier, and assumed 50% job mastery
+- Added the **Maple / Monkey Warrior** dropdown to the Gear Audit range settings (Lv 10–50 = 5–25%, default Lv 50) with persistence and safe fallback for older saves
+- Kept independent Character Lookup Watt buff toggles with Call of the Wild and Empress's Prayer default on for Ironman `@buffme`
+- Falls back to unweighted raw gap when the looked-up character basis cannot be estimated (for example, unsupported Magician formula or missing stats/gear); updated math/how-it-works and docs
 
 ## v2.6.4 — Prime breakdown popover scroll fix
 
 - Removed internal scrolling from the prime breakdown popover so the full calculation is always visible
-- Replaced Gear Progression raw-gap ranking with estimated average **range gain**, calculated from the looked-up character's card base stats + equipment stats sum, equipped weapon multiplier, gear attack with active lookup Watt buffs, assumed 50% mastery, and a **Maple Warrior / Monkey Warrior** level dropdown (Lv 10–50 = 5–25%, default 50); falls back to raw gap when the character basis cannot be estimated
+- Replaced Gear Progression raw-gap ranking with estimated average **range gain**, weighted by the saved My Character range ratios for main stat, secondary stat, and pre-buff Watt (with active Watt buffs); falls back to raw gap when My Character range inputs are missing
 - Froze the Slot column during horizontal scrolling in both Gear Audit and Equipment Stats, including their sticky headers
 - Added independent **Range gain Watt buffs** toggles inside Character Lookup (Echo of Hero / Call of the Wild / Empress's Prayer), separate from My Character buff toggles; Call of the Wild and Empress's Prayer default on because Ironman @buffme provides them
 - Updated requirements and release version notes
