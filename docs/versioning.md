@@ -1,6 +1,17 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.10`.
+Release history for KuroMS Ironman Tool. Current version: `v2.7.0`.
+
+## v2.7.0 — Progression timeline, auto-fused gear, and sorting controls
+
+- Added a visible-by-default **View full path / Hide full path** toggle in Progression Review that expands the full-width **Full Progression Path** timeline above Gear Audit; the user's hide/show choice is remembered globally in saved browser state
+- Timeline runs from Blackgate gear through Damien, skips Pink Bean with an explanatory note, groups Crimson Root Abyss with its four bosses and six required pieces (equipped/missing), and shows Completed / Current / Next / Future states derived from equipped boss gear only without raw order numbers
+- Current CRA shows recommended next CRA bosses; Lotus and Damien carry an **Upcoming** badge from curated data; boss nodes expose key drops via title tooltip
+- Fusible equipped items now auto-select **Fused** when their current Watt/Matt is higher than the unfused prime attack (other stats ignored); manual per-IGN toggles override that default
+- Added a visible **Sort by** column dropdown and **Ascending / Descending** direction control above Gear Audit, synced with clickable column headers, with stronger sort-indicator styling
+- Wide layouts use an inner horizontal scroll rail with no page overflow; narrow layouts stack vertically
+- Updated curated boss data, domain timeline builder and tests, requirements, `docs/formula.md`, How the math works, user guide, and curated data README
+- Moved the version and last-updated date from the footer to the top header and made it open an in-app **Patch Notes** dialog sourced from the versioning changelog, with previous releases collapsed below the current notes
 
 ## v2.6.10 — Round 3 UX fixes and header cleanup
 

@@ -133,6 +133,38 @@ button {
   border-color: var(--accent);
 }
 
+.app-version-link {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.35rem;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-version-link:hover {
+  color: var(--accent-dark);
+}
+
+.app-version-link-action {
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.app-version-link:focus-visible {
+  outline: 2px solid rgba(166, 27, 27, 0.3);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .tabs {
   display: flex;
   flex-wrap: wrap;
@@ -632,12 +664,6 @@ button {
 
 .app-footer p {
   margin: 0;
-}
-
-.app-footer .app-version {
-  margin-bottom: 0.25rem;
-  color: #5b2b16;
-  font-weight: 700;
 }
 
 .app-footer-links {
@@ -4901,7 +4927,8 @@ th.num {
 
 .gear-sort-button:hover,
 .gear-sort-button.active {
-  color: #8a3c12;
+  background: rgba(185, 133, 18, 0.12);
+  color: #7f1111;
 }
 
 .gear-sort-label {
@@ -4912,7 +4939,7 @@ th.num {
 }
 
 .gear-sort-indicator {
-  color: #b99b78;
+  color: #8a5a06;
   font-size: 0.58rem;
   line-height: 1;
 }
@@ -5265,4 +5292,403 @@ th.num {
   font-size: 0.68rem;
   font-weight: 600;
   line-height: 1.25;
+}
+
+
+/* Gear progression timeline */
+.gear-timeline-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gear-timeline-toggle {
+  white-space: nowrap;
+}
+
+.gear-timeline-card[hidden] {
+  display: none;
+}
+
+.gear-timeline-scroll {
+  overflow-x: auto;
+  padding: 0.5rem 0.1rem 0.35rem;
+  border-radius: 8px;
+}
+
+.gear-timeline-scroll:focus-visible {
+  outline: 2px solid rgba(166, 27, 27, 0.28);
+  outline-offset: 2px;
+}
+
+.gear-timeline {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gear-timeline-node {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 104px;
+  padding: 0 0.35rem;
+  text-align: center;
+}
+
+.gear-timeline-node.kind-group {
+  flex: 1.7 1 0;
+  min-width: 210px;
+}
+
+.gear-timeline-node::before {
+  content: '';
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+
+.gear-timeline-node.is-completed::before {
+  background: #9ac29b;
+}
+
+.gear-timeline-node:last-child::before {
+  display: none;
+}
+
+.gear-timeline-marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+.gear-timeline-node.is-completed .gear-timeline-marker {
+  border-color: #7dae84;
+  background: #eef8ec;
+  color: #2f6b3a;
+}
+
+.gear-timeline-node.is-current .gear-timeline-marker {
+  border-color: var(--accent);
+  background: #fff6dd;
+  color: var(--accent-dark);
+  box-shadow: 0 0 0 3px rgba(166, 27, 27, 0.13);
+}
+
+.gear-timeline-node.is-next .gear-timeline-marker {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
+}
+
+.gear-timeline-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  width: 100%;
+}
+
+.gear-timeline-state {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.gear-timeline-node.is-completed .gear-timeline-state {
+  color: #2f6b3a;
+}
+
+.gear-timeline-node.is-current .gear-timeline-state {
+  color: var(--accent-dark);
+}
+
+.gear-timeline-node.is-next .gear-timeline-state {
+  color: var(--scs-rank-accent);
+}
+
+.gear-timeline-name {
+  color: #5b2b16;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.gear-timeline-node.is-future .gear-timeline-name {
+  color: #6b5a49;
+}
+
+.gear-timeline-node.is-upcoming .gear-timeline-name {
+  font-style: italic;
+}
+
+.gear-timeline-sub {
+  color: var(--muted);
+  font-size: 0.64rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.gear-upcoming-badge {
+  margin-left: 0;
+  border-color: #d8b35f;
+  background: #f1e6c7;
+  color: #7a5416;
+}
+
+.gear-timeline-pieces {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.22rem;
+  width: 100%;
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gear-timeline-pieces li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.03rem 0.32rem;
+  background: var(--panel);
+  color: #5e402b;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.gear-timeline-pieces li.is-equipped {
+  border-color: #9ac29b;
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.gear-timeline-pieces li.is-missing {
+  border-color: #e0b0a4;
+  background: #fdf1ed;
+  color: #913a22;
+}
+
+.gear-timeline-next-bosses {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .gear-timeline-scroll {
+    overflow-x: visible;
+    padding: 0.25rem 0;
+  }
+
+  .gear-timeline {
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .gear-timeline-node,
+  .gear-timeline-node.kind-group {
+    flex: 0 0 auto;
+    width: 100%;
+    min-width: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0 0 0.55rem;
+    text-align: left;
+  }
+
+  .gear-timeline-node:last-child {
+    padding-bottom: 0;
+  }
+
+  .gear-timeline-node::before {
+    display: none;
+  }
+
+  .gear-timeline-node::after {
+    content: '';
+    position: absolute;
+    top: 26px;
+    bottom: 0;
+    left: 11px;
+    width: 2px;
+    background: var(--border);
+    z-index: 0;
+  }
+
+  .gear-timeline-node.is-completed::after {
+    background: #9ac29b;
+  }
+
+  .gear-timeline-node:last-child::after {
+    display: none;
+  }
+
+  .gear-timeline-content {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .gear-timeline-pieces {
+    justify-content: flex-start;
+  }
+}
+
+
+.gear-audit-sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.gear-audit-sort-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #5e402b;
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gear-audit-sort-field select {
+  width: auto;
+  min-width: 150px;
+  max-width: 190px;
+  min-height: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.3rem 0.45rem;
+  background: var(--panel);
+  color: #5e402b;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.gear-sort-direction {
+  padding: 0.3rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
+.gear-sort-direction:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.gear-sort-hint {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+
+/* Patch notes dialog */
+.patch-notes-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 4rem);
+}
+
+.patch-notes-body {
+  min-height: 0;
+  gap: 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.patch-notes-body code {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.02rem 0.28rem;
+  background: var(--panel-alt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.patch-notes-version {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.patch-notes-current h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+}
+
+.patch-notes-history {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.patch-notes-history summary {
+  color: #5b2b16;
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.patch-notes-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.patch-notes-release h4 {
+  margin: 0 0 0.35rem;
+  color: #5b2b16;
+  font-size: 0.86rem;
+}
+
+.patch-notes-release ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: #5e402b;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.patch-notes-release li + li {
+  margin-top: 0.2rem;
+}
+
+.patch-notes-sublist {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+  list-style: circle;
+  font-size: 0.74rem;
 }

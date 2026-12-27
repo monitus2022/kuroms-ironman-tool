@@ -217,7 +217,8 @@
         "4001843"
       ],
       "sourceId": "gear-rng-notes",
-      "notes": "Marked [To be released]."
+      "notes": "Marked [To be released].",
+      "upcoming": true
     },
     {
       "id": "damien",
@@ -236,7 +237,8 @@
         "4001869"
       ],
       "sourceId": "gear-rng-notes",
-      "notes": "Marked [To be released]."
+      "notes": "Marked [To be released].",
+      "upcoming": true
     }
   ]
 }

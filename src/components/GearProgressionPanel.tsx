@@ -8,6 +8,7 @@ import {
   type GearAuditStat,
   type GearRangeWeights,
   type GearStatColumn,
+  type ProgressionTimelineNode,
 } from '../domain/gearProgression';
 import {
   getLookupRangeBasisUnavailableMessage,
@@ -119,6 +120,18 @@ function selectedUpgradeGap(
   return selectedFused && item.rawGapFused !== null
     ? item.rawGapFused
     : item.rawGapUnfused;
+}
+
+function isItemFusedSelected(
+  item: AuditedGearItem,
+  key: string,
+  fusedSelections: Record<string, boolean>,
+): boolean {
+  if (!item.fusible) return false;
+  if (Object.prototype.hasOwnProperty.call(fusedSelections, key)) {
+    return fusedSelections[key] === true;
+  }
+  return item.autoFused;
 }
 
 function rowStatGap(row: GearAuditRow, statKey: GearStatColumn['key']): number | null {
@@ -330,7 +343,7 @@ function GearAuditTable({
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
   fusedSelections: Record<string, boolean>;
-  onToggleFused: (key: string) => void;
+  onToggleFused: (key: string, fused: boolean) => void;
   usesRangeGain: boolean;
   unavailableReasonMessage: string | null;
   rangeBuffs: Record<RangeBuffKey, boolean>;
@@ -358,9 +371,29 @@ function GearAuditTable({
     });
   };
 
+  const handleSortSelect = (value: string) => {
+    if (!value) {
+      setSort(null);
+      return;
+    }
+    const key = value as GearSortKey;
+    setSort({ key, direction: defaultSortDirection(key) });
+  };
+
+  const toggleSortDirection = () => {
+    setSort((previous) =>
+      previous
+        ? {
+            ...previous,
+            direction: previous.direction === 'asc' ? 'desc' : 'asc',
+          }
+        : previous,
+    );
+  };
+
   const rows: GearAuditRow[] = items.map((item) => {
     const key = gearItemKey(item);
-    const selectedFused = fusedSelections[key] === true && item.fusible;
+    const selectedFused = isItemFusedSelected(item, key, fusedSelections);
     return {
       item,
       key,
@@ -405,7 +438,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -463,6 +496,50 @@ function GearAuditTable({
           </div>
         </div>
       </div>
+      <div className="gear-audit-sort-row">
+        <label className="gear-audit-sort-field">
+          <span>Sort by</span>
+          <select
+            value={sort?.key ?? ''}
+            aria-label="Sort Gear Audit by column"
+            onChange={(event) => handleSortSelect(event.target.value)}
+          >
+            <option value="">Default gear order</option>
+            <option value="slot">Slot</option>
+            <option value="item">Item</option>
+            <option value="fused">Fused</option>
+            {statColumns.map((column) => (
+              <option key={column.key} value={`stat:${column.key}`}>
+                {column.label}
+              </option>
+            ))}
+            <option value="rawGap">
+              {usesRangeGain ? 'Range gain' : 'Raw gap'}
+            </option>
+            <option value="percentile">Gear %</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          className="secondary-button gear-sort-direction"
+          disabled={!sort}
+          aria-label={
+            sort
+              ? `Sort direction: ${
+                  sort.direction === 'asc' ? 'ascending' : 'descending'
+                }`
+              : 'Sort direction unavailable until a column is selected'
+          }
+          onClick={toggleSortDirection}
+        >
+          {sort?.direction === 'asc'
+            ? 'Ascending ↑'
+            : sort?.direction === 'desc'
+              ? 'Descending ↓'
+              : 'Direction'}
+        </button>
+        <span className="gear-sort-hint">or click any column header</span>
+      </div>
       <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
         <table className="gear-audit-table">
           <thead>
@@ -498,8 +575,8 @@ function GearAuditTable({
                     >
                       <input
                         type="checkbox"
-                        checked={fusedSelections[key] === true}
-                        onChange={() => onToggleFused(key)}
+                        checked={selectedFused}
+                        onChange={() => onToggleFused(key, !selectedFused)}
                         aria-label={`${item.name} fused`}
                       />
                       <span>Fused</span>
@@ -573,7 +650,10 @@ function GearAuditTable({
         )}
       <p className="sim-meta">
         Fused prime adds the best matching donor from the previous set (same job;
-        weapon class required). Toggling Fused updates the stat gaps, the{' '}
+        weapon class required). Fused is auto-selected when the current item's
+        Watt/Matt is higher than the unfused prime attack (other stats are
+        ignored), and manual toggles override that default. Toggling Fused updates
+        the stat gaps, the{' '}
         {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, and the
         suggestions above.
         {usesRangeGain
@@ -589,22 +669,45 @@ type RangeBuffKey =
   | 'hasCallOfTheWild'
   | 'hasEmpressPrayer';
 
+function timelineStatusLabel(node: ProgressionTimelineNode): string {
+  if (node.status === 'completed') return 'Completed';
+  if (node.status === 'next') return 'Next';
+  if (node.status === 'future') return 'Future';
+  if (node.kind === 'start') return 'Starting point';
+  if (node.kind === 'group') {
+    const complete = node.pieces?.every((piece) => piece.equipped) ?? false;
+    return complete ? 'Complete' : 'In progress';
+  }
+  return 'You are here';
+}
+
+function timelineMarker(node: ProgressionTimelineNode): string {
+  if (node.status === 'completed') return '✓';
+  if (node.status === 'current') return '●';
+  if (node.status === 'next') return '→';
+  return '○';
+}
+
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
   rangeWeights: GearRangeWeights | null;
   rangeBasisUnavailableReason?: LookupRangeBasisUnavailableReason | null;
+  showTimeline: boolean;
+  onShowTimelineChange: (show: boolean) => void;
   rangeBuffs: Record<RangeBuffKey, boolean>;
   onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
   mapleWarriorLevel: number;
   onMapleWarriorLevelChange: (level: number) => void;
   fusedSelections: Record<string, boolean>;
-  onToggleFused: (key: string) => void;
+  onToggleFused: (key: string, fused: boolean) => void;
 }
 
 export function GearProgressionPanel({
   card,
   rangeWeights,
   rangeBasisUnavailableReason = null,
+  showTimeline,
+  onShowTimelineChange,
   rangeBuffs,
   onRangeBuffChange,
   mapleWarriorLevel,
@@ -625,7 +728,7 @@ export function GearProgressionPanel({
   const suggestions = [...report.items]
     .map((item) => {
       const key = gearItemKey(item);
-      const fused = fusedSelections[key] === true && item.fusible;
+      const fused = isItemFusedSelected(item, key, fusedSelections);
       const gap = selectedUpgradeGap(item, fused, usesRangeGain);
       return { item, key, fused, gap };
     })
@@ -655,7 +758,17 @@ export function GearProgressionPanel({
             <h2>Progression Review</h2>
             <HelpHint text="Stage detection looks at equipped gear IDs against boss drops, gear sets, and non-boss recommended timings from the progression docs. It is a gear-based recommendation, not a record of which bosses have actually been cleared. CRA is one grouped stage: all six CRA pieces (hat, top, bottom, weapon, saddle, spirit) are required before Lotus is recommended. Prime values combine base roll, max leveling, max absorption, max scrolling, superior gems, and the fused donor bonus where applicable; current stats come from the public character card and are item-only." />
           </div>
-          <span className="badge">Read-only</span>
+          <div className="result-header-actions gear-timeline-header-actions">
+            <button
+              type="button"
+              className="secondary-button gear-timeline-toggle"
+              aria-expanded={showTimeline}
+              aria-controls="gear-progression-timeline"
+              onClick={() => onShowTimelineChange(!showTimeline)}
+            >
+              {showTimeline ? 'Hide full path' : 'View full path'}
+            </button>
+          </div>
         </div>
 
         <div className="result-grid gear-progression-summary">
@@ -746,6 +859,97 @@ export function GearProgressionPanel({
         )}
       </section>
       </div>
+
+      <section
+        className="card gear-timeline-card"
+        id="gear-progression-timeline"
+        hidden={!showTimeline}
+        aria-labelledby="gear-timeline-title"
+      >
+        <div className="card-header">
+          <div className="card-title">
+            <h2 id="gear-timeline-title">Full Progression Path</h2>
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Crimson Root Abyss is one grouped stage requiring all six CRA pieces. Statuses reflect equipped boss gear only, not boss clears." />
+          </div>
+          <span className="badge">Gear-based</span>
+        </div>
+        <div
+          className="gear-timeline-scroll"
+          tabIndex={0}
+          aria-label="Full gear progression timeline"
+        >
+          <ol className="gear-timeline">
+            {report.timeline.map((node) => (
+              <li
+                key={node.id}
+                className={`gear-timeline-node is-${node.status} kind-${node.kind}${
+                  node.upcoming ? ' is-upcoming' : ''
+                }`}
+                title={
+                  node.keyDrops && node.keyDrops.length > 0
+                    ? `Key drops: ${node.keyDrops.join(', ')}`
+                    : undefined
+                }
+              >
+                <span className="gear-timeline-marker" aria-hidden="true">
+                  {timelineMarker(node)}
+                </span>
+                <div className="gear-timeline-content">
+                  <span className="gear-timeline-state">
+                    {timelineStatusLabel(node)}
+                  </span>
+                  <strong className="gear-timeline-name">{node.name}</strong>
+                  {node.upcoming && (
+                    <span className="gear-mini-badge gear-upcoming-badge">
+                      Upcoming
+                    </span>
+                  )}
+                  {node.kind === 'group' && node.bosses && (
+                    <span className="gear-timeline-sub">
+                      {node.bosses.join(' · ')}
+                    </span>
+                  )}
+                  {node.kind === 'group' &&
+                    (node.pieces ? (
+                      <ul
+                        className="gear-timeline-pieces"
+                        aria-label={`${node.name} required pieces`}
+                      >
+                        {node.pieces.map((piece) => (
+                          <li
+                            key={piece.label}
+                            className={
+                              piece.equipped ? 'is-equipped' : 'is-missing'
+                            }
+                          >
+                            <span aria-hidden="true">
+                              {piece.equipped ? '✓' : '○'}
+                            </span>{' '}
+                            {piece.label}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span className="gear-timeline-sub">
+                        All six CRA pieces required
+                      </span>
+                    ))}
+                  {node.nextBosses && node.nextBosses.length > 0 && (
+                    <span className="gear-timeline-sub gear-timeline-next-bosses">
+                      Next CRA bosses: {node.nextBosses.join(' / ')}
+                    </span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <p className="sim-meta">
+          Pink Bean is not part of the gear progression path because it drops no
+          boss equipment. Statuses use equipped boss gear only, not boss clear
+          records.
+        </p>
+      </section>
 
       <GearAuditTable
         items={report.items}

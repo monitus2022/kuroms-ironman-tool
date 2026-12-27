@@ -139,6 +139,33 @@ describe('state storage', () => {
     expect('fd' in state.bonuses).toBe(false);
   });
 
+  it('shows the gear progression timeline by default and persists user toggle', () => {
+    const defaults = createDefaultState();
+    expect(defaults.characterInfo.showGearProgressionTimeline).toBe(true);
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: {
+          ign: 'EclairFarron',
+          lookupByIgn: {},
+        },
+      }),
+    });
+    expect(loadState().characterInfo.showGearProgressionTimeline).toBe(true);
+
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        characterInfo: {
+          ign: 'EclairFarron',
+          lookupByIgn: {},
+          showGearProgressionTimeline: false,
+        },
+      }),
+    });
+    expect(loadState().characterInfo.showGearProgressionTimeline).toBe(false);
+  });
+
   it('defaults Character Lookup Ironman Watt buffs on per character', () => {
     const defaults = createDefaultState();
     const defaultLookup = createDefaultCharacterLookupSettings();

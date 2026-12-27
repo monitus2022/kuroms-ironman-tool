@@ -410,6 +410,8 @@ function CharacterInfoResult({
     () => buildEquipmentSlotLabels(card.equipment),
     [card],
   );
+  const showTimeline =
+    state.characterInfo.showGearProgressionTimeline !== false;
   const updateLookupSettings = (
     updater: (current: CharacterLookupSettings) => CharacterLookupSettings,
   ) => {
@@ -439,12 +441,12 @@ function CharacterInfoResult({
       mapleWarriorLevel: level,
     }));
   };
-  const toggleFused = (key: string) => {
+  const toggleFused = (key: string, fused: boolean) => {
     updateLookupSettings((current) => ({
       ...current,
       fusedSelections: {
         ...current.fusedSelections,
-        [key]: !current.fusedSelections[key],
+        [key]: fused,
       },
     }));
   };
@@ -741,6 +743,16 @@ function CharacterInfoResult({
           card={card}
           rangeWeights={rangeWeights}
           rangeBasisUnavailableReason={rangeBasisResolution.unavailableReason}
+          showTimeline={showTimeline}
+          onShowTimelineChange={(nextShow) =>
+            setState((prev) => ({
+              ...prev,
+              characterInfo: {
+                ...prev.characterInfo,
+                showGearProgressionTimeline: nextShow,
+              },
+            }))
+          }
           rangeBuffs={{
             hasEchoOfHero,
             hasCallOfTheWild,

@@ -184,6 +184,7 @@ export interface CharacterLookupSettings {
 export interface CharacterInfoState {
   ign: string;
   lookupByIgn: Record<string, CharacterLookupSettings>;
+  showGearProgressionTimeline: boolean;
 }
 
 export interface AppState {
