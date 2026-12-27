@@ -257,6 +257,7 @@ function GearAuditHeaderRow({
         sort={sort}
         onSort={onSort}
         label="Slot"
+        className="gear-slot-header-cell"
         interactive={interactive}
       />
       <GearSortHeader
