@@ -76,7 +76,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
   );
   const overkill = estimateOverkillAdjustedDpm(dpm, multipliers, mobHp);
   const overkillHintText =
-    "Estimated farming rates after overkill waste. Assumes every skill hits its maximum target count and applies each skill's per-target cast damage against a full mob HP pool. castsToKill = ceil(mob HP / per-target cast damage); efficiency = mob HP / (castsToKill × per-target cast damage); adjusted DPM = sum(theoretical DPM × efficiency). The final cast can overkill, so actual rates are usually slightly lower than theoretical values. Manual DPM mode uses in-game DPM and skips this estimate.";
+    "Estimated farming rates after overkill waste. Simulates the repeating cast rotation in cast order against mob HP, assuming every skill hits its maximum target count and maps are saturated. Each cast's per-target damage includes the Hyper 3 extra line for non-FMA skills; a killing cast only contributes the mob's remaining HP, so excess damage is wasted. Adjusted DPM = sum(theoretical DPM × that skill's rotation efficiency). Uses average range and expected crit; manual DPM mode uses in-game DPM and skips this estimate.";
   const adjustedFarm = calculateFarming(
     overkill.adjustedDpm,
     mobHp,

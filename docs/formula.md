@@ -223,12 +223,25 @@ For each skill `i`:
 C_i = avg_range × (skill_damage / 100) × hits × multiplier_i × (1 + extra_line_rate)
 ```
 
-- `castsToKill_i = ceil(H / C_i)`: casts needed to kill one mob with that skill.
-- `committedDamage_i = castsToKill_i × C_i`: total damage spent before the mob dies.
-- `efficiency_i = H / committedDamage_i`: fraction of damage that is useful.
-- `adjustedDPM_i = theoreticalDPM_i × efficiency_i`.
-- `adjustedDPM = Σ adjustedDPM_i`.
-- `overallEfficiency = adjustedDPM / theoreticalDPM`.
+The app builds one repeating rotation cycle whose cast counts match each skill's share of casts per minute, evenly interleaved across 1200 casts. It then simulates the cycle in cast order against mob HP from 4 starting phases, 4 cycles per phase:
+
+```text
+remaining = H
+for each cast of skill i in rotation order:
+  if C_i >= remaining:
+    useful_i += remaining
+    remaining = H          # mob dies; overkill is wasted
+  else:
+    useful_i += C_i
+    remaining -= C_i
+
+efficiency_i = useful_i / raw_i
+adjustedDPM_i = theoreticalDPM_i × efficiency_i
+adjustedDPM = Σ adjustedDPM_i
+overallEfficiency = adjustedDPM / theoreticalDPM
+```
+
+Here `raw_i` is the total `C_i` from casts of skill `i` in the simulated rotation. When `H` exceeds the total damage of one full cycle, complete cycles without a kill are fast-forwarded because all of their damage is useful.
 
 Farming yields are then recalculated from `adjustedDPM` using the same formulas as above, including the `999` KPM soft cap:
 
@@ -241,11 +254,11 @@ adjustedETC/hour = adjustedKPM × 60 × drop_rate × etc_rate
 
 Assumptions and limitations:
 
-- Every skill hits its maximum target count.
-- Each skill is modeled independently against a full-HP mob.
+- Every skill hits its maximum target count, and maps are saturated enough to supply targets for every cast.
+- Each target lane receives casts in the same repeating rotation order; a killing cast starts a fresh mob on the next cast and does not carry excess damage to another mob.
 - Damage is treated as per-target, per-cast chunks; the final cast can overkill.
 - Average damage range and expected crit multiplier are used instead of random rolls.
-- If the game redirects leftover hits inside a cast or combines damage from multiple skills on the same mob, actual overkill may differ from this estimate.
+- Actual target selection, cast timing, and mixed-skill hit grouping can differ from this estimate.
 - Manual in-game DPM mode uses the user-entered DPM directly and does not apply this adjustment.
 
 

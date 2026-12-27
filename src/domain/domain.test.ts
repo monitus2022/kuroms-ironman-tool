@@ -309,17 +309,53 @@ describe('DPM calculator', () => {
     expect(offDpm.totalDpm).toBe(360_000 + 900_000);
   });
 
-  it('estimates overkill-adjusted DPM per target cast against mob HP', () => {
+  it('estimates overkill-adjusted DPM with a single damage chunk per cast', () => {
     const bonuses = makeBonuses({ hyper3ExtraLinesLevel: 0 });
     const m = calculateMultipliers(bonuses, 'farming', 0, 0);
     const result = calculateDpm(1000, skills, m, 'farming');
     const estimate = estimateOverkillAdjustedDpm(result, m, 7500);
 
-    // Each skill casts 1000 damage per target; 8 casts are needed to kill 7500 HP.
-    expect(estimate.rows[0].castsToKill).toBe(8);
+    // Both skills cast 1000 damage per target; 8 casts are needed to kill 7500 HP.
     expect(estimate.rows[0].efficiency).toBeCloseTo(7500 / 8000, 6);
+    expect(estimate.rows[1].efficiency).toBeCloseTo(7500 / 8000, 6);
     expect(estimate.efficiency).toBeCloseTo(7500 / 8000, 6);
     expect(estimate.adjustedDpm).toBeCloseTo(result.totalDpm * (7500 / 8000), 6);
+  });
+
+  it('simulates the full cast rotation instead of per-skill independent kills', () => {
+    const m = calculateMultipliers(emptyBonuses, 'farming', 0, 0);
+    const result = calculateDpm(1000, skills, m, 'farming');
+    const estimate = estimateOverkillAdjustedDpm(result, m, 7500);
+
+    // Signature casts 1200 per target (with 20% extra line), FMA casts 1000.
+    // Alternating them means a killing cast can overkill a low-HP mob.
+    expect(result.totalDpm).toBe(1_332_000);
+    expect(estimate.rows[0].fullDpm).toBe(432_000);
+    expect(estimate.rows[1].fullDpm).toBe(900_000);
+    expect(estimate.rows[0].efficiency).toBeCloseTo(0.9643229167, 6);
+    expect(estimate.rows[1].efficiency).toBeCloseTo(0.9857291667, 6);
+    expect(estimate.adjustedDpm).toBeCloseTo(1_303_743.75, 2);
+    expect(estimate.efficiency).toBeCloseTo(1_303_743.75 / 1_332_000, 6);
+  });
+
+  it('wastes excess damage on every cast when mob HP is below one cast', () => {
+    const m = calculateMultipliers(emptyBonuses, 'farming', 0, 0);
+    const result = calculateDpm(1000, skills, m, 'farming');
+    const estimate = estimateOverkillAdjustedDpm(result, m, 500);
+
+    expect(estimate.rows[0].efficiency).toBeCloseTo(500 / 1200, 6);
+    expect(estimate.rows[1].efficiency).toBeCloseTo(0.5, 6);
+    expect(estimate.adjustedDpm).toBeCloseTo(630_000, 2);
+    expect(estimate.efficiency).toBeCloseTo(630_000 / 1_332_000, 6);
+  });
+
+  it('fast-forwards very high mob HP cycles without hanging', () => {
+    const m = calculateMultipliers(emptyBonuses, 'farming', 0, 0);
+    const result = calculateDpm(1000, skills, m, 'farming');
+    const estimate = estimateOverkillAdjustedDpm(result, m, 1_000_000_000_000);
+
+    expect(estimate.efficiency).toBeGreaterThan(0.99);
+    expect(estimate.adjustedDpm).toBeLessThanOrEqual(result.totalDpm);
   });
 
   it('keeps overkill adjustment unchanged for invalid mob HP', () => {
@@ -329,6 +365,7 @@ describe('DPM calculator', () => {
     const estimate = estimateOverkillAdjustedDpm(result, m, 0);
     expect(estimate.adjustedDpm).toBe(result.totalDpm);
     expect(estimate.efficiency).toBe(1);
+    expect(estimate.rows.every((row) => row.efficiency === 1)).toBe(true);
   });
 
   it('forces targets to 1 in boss mode and uses Boss Damage', () => {

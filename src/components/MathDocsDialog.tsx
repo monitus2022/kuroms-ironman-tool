@@ -204,22 +204,39 @@ main_stat_per_scs_watt =
             <h3>Overkill-adjusted farming estimate</h3>
             <p>
               Theoretical DPM treats all damage as useful. In-game, the final cast against a mob
-              can overkill it. In Calculate DPM mode the app estimates this waste per skill:
+              can overkill it. In Calculate DPM mode the app builds a repeating 1200-cast rotation
+              from each skill&apos;s casts per minute share and simulates it in cast order against
+              mob HP from 4 starting phases for 4 cycles each:
             </p>
             <pre className="formula-block">{`C_i = expected damage per cast per target
       (includes Hyper 3 extra line for non-FMA skills)
 
-castsToKill_i = ceil(mob HP / C_i)
-efficiency_i = mob HP / (castsToKill_i × C_i)
+Build repeating rotation from each skill's casts/min share.
+
+For each cast in order against the current mob:
+  if C_i >= remaining HP: useful += remaining HP; reset mob HP
+  else: useful += C_i; remaining HP -= C_i
+
+efficiency_i = useful damage from skill i / total damage from skill i
 adjusted DPM = Σ (theoretical DPM_i × efficiency_i)
 
 adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
             <ul>
-              <li>Assumes every skill hits its maximum target count.</li>
-              <li>Models each skill independently against a full-HP mob using average range and expected crit.</li>
               <li>
-                If leftover hits in a cast are redirected, or multiple skills combine damage on the
-                same mob, actual overkill may differ.
+                Assumes every skill hits its maximum target count and saturated maps supply enough
+                targets for every cast.
+              </li>
+              <li>
+                Uses average range and expected crit; excess damage on a killing cast is wasted and
+                does not carry to another mob.
+              </li>
+              <li>
+                When mob HP exceeds one full cycle&apos;s damage, whole no-kill cycles are
+                fast-forwarded because all of their damage is useful.
+              </li>
+              <li>
+                Assumes each target receives casts in the same repeating rotation order; actual
+                target selection and cast timing can differ.
               </li>
               <li>Manual DPM mode uses the in-game DPM directly and skips this estimate.</li>
             </ul>

@@ -170,7 +170,7 @@ export function ScsProgressionImpactCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Progression Impact</h2>
-          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above, or a policy pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. This matches the Advisor's total range gain. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM uses whole casts-to-kill, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained." />
+          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above, or a policy pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. This matches the Advisor's total range gain. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained." />
         </div>
         {policy.source === 'deepDive' && (
           <div className="result-header-actions">
@@ -311,10 +311,10 @@ export function ScsProgressionImpactCard({
 
             {farmingUnchanged && (
               <p className="scs-impact-note scs-impact-step-note">
-                Farming rates are unchanged: the applied scroll stats do not yet reduce
-                casts-to-kill for {farmingMobName}. Overkill-adjusted farming moves in
-                whole-cast steps, so different policies can show the same farming gain
-                while payback differs because average scroll cost differs.
+                Farming rates are unchanged: the applied scroll stats do not yet cross a
+                kill-cast threshold in the rotation for {farmingMobName}. Overkill-adjusted
+                farming uses whole casts in the rotation, so different policies can show the
+                same farming gain while payback differs because average scroll cost differs.
               </p>
             )}
 
