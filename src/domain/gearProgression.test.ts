@@ -292,7 +292,25 @@ describe('gear progression audit', () => {
     expect(
       shieldBreakdown?.components.find((component) => component.key === 'scrolling')
         ?.detail,
-    ).toContain('Athena Pierce shield scroll');
+    ).toBe(
+      '16 slots (14+2) × +6 — Athena Pierce shield scroll (+6 all stats / +6 Watt-Matt per slot)',
+    );
+
+    const noHammerAudit = auditGearItem(
+      gearItem(1142513, 'Evolution Lab Master', 'medal', {
+        dex: 47,
+        luk: 232,
+        watk: 142,
+      }),
+      'luk',
+      'Medal',
+    );
+    const noHammerWatk = noHammerAudit.stats.find((stat) => stat.key === 'watk');
+    expect(
+      noHammerWatk?.breakdownUnfused?.components.find(
+        (component) => component.key === 'scrolling',
+      )?.detail,
+    ).toContain('10 slots × +');
 
     const fusedPrime = getGearItemPrimeValues('1072485', 'str');
     const fusedBreakdown = fusedPrime?.breakdowns.fused?.watk;

@@ -788,7 +788,11 @@ function buildUnfusedBreakdown(
       ? 'No upgrade slots'
       : !scrollingRule
         ? 'No scrolling data'
-        : `${formatNumber(slots.slots, 0)} slots (${formatNumber(slots.tuc, 0)} TUC + ${formatNumber(slots.hammerSlots, 0)} hammer) × +${formatNumber(scrollingRule.perSlot, 0)} — ${scrollingRule.label}`;
+        : `${formatNumber(slots.slots, 0)} slots${
+            slots.hammerSlots > 0
+              ? ` (${formatNumber(slots.tuc, 0)}+${formatNumber(slots.hammerSlots, 0)})`
+              : ''
+          } × +${formatNumber(scrollingRule.perSlot, 0)} — ${scrollingRule.label}`;
 
   const superiorValue = isSuperior
     ? superiorGemMax(key, item.baseStats, characterMainStat)
