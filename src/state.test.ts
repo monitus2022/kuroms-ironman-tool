@@ -133,6 +133,39 @@ describe('state storage', () => {
     expect('fd' in state.bonuses).toBe(false);
   });
 
+  it('persists boss preset and HP scaling with safe defaults', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        boss: {
+          ...defaults.boss,
+          bossPresetId: 'chaos-zakum',
+          bossHpScale: 6,
+          timeLimitMinutes: 25,
+        },
+      }),
+    });
+    const saved = loadState();
+    expect(saved.boss.bossPresetId).toBe('chaos-zakum');
+    expect(saved.boss.bossHpScale).toBe(6);
+    expect(saved.boss.timeLimitMinutes).toBe(25);
+
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        boss: {
+          ...defaults.boss,
+          bossPresetId: 42,
+          bossHpScale: 99,
+          timeLimitMinutes: 'bad',
+        },
+      }),
+    });
+    const fallback = loadState();
+    expect(fallback.boss.bossPresetId).toBe('');
+    expect(fallback.boss.bossHpScale).toBe(1);
+    expect(fallback.boss.timeLimitMinutes).toBe(20);
+  });
+
   it('moves the old v2 first-mob default to the second mob', () => {
     fakeStorage({
       [V2_KEY]: JSON.stringify({

@@ -1,4 +1,5 @@
 import { MOBS } from '../data/mobs';
+import { formatBossTimeLimit, getBossTimeLimitSeconds } from '../domain/bossTime';
 import { estimateScsOutcomeSet, type ScsOutcome } from '../domain/scs';
 import {
   calculateScsProgressionMetrics,
@@ -144,13 +145,15 @@ export function ScsProgressionImpactCard({
     boss.next.killTimeSeconds !== null
       ? boss.current.killTimeSeconds - boss.next.killTimeSeconds
       : null;
+  const bossTimeLimitSeconds = getBossTimeLimitSeconds(state.boss.timeLimitMinutes);
+  const bossTimeLimitLabel = formatBossTimeLimit(bossTimeLimitSeconds);
   const bossLimitCrossed = Boolean(
     boss?.current &&
       boss.next &&
       boss.current.killTimeSeconds !== null &&
       boss.next.killTimeSeconds !== null &&
-      boss.current.killTimeSeconds > 20 * 60 &&
-      boss.next.killTimeSeconds <= 20 * 60,
+      boss.current.killTimeSeconds > bossTimeLimitSeconds &&
+      boss.next.killTimeSeconds <= bossTimeLimitSeconds,
   );
   const bossName = state.boss.bossName.trim();
   const hasProgression = metrics !== null && hasRangeStats && policy.available;
@@ -299,7 +302,7 @@ export function ScsProgressionImpactCard({
             {bossLimitCrossed && boss?.current && boss.next && (
               <p className="scs-impact-note scs-impact-milestone-note">
                 Boss milestone: {bossName ? `${bossName} ` : 'Boss kill time '}
-                drops below the 20-minute limit ({formatDurationSeconds(
+                drops below the {bossTimeLimitLabel} limit ({formatDurationSeconds(
                   boss.current.killTimeSeconds,
                 )}{' '}
                 → {formatDurationSeconds(boss.next.killTimeSeconds)})!

@@ -268,6 +268,63 @@ describe('gear progression audit', () => {
     expect(audit.percentileFused).toBeNull();
   });
 
+  it('returns auditable prime breakdown components for unfused and fused values', () => {
+    const shieldAudit = auditGearItem(
+      gearItem(1092088, 'Empress Thief Shield', 'shield', { luk: 149, watk: 159 }),
+      'luk',
+      'Shield',
+    );
+    const shieldWatk = shieldAudit.stats.find((stat) => stat.key === 'watk');
+    const shieldBreakdown = shieldWatk?.breakdownUnfused;
+    expect(shieldBreakdown?.total).toBe(164);
+    expect(
+      shieldBreakdown?.components.map((component) => [
+        component.key,
+        component.value,
+      ]),
+    ).toEqual([
+      ['base', 33],
+      ['leveling', 35],
+      ['absorption', 0],
+      ['scrolling', 96],
+      ['superiorGems', 0],
+    ]);
+    expect(
+      shieldBreakdown?.components.find((component) => component.key === 'scrolling')
+        ?.detail,
+    ).toBe(
+      '16 slots (14+2) × +6 — Athena Pierce shield scroll (+6 all stats / +6 Watt-Matt per slot)',
+    );
+
+    const noHammerAudit = auditGearItem(
+      gearItem(1142513, 'Evolution Lab Master', 'medal', {
+        dex: 47,
+        luk: 232,
+        watk: 142,
+      }),
+      'luk',
+      'Medal',
+    );
+    const noHammerWatk = noHammerAudit.stats.find((stat) => stat.key === 'watk');
+    expect(
+      noHammerWatk?.breakdownUnfused?.components.find(
+        (component) => component.key === 'scrolling',
+      )?.detail,
+    ).toContain('10 slots × +');
+
+    const fusedPrime = getGearItemPrimeValues('1072485', 'str');
+    const fusedBreakdown = fusedPrime?.breakdowns.fused?.watk;
+    expect(fusedBreakdown).not.toBeNull();
+    expect(fusedBreakdown?.components.at(-1)?.key).toBe('fusion');
+    expect(
+      fusedBreakdown?.components.reduce(
+        (sum, component) => sum + component.value,
+        0,
+      ),
+    ).toBe(fusedPrime?.fused?.watk);
+    expect(fusedBreakdown?.components.at(-1)?.detail).toContain('20% of');
+  });
+
   it('creates an audit gap from current stats to prime', () => {
     const audit = auditGearItem(
       gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {

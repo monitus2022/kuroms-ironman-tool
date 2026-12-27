@@ -9,6 +9,7 @@ import {
 import { MOBS } from './data/mobs';
 import type {
   AppState,
+  BossHpScale,
   BossTabState,
   Bucket,
   CharacterInfoState,
@@ -250,6 +251,9 @@ export function createDefaultState(): AppState {
       skills: defaultBossSkills(),
       bossName: '',
       bossHp: '',
+      timeLimitMinutes: 20,
+      bossPresetId: '',
+      bossHpScale: 1,
     },
     scs: {
       tier: 3,
@@ -646,6 +650,20 @@ function normalizeScsState(
   };
 }
 
+function normalizeBossHpScale(
+  value: unknown,
+  fallback: BossHpScale,
+): BossHpScale {
+  return value === 1 ||
+    value === 2 ||
+    value === 3 ||
+    value === 4 ||
+    value === 5 ||
+    value === 6
+    ? value
+    : fallback;
+}
+
 function hydrateCurrentState(parsed: StoredPartialState): AppState {
   const defaults = createDefaultState();
   const {
@@ -703,7 +721,20 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
         parsed.boss?.manualDpm === '' || typeof parsed.boss?.manualDpm === 'number'
           ? parsed.boss.manualDpm
           : defaults.boss.manualDpm,
+      timeLimitMinutes:
+        parsed.boss?.timeLimitMinutes === '' ||
+        typeof parsed.boss?.timeLimitMinutes === 'number'
+          ? parsed.boss.timeLimitMinutes
+          : defaults.boss.timeLimitMinutes,
       skills: normalizeSkillSet(parsed.boss?.skills, defaults.boss.skills),
+      bossPresetId:
+        typeof parsed.boss?.bossPresetId === 'string'
+          ? parsed.boss.bossPresetId
+          : defaults.boss.bossPresetId,
+      bossHpScale: normalizeBossHpScale(
+        parsed.boss?.bossHpScale,
+        defaults.boss.bossHpScale,
+      ),
     },
     scs: normalizeScsState(parsed.scs, defaults.scs),
     characterInfo: {
@@ -897,7 +928,20 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
         bossRest.manualDpm === '' || typeof bossRest.manualDpm === 'number'
           ? bossRest.manualDpm
           : defaults.boss.manualDpm,
+      timeLimitMinutes:
+        bossRest.timeLimitMinutes === '' ||
+        typeof bossRest.timeLimitMinutes === 'number'
+          ? bossRest.timeLimitMinutes
+          : defaults.boss.timeLimitMinutes,
       skills: normalizeSkillSet(legacyBoss.skills, defaults.boss.skills),
+      bossPresetId:
+        typeof bossRest.bossPresetId === 'string'
+          ? bossRest.bossPresetId
+          : defaults.boss.bossPresetId,
+      bossHpScale: normalizeBossHpScale(
+        bossRest.bossHpScale,
+        defaults.boss.bossHpScale,
+      ),
     },
     scs: defaults.scs,
     characterInfo: defaults.characterInfo,

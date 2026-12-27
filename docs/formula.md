@@ -339,6 +339,6 @@ fusion donor bonus = round(donor final stat * 20%) using nearest-integer roundin
 - Scrolling slots use `TUC + 2` hammer slots, except Evolution Lab Master, Evolution Pendant, and Mark of Naricain (fixed 10 slots, no hammers, no absorption because they are not boss drops).
 - `raw gap = sum(max(0, selected prime - current))` across displayed stats; the table Raw gap column and remake/buy suggestion ranking use this same value.
 - `Gear % = clamp((sum(current) - sum(base min)) / (sum(selected prime) - sum(base min)) * 100, 0, 100)`: absolute base-roll minimum is 0%, selected prime is 100%.
-- Displayed stats are the character's primary stat, secondary stat, and Watt/Matt in STR/DEX/INT/LUK order. Unknown items/roll ranges show **Prime unknown** rather than guessed values.
+- Displayed stats are the character's primary stat, secondary stat, and Watt/Matt in STR/DEX/INT/LUK order. Clicking any prime value opens a breakdown dialog with the non-zero contributors among base roll, leveling, absorption, scrolling source/slots, superior gems, and optional fusion donor bonus, plus the total. Unknown items/roll ranges show **Prime unknown** rather than guessed values.
 - Suggestions always assume remaking gear for Ironman or buying a new copy for regular servers; rescrolling is never recommended.
 

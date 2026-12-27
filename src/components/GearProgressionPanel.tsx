@@ -10,6 +10,7 @@ import {
 } from '../domain/gearProgression';
 import { formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
+import { PrimeBreakdownButton } from './PrimeBreakdownButton';
 import { useStickyTableHeader } from './useStickyTableHeader';
 
 
@@ -42,14 +43,15 @@ function baseRollTitle(stat: GearAuditStat): string {
 }
 
 function GearStatCell({
+  itemName,
   stat,
   selectedFused,
 }: {
+  itemName: string;
   stat: GearAuditStat | undefined;
   selectedFused: boolean;
 }) {
   if (!stat) return <td className="num gear-stat-cell">—</td>;
-  const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
   const gap = selectedFused ? stat.gapFused : stat.gapUnfused;
   return (
     <td
@@ -58,9 +60,11 @@ function GearStatCell({
     >
       <span className="gear-stat-current">{formatNumber(stat.current, 0)}</span>
       <span className="gear-stat-arrow">→</span>
-      <span className="gear-stat-prime">
-        {prime === null ? '—' : formatNumber(prime, 0)}
-      </span>
+      <PrimeBreakdownButton
+        itemName={itemName}
+        stat={stat}
+        selectedFused={selectedFused}
+      />
       {gap !== null && (
         <span className={`gear-stat-gap ${gapClassName(gap)}`}>
           ({formatGap(gap)})
@@ -356,7 +360,7 @@ function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text="Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range. The Raw gap column sums the positive missing points across the shown stats for the selected unfused or fused prime, matching the remake/buy suggestions above. Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only." />
+          <HelpHint text="Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. The Raw gap column sums the positive missing points across the shown stats for the selected unfused or fused prime, matching the remake/buy suggestions above. Gear % normalizes the summed current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%. Click any column header to sort; click again to reverse. Prime combines base roll max, leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Current stats come from the public character card and are item-only." />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -412,6 +416,7 @@ function GearAuditTable({
                   statColumns.map((stat) => (
                     <GearStatCell
                       key={stat.key}
+                      itemName={item.name}
                       stat={item.stats.find((entry) => entry.key === stat.key)}
                       selectedFused={selectedFused}
                     />

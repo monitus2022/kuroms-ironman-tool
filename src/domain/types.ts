@@ -95,6 +95,7 @@ export interface DamageBonuses {
 export type TargetMetric = 'exp' | 'pp' | 'etc';
 
 export type DpmMode = 'calculate' | 'manual';
+export type BossHpScale = 1 | 2 | 3 | 4 | 5 | 6;
 export type FarmingDpmMode = DpmMode;
 
 export interface FarmingTabState {
@@ -123,6 +124,9 @@ export interface BossTabState {
   skills: SkillSet;
   bossName: string;
   bossHp: Num;
+  timeLimitMinutes: Num;
+  bossPresetId: string;
+  bossHpScale: BossHpScale;
 }
 
 export type ScsTier = 1 | 2 | 3 | 4 | 5 | 6;

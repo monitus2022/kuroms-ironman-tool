@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.6.1
+> **Version:** v2.6.2
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -41,7 +41,7 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 ### Character Lookup — Gear Progression view
 - **Gear Progression** is an internal view inside **Character Lookup** for read-only gear auditing from the same public character card lookup and saved IGN (`characterInfo.ign`); it has no separate top-level tab.
 - Detects the current gear-based progression stage from equipped item IDs against boss drops, gear sets, and non-boss recommended timings; shows evidence items and recommends the next boss by progression order.
-- Audits each equipped gear piece against practical prime values (base roll max + max leveling + max absorption + max scrolling + superior gems + optional best-match fusion donor bonus). Slots with dedicated special scrolls use those static bonuses for prime instead of random MCS/SCS ceilings: Athena Pierce scrolls for Von Leon/Empress weapons, kataras, and Empress shields; Ruin's/Tyrant's for gloves; Ruin's/Forest's for earrings; Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and Fafnir/AbsoLab weapon scrolls where applicable. The gear audit table shows only the character's primary stat, secondary stat, and Watt/Matt, ordered STR/DEX/INT/LUK regardless of which stat is primary; each stat cell shows current → selected prime (gap) with base roll range on hover.
+- Audits each equipped gear piece against practical prime values (base roll max + max leveling + max absorption + max scrolling + superior gems + optional best-match fusion donor bonus). Slots with dedicated special scrolls use those static bonuses for prime instead of random MCS/SCS ceilings: Athena Pierce scrolls for Von Leon/Empress weapons, kataras, and Empress shields; Ruin's/Tyrant's for gloves; Ruin's/Forest's for earrings; Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and Fafnir/AbsoLab weapon scrolls where applicable. The gear audit table shows only the character's primary stat, secondary stat, and Watt/Matt, ordered STR/DEX/INT/LUK regardless of which stat is primary; each stat cell shows current → selected prime (gap) with base roll range on hover, and clicking a prime value opens a breakdown dialog listing only non-zero contributors (base roll, leveling, absorption, scrolling source/slots, superior gems, optional fusion donor bonus) and the total.
 - Fusible gear pieces have a per-item **Fused** toggle that switches the gap, Gear % percentile, and ranking to the fused prime. The gear audit table shows each item's raw gap sum (matching the suggestion ranking) and **Gear %** column (absolute base-roll minimum as 0%, selected prime as 100%, clamped 0–100%), supports click-to-sort column headers, and keeps its header fixed at the top while scrolling like Equipment Stats. Unknown/unreleased items or unknown roll ranges show **Prime unknown** rather than fabricated gaps.
 - Top summary layout places **Progression Review** on the left (three vertically stacked boxes: detected stage, next boss recommendation, gear pieces checked) and **Remake / Buy Suggestions** on the right, collapsing to one column on narrower screens. Suggestions rank by raw recoverable stat gap and always assume remaking gear on Ironman or buying a new copy on regular servers (no rescroll recommendation).
 
@@ -186,7 +186,7 @@ Numeric validation applies to all numeric inputs:
 - DPM values are shown as exact full numbers; the redundant Short DPM column is removed. `% of total` shows each skill/extra line contribution and `100%`/`—` for total.
 - Compact rounded numbers are used only in visual summaries such as the DPM contribution chart (`t`, `b`, `m`, `k`, with meaningful decimals like `3.64b`, `12.3k`, `1.25t`); values below 1000 remain unchanged. Compact labels never truncate `2.8b` to `2b`.
 - In Calculate DPM mode, show the per-skill DPM table, then a **Theoretical vs Overkill-adjusted** comparison table (columns: Metric, Theoretical, Overkill-adjusted) with row-by-row values for Total DPM, Kills/min (soft cap 999), Kills/hour, EXP/hour, PP/hour, and each ETC drop's drops/hour. Include an efficiency badge and help hint on the comparison panel. The old Farming Results disclaimer lines are removed because the adjusted estimate and its help hint explain overkill directly.
-- Boss Calculate DPM results keep the note that stat-based DPM is a theoretical calculation still under testing.
+- Boss Calculator shows a persistent warning at the top that the formula for calculating DPM from skills is still under construction, while **Let me input my DPM** still works normally.
 - Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
 - **DPM contribution visual chart:** horizontal color-coded bars for each skill and the Hyper 3 extra line, with `% of total` and compact rounded DPM labels.
 - **Overkill efficiency meter:** visual bar in the overkill-adjusted panel showing efficiency alongside the percentage badge.
@@ -208,12 +208,13 @@ Numeric validation applies to all numeric inputs:
 - In Calculate DPM mode, show the saved-character summary bar with **Edit character** link at top.
 - Boss mode selector at top: **Calculate DPM** (default) or **"Let me input my DPM"**.
 - **Calculate DPM:** page order **Skills** → **Boss input** (Boss name optional label, Boss HP) → **Boss Results**.
-- Boss HP has a help hint with magnitude example (`5000000000 = 5B HP`), placeholder `e.g. 5000000000`, and a formatted preview below the input (`5,000,000,000 total HP`); commas are added in the preview while the input accepts digits only. Boss name is labeled as an optional result label (it does not auto-fill HP).
+- Boss preset dropdown lists released bosses with their 6/6 full-expedition HP from `docs/player_progression.md` (Gollux uses Head HP only, 300B); selecting a boss fills the optional boss name and scaled HP. Boss HP scaling dropdown selects `1/6` through `6/6`, with `1/6` default for Ironman solo; higher scaling drops more loot, while Ironman solo `1/6` gives the same loot as `6/6`. Scaling and preset are persisted as `bossHpScale` and `bossPresetId`; editing HP manually switches to Custom / manual HP.
+- Boss HP has a help hint with magnitude example (`5000000000 = 5B HP`), placeholder `e.g. 5000000000`, and a formatted preview below the input showing either the total HP or the selected preset calculation (`6/6 HP × scale/6`); commas are added in the preview while the input accepts digits only. Boss name is labeled as an optional result label (it does not auto-fill HP except when choosing a boss preset).
 - **Let me input my DPM:** hides character summary and Skills; page order **Boss input** → **Boss Results**, with Manual DPM input inside Boss Results. Boss Results use manual DPM for total boss DPM, estimated kill time, and 20m limit comparison; skill breakdown table and simulation are hidden.
 - Boss Results includes DPM table (Skill, Type, Damage/cast, Casts/min, DPM, `% of total`), DPM contribution horizontal bar chart, total boss DPM, estimated kill time with a visual kill-time meter against the 20-minute limit (marker at 20m, green under / warning over; the `20m limit` label is positioned under its actual marker tick, and meter accessibility exposes exact kill time/limit verdict via `aria-valuetext`), and DPM distribution simulation (same manual-run behavior and plain-language labels).
 - All skill target counts are forced to 1; Boss Damage replaces Normal Damage.
 - Boss kill time = `(boss HP / total DPM) × 60` seconds; show `—` if invalid/zero.
-- Compare estimated kill time against the standard **20-minute boss time limit**: show Under/Over/At the 20m limit with the time difference. When kill time cannot be calculated, show a direct prompt (`Enter Boss HP...` or `Enter valid DPM...`) instead of a generic 20m note.
+- Boss Results includes a persisted **Boss time limit (minutes)** input defaulting to `20`. Compare estimated kill time against that custom limit: show Under/Over/At the limit with the time difference, dynamic limit labels on the meter/marker, and use the same limit for SCS Progression Impact boss milestones. When kill time cannot be calculated, show a direct prompt (`Enter Boss HP...` or `Enter valid DPM...`).
 
 ## SCS Optimizer
 
@@ -255,7 +256,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Bottom of the webapp footer displays the latest version number and update date (currently `v2.6.1 · Updated 2026-12-27`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
+- Bottom of the webapp footer displays the latest version number and update date (currently `v2.6.2 · Updated 2026-12-27`), credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), and the Nexon copyright notice.
 - Public webpage footer does not link to the repository or GitHub. Main README still links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style

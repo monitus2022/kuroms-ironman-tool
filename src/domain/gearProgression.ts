@@ -4,6 +4,7 @@ import fusingJson from '../../data/curated/fusing.json';
 import gearRngJson from '../../data/curated/gear-rng.json';
 import bossProgressionJson from '../../data/curated/boss-progression.json';
 import superiorItemsJson from '../../data/curated/superior-items.json';
+import { formatNumber } from '../format';
 import { getEquipmentSlotLabel, type CharacterInfoCard } from './characterInfo';
 
 export type GearStatKey = 'str' | 'dex' | 'int' | 'luk' | 'watk' | 'matk';
@@ -269,6 +270,8 @@ export interface GearAuditStat {
   primeFused: number | null;
   gapUnfused: number | null;
   gapFused: number | null;
+  breakdownUnfused: GearPrimeBreakdown | null;
+  breakdownFused: GearPrimeBreakdown | null;
 }
 
 export interface AuditedGearItem {
@@ -492,17 +495,31 @@ const NO_HAMMER_ITEM_IDS = new Set([
   '1142513', // Evolution Lab Master
 ]);
 
-function scrollingMaxForStat(
+interface ScrollingRule {
+  perSlot: number;
+  label: string;
+}
+
+interface ScrollingSlots {
+  tuc: number;
+  hammerSlots: number;
+  slots: number;
+}
+
+function scrollingSlots(item: ItemReference): ScrollingSlots {
+  const tuc = item.tuc ?? 0;
+  if (tuc <= 0) return { tuc: 0, hammerSlots: 0, slots: 0 };
+  const hammerSlots = NO_HAMMER_ITEM_IDS.has(item.itemId) ? 0 : 2;
+  return { tuc, hammerSlots, slots: tuc + hammerSlots };
+}
+
+function scrollingRuleForStat(
   item: ItemReference,
   key: GearStatKey,
   characterMainStat: GearStatKey,
   isSuperior: boolean,
   sets: GearSet[],
-): number {
-  const tuc = item.tuc ?? 0;
-  if (tuc <= 0) return 0;
-  const hammerSlots = NO_HAMMER_ITEM_IDS.has(item.itemId) ? 0 : 2;
-  const slots = tuc + hammerSlots;
+): ScrollingRule {
   const setIds = new Set(sets.map((set) => set.id));
   const mainStat = mainStatForWeaponScroll(item, characterMainStat);
   const isAllStat = key === 'str' || key === 'dex' || key === 'int' || key === 'luk';
@@ -512,94 +529,154 @@ function scrollingMaxForStat(
   const baseHasAttack = baseHasWatk || baseHasMatk;
   const isVonLeonOrEmpress =
     setIds.has('von-leon') || setIds.has('empress');
-  const add = (perSlot: number) => perSlot * slots;
-  const addAttack = (perSlot: number) => {
-    if (key === 'watk') return baseHasWatk ? add(perSlot) : 0;
-    if (key === 'matk') return baseHasMatk ? add(perSlot) : 0;
+  const attackValue = (perSlot: number) => {
+    if (key === 'watk') return baseHasWatk ? perSlot : 0;
+    if (key === 'matk') return baseHasMatk ? perSlot : 0;
     return 0;
+  };
+  const allOrAttack = (
+    allPerSlot: number,
+    attackPerSlot: number,
+    label: string,
+  ): ScrollingRule => {
+    if (isAllStat) return { perSlot: allPerSlot, label };
+    if (isAttack) return { perSlot: attackValue(attackPerSlot), label };
+    return { perSlot: 0, label };
   };
 
   if (item.itemId === '1122076') {
-    // Chaos Dragon Stone Scroll 100%: +20 all stat, +5 Watt/Matt
-    if (isAllStat) return add(20);
-    return addAttack(5);
+    return allOrAttack(
+      20,
+      5,
+      'Chaos Dragon Stone Scroll 100% (+20 all stats / +5 Watt-Matt per slot)',
+    );
   }
   if (item.itemId === '1122150') {
-    // Fragment of Distorted Time: +25 all stat, +10 Watt/Matt
-    if (isAllStat) return add(25);
-    return addAttack(10);
+    return allOrAttack(
+      25,
+      10,
+      'Fragment of Distorted Time (+25 all stats / +10 Watt-Matt per slot)',
+    );
   }
   if (item.itemId === '1122267') {
-    // Advanced Gollux Scroll: +30 all stat, +12 Watt/Matt
-    if (isAllStat) return add(30);
-    return addAttack(12);
+    return allOrAttack(
+      30,
+      12,
+      'Advanced Gollux Scroll (+30 all stats / +12 Watt-Matt per slot)',
+    );
   }
   if (isSuperior) {
     if (item.itemId === '1032223') {
-      // Forest's Earring Scroll: +20 all stat, +10 Watt/Matt
-      if (isAllStat) return add(20);
-      return addAttack(10);
+      return allOrAttack(
+        20,
+        10,
+        "Forest's Earring Scroll (+20 all stats / +10 Watt-Matt per slot)",
+      );
     }
     if (
       item.category === 'Glove' &&
       (setIds.has('tyrant') || setIds.has('absolab'))
     ) {
-      // Tyrant's Glove Scroll: +20 all stat, +10 Watt/Matt
-      if (isAllStat) return add(20);
-      return addAttack(10);
+      return allOrAttack(
+        20,
+        10,
+        "Tyrant's Glove Scroll (+20 all stats / +10 Watt-Matt per slot)",
+      );
     }
     if (item.category === 'Weapon' && setIds.has('cra')) {
-      // Fafnir Weapon Scroll: +20 all stat, +10 Watt/Matt
-      if (isAllStat) return add(20);
-      return addAttack(10);
+      return allOrAttack(
+        20,
+        10,
+        'Fafnir Weapon Scroll (+20 all stats / +10 Watt-Matt per slot)',
+      );
     }
     if (item.category === 'Weapon' && setIds.has('absolab')) {
-      // AbsoLab Weapon Scroll: +20 all stat, +10 Watt/Matt
-      if (isAllStat) return add(20);
-      return addAttack(10);
+      return allOrAttack(
+        20,
+        10,
+        'AbsoLab Weapon Scroll (+20 all stats / +10 Watt-Matt per slot)',
+      );
     }
-    // Standard Superior Chaos Scroll target: chosen stat +20, attack +10.
-    if (isAllStat) return key === mainStat ? add(20) : 0;
-    if (isAttack) return baseHasAttack ? add(10) : 0;
-    return 0;
+    if (isAllStat) {
+      return key === mainStat
+        ? {
+            perSlot: 20,
+            label: 'Superior Chaos Scroll (chosen main stat +20 max per slot)',
+          }
+        : {
+            perSlot: 0,
+            label: 'Superior Chaos Scroll (does not add this stat)',
+          };
+    }
+    if (isAttack) {
+      return baseHasAttack
+        ? {
+            perSlot: 10,
+            label: 'Superior Chaos Scroll (attack +10 max per slot)',
+          }
+        : {
+            perSlot: 0,
+            label: 'No attack stat on base item',
+          };
+    }
+    return { perSlot: 0, label: 'Superior Chaos Scroll (does not add this stat)' };
   }
   if (isVonLeonOrEmpress) {
     if (item.category === 'Weapon') {
       if (item.itemId.startsWith('134')) {
-        // Athena Pierce Scroll for Shield and Katara: +6 all stat, +6 Watt/Matt
-        if (isAllStat) return add(6);
-        return addAttack(6);
+        return allOrAttack(
+          6,
+          6,
+          'Athena Pierce Katara scroll (+6 all stats / +6 Watt per slot)',
+        );
       }
-      // Athena Pierce weapon scroll: +6 main stat, +6 Watt/Matt
-      if (key === mainStat) return add(6);
+      if (key === mainStat) {
+        return {
+          perSlot: 6,
+          label: 'Athena Pierce weapon scroll (+6 main stat per slot)',
+        };
+      }
       if (isAttack) {
         const isMagicWeapon = mainStat === 'int';
         if ((isMagicWeapon && key === 'matk') || (!isMagicWeapon && key === 'watk')) {
-          return add(6);
+          return {
+            perSlot: 6,
+            label: 'Athena Pierce weapon scroll (+6 Watt/Matt per slot)',
+          };
         }
       }
-      return 0;
+      return {
+        perSlot: 0,
+        label: 'Athena Pierce weapon scroll (main stat / attack only)',
+      };
     }
     if (item.category === 'Shield' && setIds.has('empress')) {
-      // Athena Pierce Scroll for Shield: +6 all stat, +6 Watt/Matt
-      if (isAllStat) return add(6);
-      return addAttack(6);
+      return allOrAttack(
+        6,
+        6,
+        'Athena Pierce shield scroll (+6 all stats / +6 Watt-Matt per slot)',
+      );
     }
     if (item.category === 'Glove') {
-      // Ruin's Gloves Scroll: +5 all stat, +5 Watt/Matt
-      if (isAllStat) return add(5);
-      return addAttack(5);
+      return allOrAttack(
+        5,
+        5,
+        "Ruin's Gloves Scroll (+5 all stats / +5 Watt-Matt per slot)",
+      );
     }
   }
   if (item.itemId === '1032227') {
-    // Ruin's Earrings Scroll: +5 all stat, +5 Watt/Matt
-    if (isAllStat) return add(5);
-    return addAttack(5);
+    return allOrAttack(
+      5,
+      5,
+      "Ruin's Earrings Scroll (+5 all stats / +5 Watt-Matt per slot)",
+    );
   }
-  // Miraculous Chaos Scroll / Chaos Boss Accessory Scroll max
-  if (isAllStat) return add(7);
-  if (isAttack) return baseHasAttack ? add(7) : 0;
-  return 0;
+  return allOrAttack(
+    7,
+    7,
+    'Miraculous Chaos Scroll max (+7 all stats / +7 Watt-Matt per slot)',
+  );
 }
 
 function superiorGemMax(
@@ -614,37 +691,176 @@ function superiorGemMax(
   return hasAttack ? 14 : 0;
 }
 
+export type GearPrimeComponentKey =
+  | 'base'
+  | 'leveling'
+  | 'absorption'
+  | 'scrolling'
+  | 'superiorGems'
+  | 'fusion';
+
+export interface GearPrimeComponent {
+  key: GearPrimeComponentKey;
+  label: string;
+  value: number;
+  detail: string;
+}
+
+export interface GearPrimeBreakdown {
+  statKey: GearStatKey;
+  statLabel: string;
+  mode: 'unfused' | 'fused';
+  total: number;
+  components: GearPrimeComponent[];
+}
+
 interface PrimeValues {
   unfused: Record<GearStatKey, number | null>;
   fused: Record<GearStatKey, number | null> | null;
   fusible: boolean;
+  breakdowns: {
+    unfused: Record<GearStatKey, GearPrimeBreakdown | null>;
+    fused: Record<GearStatKey, GearPrimeBreakdown | null> | null;
+  };
+  donor: { itemId: string; name: string } | null;
+}
+
+interface UnfusedPrimeResult {
+  values: Record<GearStatKey, number | null>;
+  breakdowns: Record<GearStatKey, GearPrimeBreakdown | null>;
+}
+
+function buildUnfusedBreakdown(
+  item: ItemReference,
+  key: GearStatKey,
+  characterMainStat: GearStatKey,
+): GearPrimeBreakdown | null {
+  const statLabel = GEAR_STAT_LABELS[key];
+  const base = baseRange(item, key);
+  if (base.max === null) return null;
+
+  const sets = SETS_BY_ITEM_ID.get(item.itemId) ?? [];
+  const isSuperior = SUPERIOR_IDS.has(item.itemId);
+  const isAttack = key === 'watk' || key === 'matk';
+  const baseStat = item.baseStats[key] ?? 0;
+  const pool = POOL_BY_ITEM_ID.get(item.itemId);
+
+  const baseDetail =
+    baseStat <= 0
+      ? 'Not on base item'
+      : (base.roll ?? 0) > 0
+        ? `Midpoint ${formatNumber(baseStat, 0)} + max roll ${formatNumber(base.roll ?? 0, 0)}`
+        : `Fixed base ${formatNumber(base.max, 0)}`;
+
+  const levelingApplies = !isAttack || baseStat > 0;
+  const levelingValue = levelingMax(item.itemId, key);
+  const levelingRange = pool?.leveling?.perLevel[key];
+  const levelingDetail =
+    !levelingApplies
+      ? 'No attack stat on base item'
+      : pool?.leveling && levelingRange
+        ? `${formatNumber(pool.leveling.maxLevel, 0)} levels × +${formatNumber(levelingRange[1], 0)} max`
+        : 'No leveling data';
+
+  const absorptionApplies = !isAttack || baseStat > 0;
+  const absorptionValue = absorptionMax(item.itemId, key);
+  const absorptionRange = pool?.absorption?.perRoll[key];
+  const absorptionDetail =
+    !pool?.absorption
+      ? 'No absorption (not a boss drop)'
+      : !absorptionApplies
+        ? 'No attack stat on base item'
+        : `${formatNumber(pool.absorption.maxRolls, 0)} absorbs × +${formatNumber(absorptionRange?.[1] ?? 0, 0)} max`;
+
+  const slots = scrollingSlots(item);
+  const scrollingRule =
+    slots.slots > 0
+      ? scrollingRuleForStat(item, key, characterMainStat, isSuperior, sets)
+      : null;
+  const scrollingValue =
+    isAttack && baseStat <= 0
+      ? 0
+      : scrollingRule
+        ? scrollingRule.perSlot * slots.slots
+        : 0;
+  const scrollingDetail =
+    slots.slots <= 0
+      ? 'No upgrade slots'
+      : !scrollingRule
+        ? 'No scrolling data'
+        : `${formatNumber(slots.slots, 0)} slots${
+            slots.hammerSlots > 0
+              ? ` (${formatNumber(slots.tuc, 0)}+${formatNumber(slots.hammerSlots, 0)})`
+              : ''
+          } × +${formatNumber(scrollingRule.perSlot, 0)} — ${scrollingRule.label}`;
+
+  const superiorValue = isSuperior
+    ? superiorGemMax(key, item.baseStats, characterMainStat)
+    : 0;
+  const superiorDetail = !isSuperior
+    ? 'Not a Superior item'
+    : isAttack
+      ? (item.baseStats.watk ?? 0) > 0 || (item.baseStats.matk ?? 0) > 0
+        ? 'Superior Stimulator + Diamond/Sapphire + Black Crystal (+14 attack max)'
+        : 'No attack stat on base item'
+      : key === characterMainStat
+        ? 'Superior Stimulator + Dark Crystal (+11 all stats) + chosen main-stat crystal (+7)'
+        : 'Superior Stimulator + Dark Crystal (+11 all stats)';
+
+  const components: GearPrimeComponent[] = [
+    {
+      key: 'base',
+      label: 'Base roll',
+      value: base.max,
+      detail: baseDetail,
+    },
+    {
+      key: 'leveling',
+      label: 'Leveling',
+      value: levelingValue,
+      detail: levelingDetail,
+    },
+    {
+      key: 'absorption',
+      label: 'Absorption',
+      value: absorptionValue,
+      detail: absorptionDetail,
+    },
+    {
+      key: 'scrolling',
+      label: 'Scrolling',
+      value: scrollingValue,
+      detail: scrollingDetail,
+    },
+    {
+      key: 'superiorGems',
+      label: 'Superior gems',
+      value: superiorValue,
+      detail: superiorDetail,
+    },
+  ];
+
+  return {
+    statKey: key,
+    statLabel,
+    mode: 'unfused',
+    total: components.reduce((sum, component) => sum + component.value, 0),
+    components,
+  };
 }
 
 function computeUnfusedPrime(
   item: ItemReference,
   characterMainStat: GearStatKey,
-): Record<GearStatKey, number | null> {
-  const sets = SETS_BY_ITEM_ID.get(item.itemId) ?? [];
-  const isSuperior = SUPERIOR_IDS.has(item.itemId);
-  const result = {} as Record<GearStatKey, number | null>;
+): UnfusedPrimeResult {
+  const values = {} as Record<GearStatKey, number | null>;
+  const breakdowns = {} as Record<GearStatKey, GearPrimeBreakdown | null>;
   for (const key of ['str', 'dex', 'int', 'luk', 'watk', 'matk'] as GearStatKey[]) {
-    const base = baseRange(item, key);
-    if (base.max === null) {
-      result[key] = null;
-      continue;
-    }
-    const leveling = levelingMax(item.itemId, key);
-    const absorption = absorptionMax(item.itemId, key);
-    const rolling =
-      (key === 'watk' || key === 'matk') && (item.baseStats[key] ?? 0) <= 0
-        ? 0
-        : scrollingMaxForStat(item, key, characterMainStat, isSuperior, sets);
-    const superior = isSuperior
-      ? superiorGemMax(key, item.baseStats, characterMainStat)
-      : 0;
-    result[key] = base.max + leveling + absorption + rolling + superior;
+    const breakdown = buildUnfusedBreakdown(item, key, characterMainStat);
+    breakdowns[key] = breakdown;
+    values[key] = breakdown?.total ?? null;
   }
-  return result;
+  return { values, breakdowns };
 }
 
 function findFusionDonor(
@@ -675,7 +891,7 @@ function findFusionDonor(
     if (candidates.length === 0) continue;
     let best: { donor: ItemReference; donorPrime: Record<GearStatKey, number | null>; score: number } | null = null;
     for (const candidate of candidates) {
-      const prime = computeUnfusedPrime(candidate, characterMainStat);
+      const prime = computeUnfusedPrime(candidate, characterMainStat).values;
       const score = (prime.watk ?? 0) + (prime.matk ?? 0);
       if (!best || score > best.score) {
         best = { donor: candidate, donorPrime: prime, score };
@@ -696,21 +912,51 @@ export function getGearItemPrimeValues(
 ): PrimeValues | null {
   const item = ITEM_BY_ID.get(itemId);
   if (!item) return null;
-  const unfused = computeUnfusedPrime(item, characterMainStat);
+  const unfusedResult = computeUnfusedPrime(item, characterMainStat);
   const donor = findFusionDonor(item, characterMainStat);
   let fused: Record<GearStatKey, number | null> | null = null;
+  let fusedBreakdowns: Record<GearStatKey, GearPrimeBreakdown | null> | null = null;
   if (donor) {
     fused = {} as Record<GearStatKey, number | null>;
-    for (const key of Object.keys(unfused) as GearStatKey[]) {
-      const targetValue = unfused[key];
+    fusedBreakdowns = {} as Record<GearStatKey, GearPrimeBreakdown | null>;
+    for (const key of Object.keys(unfusedResult.values) as GearStatKey[]) {
+      const targetBreakdown = unfusedResult.breakdowns[key];
+      const targetValue = unfusedResult.values[key];
       const donorValue = donor.donorPrime[key];
-      fused[key] =
-        targetValue === null || donorValue === null
-          ? null
-          : targetValue + Math.round(donorValue * 0.2);
+      if (!targetBreakdown || targetValue === null || donorValue === null) {
+        fused[key] = null;
+        fusedBreakdowns[key] = null;
+        continue;
+      }
+      const fusionValue = Math.round(donorValue * 0.2);
+      const fusionComponent: GearPrimeComponent = {
+        key: 'fusion',
+        label: 'Fusion donor bonus',
+        value: fusionValue,
+        detail: `20% of ${donor.donor.name} ${GEAR_STAT_LABELS[key]} prime ${formatNumber(donorValue, 0)} → round(${formatNumber(donorValue, 0)} × 0.20) = ${formatNumber(fusionValue, 0)}`,
+      };
+      const total = targetBreakdown.total + fusionValue;
+      fused[key] = total;
+      fusedBreakdowns[key] = {
+        ...targetBreakdown,
+        mode: 'fused',
+        total,
+        components: [...targetBreakdown.components, fusionComponent],
+      };
     }
   }
-  return { unfused, fused, fusible: Boolean(donor) };
+  return {
+    unfused: unfusedResult.values,
+    fused,
+    fusible: Boolean(donor),
+    breakdowns: {
+      unfused: unfusedResult.breakdowns,
+      fused: fusedBreakdowns,
+    },
+    donor: donor
+      ? { itemId: donor.donor.itemId, name: donor.donor.name }
+      : null,
+  };
 }
 
 export function detectGearStage(card: CharacterInfoCard): DetectedGearStage {
@@ -933,6 +1179,8 @@ export function auditGearItem(
       primeFused,
       gapUnfused,
       gapFused,
+      breakdownUnfused: primeValues?.breakdowns.unfused[key] ?? null,
+      breakdownFused: primeValues?.breakdowns.fused?.[key] ?? null,
     });
   }
   return {
