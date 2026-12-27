@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.6.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.6.1`.
+
+## v2.6.1 — Dedicated-scroll prime targets and Gear Progression math docs
+
+- Updated Gear Progression prime targets so slots with dedicated static special scrolls use those bonuses instead of random MCS/SCS ceilings: **Athena Pierce** scrolls for Von Leon/Empress weapons, kataras, and Empress shields; **Ruin's/Tyrant's/Forest's** scrolls for earrings and gloves; and **Fafnir/AbsoLab** weapon scrolls where applicable
+- Corrected **AbsoLab gloves** to use the Tyrant's Glove Scroll, updated Tyrant's Glove Scroll eligibility, and added AbsoLab Weapon Scroll documentation
+- Expanded **How the math works** with a **Gear progression** section covering stage detection, prime components, special-scroll targets, hammer/absorption rules, fusion donor bonuses, raw gap, Gear % percentile, unknown handling, and remake/buy suggestions
+- Added matching Gear Progression formulas to `docs/formula.md` and updated requirements/version notes
 
 ## v2.6.0 — Gear Progression, curated gear data, and special-scroll primes
 

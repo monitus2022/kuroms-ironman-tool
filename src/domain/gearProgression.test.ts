@@ -152,6 +152,60 @@ describe('gear progression audit', () => {
     expect(mark?.unfused.watk).toBe(170);
   });
 
+  it('uses Athena Pierce scrolls for Von Leon/Empress weapons, kataras, and Empress shields', () => {
+    const empressWeapon = getGearItemPrimeValues('1302152', 'str');
+    expect(empressWeapon?.unfused.str).toBe(130);
+    expect(empressWeapon?.unfused.dex).toBe(52);
+    expect(empressWeapon?.unfused.watk).toBe(268);
+
+    const vonLeonKatara = getGearItemPrimeValues('1342035', 'luk');
+    expect(vonLeonKatara?.unfused.luk).toBe(105);
+    expect(vonLeonKatara?.unfused.dex).toBe(105);
+    expect(vonLeonKatara?.unfused.watk).toBe(179);
+
+    const empressKatara = getGearItemPrimeValues('1342036', 'luk');
+    expect(empressKatara?.unfused.luk).toBe(124);
+    expect(empressKatara?.unfused.dex).toBe(124);
+    expect(empressKatara?.unfused.watk).toBe(206);
+
+    const physicalShield = getGearItemPrimeValues('1092088', 'luk');
+    expect(physicalShield?.unfused.dex).toBe(153);
+    expect(physicalShield?.unfused.luk).toBe(153);
+    expect(physicalShield?.unfused.watk).toBe(164);
+
+    const mageShield = getGearItemPrimeValues('1092089', 'int');
+    expect(mageShield?.unfused.int).toBe(153);
+    expect(mageShield?.unfused.luk).toBe(153);
+    expect(mageShield?.unfused.matk).toBe(153);
+  });
+
+  it('uses static special scrolls for earrings, gloves, and Fafnir/AbsoLab weapons', () => {
+    const golluxEarrings = getGearItemPrimeValues('1032223', 'luk');
+    expect(golluxEarrings?.unfused.luk).toBe(232);
+    expect(golluxEarrings?.unfused.dex).toBe(225);
+    expect(golluxEarrings?.unfused.watk).toBe(152);
+
+    const ifiaEarrings = getGearItemPrimeValues('1032227', 'luk');
+    expect(ifiaEarrings?.unfused.luk).toBe(56);
+    expect(ifiaEarrings?.unfused.dex).toBe(56);
+    expect(ifiaEarrings?.unfused.watk).toBe(51);
+
+    const absolabGloves = getGearItemPrimeValues('1082636', 'str');
+    expect(absolabGloves?.unfused.str).toBe(225);
+    expect(absolabGloves?.unfused.dex).toBe(218);
+    expect(absolabGloves?.unfused.watk).toBe(151);
+
+    const fafnirWeapon = getGearItemPrimeValues('1342082', 'luk');
+    expect(fafnirWeapon?.unfused.luk).toBe(407);
+    expect(fafnirWeapon?.unfused.dex).toBe(400);
+    expect(fafnirWeapon?.unfused.watk).toBe(332);
+
+    const absolabWeapon = getGearItemPrimeValues('1302333', 'str');
+    expect(absolabWeapon?.unfused.str).toBe(428);
+    expect(absolabWeapon?.unfused.dex).toBe(421);
+    expect(absolabWeapon?.unfused.watk).toBe(424);
+  });
+
   it('computes fused prime for an Empress item from a Von Leon donor', () => {
     const prime = getGearItemPrimeValues('1072485', 'str');
     expect(prime?.fusible).toBe(true);

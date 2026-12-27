@@ -224,6 +224,78 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               <li>Manual DPM mode uses the in-game DPM directly and skips this estimate.</li>
             </ul>
           </section>
+
+          <section className="docs-section">
+            <h3>Gear progression</h3>
+            <p>
+              Gear Progression is a read-only audit of the public character card. Stage
+              detection uses equipped item IDs against boss drops, gear sets, and non-boss
+              timing notes; Crimson Root Abyss is one grouped stage that requires the CRA
+              hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit before Lotus is
+              recommended.
+            </p>
+            <pre className="formula-block">{`prime stat = base max + leveling max + absorption max + scrolling max + superior gems + fusion donor bonus
+
+base max = KuroDB midpoint + base roll
+leveling max = max per-level gain × max level
+absorption max = max per-roll gain × max absorptions (boss drops only)
+
+raw gap = Σ max(0, selected prime − current)  (displayed stats)
+gear % = clamp(
+  (Σ current − Σ base min) / (Σ selected prime − Σ base min) × 100,
+  0,
+  100
+)
+
+fusion donor bonus = round(donor final stat × 20%)  (nearest integer)
+hammer slots = +2, except fixed 10-slot/no-hammer items
+scrolling slots = TUC + hammer slots`}</pre>
+            <ul>
+              <li>
+                <strong>Displayed stats:</strong> only the character&apos;s primary stat,
+                secondary stat, and Watt (or Matt for INT), ordered STR / DEX / INT / LUK
+                with Watt/Matt last.
+              </li>
+              <li>
+                <strong>Prime scrolling:</strong> slots with a dedicated static special
+                scroll use that scroll instead of the random MCS/SCS ceiling — Athena
+                Pierce for Von Leon/Empress weapons, kataras, and Empress shields;
+                Ruin&apos;s/Tyrant&apos;s for gloves; Ruin&apos;s/Forest&apos;s for earrings;
+                Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and
+                Fafnir/AbsoLab weapon scrolls where applicable.
+              </li>
+              <li>
+                <strong>Other scrolling:</strong> Superior Chaos Scroll target is chosen
+                stat +20 and attack +10 per slot; other eligible gear uses Miraculous Chaos
+                Scroll max +7 all stats and +7 Watt/Matt per slot.
+              </li>
+              <li>
+                <strong>Superior gems:</strong> max +11 all stats (+7 chosen main stat) and
+                +14 Watt/Matt when the base item has an attack type.
+              </li>
+              <li>
+                <strong>Fixed-slot exceptions:</strong> Evolution Lab Master, Evolution
+                Pendant, and Mark of Naricain have 10 slots, no hammer slots, and no
+                absorption (they are not boss drops).
+              </li>
+              <li>
+                <strong>Fusion:</strong> fused prime adds 20% of the best matching
+                previous-set donor&apos;s final stats (base, leveling, scrolling,
+                absorption, and superior gems), rounded to nearest integer; same job/slot,
+                weapon class must match.
+              </li>
+              <li>
+                <strong>Gear %:</strong> absolute base-roll minimum is 0%, selected unfused
+                or fused prime is 100%, clamped 0–100%; unknown rolls or unknown primes
+                show — instead of a guessed value.
+              </li>
+              <li>
+                <strong>Suggestions:</strong> remake/buy ranking uses the same raw gap over
+                displayed stats and always assumes remaking gear on Ironman or buying a new
+                copy on regular servers (never rescrolling).
+              </li>
+            </ul>
+          </section>
         </div>
       </div>
     </div>
