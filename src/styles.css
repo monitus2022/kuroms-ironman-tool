@@ -1079,10 +1079,23 @@ button {
 }
 
 .rankings-card .rankings-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   margin-top: 0;
   padding: 0.42rem 0.72rem;
   font-size: 0.8rem;
   white-space: nowrap;
+}
+
+.rankings-view-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+}
+
+.rankings-group-note {
+  margin-top: 0.65rem;
 }
 
 .rankings-infographics {

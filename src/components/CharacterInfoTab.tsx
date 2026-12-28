@@ -1049,6 +1049,7 @@ export function CharacterInfoTab({
             <p className="character-info-group-note" role="note">
               <strong>Group Ironman:</strong> Group Ironman characters are not shared
               in the public character lookup, so their IGNs cannot be found here.
+              KuroMS also does not expose public guild or gear information for them.
             </p>
 
             {error && (
@@ -1108,6 +1109,7 @@ export function CharacterInfoTab({
             <p className="character-info-group-note" role="note">
               <strong>Group Ironman:</strong> Group Ironman characters are not shared
               in the public character lookup, so their IGNs cannot be found here.
+              KuroMS also does not expose public guild or gear information for them.
             </p>
 
             {compareErrors.p1 && (

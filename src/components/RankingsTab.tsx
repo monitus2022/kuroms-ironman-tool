@@ -348,6 +348,17 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
               className="secondary-button rankings-view-button"
               onClick={() => switchRankingsView('infographics')}
             >
+              <svg
+                className="rankings-view-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M4 20V11h4v9H4Zm6 0V4h4v16h-4Zm6 0v-6h4v6h-4Z"
+                  fill="currentColor"
+                />
+              </svg>
               View infographics
             </button>
           )}
@@ -512,6 +523,13 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           </div>
         </div>
       </div>
+
+      <p className="character-info-group-note rankings-group-note" role="note">
+        <strong>Group Ironman:</strong> KuroMS does not expose public guild or
+        gear/equipment information for Group Ironman players, so their Guild
+        column shows —, the guild chart lists them as No guild info, and Look up
+        is unavailable.
+      </p>
 
       {error && (
         <div className="rankings-error" role="alert">
