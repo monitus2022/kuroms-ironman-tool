@@ -10,7 +10,10 @@ npm run typecheck    # tsc --noEmit
 npm test             # Vitest run (safe, fast)
 npm run test:watch   # Vitest watch
 npm run build        # typecheck + production build
-npm run verify       # typecheck + tests + production build (use before every commit/PR)
+npm run verify       # typecheck + tests + production build + release version check (use before every commit/PR)
+npm run check:release # check package/App/README/docs/patch-notes versions stay in sync
+npm run test:e2e     # Playwright browser smoke tests
+npm run verify:all   # verify + Playwright browser smoke tests (use before releases)
 ```
 
 Node/npm are not on the default shell PATH in this environment; use `export PATH="/opt/homebrew/bin:$PATH"` before npm commands.
@@ -22,9 +25,9 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `formula.ts`, `calculator.ts`, `simulation.ts` — range, damage, DPM, crit, buffs.
   - `farming.ts`, `farmingRate.ts`, `mobs.ts`, `experience.ts` — farming rates and leveling.
   - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
-  - `characterInfo.ts`, `gearProgression/` (data, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
+  - `characterInfo.ts`, `gearProgression/` (data, stats, rules, gems, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
   - `rankings/` (constants, types, normalize, api, selectors), `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings, filters, distributions.
-- `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`); keep API fetching in domain/data helpers where practical.
+- `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`, the SCS `useScsTabModel`/`useScsBudgetAdvisorModel` + setup/results/deep-dive cards and Budget Advisor view); keep API fetching in domain/data helpers where practical.
 - `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).
 - `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, sources). Treat as source of truth with `data/README.md`.
 - `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
@@ -67,6 +70,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 
 - Domain/state logic is covered by Vitest; run `npm run verify` before committing.
 - Lightweight UI component tests use Vitest + Testing Library + jsdom (`// @vitest-environment jsdom` at the top of `.test.tsx` files).
+- Browser smoke tests live in `tests/e2e/` using Playwright with mocked KuroMS API routes; run `npx playwright install chromium` once locally if needed. CI runs `npm run verify` then `npm run test:e2e`.
 - For UI changes, also verify in the browser (dev/preview), including responsive/narrow behavior and light/dark styling when relevant. Check console errors and horizontal overflow.
 - When changing shared sticky headers, popovers, or tables, test scrolling and click/outside-click/Escape behavior.
 
@@ -81,5 +85,6 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `docs/requirements.md` version line
   - `docs/versioning.md` current version + new section at top (newest first)
   - `src/domain/patchNotes.test.ts` expected newest version
+  - Run `npm run check:release` (also part of `npm run verify`) to verify version markers match.
 - Do not stage unrelated untracked personal files.
 - Prefer targeted edits and incremental refactors over broad rewrites; keep existing exports/behavior stable and run tests after each step.

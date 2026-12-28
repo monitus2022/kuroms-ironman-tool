@@ -5,12 +5,12 @@ import {
 } from '../characterInfo';
 import { ITEM_BY_ID, SUPERIOR_IDS } from './data';
 import {
-  baseRange,
   characterStatProfile,
   defaultStatColumnsForMainStat,
-  getGearItemPrimeValues,
   statColumnsFromProfile,
-} from './prime';
+} from './stats';
+import { baseRange } from './rules';
+import { getGearItemPrimeValues } from './prime';
 import {
   buildNonBossLevelMilestones,
   buildProgressionTimeline,
