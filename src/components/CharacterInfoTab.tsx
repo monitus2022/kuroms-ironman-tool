@@ -4,6 +4,7 @@ import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import {
   CharacterInfoLookupError,
   fetchCharacterInfo,
+  fetchCharacterInfoById,
   formatCharacterGeneratedAt,
   formatCharacterPlaytime,
   buildEquipmentSlotLabels,
@@ -38,6 +39,7 @@ import { VisualMeter } from './VisualMeter';
 export interface CharacterInfoLookupRequest {
   ign: string;
   id: number;
+  playerId?: number;
 }
 
 interface CharacterInfoTabProps {
@@ -808,7 +810,11 @@ export function CharacterInfoTab({
   }>({ p1: null, p2: null });
   const compareRequestIdRef = useRef(0);
 
-  const runLookup = async (rawIgn: string, persist: boolean) => {
+  const runLookup = async (
+    rawIgn: string,
+    persist: boolean,
+    playerId?: number,
+  ) => {
     const normalized = normalizeCharacterIgn(rawIgn);
     if (!normalized) {
       setError('Enter a character IGN first.');
@@ -819,7 +825,10 @@ export function CharacterInfoTab({
     setLoading(true);
     setError(null);
     try {
-      const result = await fetchCharacterInfo(normalized);
+      const result =
+        playerId !== undefined
+          ? await fetchCharacterInfoById(playerId)
+          : await fetchCharacterInfo(normalized);
       if (requestId !== requestIdRef.current) return;
       cacheCharacterInfo(normalized, result);
       setCard(result);
@@ -925,7 +934,7 @@ export function CharacterInfoTab({
     setIgnInput(normalized);
     setCompareIgn1(normalized);
     setError(null);
-    void runLookup(normalized, true);
+    void runLookup(normalized, true, lookupRequest.playerId);
     onLookupRequestConsumed?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lookupRequest?.id]);
