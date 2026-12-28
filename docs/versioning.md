@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.2`.
+
+## v2.13.2 — Gear Audit sticky header and Maker crafting fixes
+
+- Fixed the pinned **Gear Audit** sticky header misaligning its columns when the first body row contains a spanned **Prime unknown** cell; header widths are now measured from the real header cells so columns stay aligned while scrolling
+- Added **Maker crafting** to Gear Audit prime for Maker-crafted set gear: advanced Maker gems and Production Stimulator now contribute to prime and breakdowns (Tyrant Lycaon Boots Watt prime 242 → 247 with +3 Black Crystal and +2 Stimulator), while boss-dropped items remain unchanged; fusion donor final stats include crafting bonuses
+- Documented and verified the Maker gem layout rule: **Weapon = Diamond/Sapphire + Black Crystal + chosen main-stat crystal**; **Non-weapon = Black Crystal + chosen main-stat crystal + Dark Crystal**; Production Stimulator applies to either layout
+- Updated tests and documentation
 
 ## v2.13.1 — Legion bonus, Hyper ETC variants, Rankings fixes, and damage logic update
 
@@ -10,10 +17,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.13.1`.
 - Replaced the Rankings **Class** select with a custom grouped, internally scrollable dropdown so all 30+ class/job options remain reachable even on short pages; closes on selection, outside click, or Escape
 - Added the **Lv 291+** rankings level filter toggle alongside Lv 280+
 - Moved **Evolution Pendant** and **Evolution Lab Master** recommended timing from Von Leon to **Gollux** in the progression timeline and guide (they can be obtained as early as Von Leon but cannot be upgraded until Gollux is completed)
-- Fixed the pinned **Gear Audit** sticky header misaligning its columns when the first body row contains a spanned **Prime unknown** cell; header widths are now measured from the real header cells so columns stay aligned while scrolling
-- Added **Maker crafting** to Gear Audit prime for Maker-crafted set gear: advanced Maker gems and Production Stimulator now contribute to prime and breakdowns (Tyrant Lycaon Boots Watt prime 242 → 247 with +3 Black Crystal and +2 Stimulator), while boss-dropped items remain unchanged; fusion donor final stats include crafting bonuses
 - Updated tests and documentation
-
 
 ## v2.13.0 — Character Lookup portrait and ID-based Ranking lookups
 
