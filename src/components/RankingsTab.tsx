@@ -33,7 +33,10 @@ function RankingChartList({
   tone: 'job' | 'guild' | 'level';
   ariaLabel: string;
 }) {
-  const maxCount = entries[0]?.count ?? 0;
+  const maxCount = entries.reduce(
+    (maximum, entry) => Math.max(maximum, entry.count),
+    0,
+  );
   return (
     <ul className="rankings-chart-list" aria-label={ariaLabel}>
       {entries.map((entry) => {
