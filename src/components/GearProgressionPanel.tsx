@@ -843,7 +843,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Crimson Root Abyss is one grouped stage requiring all six CRA pieces. Statuses reflect equipped boss gear only, not boss clears." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -912,6 +912,32 @@ export function GearProgressionPanel({
                         All six CRA pieces required
                       </span>
                     ))}
+                  {node.nonBossItems && node.nonBossItems.length > 0 && (
+                    <div className="gear-timeline-nonboss">
+                      <span className="gear-timeline-nonboss-label">
+                        Non-boss gear
+                      </span>
+                      <ul
+                        className="gear-timeline-pieces gear-timeline-nonboss-list"
+                        aria-label={`${node.name} non-boss progression items`}
+                      >
+                        {node.nonBossItems.map((item) => (
+                          <li
+                            key={item.itemId}
+                            className={
+                              item.equipped ? 'is-equipped' : 'is-missing'
+                            }
+                            title={`${item.name}: ${item.equipped ? 'equipped' : 'not equipped'} · ${item.obtainedBy}`}
+                          >
+                            <span aria-hidden="true">
+                              {item.equipped ? '✓' : '○'}
+                            </span>{' '}
+                            {item.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {node.nextBosses && node.nextBosses.length > 0 && (
                     <span className="gear-timeline-sub gear-timeline-next-bosses">
                       Next CRA bosses: {node.nextBosses.join(' / ')}
@@ -922,10 +948,36 @@ export function GearProgressionPanel({
             ))}
           </ol>
         </div>
+        {report.nonBossLevelMilestones.length > 0 && (
+          <div className="gear-timeline-level-milestones">
+            <span className="gear-timeline-nonboss-label">
+              Level milestones
+            </span>
+            <ul
+              className="gear-timeline-pieces gear-timeline-nonboss-list"
+              aria-label="Level milestone non-boss progression items"
+            >
+              {report.nonBossLevelMilestones.map((item) => (
+                <li
+                  key={item.itemId}
+                  className={item.equipped ? 'is-equipped' : 'is-missing'}
+                  title={`${item.name}: ${item.equipped ? 'equipped' : 'not equipped'} · ${item.obtainedBy}`}
+                >
+                  <span aria-hidden="true">
+                    {item.equipped ? '✓' : '○'}
+                  </span>{' '}
+                  {item.name} ({item.timingLabel})
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <p className="sim-meta">
           Pink Bean is not part of the gear progression path because it drops no
-          boss equipment. Statuses use equipped boss gear only, not boss clear
-          records.
+          boss equipment. Stage statuses use equipped boss gear only, not boss
+          clear records. Non-boss item checks use the entered IGN&apos;s
+          equipped gear; Lv 250 and Lv 270 milestones have no boss stage and are
+          listed separately.
         </p>
       </section>
 

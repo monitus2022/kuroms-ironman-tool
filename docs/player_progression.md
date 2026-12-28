@@ -244,11 +244,11 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 
 ### 17. Root Abyss Master (1142999)
 - Obtained by: exchanging ETCs in Chaos Root Abyss
-- Recommended timing: Magnus
+- Recommended timing: Chaos Root Abyss
 
 ### 18. Total Control (1672200)
 - Obtained by: exchanging ETCs in Scrapyard
-- Recommended timing: Chaos Vellum
+- Recommended timing: Lotus
 
 ### 19. Annihilation Weapon Lotusroid (1662062)
 - Obtained by: exchanging ETCs in Black Heaven

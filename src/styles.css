@@ -6283,6 +6283,40 @@ th.num {
   font-weight: 700;
 }
 
+.gear-timeline-nonboss {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.18rem;
+  width: 100%;
+  margin-top: 0.15rem;
+}
+
+.gear-timeline-nonboss-label {
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.gear-timeline-nonboss-list li {
+  font-size: 0.58rem;
+  font-weight: 600;
+}
+
+.gear-timeline-level-milestones {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-top: 0.45rem;
+}
+
+.gear-timeline-level-milestones .gear-timeline-pieces {
+  justify-content: flex-start;
+}
+
 @media (max-width: 1450px) {
   .gear-timeline-scroll {
     overflow-x: visible;
@@ -6347,6 +6381,10 @@ th.num {
 
   .gear-timeline-pieces {
     justify-content: flex-start;
+  }
+
+  .gear-timeline-nonboss {
+    align-items: flex-start;
   }
 }
 

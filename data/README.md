@@ -187,7 +187,7 @@ Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling,
     { "id": "von-leon", "label": "Von Leon", "itemIds": [] },
     { "id": "empress", "label": "Empress", "itemIds": [] },
     { "id": "tyrant", "label": "Tyrant", "itemIds": [] },
-    { "id": "cra", "label": "Crimson Root Abyss", "itemIds": [] }
+    { "id": "cra", "label": "Chaos Root Abyss", "itemIds": [] }
   ],
   "fusions": [
     {
@@ -232,6 +232,28 @@ Manual boss grouping, order, difficulty, and key drops. Store only the boss/mob 
   ]
 }
 ```
+
+### `curated/non-boss-progression.json`
+
+Manual non-boss gear progression from `docs/player_progression.md`, attached to progression timeline stages.
+
+```json
+{
+  "version": 1,
+  "sourceId": "gear-rng-notes",
+  "items": [
+    {
+      "itemId": "1182175",
+      "timelineNodeId": "blackgate-gear",
+      "timingLabel": "Blackgate gear",
+      "obtainedBy": "Exchanging ETCs in Deep Leafre",
+      "sourceId": "gear-rng-notes"
+    }
+  ]
+}
+```
+
+`timelineNodeId` is the stage node where the item is listed, or `null` for level-milestone items (Lv 250 / Lv 270) that have no boss stage. Item IDs must exist in `curated/item-references.json`; display names come from there. Non-boss items are matched by item ID against the entered IGN's equipped gear and never advance stage detection.
 
 ## Responsibility split
 
