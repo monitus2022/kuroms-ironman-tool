@@ -1,0 +1,9 @@
+export const RANKING_API_BASE = 'https://playkuro.com/api/rankings';
+export const ENDGAME_MIN_LEVEL = 280;
+export const RANKING_FETCH_LIMIT = 250;
+export const RANKING_MAX_PAGES_PER_MODE = 4;
+export const RANKING_PAGE_SIZE = 20;
+export const RANKING_CACHE_MS = 60_000;
+export const GROUP_RANKING_LIST_LIMIT = 100;
+export const GROUP_RANKING_MAX_PAGES = 5;
+export const GROUP_DETAIL_CONCURRENCY = 6;
