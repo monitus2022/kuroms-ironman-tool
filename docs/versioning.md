@@ -1,6 +1,12 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.12.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.0`.
+
+## v2.13.0 — Character Lookup portrait and ID-based Ranking lookups
+
+- Added a full-body character portrait to the Character Lookup profile header using the public KuroMS portrait endpoint (`/api/portrait/{playerId}.png?v=full`), centered in a bordered frame with pixelated rendering and hidden gracefully if the image fails; shown only in Character Lookup, not Rankings
+- Updated the Ironman Rankings **Look up** action to load cards through the stable player ID endpoint (`/api/rankings/{playerId}/card`) instead of by-name lookup; manual IGN lookup continues using the by-name endpoint, with shared request/timeout/error handling
+- Added tests for ID-based card lookup and updated requirements documentation
 
 ## v2.12.0 — Ironman Infographics
 

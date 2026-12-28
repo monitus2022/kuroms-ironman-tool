@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.12.0
+> **Version:** v2.13.0
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -285,7 +285,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.12.0 · Updated 2026-12-28` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
+- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.13.0 · Updated 2026-12-28` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
