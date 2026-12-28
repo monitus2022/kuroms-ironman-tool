@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { BossTab } from './components/BossTab';
-import { CharacterInfoTab } from './components/CharacterInfoTab';
+import { CharacterInfoTab, type CharacterInfoLookupRequest } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
 import { CharacterPanel } from './components/CharacterPanel';
 import { CharacterSummaryBar } from './components/CharacterSummaryBar';
@@ -49,6 +49,9 @@ export default function App() {
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const [guidesMenuOpen, setGuidesMenuOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
+  const [characterLookupRequest, setCharacterLookupRequest] =
+    useState<CharacterInfoLookupRequest | null>(null);
+  const characterLookupRequestIdRef = useRef(0);
   const guidesMenuRef = useRef<HTMLDivElement>(null);
   const guidesButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -107,6 +110,16 @@ export default function App() {
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [guidesMenuOpen]);
+
+  const openCharacterLookup = (ign: string) => {
+    characterLookupRequestIdRef.current += 1;
+    setCharacterLookupRequest({
+      ign,
+      id: characterLookupRequestIdRef.current,
+    });
+    setTab('characterInfo');
+    window.scrollTo(0, 0);
+  };
 
   const openGuideFromMenu = (guide: 'quick-start' | 'ironman' | 'math') => {
     setGuidesMenuOpen(false);
@@ -347,9 +360,16 @@ export default function App() {
             {tab === 'boss' && <BossTab state={state} setState={setState} />}
             {tab === 'scs' && <ScsTab state={state} setState={setState} />}
             {tab === 'characterInfo' && (
-              <CharacterInfoTab state={state} setState={setState} />
+              <CharacterInfoTab
+                state={state}
+                setState={setState}
+                lookupRequest={characterLookupRequest}
+                onLookupRequestConsumed={() => setCharacterLookupRequest(null)}
+              />
             )}
-            {tab === 'rankings' && <RankingsTab />}
+            {tab === 'rankings' && (
+              <RankingsTab onLookupCharacter={openCharacterLookup} />
+            )}
           </div>
         )}
       </main>

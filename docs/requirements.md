@@ -65,7 +65,7 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 - Only **Lv 280+** characters are displayed (endgame pool); filters, search, sorts, and pagination run client-side with zero additional API requests. Combined rank is recomputed after filtering; ranking is always by level desc then EXP desc (no alternate sort dropdown).
 - Status filter: **All / Hardcore / Fallen** (default All), with status badges; Fallen tooltip shows death count.
 - Class filter supports three scopes: **All classes**, **one base class** (Warrior / Magician / Bowman / Thief / Pirate, where e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, Xenon), or **one job** (e.g. Shadower); earlier advancement job IDs map to their final job line for filtering while the table shows the current job label.
-- Table columns: combined rank, character name, status badge, job, level, EXP %, playtime, and guild; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
+- Table columns: combined rank, character name, status badge, job, level, EXP %, playtime, guild, and a **Look up** button that switches to Character Lookup, fills the IGN input, and immediately loads the character card; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
 - Quick Start includes an **Ironman Rankings** shortcut card.
 
 ## My Character page

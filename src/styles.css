@@ -1304,6 +1304,13 @@ button {
   margin-top: 0;
 }
 
+.rankings-lookup-button {
+  margin-top: 0;
+  padding: 0.34rem 0.55rem;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
 @media (max-width: 980px) {
   .rankings-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));
