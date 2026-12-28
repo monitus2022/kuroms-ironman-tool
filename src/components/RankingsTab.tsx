@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { BASE_CLASSES } from '../domain/jobCatalog';
+import { RankingsGroupButton } from './RankingsGroupButton';
 import { formatCharacterPlaytime } from '../domain/characterInfo';
 import { formatNumber, formatPercent } from '../format';
 import {
@@ -49,7 +50,7 @@ function RankingChartList({
         const width = maxCount > 0 ? (entry.count / maxCount) * 100 : 0;
         const fillClass =
           tone === 'guild'
-            ? entry.key === 'no-guild' || entry.key === 'no-group'
+            ? entry.key === 'no-guild'
               ? 'is-no-guild'
               : 'is-guild'
             : tone === 'level'
@@ -526,9 +527,10 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
 
       <p className="character-info-group-note rankings-group-note" role="note">
         <strong>Group Ironman:</strong> KuroMS does not expose public guild or
-        gear/equipment information for Group Ironman players. Their Ironman group
-        name is shown in the Guild / Ironman Group column and grouped in the chart,
-        while Look up is unavailable.
+        gear/equipment information for Group Ironman players. Their italic Ironman
+        group name is shown in the Guild / Ironman Group column and opens group
+        details when clicked; the guild chart covers solo players only, and Look up
+        is unavailable.
       </p>
 
       {error && (
@@ -625,16 +627,16 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                       <td className="num">
                         {formatCharacterPlaytime(player.playtimeMs)}
                       </td>
-                      <td
-                        title={
-                          player.status === 'group'
-                            ? 'Ironman group name (KuroMS does not expose guild info for Group Ironman players)'
-                            : undefined
-                        }
-                      >
-                        {player.status === 'group'
-                          ? player.groupName || '—'
-                          : player.guildName || '—'}
+                      <td>
+                        {player.status === 'group' ? (
+                          player.groupInfo ? (
+                            <RankingsGroupButton group={player.groupInfo} />
+                          ) : (
+                            player.groupName || '—'
+                          )
+                        ) : (
+                          player.guildName || '—'
+                        )}
                       </td>
                       <td>
                         {player.status === 'group' ? (
@@ -825,20 +827,25 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                 >
                   <div className="rankings-chart-header">
                     <div>
-                      <h3 id="rankings-guild-chart-title">
-                        Guild / Ironman Group distribution
-                      </h3>
+                      <h3 id="rankings-guild-chart-title">Guild distribution</h3>
                       <p className="rankings-chart-subtitle">
-                        Guild or Ironman group · {formatNumber(filteredCounts.total, 0)}{' '}
+                        Solo guild membership ·{' '}
+                        {formatNumber(filteredCounts.total - filteredCounts.group, 0)}{' '}
                         Ironmen
                       </p>
                     </div>
                   </div>
-                  <RankingChartList
-                    entries={guildDistribution}
-                    tone="guild"
-                    ariaLabel="Guild / Ironman group distribution"
-                  />
+                  {guildDistribution.length === 0 ? (
+                    <p className="rankings-chart-subtitle">
+                      No solo guild data for the current filters.
+                    </p>
+                  ) : (
+                    <RankingChartList
+                      entries={guildDistribution}
+                      tone="guild"
+                      ariaLabel="Guild distribution"
+                    />
+                  )}
                 </section>
 
                 <section

@@ -1578,6 +1578,118 @@ button {
   font-weight: 700;
 }
 
+.rankings-group-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-style: italic;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.rankings-group-link:hover,
+.rankings-group-link:focus-visible {
+  color: var(--accent-dark);
+}
+
+.rankings-group-popover {
+  position: fixed;
+  z-index: 95;
+  width: min(330px, calc(100vw - 16px));
+  border: 1px solid var(--border-accent);
+  border-radius: 10px;
+  padding: 0.7rem 0.78rem;
+  background: var(--panel);
+  box-shadow: 0 12px 32px var(--shadow-popover);
+  color: var(--text-body);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.rankings-group-popover-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rankings-group-popover-header div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.rankings-group-popover-header strong {
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+.rankings-group-popover-header span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rankings-group-popover-close {
+  border: 0;
+  padding: 0 0.15rem;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rankings-group-popover-close:hover {
+  color: var(--text-strong);
+}
+
+.rankings-group-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.65rem;
+  margin: 0.6rem 0 0;
+}
+
+.rankings-group-facts div {
+  min-width: 0;
+}
+
+.rankings-group-facts dt {
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.rankings-group-facts dd {
+  margin: 0.05rem 0 0;
+  color: var(--text-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rankings-group-members {
+  margin: 0.6rem 0 0;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  color: var(--text-body);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.rankings-group-members strong {
+  color: var(--text-strong);
+}
+
 .rankings-empty {
   margin: 0.75rem 0 0;
   border: 1px dashed var(--border);

@@ -277,17 +277,25 @@ describe('ranking distributions', () => {
     );
   });
 
-  it('groups Group Ironman members by their Ironman group name in the guild distribution', () => {
+  it('excludes Group Ironman members from the guild distribution', () => {
     const groupPlayer = normalizeGroupRankingPlayer(
       { id: 9, name: 'Groupie', job: 422, level: 285, exp: 1 },
       'Endgame Team',
     );
-    const guilds = buildRankingDistribution([...players, groupPlayer], 'guild');
-    expect(guilds.find((entry) => entry.key === 'group:endgame team')).toMatchObject({
-      label: 'Endgame Team',
-      count: 1,
-    });
-    expect(guilds.some((entry) => entry.key === 'no-guild-info')).toBe(false);
+    const guilds = buildRankingDistribution(
+      [groupPlayer, ...players],
+      'guild',
+    );
+    expect(guilds.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Ironman', 3],
+      ['No guild', 1],
+      ['Walao', 1],
+    ]);
+    expect(guilds.some((entry) => entry.label === 'Endgame Team')).toBe(false);
+    expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
+      100,
+      5,
+    );
   });
 
   it('returns an empty distribution for an empty player list', () => {
@@ -438,10 +446,12 @@ describe('fetching endgame rankings', () => {
               {
                 id: 10,
                 group_name: 'Endgame Team',
-                member_count: 2,
-                total_level: 570,
-                average_level: '285.0000',
+                member_count: 3,
+                total_level: 847,
+                average_level: '282.3333',
+                leader_id: 501,
                 leader_name: 'GroupOne',
+                created_days_ago: 5,
               },
               {
                 id: 11,
@@ -460,7 +470,20 @@ describe('fetching endgame rankings', () => {
       if (url.pathname.endsWith('/api/rankings/group/10')) {
         return new Response(
           JSON.stringify({
-            group: { id: 10, group_name: 'Endgame Team' },
+            group: {
+              id: 10,
+              group_name: 'Endgame Team',
+              leader_id: 501,
+              member_count: 3,
+              total_level: 847,
+              average_level: '282.3333',
+              highest_level: 285,
+              lowest_level: 279,
+              days_active: 5,
+              total_bosses_killed: 20,
+              total_deaths: 1,
+              avg_playtime: 200000,
+            },
             members: [
               {
                 id: 501,
@@ -543,6 +566,28 @@ describe('fetching endgame rankings', () => {
         guildName: '',
         groupName: 'Endgame Team',
       },
+    ]);
+    const groupInfo = dataset.players.find(
+      (entry) => entry.name === 'GroupOne',
+    )?.groupInfo;
+    expect(groupInfo).toMatchObject({
+      id: 10,
+      name: 'Endgame Team',
+      leaderName: 'GroupOne',
+      memberCount: 3,
+      averageLevel: 282.3333,
+      totalLevel: 847,
+      highestLevel: 285,
+      lowestLevel: 279,
+      daysActive: 5,
+      totalBossesKilled: 20,
+      totalDeaths: 1,
+      avgPlaytimeMs: 200000,
+    });
+    expect(groupInfo?.members.map((member) => member.name)).toEqual([
+      'GroupOne',
+      'GroupLow',
+      'GroupTwo',
     ]);
   });
 

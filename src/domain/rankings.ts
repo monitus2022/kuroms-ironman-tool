@@ -96,20 +96,58 @@ export interface GroupIronmanMemberApi {
   ironman_playtime?: number;
   ironman_start_date?: string | null;
   quests_completed?: number;
+  is_leader?: number | boolean;
+}
+
+export interface GroupIronmanDetailGroupApi {
+  id?: number;
+  group_name?: string;
+  leader_id?: number;
+  created_date?: string | null;
+  days_active?: number;
+  member_count?: number;
+  total_level?: number | string;
+  average_level?: number | string;
+  highest_level?: number;
+  lowest_level?: number;
+  total_meso?: number | string;
+  total_fame?: number | string;
+  total_bosses_killed?: number | string;
+  total_deaths?: number | string;
+  avg_playtime?: number | string;
+  [key: string]: unknown;
 }
 
 export interface GroupIronmanDetailApiResponse {
-  group?: {
-    id?: number;
-    group_name?: string;
-    [key: string]: unknown;
-  };
+  group?: GroupIronmanDetailGroupApi;
   members?: GroupIronmanMemberApi[];
   achievements?: Array<{
     achievement: string;
     tier: string;
     value: string;
   }>;
+}
+
+export interface RankingGroupMember {
+  name: string;
+  level: number;
+  job: number;
+}
+
+export interface RankingGroupInfo {
+  id: number;
+  name: string;
+  leaderName: string;
+  memberCount: number;
+  averageLevel: number;
+  totalLevel: number;
+  highestLevel: number | null;
+  lowestLevel: number | null;
+  daysActive: number | null;
+  totalBossesKilled: number | null;
+  totalDeaths: number | null;
+  avgPlaytimeMs: number | null;
+  members: RankingGroupMember[];
 }
 
 export interface IronmanRankingPlayer {
@@ -127,6 +165,7 @@ export interface IronmanRankingPlayer {
   fame: number;
   guildName: string;
   groupName: string;
+  groupInfo?: RankingGroupInfo;
   questsCompleted: number;
   bossesKilled: number;
   deaths: number;
@@ -231,6 +270,60 @@ function groupRankingUrl(page: number): string {
 
 function groupDetailUrl(groupId: number | string): string {
   return `${RANKING_API_BASE}/group/${encodeURIComponent(String(groupId))}`;
+}
+
+function optionalNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function buildRankingGroupInfo(
+  listGroup: GroupIronmanListApiGroup,
+  detailGroup: GroupIronmanDetailGroupApi | undefined,
+  members: GroupIronmanMemberApi[],
+): RankingGroupInfo {
+  const id = Number(detailGroup?.id ?? listGroup.id) || 0;
+  const name = String(detailGroup?.group_name ?? listGroup.group_name ?? '').trim();
+  const leaderId = optionalNumber(detailGroup?.leader_id ?? listGroup.leader_id);
+  const leaderMember =
+    members.find((member) => Number(member.is_leader) === 1) ??
+    (leaderId !== null
+      ? members.find((member) => Number(member.id) === leaderId)
+      : undefined);
+  const memberCount =
+    optionalNumber(detailGroup?.member_count) ??
+    optionalNumber(listGroup.member_count) ??
+    members.length;
+  return {
+    id,
+    name,
+    leaderName: String(
+      listGroup.leader_name ?? leaderMember?.name ?? '',
+    ).trim(),
+    memberCount,
+    averageLevel:
+      optionalNumber(detailGroup?.average_level) ??
+      optionalNumber(listGroup.average_level) ??
+      0,
+    totalLevel:
+      optionalNumber(detailGroup?.total_level) ??
+      optionalNumber(listGroup.total_level) ??
+      0,
+    highestLevel: optionalNumber(detailGroup?.highest_level),
+    lowestLevel: optionalNumber(detailGroup?.lowest_level),
+    daysActive:
+      optionalNumber(detailGroup?.days_active) ??
+      optionalNumber(listGroup.created_days_ago),
+    totalBossesKilled: optionalNumber(detailGroup?.total_bosses_killed),
+    totalDeaths: optionalNumber(detailGroup?.total_deaths),
+    avgPlaytimeMs: optionalNumber(detailGroup?.avg_playtime),
+    members: members.map((member) => ({
+      name: String(member.name ?? '').trim(),
+      level: Number(member.level) || 0,
+      job: Number(member.job) || 0,
+    })),
+  };
 }
 
 async function fetchRankingJson<T>(
@@ -370,10 +463,17 @@ async function fetchGroupRankingPlayers(
         payload.group.group_name.trim()
           ? payload.group.group_name.trim()
           : String(group.group_name ?? '').trim();
+      const groupInfo = buildRankingGroupInfo(
+        group,
+        payload.group,
+        payload.members,
+      );
       fetchedMembers += payload.members.length;
       for (const member of payload.members) {
         const player = normalizeGroupRankingPlayer(member, groupName);
-        if (player.level >= ENDGAME_MIN_LEVEL) players.push(player);
+        if (player.level >= ENDGAME_MIN_LEVEL) {
+          players.push({ ...player, groupInfo });
+        }
       }
     }
   };
@@ -537,8 +637,12 @@ export function buildRankingDistribution(
     string,
     { label: string; count: number; baseClassId: BaseClassId | null }
   >();
-  const total = players.length;
-  for (const player of players) {
+  const eligiblePlayers =
+    dimension === 'guild'
+      ? players.filter((player) => player.status !== 'group')
+      : players;
+  const total = eligiblePlayers.length;
+  for (const player of eligiblePlayers) {
     let key: string;
     let label: string;
     let baseClassId: BaseClassId | null;
@@ -550,11 +654,6 @@ export function buildRankingDistribution(
       key = player.jobLineId ?? `job:${player.job}`;
       label = player.jobLineLabel ?? player.currentJobLabel;
       baseClassId = player.baseClassId;
-    } else if (player.status === 'group') {
-      const groupName = player.groupName.trim();
-      key = groupName ? `group:${groupName.toLowerCase()}` : 'no-group';
-      label = groupName || 'No group';
-      baseClassId = null;
     } else {
       const guildName = player.guildName.trim();
       key = guildName ? `guild:${guildName.toLowerCase()}` : 'no-guild';
