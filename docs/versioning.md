@@ -10,6 +10,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.13.1`.
 - Replaced the Rankings **Class** select with a custom grouped, internally scrollable dropdown so all 30+ class/job options remain reachable even on short pages; closes on selection, outside click, or Escape
 - Added the **Lv 291+** rankings level filter toggle alongside Lv 280+
 - Moved **Evolution Pendant** and **Evolution Lab Master** recommended timing from Von Leon to **Gollux** in the progression timeline and guide (they can be obtained as early as Von Leon but cannot be upgraded until Gollux is completed)
+- Fixed the pinned **Gear Audit** sticky header misaligning its columns when the first body row contains a spanned **Prime unknown** cell; header widths are now measured from the real header cells so columns stay aligned while scrolling
 - Updated tests and documentation
 
 
