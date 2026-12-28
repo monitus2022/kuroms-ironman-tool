@@ -1198,6 +1198,32 @@ button {
   opacity: 0.5;
 }
 
+.rankings-page-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.25rem;
+}
+
+.rankings-page-jump label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-body);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.rankings-page-jump input {
+  width: 4.2rem;
+  padding: 0.35rem 0.4rem;
+  text-align: center;
+}
+
+.rankings-page-jump .rankings-page-button {
+  margin-top: 0;
+}
+
 @media (max-width: 980px) {
   .rankings-controls {
     grid-template-columns: repeat(2, minmax(0, 1fr));

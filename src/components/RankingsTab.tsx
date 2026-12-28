@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { BASE_CLASSES } from '../domain/jobCatalog';
 import { formatCharacterPlaytime } from '../domain/characterInfo';
 import { formatNumber, formatPercent } from '../format';
@@ -40,6 +40,7 @@ export function RankingsTab() {
   const [classValue, setClassValue] = useState('all');
   const [sortKey, setSortKey] = useState<RankingSortKey>('level');
   const [page, setPage] = useState(1);
+  const [pageInput, setPageInput] = useState('1');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,6 +102,23 @@ export function RankingsTab() {
   useEffect(() => {
     if (pagination.page !== page) setPage(pagination.page);
   }, [pagination.page, page]);
+
+  useEffect(() => {
+    setPageInput(String(pagination.page));
+  }, [pagination.page]);
+
+  const submitPageJump = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const maxPage = Math.max(1, pagination.totalPages);
+    const requested = Number.parseInt(pageInput, 10);
+    if (!Number.isFinite(requested)) {
+      setPageInput(String(pagination.page));
+      return;
+    }
+    const nextPage = Math.min(Math.max(requested, 1), maxPage);
+    setPage(nextPage);
+    setPageInput(String(nextPage));
+  };
 
   const counts = useMemo(() => {
     const players = dataset?.players ?? [];
@@ -364,6 +382,28 @@ export function RankingsTab() {
               >
                 Next
               </button>
+              <form className="rankings-page-jump" onSubmit={submitPageJump}>
+                <label>
+                  <span>Go to page</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.max(1, pagination.totalPages)}
+                    step={1}
+                    value={pageInput}
+                    disabled={pagination.totalPages <= 1}
+                    aria-label="Page number"
+                    onChange={(event) => setPageInput(event.target.value)}
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="secondary-button rankings-page-button"
+                  disabled={pagination.totalPages <= 1 || loading}
+                >
+                  Go
+                </button>
+              </form>
             </div>
           </div>
         </>
