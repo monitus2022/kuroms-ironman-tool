@@ -182,8 +182,8 @@ const SET_STAGE_ORDER: Record<string, number> = {
   'von-leon': 5,
   empress: 6,
   tyrant: 9,
-  absolab: 15,
 };
+const ABSOLAB_LOTUS_CATEGORIES = new Set(['Cape', 'Shoes', 'Glove']);
 for (const set of GEAR_SETS) {
   if (set.id === 'cra') {
     // CRA pieces come from specific CRA bosses:
@@ -202,6 +202,17 @@ for (const set of GEAR_SETS) {
                 ? 13
                 : undefined;
       if (order !== undefined) ITEM_STAGE_ORDER.set(itemId, order);
+    }
+    continue;
+  }
+  if (set.id === 'absolab') {
+    // Absolab checklist items are split by stage: capes/shoes/gloves count
+    // toward Lotus (order 14), while hats/overalls/weapons/shoulders count
+    // toward Damien (order 15). Acquisition method is intentionally ignored.
+    for (const itemId of set.itemIds) {
+      const item = ITEM_BY_ID.get(itemId);
+      const order = item && ABSOLAB_LOTUS_CATEGORIES.has(item.category) ? 14 : 15;
+      ITEM_STAGE_ORDER.set(itemId, order);
     }
     continue;
   }
