@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.11.1
+> **Version:** v2.12.0
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -66,6 +66,11 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 - Status filter: **All / Hardcore / Fallen** (default All), with status badges; Fallen tooltip shows death count.
 - Class filter supports three scopes: **All classes**, **one base class** (Warrior / Magician / Bowman / Thief / Pirate, where e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, Xenon), or **one job** (e.g. Shadower); earlier advancement job IDs map to their final job line for filtering while the table shows the current job label.
 - Table columns: combined rank, character name, status badge, job, level, EXP %, playtime, guild, and a **Look up** button that switches to Character Lookup, fills the IGN input, and immediately loads the character card; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
+- The Rankings card header has a **View infographics** button that switches to an in-tab **Ironman Infographics** sub-view (Back to leaderboard button returns; table page/filter state is preserved; page scrolls to top; no extra API requests). The infographics view shows matching-count and Hardcore/Fallen/No-guild stat boxes, then two horizontal bar charts sorted descending with count + percentage labels:
+  - **Job distribution**: defaults to individual job lines (top 10 with Show all N jobs) with a Jobs / Base classes toggle where base classes (Thief, Warrior, Bowman, Magician, Pirate) are secondary; when a base-class filter is active it shows the selected base class's individual jobs (e.g. All Thieves); bars use base-class colors.
+  - **Guild distribution**: all guilds sorted by player count, with No guild as a separate muted row and guild bars in blue.
+  - **Level distribution**: full-width card below Job/Guild, showing every level from the highest matching character level (currently Lv 295) descending to Lv 280, with counts and percentages.
+  - Charts use the same Search / Status / Class filtered result set as the table, label their scope and counts, and show the empty-state message when no players match.
 - Quick Start includes an **Ironman Rankings** shortcut card.
 
 ## My Character page
@@ -280,7 +285,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.11.1 · Updated 2026-12-28` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
+- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.12.0 · Updated 2026-12-28` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style

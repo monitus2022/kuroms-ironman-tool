@@ -186,7 +186,7 @@ export function UserGuideDialog({
               <ul>
                 <li>Combined Hardcore + Fallen leaderboard for Lv 280+ endgame Ironmen</li>
                 <li>Filter by base class (All Thieves) or one job (Shadower)</li>
-                <li>Search by name; ranked by level and EXP</li>
+                <li>Search by name; ranked by level and EXP; open <strong>View infographics</strong> for job and guild distributions</li>
               </ul>
               <button
                 type="button"

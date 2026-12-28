@@ -1,6 +1,17 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.11.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.12.0`.
+
+## v2.12.0 — Ironman Infographics
+
+- Added a **View infographics** button in the Ironman Rankings header that switches to an in-tab **Ironman Infographics** sub-view with **Back to leaderboard**; table filters and state are preserved and no extra API calls are made
+- Added summary stat boxes for matching Ironmen, Hardcore, Fallen, and No guild
+- Added horizontal bar charts with counts and percentages:
+  - **Job distribution** defaults to individual job lines (top 10 with **Show all 29 jobs**) with **Base classes** secondary; selecting a base-class filter automatically shows that class's jobs
+  - **Guild distribution** lists all guilds sorted by count with **No guild** as a separate muted row
+  - **Level distribution** lists every level from the highest matching level (currently Lv 295) descending to Lv 280
+- Aligned all bar tracks to fixed widths and scaled bars against the peak count for accurate comparison; charts follow the shared Search / Status / Class filters
+- Updated Quick Start, README, user guide, requirements, and tests
 
 ## v2.11.1 — Top navigation, Rankings lookup flow, and Lotus/Damien checklists
 

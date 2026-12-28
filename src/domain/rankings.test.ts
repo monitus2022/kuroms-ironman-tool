@@ -8,6 +8,8 @@ import {
   ENDGAME_MIN_LEVEL,
   RANKING_FETCH_LIMIT,
   RankingFetchError,
+  buildRankingDistribution,
+  buildRankingLevelDistribution,
   fetchEndgameRankings,
   filterRankingPlayers,
   normalizeRankingPlayer,
@@ -192,6 +194,77 @@ describe('ranking filters and sorting', () => {
       totalPages: 0,
       pageItems: [],
     });
+  });
+});
+
+describe('ranking distributions', () => {
+  const players = [
+    player({ id: 1, name: 'ThiefOne', job: 422, guildName: 'Ironman' }),
+    player({ id: 2, name: 'ThiefTwo', job: 412, guildName: 'Ironman' }),
+    player({ id: 3, name: 'ThiefThree', job: 432, guildName: 'Walao' }),
+    player({ id: 4, name: 'MageOne', job: 212, guildName: null }),
+    player({ id: 5, name: 'WarriorOne', job: 112, guildName: 'Ironman' }),
+  ];
+
+  it('aggregates base classes, individual jobs, and guilds with percentages', () => {
+    const baseClasses = buildRankingDistribution(players, 'base-class');
+    expect(baseClasses.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Thief', 3],
+      ['Magician', 1],
+      ['Warrior', 1],
+    ]);
+    expect(baseClasses[0].percentage).toBeCloseTo(60, 5);
+
+    const jobs = buildRankingDistribution(players, 'job');
+    expect(jobs.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Dual Blade', 1],
+      ['F/P Arch Mage', 1],
+      ['Hero', 1],
+      ['Night Lord', 1],
+      ['Shadower', 1],
+    ]);
+    expect(jobs.find((entry) => entry.label === 'Shadower')?.baseClassId).toBe(
+      'thief',
+    );
+
+    const guilds = buildRankingDistribution(players, 'guild');
+    expect(guilds.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Ironman', 3],
+      ['No guild', 1],
+      ['Walao', 1],
+    ]);
+    expect(guilds.some((entry) => entry.key === 'no-guild')).toBe(true);
+    expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
+      100,
+      5,
+    );
+  });
+
+  it('returns an empty distribution for an empty player list', () => {
+    expect(buildRankingDistribution([], 'base-class')).toEqual([]);
+    expect(buildRankingDistribution([], 'job')).toEqual([]);
+    expect(buildRankingDistribution([], 'guild')).toEqual([]);
+    expect(buildRankingLevelDistribution([])).toEqual([]);
+  });
+
+  it('builds a descending level distribution from the highest level down to Lv 280', () => {
+    const levelPlayers = [
+      player({ id: 1, name: 'HighOne', level: 285 }),
+      player({ id: 2, name: 'HighTwo', level: 285 }),
+      player({ id: 3, name: 'LowOne', level: 280 }),
+    ];
+    const levels = buildRankingLevelDistribution(levelPlayers);
+    expect(levels.map((entry) => entry.label)).toEqual([
+      'Lv 285',
+      'Lv 284',
+      'Lv 283',
+      'Lv 282',
+      'Lv 281',
+      'Lv 280',
+    ]);
+    expect(levels.map((entry) => entry.count)).toEqual([2, 0, 0, 0, 0, 1]);
+    expect(levels[0].percentage).toBeCloseTo((2 / 3) * 100, 5);
+    expect(levels.at(-1)?.percentage).toBeCloseTo((1 / 3) * 100, 5);
   });
 });
 

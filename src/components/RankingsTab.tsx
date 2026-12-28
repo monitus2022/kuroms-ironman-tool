@@ -5,6 +5,8 @@ import { formatNumber, formatPercent } from '../format';
 import {
   ENDGAME_MIN_LEVEL,
   RANKING_PAGE_SIZE,
+  buildRankingDistribution,
+  buildRankingLevelDistribution,
   filterRankingPlayers,
   loadEndgameRankings,
   paginateRankingPlayers,
@@ -12,6 +14,7 @@ import {
   rankRankingPlayers,
   sortRankingPlayers,
   type RankingDataset,
+  type RankingDistributionEntry,
   type RankingStatusFilter,
 } from '../domain/rankings';
 
@@ -20,6 +23,60 @@ const STATUS_OPTIONS: Array<{ value: RankingStatusFilter; label: string }> = [
   { value: 'hardcore', label: 'Hardcore' },
   { value: 'fallen', label: 'Fallen' },
 ];
+
+function RankingChartList({
+  entries,
+  tone,
+  ariaLabel,
+}: {
+  entries: RankingDistributionEntry[];
+  tone: 'job' | 'guild' | 'level';
+  ariaLabel: string;
+}) {
+  const maxCount = entries.reduce(
+    (maximum, entry) => Math.max(maximum, entry.count),
+    0,
+  );
+  return (
+    <ul className="rankings-chart-list" aria-label={ariaLabel}>
+      {entries.map((entry) => {
+        const width = maxCount > 0 ? (entry.count / maxCount) * 100 : 0;
+        const fillClass =
+          tone === 'guild'
+            ? entry.key === 'no-guild'
+              ? 'is-no-guild'
+              : 'is-guild'
+            : tone === 'level'
+              ? 'is-level'
+              : `is-${entry.baseClassId ?? 'other'}`;
+        return (
+          <li className="rankings-chart-row" key={entry.key}>
+            <span className="rankings-chart-label" title={entry.label}>
+              {entry.label}
+            </span>
+            <span className="rankings-chart-track" aria-hidden="true">
+              {entry.count > 0 && (
+                <span
+                  className={`rankings-chart-fill ${fillClass}`}
+                  style={{ width: `${width}%` }}
+                />
+              )}
+            </span>
+            <span
+              className="rankings-chart-value"
+              aria-label={`${formatNumber(entry.count, 0)} ${
+                entry.count === 1 ? 'player' : 'players'
+              }, ${formatPercent(entry.percentage, 1)}`}
+            >
+              {formatNumber(entry.count, 0)}{' '}
+              <small>{formatPercent(entry.percentage, 1)}</small>
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 interface RankingsTabProps {
   onLookupCharacter: (ign: string) => void;
@@ -35,6 +92,13 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   const [classValue, setClassValue] = useState('all');
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
+  const [rankingsView, setRankingsView] = useState<'leaderboard' | 'infographics'>(
+    'leaderboard',
+  );
+  const [jobChartMode, setJobChartMode] = useState<'base-class' | 'job'>(
+    'job',
+  );
+  const [showAllJobs, setShowAllJobs] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -71,6 +135,10 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   useEffect(() => {
     setPage(1);
   }, [search, statusFilter, classValue]);
+
+  useEffect(() => {
+    setShowAllJobs(false);
+  }, [search, statusFilter, classValue, jobChartMode]);
 
   const classFilter = useMemo(
     () => parseRankingClassOption(classValue),
@@ -123,6 +191,72 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     };
   }, [dataset]);
 
+  const filteredCounts = useMemo(
+    () => ({
+      total: rankedPlayers.length,
+      hardcore: rankedPlayers.filter((player) => player.status === 'hardcore')
+        .length,
+      fallen: rankedPlayers.filter((player) => player.status === 'fallen').length,
+    }),
+    [rankedPlayers],
+  );
+
+  const baseClassDistribution = useMemo(
+    () => buildRankingDistribution(rankedPlayers, 'base-class'),
+    [rankedPlayers],
+  );
+  const jobDistribution = useMemo(
+    () => buildRankingDistribution(rankedPlayers, 'job'),
+    [rankedPlayers],
+  );
+  const guildDistribution = useMemo(
+    () => buildRankingDistribution(rankedPlayers, 'guild'),
+    [rankedPlayers],
+  );
+  const levelDistribution = useMemo(
+    () => buildRankingLevelDistribution(rankedPlayers),
+    [rankedPlayers],
+  );
+  const highestLevelLabel = levelDistribution[0]?.label ?? `Lv ${ENDGAME_MIN_LEVEL}`;
+  const noGuildCount =
+    guildDistribution.find((entry) => entry.key === 'no-guild')?.count ?? 0;
+
+  const selectedClassLabel = useMemo(() => {
+    if (classValue.startsWith('base:')) {
+      const id = classValue.slice('base:'.length);
+      return BASE_CLASSES.find((baseClass) => baseClass.id === id)?.allLabel ??
+        'Selected class';
+    }
+    if (classValue.startsWith('job:')) {
+      const id = classValue.slice('job:'.length);
+      for (const baseClass of BASE_CLASSES) {
+        const job = baseClass.jobs.find((entry) => entry.id === id);
+        if (job) return job.label;
+      }
+    }
+    return 'All classes';
+  }, [classValue]);
+
+  const effectiveJobChartMode =
+    classFilter.kind === 'all' ? jobChartMode : 'job';
+  const visibleJobEntries =
+    effectiveJobChartMode === 'job' && !showAllJobs
+      ? jobDistribution.slice(0, 10)
+      : effectiveJobChartMode === 'job'
+        ? jobDistribution
+        : baseClassDistribution;
+  const jobChartSubtitle =
+    classFilter.kind === 'all'
+      ? effectiveJobChartMode === 'base-class'
+        ? `By base class · ${formatNumber(filteredCounts.total, 0)} Ironmen`
+        : `By individual job · ${formatNumber(jobDistribution.length, 0)} job lines`
+      : `Within ${selectedClassLabel} · ${formatNumber(filteredCounts.total, 0)} Ironmen`;
+
+  const switchRankingsView = (nextView: 'leaderboard' | 'infographics') => {
+    setRankingsView(nextView);
+    window.scrollTo(0, 0);
+  };
+
   const pageStart =
     pagination.totalItems === 0
       ? 0
@@ -146,20 +280,44 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     >
       <div className="card-header rankings-header">
         <div>
-          <h2 id="rankings-title">Ironman Rankings</h2>
+          <h2 id="rankings-title">
+            {rankingsView === 'infographics'
+              ? 'Ironman Infographics'
+              : 'Ironman Rankings'}
+          </h2>
           <p className="rankings-subtitle">
-            Combined Hardcore and Fallen Ironman leaderboard · Lv {ENDGAME_MIN_LEVEL}+
-            endgame only
+            {rankingsView === 'infographics'
+              ? `Lv ${ENDGAME_MIN_LEVEL}+ endgame Ironmen · job and guild distribution`
+              : `Combined Hardcore and Fallen Ironman leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`}
           </p>
         </div>
-        <button
-          type="button"
-          className="secondary-button rankings-refresh-button"
-          disabled={loading}
-          onClick={() => setRefreshNonce((value) => value + 1)}
-        >
-          {loading ? 'Refreshing…' : 'Refresh'}
-        </button>
+        <div className="rankings-header-actions">
+          {rankingsView === 'infographics' ? (
+            <button
+              type="button"
+              className="secondary-button rankings-view-button"
+              onClick={() => switchRankingsView('leaderboard')}
+            >
+              ← Back to leaderboard
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="secondary-button rankings-view-button"
+              onClick={() => switchRankingsView('infographics')}
+            >
+              View infographics
+            </button>
+          )}
+          <button
+            type="button"
+            className="secondary-button rankings-refresh-button"
+            disabled={loading}
+            onClick={() => setRefreshNonce((value) => value + 1)}
+          >
+            {loading ? 'Refreshing…' : 'Refresh'}
+          </button>
+        </div>
       </div>
 
       <div className="rankings-controls">
@@ -241,7 +399,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
         </p>
       )}
 
-      {dataset && (
+      {dataset && rankingsView === 'leaderboard' && (
         <>
           <div className="rankings-summary" aria-live="polite">
             <p>
@@ -383,6 +541,145 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             </div>
           </div>
         </>
+      )}
+
+      {dataset && rankingsView === 'infographics' && (
+        <div className="rankings-infographics">
+          <div className="rankings-summary" aria-live="polite">
+            <p>
+              <strong>{formatNumber(filteredCounts.total, 0)}</strong> matching of{' '}
+              <strong>{formatNumber(counts.total, 0)}</strong> Lv {ENDGAME_MIN_LEVEL}+
+              Ironmen
+            </p>
+            <p className="rankings-meta">
+              Source: KuroMS public rankings · Pool: {formatNumber(counts.hardcore, 0)}{' '}
+              Hardcore · {formatNumber(counts.fallen, 0)} Fallen · updated{' '}
+              {updatedLabel ?? '—'}
+            </p>
+          </div>
+
+          {rankedPlayers.length === 0 ? (
+            <p className="rankings-empty">
+              No Lv {ENDGAME_MIN_LEVEL}+ Ironmen match these filters.
+            </p>
+          ) : (
+            <>
+              <div className="rankings-infographic-stats">
+                <div className="stat-box">
+                  <span>Matching Ironmen</span>
+                  <strong>{formatNumber(filteredCounts.total, 0)}</strong>
+                </div>
+                <div className="stat-box">
+                  <span>Hardcore</span>
+                  <strong>{formatNumber(filteredCounts.hardcore, 0)}</strong>
+                </div>
+                <div className="stat-box">
+                  <span>Fallen</span>
+                  <strong>{formatNumber(filteredCounts.fallen, 0)}</strong>
+                </div>
+                <div className="stat-box">
+                  <span>No guild</span>
+                  <strong>{formatNumber(noGuildCount, 0)}</strong>
+                </div>
+              </div>
+
+              <div className="rankings-charts">
+                <section
+                  className="rankings-chart-card"
+                  aria-labelledby="rankings-job-chart-title"
+                >
+                  <div className="rankings-chart-header">
+                    <div>
+                      <h3 id="rankings-job-chart-title">Job distribution</h3>
+                      <p className="rankings-chart-subtitle">{jobChartSubtitle}</p>
+                    </div>
+                    {classFilter.kind === 'all' && (
+                      <div
+                        className="rankings-chart-toggle"
+                        role="group"
+                        aria-label="Job distribution grouping"
+                      >
+                        <button
+                          type="button"
+                          className={`rankings-chart-toggle-button${effectiveJobChartMode === 'job' ? ' active' : ''}`}
+                          aria-pressed={effectiveJobChartMode === 'job'}
+                          onClick={() => setJobChartMode('job')}
+                        >
+                          Jobs
+                        </button>
+                        <button
+                          type="button"
+                          className={`rankings-chart-toggle-button${effectiveJobChartMode === 'base-class' ? ' active' : ''}`}
+                          aria-pressed={effectiveJobChartMode === 'base-class'}
+                          onClick={() => setJobChartMode('base-class')}
+                        >
+                          Base classes
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <RankingChartList
+                    entries={visibleJobEntries}
+                    tone="job"
+                    ariaLabel="Job distribution"
+                  />
+                  {effectiveJobChartMode === 'job' &&
+                    jobDistribution.length > 10 && (
+                      <button
+                        type="button"
+                        className="rankings-chart-more"
+                        onClick={() => setShowAllJobs((value) => !value)}
+                      >
+                        {showAllJobs
+                          ? 'Show top 10 jobs'
+                          : `Show all ${formatNumber(jobDistribution.length, 0)} jobs`}
+                      </button>
+                    )}
+                </section>
+
+                <section
+                  className="rankings-chart-card"
+                  aria-labelledby="rankings-guild-chart-title"
+                >
+                  <div className="rankings-chart-header">
+                    <div>
+                      <h3 id="rankings-guild-chart-title">Guild distribution</h3>
+                      <p className="rankings-chart-subtitle">
+                        Guild membership · {formatNumber(filteredCounts.total, 0)}{' '}
+                        Ironmen
+                      </p>
+                    </div>
+                  </div>
+                  <RankingChartList
+                    entries={guildDistribution}
+                    tone="guild"
+                    ariaLabel="Guild distribution"
+                  />
+                </section>
+
+                <section
+                  className="rankings-chart-card rankings-chart-card-wide"
+                  aria-labelledby="rankings-level-chart-title"
+                >
+                  <div className="rankings-chart-header">
+                    <div>
+                      <h3 id="rankings-level-chart-title">Level distribution</h3>
+                      <p className="rankings-chart-subtitle">
+                        {highestLevelLabel} down to Lv {ENDGAME_MIN_LEVEL} ·{' '}
+                        {formatNumber(filteredCounts.total, 0)} Ironmen
+                      </p>
+                    </div>
+                  </div>
+                  <RankingChartList
+                    entries={levelDistribution}
+                    tone="level"
+                    ariaLabel="Level distribution"
+                  />
+                </section>
+              </div>
+            </>
+          )}
+        </div>
       )}
     </section>
   );
