@@ -1185,7 +1185,7 @@ button {
 
 .rankings-chart-row {
   display: grid;
-  grid-template-columns: minmax(105px, 150px) minmax(0, 1fr) auto;
+  grid-template-columns: 150px minmax(0, 1fr) 108px;
   align-items: center;
   gap: 0.5rem;
 }
@@ -1537,6 +1537,10 @@ button {
 
   .rankings-infographic-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rankings-chart-row {
+    grid-template-columns: minmax(0, 112px) minmax(0, 1fr) 92px;
   }
 
   .rankings-pagination {
