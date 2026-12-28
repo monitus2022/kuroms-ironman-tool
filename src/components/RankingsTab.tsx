@@ -12,7 +12,6 @@ import {
   rankRankingPlayers,
   sortRankingPlayers,
   type RankingDataset,
-  type RankingSortKey,
   type RankingStatusFilter,
 } from '../domain/rankings';
 
@@ -20,14 +19,6 @@ const STATUS_OPTIONS: Array<{ value: RankingStatusFilter; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'hardcore', label: 'Hardcore' },
   { value: 'fallen', label: 'Fallen' },
-];
-
-const SORT_OPTIONS: Array<{ value: RankingSortKey; label: string }> = [
-  { value: 'level', label: 'Level' },
-  { value: 'fame', label: 'Fame' },
-  { value: 'quests', label: 'Quests' },
-  { value: 'bosses', label: 'Boss kills' },
-  { value: 'playtime', label: 'Playtime' },
 ];
 
 export function RankingsTab() {
@@ -38,7 +29,6 @@ export function RankingsTab() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<RankingStatusFilter>('all');
   const [classValue, setClassValue] = useState('all');
-  const [sortKey, setSortKey] = useState<RankingSortKey>('level');
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
 
@@ -76,7 +66,7 @@ export function RankingsTab() {
 
   useEffect(() => {
     setPage(1);
-  }, [search, statusFilter, classValue, sortKey]);
+  }, [search, statusFilter, classValue]);
 
   const classFilter = useMemo(
     () => parseRankingClassOption(classValue),
@@ -90,9 +80,9 @@ export function RankingsTab() {
       status: statusFilter,
       classFilter,
     });
-    const sorted = sortRankingPlayers(filtered, sortKey);
+    const sorted = sortRankingPlayers(filtered, 'level');
     return rankRankingPlayers(sorted);
-  }, [dataset, search, statusFilter, classFilter, sortKey]);
+  }, [dataset, search, statusFilter, classFilter]);
 
   const pagination = useMemo(
     () => paginateRankingPlayers(rankedPlayers, page, RANKING_PAGE_SIZE),
@@ -226,20 +216,6 @@ export function RankingsTab() {
             ))}
           </select>
         </label>
-
-        <label className="field rankings-field">
-          <span>Sort by</span>
-          <select
-            value={sortKey}
-            onChange={(event) => setSortKey(event.target.value as RankingSortKey)}
-          >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        </label>
       </div>
 
       {error && (
@@ -298,15 +274,6 @@ export function RankingsTab() {
                       EXP
                     </th>
                     <th scope="col" className="num">
-                      Fame
-                    </th>
-                    <th scope="col" className="num">
-                      Quests
-                    </th>
-                    <th scope="col" className="num">
-                      Boss kills
-                    </th>
-                    <th scope="col" className="num">
                       Playtime
                     </th>
                     <th scope="col">Guild</th>
@@ -334,13 +301,6 @@ export function RankingsTab() {
                       <td>{player.currentJobLabel}</td>
                       <td className="num">{formatNumber(player.level, 0)}</td>
                       <td className="num">{formatPercent(player.expPercent, 2)}</td>
-                      <td className="num">{formatNumber(player.fame, 0)}</td>
-                      <td className="num">
-                        {formatNumber(player.questsCompleted, 0)}
-                      </td>
-                      <td className="num">
-                        {formatNumber(player.bossesKilled, 0)}
-                      </td>
                       <td className="num">
                         {formatCharacterPlaytime(player.playtimeMs)}
                       </td>

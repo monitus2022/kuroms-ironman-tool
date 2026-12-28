@@ -62,10 +62,10 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 
 - New top-level **Ironman Rankings** tab (no character setup required) combines the public KuroMS `mode=hardcore` and `mode=hardcore-fallen` ranking endpoints into one ranked list.
 - API-safe fetch: requests **top 250 per mode** (`limit=250`, `sort=level`) from each endpoint and only fetches another page for a mode when the last returned player is still `>= 280` (safety cap 4 pages per mode); currently this is 2 requests (500 rows fetched). Results are cached for 60 seconds; manual **Refresh** forces a reload.
-- Only **Lv 280+** characters are displayed (endgame pool); filters, search, sorts, and pagination run client-side with zero additional API requests. Combined rank is recomputed after filtering and sorting; default sort is level desc then EXP desc, with client-side sort options for Fame, Quests, Boss kills, and Playtime (tie-breaks use level/EXP/name).
+- Only **Lv 280+** characters are displayed (endgame pool); filters, search, sorts, and pagination run client-side with zero additional API requests. Combined rank is recomputed after filtering; ranking is always by level desc then EXP desc (no alternate sort dropdown).
 - Status filter: **All / Hardcore / Fallen** (default All), with status badges; Fallen tooltip shows death count.
 - Class filter supports three scopes: **All classes**, **one base class** (Warrior / Magician / Bowman / Thief / Pirate, where e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, Xenon), or **one job** (e.g. Shadower); earlier advancement job IDs map to their final job line for filtering while the table shows the current job label.
-- Table columns: combined rank, character name, status badge, job, level, EXP %, fame, quests, boss kills, playtime, and guild; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
+- Table columns: combined rank, character name, status badge, job, level, EXP %, playtime, and guild; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
 - Quick Start includes an **Ironman Rankings** shortcut card.
 
 ## My Character page
