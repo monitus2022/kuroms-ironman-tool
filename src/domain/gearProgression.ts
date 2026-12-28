@@ -3,6 +3,7 @@ import gearsetItemsJson from '../../data/curated/gearset_items.json';
 import fusingJson from '../../data/curated/fusing.json';
 import gearRngJson from '../../data/curated/gear-rng.json';
 import bossProgressionJson from '../../data/curated/boss-progression.json';
+import nonBossProgressionJson from '../../data/curated/non-boss-progression.json';
 import superiorItemsJson from '../../data/curated/superior-items.json';
 import { formatNumber } from '../format';
 import {
@@ -105,6 +106,13 @@ interface BossProgressionEntry {
   upcoming?: boolean;
 }
 
+interface NonBossProgressionEntry {
+  itemId: string;
+  timelineNodeId: string | null;
+  timingLabel: string;
+  obtainedBy: string;
+}
+
 const ITEM_REFERENCES =
   (itemReferencesJson as unknown as { items: ItemReference[] }).items;
 const ITEM_BY_ID = new Map(ITEM_REFERENCES.map((item) => [item.itemId, item]));
@@ -114,6 +122,9 @@ const FUSIONS =
   (fusingJson as unknown as { fusions: FusionRule[] }).fusions;
 const BOSSES =
   (bossProgressionJson as unknown as { bosses: BossProgressionEntry[] }).bosses;
+const NON_BOSS_PROGRESSION = (
+  nonBossProgressionJson as unknown as { items: NonBossProgressionEntry[] }
+).items;
 const SUPERIOR_IDS = new Set(
   (superiorItemsJson as unknown as { items: Array<{ itemId: string }> }).items.map(
     (item) => item.itemId,
@@ -215,6 +226,14 @@ export interface ProgressionTimelinePiece {
   equipped: boolean;
 }
 
+export interface ProgressionNonBossItem {
+  itemId: string;
+  name: string;
+  timingLabel: string;
+  obtainedBy: string;
+  equipped: boolean;
+}
+
 export interface ProgressionTimelineNode {
   id: string;
   name: string;
@@ -223,6 +242,7 @@ export interface ProgressionTimelineNode {
   upcoming: boolean;
   bosses?: string[];
   pieces?: ProgressionTimelinePiece[];
+  nonBossItems?: ProgressionNonBossItem[];
   nextBosses?: string[];
   keyDrops?: string[];
 }
@@ -312,6 +332,7 @@ export interface GearProgressionReport {
   nextBoss: NextBossRecommendation | null;
   recommendedBosses: NextBossRecommendation[];
   timeline: ProgressionTimelineNode[];
+  nonBossLevelMilestones: ProgressionNonBossItem[];
   statColumns: GearStatColumn[];
   rangeWeights: GearRangeWeights | null;
   items: AuditedGearItem[];
@@ -1091,6 +1112,44 @@ const CRA_GROUP_BOSS_NAMES = PROGRESSION_BOSSES.filter((boss) =>
   CRA_GROUP_BOSS_ORDERS.has(boss.order),
 ).map((boss) => boss.name);
 
+const NON_BOSS_BY_NODE = new Map<string, NonBossProgressionEntry[]>();
+for (const entry of NON_BOSS_PROGRESSION) {
+  if (!entry.timelineNodeId) continue;
+  const list = NON_BOSS_BY_NODE.get(entry.timelineNodeId) ?? [];
+  list.push(entry);
+  NON_BOSS_BY_NODE.set(entry.timelineNodeId, list);
+}
+
+function equippedItemIds(card: CharacterInfoCard): Set<string> {
+  const ids = new Set<string>();
+  for (const item of card.equipment.gear) {
+    if (item.itemId !== null) ids.add(String(item.itemId));
+  }
+  return ids;
+}
+
+function toNonBossItem(
+  entry: NonBossProgressionEntry,
+  equippedIds: Set<string>,
+): ProgressionNonBossItem {
+  return {
+    itemId: entry.itemId,
+    name: getGearItemName(entry.itemId),
+    timingLabel: entry.timingLabel,
+    obtainedBy: entry.obtainedBy,
+    equipped: equippedIds.has(entry.itemId),
+  };
+}
+
+export function buildNonBossLevelMilestones(
+  card: CharacterInfoCard,
+): ProgressionNonBossItem[] {
+  const equippedIds = equippedItemIds(card);
+  return NON_BOSS_PROGRESSION.filter((entry) => entry.timelineNodeId === null).map(
+    (entry) => toNonBossItem(entry, equippedIds),
+  );
+}
+
 /**
  * Build the full opt-in gear progression timeline from the curated boss data.
  * Pink Bean is skipped, CRA is one grouped node, and statuses reflect the
@@ -1098,6 +1157,7 @@ const CRA_GROUP_BOSS_NAMES = PROGRESSION_BOSSES.filter((boss) =>
  */
 export function buildProgressionTimeline(
   stage: DetectedGearStage,
+  card: CharacterInfoCard,
 ): ProgressionTimelineNode[] {
   const nodes: ProgressionTimelineNode[] = [
     {
@@ -1135,6 +1195,16 @@ export function buildProgressionTimeline(
       upcoming: boss.upcoming === true,
       ...(keyDrops.length > 0 ? { keyDrops } : {}),
     });
+  }
+
+  const equipped = equippedItemIds(card);
+  for (const node of nodes) {
+    const entries = NON_BOSS_BY_NODE.get(node.id);
+    if (entries && entries.length > 0) {
+      node.nonBossItems = entries.map((entry) =>
+        toNonBossItem(entry, equipped),
+      );
+    }
   }
 
   const isCraInProgress = stage.kind === 'cra-in-progress';
@@ -1378,7 +1448,8 @@ export function buildGearProgressionReport(
   const stage = detectGearStage(card);
   const recommendedBosses = getNextBossRecommendations(stage);
   const nextBoss = recommendedBosses[0] ?? null;
-  const timeline = buildProgressionTimeline(stage);
+  const timeline = buildProgressionTimeline(stage, card);
+  const nonBossLevelMilestones = buildNonBossLevelMilestones(card);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
   const items = card.equipment.gear.map((gearItem) =>
     auditGearItem(
@@ -1403,6 +1474,7 @@ export function buildGearProgressionReport(
     nextBoss,
     recommendedBosses,
     timeline,
+    nonBossLevelMilestones,
     statColumns,
     rangeWeights,
     items,

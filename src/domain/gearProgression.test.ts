@@ -102,6 +102,81 @@ describe('gear progression audit', () => {
     expect(report.nextBoss?.name).toBe('Arkarium');
   });
 
+  it('lists non-boss progression items on timeline stages and matches equipped gear', () => {
+    const report = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {
+          str: 35,
+          luk: 35,
+          watk: 10,
+        }),
+        gearItem(1182175, 'Golden Flower Badge', 'badge', { str: 5 }),
+        gearItem(1352973, 'Ereve Brilliance', 'emblem', { str: 10 }),
+        gearItem(1142123, 'Do or Die', 'medal', { str: 25 }),
+      ]),
+    );
+
+    const blackgate = report.timeline.find(
+      (node) => node.id === 'blackgate-gear',
+    );
+    expect(
+      blackgate?.nonBossItems?.map((item) => [item.name, item.equipped]),
+    ).toEqual([
+      ['Golden Flower Badge', true],
+      ['Lion Castle Emblem', false],
+    ]);
+
+    const horntail = report.timeline.find(
+      (node) => node.id === 'chaos-horntail',
+    );
+    expect(horntail?.nonBossItems?.map((item) => item.name)).toEqual([
+      'Neinheartroid (M)',
+      'Neinheart Heart',
+    ]);
+    expect(horntail?.nonBossItems?.every((item) => !item.equipped)).toBe(true);
+
+    const vonLeon = report.timeline.find((node) => node.id === 'von-leon');
+    expect(vonLeon?.nonBossItems?.map((item) => item.name)).toEqual([
+      'Ereve Brilliance',
+      'Henesys Emblem',
+      'Evolution Pendant',
+      'Evolution Lab Master',
+    ]);
+    expect(
+      vonLeon?.nonBossItems?.find((item) => item.itemId === '1352973')
+        ?.equipped,
+    ).toBe(true);
+    expect(
+      vonLeon?.nonBossItems?.find((item) => item.itemId === '1190950')
+        ?.equipped,
+    ).toBe(false);
+
+    expect(
+      report.timeline
+        .find((node) => node.id === 'crimson-root-abyss')
+        ?.nonBossItems?.map((item) => item.name),
+    ).toEqual(['Total Control']);
+    expect(
+      report.timeline
+        .find((node) => node.id === 'lotus')
+        ?.nonBossItems?.map((item) => item.name),
+    ).toEqual(['Annihilation Weapon Lotusroid']);
+    expect(
+      report.timeline.find((node) => node.id === 'damien')?.nonBossItems,
+    ).toBeUndefined();
+
+    expect(
+      report.nonBossLevelMilestones.map((item) => [
+        item.name,
+        item.timingLabel,
+        item.equipped,
+      ]),
+    ).toEqual([
+      ['Do or Die', 'Lv 250', true],
+      ['Go West', 'Lv 270', false],
+    ]);
+  });
+
   it('treats CRA as one grouped stage until all required CRA pieces are present', () => {
     const partialCard = cardWithGear([
       gearItem(1003112, 'Chaos Zakum Helmet', 'cap', { str: 35, luk: 35, watk: 10 }),

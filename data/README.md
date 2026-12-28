@@ -233,6 +233,28 @@ Manual boss grouping, order, difficulty, and key drops. Store only the boss/mob 
 }
 ```
 
+### `curated/non-boss-progression.json`
+
+Manual non-boss gear progression from `docs/player_progression.md`, attached to progression timeline stages.
+
+```json
+{
+  "version": 1,
+  "sourceId": "gear-rng-notes",
+  "items": [
+    {
+      "itemId": "1182175",
+      "timelineNodeId": "blackgate-gear",
+      "timingLabel": "Blackgate gear",
+      "obtainedBy": "Exchanging ETCs in Deep Leafre",
+      "sourceId": "gear-rng-notes"
+    }
+  ]
+}
+```
+
+`timelineNodeId` is the stage node where the item is listed, or `null` for level-milestone items (Lv 250 / Lv 270) that have no boss stage. Item IDs must exist in `curated/item-references.json`; display names come from there. Non-boss items are matched by item ID against the entered IGN's equipped gear and never advance stage detection.
+
 ## Responsibility split
 
 **Manual/curated:** item IDs and minimal info for individual referenced items, boss/mob IDs, progression order and key items, RNG pools/ranges/max rolls, per-item overrides, superior eligibility, fusing transitions/mappings, SCS inclusion basis, credits and notes.

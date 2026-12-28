@@ -1,0 +1,160 @@
+{
+  "version": 1,
+  "sourceId": "gear-rng-notes",
+  "items": [
+    {
+      "itemId": "1182175",
+      "timelineNodeId": "blackgate-gear",
+      "timingLabel": "Blackgate gear",
+      "obtainedBy": "Exchanging ETCs in Deep Leafre",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190000",
+      "timelineNodeId": "blackgate-gear",
+      "timingLabel": "Blackgate gear",
+      "obtainedBy": "Exchanging ETCs in Lionheart Castle",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1662064",
+      "timelineNodeId": "chaos-horntail",
+      "timingLabel": "Chaos Horntail",
+      "obtainedBy": "Exchanging ETCs in Future Henesys",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1672007",
+      "timelineNodeId": "chaos-horntail",
+      "timingLabel": "Chaos Horntail",
+      "obtainedBy": "Exchanging ETCs in Future Henesys",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1352973",
+      "timelineNodeId": "von-leon",
+      "timingLabel": "Von Leon",
+      "obtainedBy": "Exchanging ETCs in Twilight Perion",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190950",
+      "timelineNodeId": "von-leon",
+      "timingLabel": "Von Leon",
+      "obtainedBy": "Donating 1,000,000,000 mesos to Henesys",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122441",
+      "timelineNodeId": "von-leon",
+      "timingLabel": "Von Leon",
+      "obtainedBy": "Evolution Lab",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1142513",
+      "timelineNodeId": "von-leon",
+      "timingLabel": "Von Leon",
+      "obtainedBy": "Evolution Lab",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1112613",
+      "timelineNodeId": "cygnus",
+      "timingLabel": "Cygnus",
+      "obtainedBy": "Exchanging ETCs in Leafre in Flames",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190900",
+      "timelineNodeId": "cygnus",
+      "timingLabel": "Cygnus",
+      "obtainedBy": "Exchanging ETCs in Distorted Temple of Time",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1202281",
+      "timelineNodeId": "arkarium",
+      "timingLabel": "Arkarium",
+      "obtainedBy": "Exchanging ETCs in Phantom Forest",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122440",
+      "timelineNodeId": "arkarium",
+      "timingLabel": "Arkarium",
+      "obtainedBy": "Crimson Wood Party Quest (CWKPQ)",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1912101",
+      "timelineNodeId": "arkarium",
+      "timingLabel": "Arkarium",
+      "obtainedBy": "Crimson Wood Party Quest (CWKPQ)",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1182087",
+      "timelineNodeId": "gollux",
+      "timingLabel": "Gollux",
+      "obtainedBy": "Exchanging ETCs in Pantheon",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1152170",
+      "timelineNodeId": "gollux",
+      "timingLabel": "Gollux",
+      "obtainedBy": "Exchanging ETCs in Heliseum",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190951",
+      "timelineNodeId": "magnus",
+      "timingLabel": "Magnus",
+      "obtainedBy": "Becoming a Kerning City citizen and donating 10,000,000,000,000 mesos to Kerning City",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1190960",
+      "timelineNodeId": "magnus",
+      "timingLabel": "Magnus",
+      "obtainedBy": "Exchanging ETCs in Tyrant's Castle",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1142999",
+      "timelineNodeId": "magnus",
+      "timingLabel": "Magnus",
+      "obtainedBy": "Exchanging ETCs in Chaos Root Abyss",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1672200",
+      "timelineNodeId": "crimson-root-abyss",
+      "timingLabel": "Chaos Vellum",
+      "obtainedBy": "Exchanging ETCs in Scrapyard",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1662062",
+      "timelineNodeId": "lotus",
+      "timingLabel": "Lotus",
+      "obtainedBy": "Exchanging ETCs in Black Heaven",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1142123",
+      "timelineNodeId": null,
+      "timingLabel": "Lv 250",
+      "obtainedBy": "Reaching Lv 250 milestone",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1162018",
+      "timelineNodeId": null,
+      "timingLabel": "Lv 270",
+      "obtainedBy": "Reaching Lv 270 milestone",
+      "sourceId": "gear-rng-notes"
+    }
+  ]
+}

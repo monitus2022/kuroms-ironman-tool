@@ -342,7 +342,9 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               recommended. The opt-in <strong>Full Progression Path</strong> timeline
               shows the same stages from Blackgate gear through Damien, skips Pink Bean,
               groups CRA, and derives Completed / Current / Next / Future states from
-              equipped boss gear only.
+              equipped boss gear only. Each stage also lists its recommended non-boss
+              progression items with equipped checks matched against the entered IGN&apos;s
+              gear; Lv 250 and Lv 270 milestone items appear below the path.
             </p>
             <pre className="formula-block">{`prime stat = base max + leveling max + absorption max + scrolling max + superior gems + fusion donor bonus
 

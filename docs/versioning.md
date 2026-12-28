@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.9.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.10.0`.
+
+## v2.10.0 — Non-boss progression items on the progression timeline
+
+- Added curated non-boss progression items from `docs/player_progression.md` to their recommended stages on the **Full Progression Path** timeline, from Blackgate gear through Lotus
+- Each stage lists its non-boss items with equipped/not-equipped checks matched against the entered IGN's equipped gear, plus obtain-method tooltips
+- Added **Level milestones** below the timeline for **Do or Die** (Lv 250) and **Go West** (Lv 270) with the same equipped checks; stage detection still uses boss equipment only
+- Updated curated data docs, requirements, formula reference, How the math works, user guide, and tests
 
 ## v2.9.1 — CRA absorption, spirit prime stats, and official Maker gem rules
 
