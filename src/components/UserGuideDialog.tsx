@@ -184,9 +184,10 @@ export function UserGuideDialog({
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
-                <li>Combined Hardcore + Fallen leaderboard for Lv 280+ endgame Ironmen</li>
+                <li>Combined Hardcore + Fallen + Group Ironman leaderboard for Lv 280+ endgame Ironmen</li>
                 <li>Filter by base class (All Thieves) or one job (Shadower)</li>
-                <li>Search by name; ranked by level and EXP; open <strong>View infographics</strong> for job and guild distributions</li>
+                <li>Search by name; ranked by level and EXP; Group Ironman rows have no Look up button</li>
+                <li>Open <strong>View infographics</strong> for job and guild distributions</li>
               </ul>
               <button
                 type="button"

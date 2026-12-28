@@ -1094,7 +1094,7 @@ button {
 
 .rankings-infographic-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.6rem;
 }
 
@@ -1552,6 +1552,17 @@ button {
   border-color: var(--scs-rank-border);
   background: var(--scs-rank-bg);
   color: var(--scs-rank-accent);
+}
+
+.rankings-status-badge.is-group {
+  border-color: var(--scs-value-border);
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.rankings-lookup-unavailable {
+  color: var(--muted);
+  font-weight: 700;
 }
 
 .rankings-empty {
