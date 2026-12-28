@@ -9,6 +9,8 @@ import {
   HYPER_STAT_MAX_FD,
   HYPER_STAT_MAX_TARGET_DAMAGE,
   KUROS_BLESSING_BOSS_DAMAGE,
+  LEGION_MAX_LEVEL,
+  LEGION_WILD_HUNTER_MAX_FD,
   mtSignatureTargets,
   SOUL_SPLITTER_BOSS_DAMAGE,
 } from '../domain/calculator';
@@ -148,6 +150,27 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
               level={bonuses.hyperStatBossDamageLevel}
               maxPercentAt10={HYPER_STAT_MAX_TARGET_DAMAGE}
               onChange={(level) => updateBonuses({ hyperStatBossDamageLevel: level })}
+            />
+          </div>
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div className="card-title">
+              <h2>Legion bonuses</h2>
+              <HelpHint text="Wild Hunter Legion bonus gives +1% Final Damage per level, up to Lv 5 (+5%). It is added to the main Final Damage % pool alongside Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, Gear Final Damage, and other global FD sources — it is not a separate multiplier. All Legion bonuses scale linearly to their max at Lv 5." />
+            </div>
+          </div>
+          <div className="level-bonus-list">
+            <LevelBonusField
+              label="Wild Hunter Final Damage"
+              ariaLabel="Wild Hunter Legion Final Damage level"
+              level={bonuses.legionWildHunterFinalDamageLevel}
+              maxLevel={LEGION_MAX_LEVEL}
+              maxPercentAtMax={LEGION_WILD_HUNTER_MAX_FD}
+              onChange={(level) =>
+                updateBonuses({ legionWildHunterFinalDamageLevel: level })
+              }
             />
           </div>
         </section>

@@ -31,6 +31,8 @@ export const HYPER1_SPREAD_MAX_LEVEL = 2;
 export const FMA_CASTS_PER_MINUTE = 6;
 export const KUROS_BLESSING_BOSS_DAMAGE = 5;
 export const SOUL_SPLITTER_BOSS_DAMAGE = 10;
+export const LEGION_MAX_LEVEL = 5;
+export const LEGION_WILD_HUNTER_MAX_FD = 5;
 
 export function castsPerMinuteFromMeter(
   signatureCasts: Num,
@@ -92,9 +94,15 @@ export function calculateMultipliers(
   critDamage: Num,
 ): MultiplierBreakdown {
   const crit = effectiveCritMultiplier(toNum(critRate), toNum(critDamage));
+  const legionFdPercent = linearLevelValue(
+    bonuses.legionWildHunterFinalDamageLevel ?? '',
+    LEGION_MAX_LEVEL,
+    LEGION_WILD_HUNTER_MAX_FD,
+  );
   const fdPercent =
     linearLevelPercent(bonuses.hyper2FinalDamageLevel, HYPER2_MAX_FD) +
     linearLevelPercent(bonuses.hyperStatFinalDamageLevel, HYPER_STAT_MAX_FD) +
+    legionFdPercent +
     toNum(bonuses.guildFinalDamage) +
     bucketTotal(bonuses.gearFinalDamage);
   const fd = 1 + fdPercent / 100;

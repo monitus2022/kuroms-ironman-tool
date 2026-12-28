@@ -112,9 +112,10 @@ damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (
 - FD%: include but not exclusive of:
   - Hyper 2 global FD: scales linearly with level, `2%` per level, max `20%` at level 10
   - Hyper Stat global FD: scales linearly with level, `1%` per level, max `10%` at level 10
+  - Legion bonus — Wild Hunter: Final Damage scales linearly with Legion level, `1%` per level, max `5%` at Lv 5
   - Event item like Hyperburn title, `20%` default `0%` (editable)
   - Guild skill, `2%`
-  - These are added together into one total multiplier
+  - These are added together into one total multiplier. Kurobot confirms Wild Hunter Legion FD is additive with this main FD% pool (`(100 + totalFD) / 100`), not a separate multiplier; dedicated skill/buff riders such as Hyper I Reinforce, the Hyper III buff/Epic Adventure, and class/debuff riders still multiply separately.
 - FD-hyper3: final damage buff from Hyper 3. It scales linearly with level, `1%` per level, max `10%` at level 10. It applies to all active skills except Hyper 3's full map attack skill (Hyper 3 FMA) itself.
 - FD-hyper1: Hyper 1 has a percent increase for Normal Damage and Boss Damage respectively. It scales linearly with level, `2%` per level, max `20%` at level 10 for both. They only apply to the signature multi-target skill (MT) and single-target skill (ST) for the job only. They do not apply to other trivial skills.
 - Normal Damage (ND%) / Boss Damage (BD%): the Hyper Stat version scales linearly with level, `1%` per level, max `10%` at level 10. Guild skill versions are flat additive values. Gear examples include Hyperburn title for Normal Damage and Go West pocket item for Boss Damage, each default `0%` (editable). Boss Damage also has a Hyper 2 Boss Damage skill: it scales linearly with level, `2%` per level, max `20%` at level 10, the always-active **Kuro's Blessing** passive adds a fixed `+5%` Boss Damage, and **Soul Splitter** adds `+10%` Boss Damage when enabled (on by default for Ironman players or parties with a Shade). Normal Damage and Boss Damage are never additive to each other as every mob in the game can either be a normal mob or a boss only, never both.

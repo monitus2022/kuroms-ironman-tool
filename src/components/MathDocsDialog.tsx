@@ -201,9 +201,11 @@ main_stat_per_scs_watt =
             <pre className="formula-block">{`damage per cast = average range × skill damage % × hits × targets × crit × Final Damage × Normal/Boss Damage × Hyper 3 Final Damage × Hyper 1 MT/ST Reinforce × Skill multipliers`}</pre>
             <ul>
               <li>
-                <strong>Final Damage:</strong> Hyper 2 Reinforce, Hyper Stat Final Damage, Guild
-                skill Final Damage, and Gear Final Damage are added together, then applied as one
-                multiplier.
+                <strong>Final Damage:</strong> Hyper 2 Reinforce, Hyper Stat Final Damage,
+                Wild Hunter Legion Final Damage (+1% per Lv, +5% max at Lv 5), Guild skill Final
+                Damage, and Gear Final Damage are added together, then applied as one multiplier.
+                Dedicated skill/buff riders such as Hyper 1 Reinforce and Hyper 3 Final Damage
+                still multiply separately.
               </li>
               <li>
                 <strong>Normal / Boss Damage:</strong> Farming uses Normal Damage; Boss uses Boss
@@ -254,6 +256,10 @@ main_stat_per_scs_watt =
                 is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
               </li>
               <li>Hyper Stat Final / Normal / Boss Damage: 1% per Lv, 10% max each.</li>
+              <li>
+                Legion bonuses: Wild Hunter Final Damage: 1% per Lv, max Lv 5 (+5%). It is added
+                to the additive Final Damage pool, not multiplied separately.
+              </li>
             </ul>
           </section>
               </>

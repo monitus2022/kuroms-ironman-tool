@@ -214,6 +214,7 @@ export function createDefaultState(): AppState {
       hyperStatFinalDamageLevel: 10,
       hyperStatNormalDamageLevel: 10,
       hyperStatBossDamageLevel: 10,
+      legionWildHunterFinalDamageLevel: 0,
       guildFinalDamage: 2,
       guildNormalDamage: 12,
       guildBossDamage: DEFAULT_GUILD_BOSS_DAMAGE,
@@ -1008,6 +1009,8 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
       legacyFarming.hyperStatNormalLevel ?? defaults.bonuses.hyperStatNormalDamageLevel,
     hyperStatBossDamageLevel:
       legacyBoss.hyperStatBossLevel ?? defaults.bonuses.hyperStatBossDamageLevel,
+    legionWildHunterFinalDamageLevel:
+      defaults.bonuses.legionWildHunterFinalDamageLevel,
     guildFinalDamage: fd.guild,
     guildNormalDamage: normal.guild,
     guildBossDamage: legacyGuildBossDamage,

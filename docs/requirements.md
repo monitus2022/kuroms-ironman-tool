@@ -113,7 +113,7 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 ### Damage bonuses
 Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
 
-- Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat**
+- Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat, Legion bonuses**
 - Right column: **Buffs & passives** (always-active **Kuro's Blessing** `+5%` Boss Damage, and default-on **Soul Splitter** toggle `+10%` Boss Damage for Ironman players or parties with a Shade), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
 
 Defaults:
@@ -121,6 +121,7 @@ Defaults:
 - Hyper 2: Reinforce Lv 10, Bossrush Lv 10
 - Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
 - Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
+- Legion bonuses: **Wild Hunter Final Damage** Lv 0 default, max Lv 5; scales linearly `1%` per Lv to `5%` Final Damage at Lv 5 and is added to the main additive Final Damage % pool (not a separate multiplier)
 - Buffs & passives: Kuro's Blessing always active `+5%` Boss Damage (read-only); Soul Splitter checkbox default on (`hasSoulSplitter = true`) and `+10%` Boss Damage while checked; both affect Boss mode only and are not added to Farming
 - Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
 - Gear: one `0%` item in each damage group with an empty name showing the `Source name` placeholder (legacy literal `Gear / source` placeholders clear on load); gear/skill rows use unique per-row accessible labels
@@ -140,6 +141,7 @@ Hyper skill behavior:
 - Hyper 3 Extra Lines: adds an extra damage line to active skills except the Hyper 3 FMA itself, scaling linearly from `0%` to `20%` at Lv 10.
 - Hyper 3 Final Damage: `1%` per Lv, `10%` max; applies to active skills except the Hyper 3 FMA itself.
 - Hyper Stat Final/Normal/Boss Damage: `1%` per Lv, `10%` max each. Normal is used in Farming; Boss is used in the Boss Calculator.
+- Legion bonuses scale linearly from Lv 0 to Lv 5. Wild Hunter gives Final Damage `1%` per Lv, `5%` max; it joins the additive Final Damage % pool with Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, and Gear Final Damage (confirmed additive by Kurobot, `(100 + totalFD%) / 100`). Skill-specific riders such as Hyper 1 Reinforce, Hyper 3 buff/Epic Adventure, and dedicated class/debuff effects remain separate multiplicative steps.
 - Hyper 3 also provides the FMA skill.
 
 ### Gear defaults and examples
@@ -194,7 +196,7 @@ Numeric validation applies to all numeric inputs:
 
 ### Skill damage calculations
 - Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
-- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
+- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Wild Hunter Legion Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
 - Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing always adds a fixed `+5%` to Boss Damage in Boss mode only, and Soul Splitter adds `+10%` to Boss Damage in Boss mode only when its toggle is checked; neither affects Farming.
 - Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.

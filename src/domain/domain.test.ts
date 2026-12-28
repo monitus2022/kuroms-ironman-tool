@@ -38,6 +38,7 @@ function makeBonuses(overrides: Partial<DamageBonuses> = {}): DamageBonuses {
     hyperStatFinalDamageLevel: 0,
     hyperStatNormalDamageLevel: 0,
     hyperStatBossDamageLevel: 0,
+    legionWildHunterFinalDamageLevel: 0,
     guildFinalDamage: 0,
     guildNormalDamage: 0,
     guildBossDamage: 0,
@@ -133,6 +134,40 @@ describe('damage formula', () => {
     expect(m.hyper3Fd).toBeCloseTo(1.1, 6);
     expect(m.hyper1Reinforce).toBeCloseTo(1.2, 6);
     expect(m.skillMultipliers).toBeCloseTo(1.16739, 5);
+  });
+
+  it('adds Wild Hunter Legion Final Damage to the main FD pool', () => {
+    const base = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    const withLegion = calculateMultipliers(
+      makeBonuses({
+        legionWildHunterFinalDamageLevel: 5,
+        hyper2FinalDamageLevel: 10,
+        hyperStatFinalDamageLevel: 10,
+        hyper3FinalDamageLevel: 10,
+      }),
+      'farming',
+      0,
+      0,
+    );
+    expect(base.fd).toBe(1);
+    expect(withLegion.fd).toBeCloseTo(1.35, 6);
+    expect(withLegion.hyper3Fd).toBeCloseTo(1.1, 6);
+  });
+
+  it('scales Wild Hunter Legion Final Damage linearly to Lv 5 and clamps bounds', () => {
+    const atLevel = (level: number) =>
+      calculateMultipliers(
+        makeBonuses({ legionWildHunterFinalDamageLevel: level }),
+        'farming',
+        0,
+        0,
+      ).fd;
+    expect(atLevel(0)).toBe(1);
+    expect(atLevel(1)).toBeCloseTo(1.01, 6);
+    expect(atLevel(3)).toBeCloseTo(1.03, 6);
+    expect(atLevel(5)).toBeCloseTo(1.05, 6);
+    expect(atLevel(99)).toBeCloseTo(1.05, 6);
+    expect(atLevel(-1)).toBe(1);
   });
 
   it('applies Hyper 1 MT/ST Reinforce by mode and Spread to MT targets', () => {

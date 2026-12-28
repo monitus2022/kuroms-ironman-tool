@@ -82,6 +82,7 @@ export interface DamageBonuses {
   hyperStatFinalDamageLevel: Num;
   hyperStatNormalDamageLevel: Num;
   hyperStatBossDamageLevel: Num;
+  legionWildHunterFinalDamageLevel: Num;
   guildFinalDamage: Num;
   guildNormalDamage: Num;
   guildBossDamage: Num;
