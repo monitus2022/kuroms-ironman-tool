@@ -1,6 +1,15 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.11.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.11.1`.
+
+## v2.11.1 — Top navigation, Rankings lookup flow, and Lotus/Damien checklists
+
+- Replaced the wrapping pill navigation with a top navigation bar (SCS Optimizer, Farming, Boss Beta, Character Lookup, Rankings, and right-aligned blue My Character), larger nav labels, active bottom accent underline, and horizontally scrollable mobile layout
+- Consolidated **Quick Start**, **Ironman Guide**, and **How the math works** into a header **Guides** dropdown; theme toggle is now a compact icon-only sun/moon button with accessible label/tooltip
+- Added a **Look up** button on each Ironman Rankings row that switches to Character Lookup, fills the IGN input, immediately loads that character card, and remembers the IGN; compacted the button and row height
+- Split Absolab checklist stage detection: capes, shoes, and gloves count toward **Lotus**; hats, overalls, weapons, and shoulders count toward **Damien**, using equipped gear only regardless of acquisition method
+- Added curated ETC names to boss key-drop tooltips; documented AbsoLab ETC crafting in `docs/player_progression.md`; removed the redundant Upcoming boss crafting block and timeline footer note
+- Updated requirements, user guide, README, and tests
 
 ## v2.11.0 — Ironman Rankings
 
