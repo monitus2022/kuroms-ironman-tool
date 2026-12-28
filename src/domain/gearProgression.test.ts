@@ -552,6 +552,34 @@ describe('gear progression audit', () => {
         'Advanced Dark Crystal +5 + Advanced Luk Crystal +5 + Production Stimulator +2',
     });
 
+    const empressWeapon = getGearItemPrimeValues('1302152', 'str');
+    expect(
+      empressWeapon?.breakdowns.unfused.str?.components.find(
+        (component) => component.key === 'crafting',
+      ),
+    ).toEqual({
+      key: 'crafting',
+      label: 'Maker crafting',
+      value: 7,
+      detail: 'Advanced Power Crystal +5 + Production Stimulator +2',
+    });
+    expect(
+      empressWeapon?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'crafting',
+      ),
+    ).toEqual({
+      key: 'crafting',
+      label: 'Maker crafting',
+      value: 8,
+      detail:
+        'Advanced Diamond +3 + Advanced Black Crystal +3 + Production Stimulator +2',
+    });
+    expect(
+      empressWeapon?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'crafting',
+      )?.detail,
+    ).not.toContain('Dark Crystal');
+
     const droppedBelt = getGearItemPrimeValues('1132177', 'luk');
     expect(
       droppedBelt?.breakdowns.unfused.watk?.components.find(

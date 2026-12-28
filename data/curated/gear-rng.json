@@ -381,8 +381,8 @@
         }
       ],
       "gemLayout": {
-        "weapon": "1 from Advanced Diamond or Advanced Sapphire + 1 Advanced Black Crystal + 1 Power/Wisdom/Dex/Luk Crystal + Production Stimulator",
-        "nonWeapon": "1 Advanced Black Crystal + 1 Power/Wisdom/Dex/Luk Crystal + 1 Advanced Dark Crystal + Production Stimulator"
+        "weapon": "Advanced Diamond or Advanced Sapphire + Advanced Black Crystal + chosen main-stat crystal (Power/Wisdom/Dex/Luk matching character main stat) + Production Stimulator",
+        "nonWeapon": "Advanced Black Crystal + chosen main-stat crystal (Power/Wisdom/Dex/Luk matching character main stat) + Advanced Dark Crystal + Production Stimulator"
       },
       "productionStimulator": {
         "label": "Production Stimulator",

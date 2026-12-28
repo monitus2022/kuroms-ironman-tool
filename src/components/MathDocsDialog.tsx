@@ -413,10 +413,14 @@ scrolling slots = TUC + hammer slots`}</pre>
                 <strong>Maker crafting:</strong> Maker-crafted set gear (Von Leon, Empress,
                 Tyrant armor, CRA/Fafnir, and AbsoLab armor/weapons; dropped
                 accessories/shoulders/belts excluded) adds max advanced gems and
-                Production Stimulator: +5 Watt/Matt on non-weapons (+3 Black Crystal, +2
-                Stimulator) or +8 on weapons (+3 Diamond/Sapphire, +3 Black Crystal, +2
-                Stimulator), plus chosen main-stat crystal +5, Advanced Dark Crystal +5
-                existing stats on non-weapons, and Stimulator +2 per non-zero stat.
+                Production Stimulator. Layout rule: <strong>Weapon = Advanced
+                Diamond/Sapphire + Advanced Black Crystal + chosen main-stat crystal</strong>;
+                <strong>Non-weapon = Advanced Black Crystal + chosen main-stat crystal +
+                Advanced Dark Crystal</strong>; Production Stimulator applies to either
+                layout (+2 per non-zero stat). That gives +5 Watt/Matt on non-weapons (+3
+                Black +2 Stimulator) or +8 on weapons (+3 Diamond/Sapphire +3 Black +2
+                Stimulator), plus main-stat crystal +5, Advanced Dark Crystal +5 existing
+                stats on non-weapons.
               </li>
               <li>
                 <strong>Superior gems:</strong> max +11 all stats (+7 chosen main stat) and
