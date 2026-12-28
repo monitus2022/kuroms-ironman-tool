@@ -9,6 +9,7 @@ import {
   RANKING_FETCH_LIMIT,
   RankingFetchError,
   buildRankingDistribution,
+  buildRankingLevelDistribution,
   fetchEndgameRankings,
   filterRankingPlayers,
   normalizeRankingPlayer,
@@ -243,6 +244,27 @@ describe('ranking distributions', () => {
     expect(buildRankingDistribution([], 'base-class')).toEqual([]);
     expect(buildRankingDistribution([], 'job')).toEqual([]);
     expect(buildRankingDistribution([], 'guild')).toEqual([]);
+    expect(buildRankingLevelDistribution([])).toEqual([]);
+  });
+
+  it('builds a descending level distribution from the highest level down to Lv 280', () => {
+    const levelPlayers = [
+      player({ id: 1, name: 'HighOne', level: 285 }),
+      player({ id: 2, name: 'HighTwo', level: 285 }),
+      player({ id: 3, name: 'LowOne', level: 280 }),
+    ];
+    const levels = buildRankingLevelDistribution(levelPlayers);
+    expect(levels.map((entry) => entry.label)).toEqual([
+      'Lv 285',
+      'Lv 284',
+      'Lv 283',
+      'Lv 282',
+      'Lv 281',
+      'Lv 280',
+    ]);
+    expect(levels.map((entry) => entry.count)).toEqual([2, 0, 0, 0, 0, 1]);
+    expect(levels[0].percentage).toBeCloseTo((2 / 3) * 100, 5);
+    expect(levels.at(-1)?.percentage).toBeCloseTo((1 / 3) * 100, 5);
   });
 });
 

@@ -373,6 +373,31 @@ export function buildRankingDistribution(
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }
 
+export function buildRankingLevelDistribution(
+  players: IronmanRankingPlayer[],
+): RankingDistributionEntry[] {
+  if (players.length === 0) return [];
+  const total = players.length;
+  let highestLevel = ENDGAME_MIN_LEVEL;
+  const counts = new Map<number, number>();
+  for (const player of players) {
+    highestLevel = Math.max(highestLevel, player.level);
+    counts.set(player.level, (counts.get(player.level) ?? 0) + 1);
+  }
+  const entries: RankingDistributionEntry[] = [];
+  for (let level = highestLevel; level >= ENDGAME_MIN_LEVEL; level -= 1) {
+    const count = counts.get(level) ?? 0;
+    entries.push({
+      key: `level:${level}`,
+      label: `Lv ${level}`,
+      count,
+      percentage: (count / total) * 100,
+      baseClassId: null,
+    });
+  }
+  return entries;
+}
+
 export interface RankedRankingPlayer extends IronmanRankingPlayer {
   rank: number;
 }

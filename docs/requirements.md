@@ -69,7 +69,8 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 - The Rankings card header has a **View infographics** button that switches to an in-tab **Ironman Infographics** sub-view (Back to leaderboard button returns; table page/filter state is preserved; page scrolls to top; no extra API requests). The infographics view shows matching-count and Hardcore/Fallen/No-guild stat boxes, then two horizontal bar charts sorted descending with count + percentage labels:
   - **Job distribution**: defaults to individual job lines (top 10 with Show all N jobs) with a Jobs / Base classes toggle where base classes (Thief, Warrior, Bowman, Magician, Pirate) are secondary; when a base-class filter is active it shows the selected base class's individual jobs (e.g. All Thieves); bars use base-class colors.
   - **Guild distribution**: all guilds sorted by player count, with No guild as a separate muted row and guild bars in blue.
-  - Both charts use the same Search / Status / Class filtered result set as the table, label their scope and counts, and show the empty-state message when no players match.
+  - **Level distribution**: full-width card below Job/Guild, showing every level from the highest matching character level (currently Lv 295) descending to Lv 280, with counts and percentages.
+  - Charts use the same Search / Status / Class filtered result set as the table, label their scope and counts, and show the empty-state message when no players match.
 - Quick Start includes an **Ironman Rankings** shortcut card.
 
 ## My Character page

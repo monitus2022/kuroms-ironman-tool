@@ -6,6 +6,7 @@ import {
   ENDGAME_MIN_LEVEL,
   RANKING_PAGE_SIZE,
   buildRankingDistribution,
+  buildRankingLevelDistribution,
   filterRankingPlayers,
   loadEndgameRankings,
   paginateRankingPlayers,
@@ -29,7 +30,7 @@ function RankingChartList({
   ariaLabel,
 }: {
   entries: RankingDistributionEntry[];
-  tone: 'job' | 'guild';
+  tone: 'job' | 'guild' | 'level';
   ariaLabel: string;
 }) {
   const maxCount = entries[0]?.count ?? 0;
@@ -42,20 +43,29 @@ function RankingChartList({
             ? entry.key === 'no-guild'
               ? 'is-no-guild'
               : 'is-guild'
-            : `is-${entry.baseClassId ?? 'other'}`;
+            : tone === 'level'
+              ? 'is-level'
+              : `is-${entry.baseClassId ?? 'other'}`;
         return (
           <li className="rankings-chart-row" key={entry.key}>
             <span className="rankings-chart-label" title={entry.label}>
               {entry.label}
             </span>
             <span className="rankings-chart-track" aria-hidden="true">
-              <span
-                className={`rankings-chart-fill ${fillClass}`}
-                style={{ width: `${width}%` }}
-              />
+              {entry.count > 0 && (
+                <span
+                  className={`rankings-chart-fill ${fillClass}`}
+                  style={{ width: `${width}%` }}
+                />
+              )}
             </span>
-            <span className="rankings-chart-value">
-              {formatNumber(entry.count, 0)}
+            <span
+              className="rankings-chart-value"
+              aria-label={`${formatNumber(entry.count, 0)} ${
+                entry.count === 1 ? 'player' : 'players'
+              }, ${formatPercent(entry.percentage, 1)}`}
+            >
+              {formatNumber(entry.count, 0)}{' '}
               <small>{formatPercent(entry.percentage, 1)}</small>
             </span>
           </li>
@@ -200,6 +210,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     () => buildRankingDistribution(rankedPlayers, 'guild'),
     [rankedPlayers],
   );
+  const levelDistribution = useMemo(
+    () => buildRankingLevelDistribution(rankedPlayers),
+    [rankedPlayers],
+  );
+  const highestLevelLabel = levelDistribution[0]?.label ?? `Lv ${ENDGAME_MIN_LEVEL}`;
   const noGuildCount =
     guildDistribution.find((entry) => entry.key === 'no-guild')?.count ?? 0;
 
@@ -636,6 +651,26 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                     entries={guildDistribution}
                     tone="guild"
                     ariaLabel="Guild distribution"
+                  />
+                </section>
+
+                <section
+                  className="rankings-chart-card rankings-chart-card-wide"
+                  aria-labelledby="rankings-level-chart-title"
+                >
+                  <div className="rankings-chart-header">
+                    <div>
+                      <h3 id="rankings-level-chart-title">Level distribution</h3>
+                      <p className="rankings-chart-subtitle">
+                        {highestLevelLabel} down to Lv {ENDGAME_MIN_LEVEL} ·{' '}
+                        {formatNumber(filteredCounts.total, 0)} Ironmen
+                      </p>
+                    </div>
+                  </div>
+                  <RankingChartList
+                    entries={levelDistribution}
+                    tone="level"
+                    ariaLabel="Level distribution"
                   />
                 </section>
               </div>

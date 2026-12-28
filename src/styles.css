@@ -1121,6 +1121,10 @@ button {
   background: linear-gradient(135deg, var(--panel), var(--surface-warm-end));
 }
 
+.rankings-chart-card-wide {
+  grid-column: 1 / -1;
+}
+
 .rankings-chart-header {
   display: flex;
   flex-wrap: wrap;
@@ -1246,6 +1250,10 @@ button {
   background: var(--muted);
 }
 
+.rankings-chart-fill.is-level {
+  background: var(--chart-fill-top);
+}
+
 .rankings-chart-value {
   color: var(--text-strong);
   font-size: 0.76rem;
@@ -1255,7 +1263,7 @@ button {
 }
 
 .rankings-chart-value small {
-  margin-left: 0.25rem;
+  margin-left: 0.1rem;
   color: var(--muted);
   font-size: 0.68rem;
   font-weight: 700;
