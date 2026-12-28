@@ -89,6 +89,8 @@ export interface AuditedGearItem {
   slotLabel: string;
   itemId: string | null;
   name: string;
+  upgrades: number | null;
+  slotsLeft: number | null;
   recognized: boolean;
   isSuperior: boolean;
   fusible: boolean;

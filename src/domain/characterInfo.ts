@@ -46,6 +46,30 @@ export interface CharacterInfoGearItem {
   gems: number | null;
 }
 
+export interface GearScrollProgress {
+  used: number;
+  total: number;
+  left: number;
+}
+
+/**
+ * Returns scroll-slot progress only when a gear piece is still scrollable.
+ * Fully scrolled gear, gear without slot data, and non-scrollable items return null.
+ */
+export function getIncompleteGearScrollProgress(
+  item: Pick<CharacterInfoGearItem, 'upgrades' | 'slotsLeft'>,
+): GearScrollProgress | null {
+  if (item.upgrades === null || item.slotsLeft === null) return null;
+  if (!Number.isFinite(item.upgrades) || !Number.isFinite(item.slotsLeft)) {
+    return null;
+  }
+  const used = Math.max(0, Math.floor(item.upgrades));
+  const left = Math.max(0, Math.floor(item.slotsLeft));
+  const total = used + left;
+  if (total <= 0 || left <= 0) return null;
+  return { used, total, left };
+}
+
 export interface CharacterInfoCard {
   id: number | null;
   name: string;
