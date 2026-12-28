@@ -34,11 +34,16 @@
   gap: 0.5rem;
 }
 
-.rankings-group-toggle-button {
+.rankings-card .rankings-header-actions > button {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: center;
+  min-height: 2rem;
   margin-top: 0;
+}
+
+.rankings-group-toggle-button {
+  gap: 0.35rem;
   padding: 0.42rem 0.72rem;
   font-size: 0.8rem;
   white-space: nowrap;
