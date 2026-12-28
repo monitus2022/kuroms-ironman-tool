@@ -49,7 +49,7 @@ function RankingChartList({
         const width = maxCount > 0 ? (entry.count / maxCount) * 100 : 0;
         const fillClass =
           tone === 'guild'
-            ? entry.key === 'no-guild' || entry.key === 'no-guild-info'
+            ? entry.key === 'no-guild' || entry.key === 'no-group'
               ? 'is-no-guild'
               : 'is-guild'
             : tone === 'level'
@@ -526,9 +526,9 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
 
       <p className="character-info-group-note rankings-group-note" role="note">
         <strong>Group Ironman:</strong> KuroMS does not expose public guild or
-        gear/equipment information for Group Ironman players, so their Guild
-        column shows —, the guild chart lists them as No guild info, and Look up
-        is unavailable.
+        gear/equipment information for Group Ironman players. Their Ironman group
+        name is shown in the Guild / Ironman Group column and grouped in the chart,
+        while Look up is unavailable.
       </p>
 
       {error && (
@@ -590,7 +590,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                     <th scope="col" className="num">
                       Playtime
                     </th>
-                    <th scope="col">Guild</th>
+                    <th scope="col">Guild / Ironman Group</th>
                     <th scope="col">Lookup</th>
                   </tr>
                 </thead>
@@ -628,11 +628,13 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                       <td
                         title={
                           player.status === 'group'
-                            ? 'Guild information is not provided for Group Ironman players'
+                            ? 'Ironman group name (KuroMS does not expose guild info for Group Ironman players)'
                             : undefined
                         }
                       >
-                        {player.guildName || '—'}
+                        {player.status === 'group'
+                          ? player.groupName || '—'
+                          : player.guildName || '—'}
                       </td>
                       <td>
                         {player.status === 'group' ? (
@@ -823,9 +825,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                 >
                   <div className="rankings-chart-header">
                     <div>
-                      <h3 id="rankings-guild-chart-title">Guild distribution</h3>
+                      <h3 id="rankings-guild-chart-title">
+                        Guild / Ironman Group distribution
+                      </h3>
                       <p className="rankings-chart-subtitle">
-                        Guild membership · {formatNumber(filteredCounts.total, 0)}{' '}
+                        Guild or Ironman group · {formatNumber(filteredCounts.total, 0)}{' '}
                         Ironmen
                       </p>
                     </div>
@@ -833,7 +837,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                   <RankingChartList
                     entries={guildDistribution}
                     tone="guild"
-                    ariaLabel="Guild distribution"
+                    ariaLabel="Guild / Ironman group distribution"
                   />
                 </section>
 

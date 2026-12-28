@@ -277,16 +277,17 @@ describe('ranking distributions', () => {
     );
   });
 
-  it('labels Group Ironman guild data as unavailable rather than no guild', () => {
-    const groupPlayer = player(
+  it('groups Group Ironman members by their Ironman group name in the guild distribution', () => {
+    const groupPlayer = normalizeGroupRankingPlayer(
       { id: 9, name: 'Groupie', job: 422, level: 285, exp: 1 },
-      'group',
+      'Endgame Team',
     );
     const guilds = buildRankingDistribution([...players, groupPlayer], 'guild');
-    expect(guilds.find((entry) => entry.key === 'no-guild-info')).toMatchObject({
-      label: 'No guild info',
+    expect(guilds.find((entry) => entry.key === 'group:endgame team')).toMatchObject({
+      label: 'Endgame Team',
       count: 1,
     });
+    expect(guilds.some((entry) => entry.key === 'no-guild-info')).toBe(false);
   });
 
   it('returns an empty distribution for an empty player list', () => {
@@ -522,6 +523,7 @@ describe('fetching endgame rankings', () => {
           level: entry.level,
           jobLineId: entry.jobLineId,
           guildName: entry.guildName,
+          groupName: entry.groupName,
         }))
         .sort((a, b) => b.level - a.level),
     ).toEqual([
@@ -531,6 +533,7 @@ describe('fetching endgame rankings', () => {
         level: 285,
         jobLineId: 'shadower',
         guildName: '',
+        groupName: 'Endgame Team',
       },
       {
         name: 'GroupTwo',
@@ -538,28 +541,33 @@ describe('fetching endgame rankings', () => {
         level: 283,
         jobLineId: 'phantom',
         guildName: '',
+        groupName: 'Endgame Team',
       },
     ]);
   });
 
   it('normalizes Group Ironman members as group status without guild data', () => {
-    const member = normalizeGroupRankingPlayer({
-      id: 501,
-      name: 'GroupOne',
-      job: 422,
-      level: 285,
-      exp: 1200,
-      expPercent: 33.3,
-      ironman_bosses_killed: 9,
-      ironman_deaths: 0,
-      ironman_playtime: 123456,
-      ironman_start_date: '2026-12-01T00:00:00.000Z',
-    });
+    const member = normalizeGroupRankingPlayer(
+      {
+        id: 501,
+        name: 'GroupOne',
+        job: 422,
+        level: 285,
+        exp: 1200,
+        expPercent: 33.3,
+        ironman_bosses_killed: 9,
+        ironman_deaths: 0,
+        ironman_playtime: 123456,
+        ironman_start_date: '2026-12-01T00:00:00.000Z',
+      },
+      'Endgame Team',
+    );
     expect(member).toMatchObject({
       id: 501,
       status: 'group',
       jobLineId: 'shadower',
       guildName: '',
+      groupName: 'Endgame Team',
       bossesKilled: 9,
       playtimeMs: 123456,
       startDate: '2026-12-01T00:00:00.000Z',

@@ -99,7 +99,11 @@ export interface GroupIronmanMemberApi {
 }
 
 export interface GroupIronmanDetailApiResponse {
-  group?: Record<string, unknown>;
+  group?: {
+    id?: number;
+    group_name?: string;
+    [key: string]: unknown;
+  };
   members?: GroupIronmanMemberApi[];
   achievements?: Array<{
     achievement: string;
@@ -122,6 +126,7 @@ export interface IronmanRankingPlayer {
   baseClassLabel: string | null;
   fame: number;
   guildName: string;
+  groupName: string;
   questsCompleted: number;
   bossesKilled: number;
   deaths: number;
@@ -167,6 +172,7 @@ export function normalizeRankingPlayer(
     baseClassLabel: jobInfo.baseClassLabel,
     fame: Number(raw.fame) || 0,
     guildName: raw.guildName?.trim() ?? '',
+    groupName: '',
     questsCompleted: Number(raw.quests_completed) || 0,
     bossesKilled: Number(raw.ironman_bosses_killed) || 0,
     deaths: Number(raw.ironman_deaths) || 0,
@@ -178,8 +184,9 @@ export function normalizeRankingPlayer(
 
 export function normalizeGroupRankingPlayer(
   raw: GroupIronmanMemberApi,
+  groupName = '',
 ): IronmanRankingPlayer {
-  return normalizeRankingPlayer(
+  const player = normalizeRankingPlayer(
     {
       id: Number(raw.id),
       name: String(raw.name ?? ''),
@@ -198,6 +205,7 @@ export function normalizeGroupRankingPlayer(
     },
     'group',
   );
+  return { ...player, groupName: groupName.trim() };
 }
 
 function rankingUrl(apiMode: string, page: number): string {
@@ -357,9 +365,14 @@ async function fetchGroupRankingPlayers(
           'The KuroMS ranking service returned an unexpected response.',
         );
       }
+      const groupName =
+        typeof payload.group?.group_name === 'string' &&
+        payload.group.group_name.trim()
+          ? payload.group.group_name.trim()
+          : String(group.group_name ?? '').trim();
       fetchedMembers += payload.members.length;
       for (const member of payload.members) {
-        const player = normalizeGroupRankingPlayer(member);
+        const player = normalizeGroupRankingPlayer(member, groupName);
         if (player.level >= ENDGAME_MIN_LEVEL) players.push(player);
       }
     }
@@ -538,8 +551,9 @@ export function buildRankingDistribution(
       label = player.jobLineLabel ?? player.currentJobLabel;
       baseClassId = player.baseClassId;
     } else if (player.status === 'group') {
-      key = 'no-guild-info';
-      label = 'No guild info';
+      const groupName = player.groupName.trim();
+      key = groupName ? `group:${groupName.toLowerCase()}` : 'no-group';
+      label = groupName || 'No group';
       baseClassId = null;
     } else {
       const guildName = player.guildName.trim();
