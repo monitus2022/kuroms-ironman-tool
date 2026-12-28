@@ -83,7 +83,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     'leaderboard',
   );
   const [jobChartMode, setJobChartMode] = useState<'base-class' | 'job'>(
-    'base-class',
+    'job',
   );
   const [showAllJobs, setShowAllJobs] = useState(false);
 
@@ -583,19 +583,19 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                       >
                         <button
                           type="button"
-                          className={`rankings-chart-toggle-button${effectiveJobChartMode === 'base-class' ? ' active' : ''}`}
-                          aria-pressed={effectiveJobChartMode === 'base-class'}
-                          onClick={() => setJobChartMode('base-class')}
-                        >
-                          Base classes
-                        </button>
-                        <button
-                          type="button"
                           className={`rankings-chart-toggle-button${effectiveJobChartMode === 'job' ? ' active' : ''}`}
                           aria-pressed={effectiveJobChartMode === 'job'}
                           onClick={() => setJobChartMode('job')}
                         >
                           Jobs
+                        </button>
+                        <button
+                          type="button"
+                          className={`rankings-chart-toggle-button${effectiveJobChartMode === 'base-class' ? ' active' : ''}`}
+                          aria-pressed={effectiveJobChartMode === 'base-class'}
+                          onClick={() => setJobChartMode('base-class')}
+                        >
+                          Base classes
                         </button>
                       </div>
                     )}
