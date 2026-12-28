@@ -1146,15 +1146,15 @@ button {
 }
 
 .rankings-status-badge.is-hardcore {
-  border-color: var(--border-success-glow);
-  background: var(--surface-success-soft);
-  color: var(--success-strong);
-}
-
-.rankings-status-badge.is-fallen {
   border-color: var(--border-danger-soft);
   background: var(--surface-danger-soft);
   color: var(--text-negative);
+}
+
+.rankings-status-badge.is-fallen {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+  color: var(--scs-rank-accent);
 }
 
 .rankings-empty {
