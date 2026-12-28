@@ -843,7 +843,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Crimson Root Abyss is one grouped stage requiring all six CRA pieces. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
           </div>
           <span className="badge">Gear-based</span>
         </div>

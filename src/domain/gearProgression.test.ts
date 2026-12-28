@@ -153,14 +153,14 @@ describe('gear progression audit', () => {
 
     expect(
       report.timeline
-        .find((node) => node.id === 'crimson-root-abyss')
+        .find((node) => node.id === 'chaos-root-abyss')
         ?.nonBossItems?.map((item) => item.name),
-    ).toEqual(['Total Control']);
+    ).toEqual(['Root Abyss Master']);
     expect(
       report.timeline
         .find((node) => node.id === 'lotus')
         ?.nonBossItems?.map((item) => item.name),
-    ).toEqual(['Annihilation Weapon Lotusroid']);
+    ).toEqual(['Total Control', 'Annihilation Weapon Lotusroid']);
     expect(
       report.timeline.find((node) => node.id === 'damien')?.nonBossItems,
     ).toBeUndefined();
@@ -233,12 +233,12 @@ describe('gear progression audit', () => {
       'arkarium',
       'gollux',
       'magnus',
-      'crimson-root-abyss',
+      'chaos-root-abyss',
       'lotus',
       'damien',
     ]);
     const partialCra = partialReport.timeline.find(
-      (node) => node.id === 'crimson-root-abyss',
+      (node) => node.id === 'chaos-root-abyss',
     );
     expect(partialCra?.kind).toBe('group');
     expect(partialCra?.status).toBe('current');
@@ -262,7 +262,7 @@ describe('gear progression audit', () => {
     ).toBe('future');
 
     const completeCra = completeReport.timeline.find(
-      (node) => node.id === 'crimson-root-abyss',
+      (node) => node.id === 'chaos-root-abyss',
     );
     expect(completeCra?.status).toBe('current');
     expect(completeCra?.pieces?.every((piece) => piece.equipped)).toBe(true);
@@ -292,7 +292,7 @@ describe('gear progression audit', () => {
         ?.status,
     ).toBe('next');
     expect(
-      zakumStageReport.timeline.find((node) => node.id === 'crimson-root-abyss')
+      zakumStageReport.timeline.find((node) => node.id === 'chaos-root-abyss')
         ?.status,
     ).toBe('future');
     expect(

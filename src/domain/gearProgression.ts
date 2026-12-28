@@ -1042,7 +1042,7 @@ export function detectGearStage(card: CharacterInfoCard): DetectedGearStage {
     if (missing.length === 0) {
       return {
         order: 13,
-        name: 'Crimson Root Abyss (complete)',
+        name: 'Chaos Root Abyss (complete)',
         kind: 'cra-complete',
         evidence: craEvidence,
         craMissing: [],
@@ -1050,7 +1050,7 @@ export function detectGearStage(card: CharacterInfoCard): DetectedGearStage {
     }
     return {
       order: 13,
-      name: 'Crimson Root Abyss (in progress)',
+      name: 'Chaos Root Abyss (in progress)',
       kind: 'cra-in-progress',
       evidence: craEvidence.length > 0 ? craEvidence : matchedEvidence,
       craMissing: missing.map((category) => CRA_CATEGORY_LABELS[category]),
@@ -1107,7 +1107,7 @@ export function getNextBossRecommendations(
 }
 
 const CRA_GROUP_BOSS_ORDERS = new Set([10, 11, 12, 13]);
-const CRA_GROUP_ID = 'crimson-root-abyss';
+const CRA_GROUP_ID = 'chaos-root-abyss';
 const CRA_GROUP_BOSS_NAMES = PROGRESSION_BOSSES.filter((boss) =>
   CRA_GROUP_BOSS_ORDERS.has(boss.order),
 ).map((boss) => boss.name);
@@ -1175,7 +1175,7 @@ export function buildProgressionTimeline(
         insertedCra = true;
         nodes.push({
           id: CRA_GROUP_ID,
-          name: 'Crimson Root Abyss',
+          name: 'Chaos Root Abyss',
           kind: 'group',
           status: 'future',
           upcoming: false,

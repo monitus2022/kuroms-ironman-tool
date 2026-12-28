@@ -187,7 +187,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 - Currently available fusing targets are:
   - Von Leon set -> Empress set
   - Empress set -> Tyrant set (Gloves, Boots and Cape only)
-  - Empress set -> Crimson Root Abyss (CRA) set (Weapon and Empress overall to CRA Top only; no hat fusion)
+  - Empress set -> Chaos Root Abyss (CRA) set (Weapon and Empress overall to CRA Top only; no hat fusion)
   - Empress set -> Fafnir set
   - Tyrant set -> AbsoLab set
   - Fafnir set -> AbsoLab set

@@ -337,7 +337,7 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
             <p>
               Gear Progression is a read-only audit of the public character card. Stage
               detection uses equipped item IDs against boss drops, gear sets, and non-boss
-              timing notes; Crimson Root Abyss is one grouped stage that requires the CRA
+              timing notes; Chaos Root Abyss is one grouped stage that requires the CRA
               hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit before Lotus is
               recommended. The opt-in <strong>Full Progression Path</strong> timeline
               shows the same stages from Blackgate gear through Damien, skips Pink Bean,

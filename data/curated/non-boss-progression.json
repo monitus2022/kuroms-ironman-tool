@@ -123,15 +123,15 @@
     },
     {
       "itemId": "1142999",
-      "timelineNodeId": "magnus",
-      "timingLabel": "Magnus",
+      "timelineNodeId": "chaos-root-abyss",
+      "timingLabel": "Chaos Root Abyss",
       "obtainedBy": "Exchanging ETCs in Chaos Root Abyss",
       "sourceId": "gear-rng-notes"
     },
     {
       "itemId": "1672200",
-      "timelineNodeId": "crimson-root-abyss",
-      "timingLabel": "Chaos Vellum",
+      "timelineNodeId": "lotus",
+      "timingLabel": "Lotus",
       "obtainedBy": "Exchanging ETCs in Scrapyard",
       "sourceId": "gear-rng-notes"
     },

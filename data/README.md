@@ -187,7 +187,7 @@ Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling,
     { "id": "von-leon", "label": "Von Leon", "itemIds": [] },
     { "id": "empress", "label": "Empress", "itemIds": [] },
     { "id": "tyrant", "label": "Tyrant", "itemIds": [] },
-    { "id": "cra", "label": "Crimson Root Abyss", "itemIds": [] }
+    { "id": "cra", "label": "Chaos Root Abyss", "itemIds": [] }
   ],
   "fusions": [
     {
