@@ -12,6 +12,8 @@ npm run test:watch   # Vitest watch
 npm run build        # typecheck + production build
 npm run verify       # typecheck + tests + production build + release version check (use before every commit/PR)
 npm run check:release # check package/App/README/docs/patch-notes versions stay in sync
+npm run test:e2e     # Playwright browser smoke tests
+npm run verify:all   # verify + Playwright browser smoke tests (use before releases)
 ```
 
 Node/npm are not on the default shell PATH in this environment; use `export PATH="/opt/homebrew/bin:$PATH"` before npm commands.
@@ -68,6 +70,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 
 - Domain/state logic is covered by Vitest; run `npm run verify` before committing.
 - Lightweight UI component tests use Vitest + Testing Library + jsdom (`// @vitest-environment jsdom` at the top of `.test.tsx` files).
+- Browser smoke tests live in `tests/e2e/` using Playwright with mocked KuroMS API routes; run `npx playwright install chromium` once locally if needed. CI runs `npm run verify` then `npm run test:e2e`.
 - For UI changes, also verify in the browser (dev/preview), including responsive/narrow behavior and light/dark styling when relevant. Check console errors and horizontal overflow.
 - When changing shared sticky headers, popovers, or tables, test scrolling and click/outside-click/Escape behavior.
 

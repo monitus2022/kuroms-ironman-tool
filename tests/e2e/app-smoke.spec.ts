@@ -1,0 +1,204 @@
+import { expect, test } from '@playwright/test';
+
+const minimalCharacterCard = {
+  id: 30395,
+  name: 'EclairFarron',
+  level: 292,
+  exp: 48_804_214_521_798,
+  expToNext: 356_109_619_712_257,
+  expRemaining: 307_305_405_190_459,
+  expPercent: 13.7,
+  maxLevel: 300,
+  job: 422,
+  gender: 1,
+  fame: 54,
+  rank: 444,
+  guildName: 'Ironman',
+  mapName: 'Free Market Entrance',
+  created: '2026-12-15',
+  generatedAt: '2026-12-26T07:58:49.006Z',
+  stats: {
+    str: 4,
+    dex: 4,
+    int: 4,
+    luk: 1478,
+    maxhp: 76534,
+    maxmp: 99000,
+  },
+  ironman: {
+    mode: 2,
+    deaths: 0,
+    bossesKilled: 104,
+    playtimeMs: 621_846_128,
+    startDate: '2026-12-15',
+  },
+  grinding: {
+    avgPerDay: 11_581_593_242_935,
+    etaDays: 27,
+    lastFullWeekExp: 81_071_152_700_547,
+  },
+  equipment: {
+    gear: [
+      {
+        position: -11,
+        itemId: 1332130,
+        name: 'Raven Horn Baselard',
+        slot: 'weapon',
+        slotIndex: null,
+        layer: 'gear',
+        group: 'gear',
+        cosmetic: false,
+        stats: { str: 32, luk: 148, watk: 316, matk: 30 },
+        upgrades: 13,
+        slotsLeft: 0,
+        hammers: 2,
+        itemLevel: 8,
+        gems: 0,
+      },
+    ],
+    cosmetic: [],
+    pet: [],
+  },
+};
+
+test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  for (const name of [
+    'SCS Optimizer',
+    'Farming Calculator',
+    'Boss Calculator (Beta)',
+    'Character Lookup',
+    'Ironman Rankings',
+    'My Character',
+  ]) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
+  }
+
+  await page.getByRole('button', { name: 'My Character', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Guides', exact: true }).click();
+  await page.getByRole('menuitem', { name: /How the math works/ }).click();
+  const mathDialog = page.getByRole('dialog', { name: 'How the calculations work' });
+  await expect(mathDialog).toBeVisible();
+  await page.getByRole('button', { name: 'Close calculation details' }).click();
+  await expect(mathDialog).toBeHidden();
+
+  await page.getByRole('button', { name: /Patch notes/ }).click();
+  const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
+  await expect(notesDialog).toBeVisible();
+  await expect(notesDialog).toContainText('v2.13.6');
+  await page.getByRole('button', { name: 'Close patch notes' }).click();
+  await expect(notesDialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'Switch to dark mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.getByRole('button', { name: 'Switch to light mode' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('Legion bonus input updates, displays, persists, and survives reload', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'My Character', exact: true }).click();
+  const legionInput = page.getByLabel('Wild Hunter Legion Final Damage level');
+  await expect(legionInput).toHaveValue('0');
+  await legionInput.fill('5');
+  const row = page.locator('.level-bonus-row').filter({ hasText: 'Wild Hunter Final Damage' });
+  await expect(row.locator('output')).toHaveText('5%');
+
+  const stored = await page.evaluate(() => {
+    const raw = localStorage.getItem('kuroms-ironman-tool-state-v18');
+    return raw ? JSON.parse(raw).bonuses?.legionWildHunterFinalDamageLevel : null;
+  });
+  expect(stored).toBe(5);
+
+  await page.reload();
+  await page.getByRole('button', { name: 'My Character', exact: true }).click();
+  await expect(page.getByLabel('Wild Hunter Legion Final Damage level')).toHaveValue('5');
+});
+
+test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
+  await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
+  await page.getByLabel('Manual DPM (from game)').fill('5000000000');
+  await page
+    .locator('.farming-location-card select')
+    .selectOption({ label: 'Leafre in Flames — Corrupted Wyvern' });
+
+  const hyperInput = page
+    .locator('.farming-location-card label.field')
+    .filter({ hasText: 'Hyper ETC job variants' })
+    .locator('input');
+  await expect(hyperInput).toHaveValue('1');
+  const hyperRow = () =>
+    page.locator('table tbody tr').filter({ hasText: /^Hyper 1/ });
+  const valueAt = async () => {
+    const text = await hyperRow().locator('td').last().innerText();
+    return Number(text.replace(/,/g, ''));
+  };
+  const oneJob = await valueAt();
+  expect(oneJob).toBeGreaterThan(0);
+
+  await hyperInput.fill('30');
+  await expect
+    .poll(async () => Math.round((await valueAt()) / oneJob))
+    .toBe(30);
+});
+
+test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: /Deep Dive/ }).click();
+  await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }).click();
+  await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
+  await page.getByLabel('Boss HP', { exact: true }).fill('18000000000');
+  await page.getByLabel('Manual DPM (from game)').fill('1000000000');
+  await expect(page.getByRole('heading', { name: 'Boss Results' })).toBeVisible();
+  await expect(page.locator('.boss-results, .results-card').first()).toContainText('18m');
+});
+
+test('Character Lookup loads mocked public card, gear audit, prime breakdown, and equipment stats', async ({
+  page,
+}) => {
+  let cardRequests = 0;
+  await page.route('https://playkuro.com/api/rankings/card/by-name/**', async (route) => {
+    cardRequests += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(minimalCharacterCard),
+    });
+  });
+  await page.route('https://playkuro.com/api/portrait/**', async (route) => {
+    await route.fulfill({ status: 404, body: 'Portrait not available.' });
+  });
+
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Character Lookup', exact: true }).click();
+  const igName = page.locator('input[placeholder="e.g. EclairFarron"]');
+  await igName.fill('EclairFarron');
+  await page.getByRole('button', { name: 'Look up character' }).click();
+
+  await expect(page.getByRole('heading', { name: 'EclairFarron', level: 2 })).toBeVisible();
+  expect(cardRequests).toBe(1);
+  await expect(page.getByRole('heading', { name: 'Gear Audit' })).toBeVisible();
+  await expect(page.locator('.gear-audit-table tbody tr').first()).toContainText(
+    'Raven Horn Baselard',
+  );
+
+  const primeButton = page.locator('.gear-prime-button').first();
+  await primeButton.click();
+  const popover = page.locator('.gear-breakdown-popover');
+  await expect(popover).toBeVisible();
+  await expect(popover).toContainText('Total prime');
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+
+  await page.getByRole('tab', { name: /Equipment Stats/ }).click();
+  await expect(page.getByRole('heading', { name: 'Equipment & Item Stats' })).toBeVisible();
+});
