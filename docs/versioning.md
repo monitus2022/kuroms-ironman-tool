@@ -1,6 +1,15 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.2`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.3`.
+
+## v2.13.3 — Group Ironman in Ironman Rankings
+
+- Combined **Group Ironman** players into the Lv 280+ Ironman Rankings alongside Hardcore and Fallen, ranked by level then EXP; added a **Group Ironman** status filter and green status badge, and included Group Ironman counts in the summary and infographics
+- Group Ironman loading uses the public group list (`limit=100`, `sort=average_level`) and fetches group details only for groups that can contain Lv 280+ members, with concurrency capped at 6 and the existing 60-second cache
+- Group Ironman rows show an italic, clickable **Ironman group name** in the **Guild / Ironman Group** column; clicking opens a compact details popover with leader, member count, average/total level, days active, bosses killed, deaths, average playtime, and a tabular **IGN / Level** member list. Solo players continue to show their guild
+- Group Ironman rows have no **Look up** button (public character cards and portraits are unavailable), and a visible note explains that KuroMS does not expose public guild or gear/equipment information for Group Ironman players
+- Made the **Guild distribution** chart solo-only (Group Ironman players excluded, with an empty message when a filter has no solo players) and added a bar-chart icon next to **View infographics**
+- Updated Character Lookup notices, README, user guide, requirements, and tests
 
 ## v2.13.2 — Gear Audit sticky header and Maker crafting fixes
 
