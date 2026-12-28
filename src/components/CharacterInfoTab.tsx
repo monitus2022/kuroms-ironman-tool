@@ -377,6 +377,27 @@ function EquipmentStatTable({
   );
 }
 
+function CharacterPortrait({
+  playerId,
+}: {
+  playerId: number | null;
+}) {
+  const [failedId, setFailedId] = useState<number | null>(null);
+  if (playerId === null || failedId === playerId) return null;
+  return (
+    <div className="character-info-portrait-frame" aria-hidden="true">
+      <img
+        className="character-info-portrait"
+        src={`https://playkuro.com/api/portrait/${encodeURIComponent(String(playerId))}.png?v=full`}
+        alt=""
+        loading="lazy"
+        draggable={false}
+        onError={() => setFailedId(playerId)}
+      />
+    </div>
+  );
+}
+
 function CharacterInfoResult({
   card,
   state,
@@ -529,14 +550,17 @@ function CharacterInfoResult({
     <>
       <section className="card character-info-profile-card">
         <div className="character-info-profile-head">
-          <div>
-            <span className="character-info-eyebrow">KuroMS Character</span>
-            <h2>{card.name}</h2>
-            <p className="character-info-subtitle">
-              {jobLabel} ·{' '}
-              {card.guildName ? `Guild ${card.guildName}` : 'No guild'}
-              {card.mapName ? ` · ${card.mapName}` : ''}
-            </p>
+          <div className="character-info-profile-identity">
+            <CharacterPortrait playerId={card.id} />
+            <div>
+              <span className="character-info-eyebrow">KuroMS Character</span>
+              <h2>{card.name}</h2>
+              <p className="character-info-subtitle">
+                {jobLabel} ·{' '}
+                {card.guildName ? `Guild ${card.guildName}` : 'No guild'}
+                {card.mapName ? ` · ${card.mapName}` : ''}
+              </p>
+            </div>
           </div>
           <div className="character-info-level-box">
             <span>Level</span>
