@@ -65,7 +65,8 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 ## Verification and UI checks
 
 - Domain/state logic is covered by Vitest; run `npm run verify` before committing.
-- For UI changes, verify in the browser (dev/preview), including responsive/narrow behavior and light/dark styling when relevant. Check console errors and horizontal overflow.
+- Lightweight UI component tests use Vitest + Testing Library + jsdom (`// @vitest-environment jsdom` at the top of `.test.tsx` files).
+- For UI changes, also verify in the browser (dev/preview), including responsive/narrow behavior and light/dark styling when relevant. Check console errors and horizontal overflow.
 - When changing shared sticky headers, popovers, or tables, test scrolling and click/outside-click/Escape behavior.
 
 ## Git, PRs, and releases
