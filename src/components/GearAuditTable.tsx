@@ -8,6 +8,7 @@ import type {
 import { gearItemKey, resolveFusedSelection, selectedUpgradeGap } from '../domain/gearComparison';
 import { getMapleWarriorBoostPercent, MAPLE_WARRIOR_LEVELS } from '../domain/gearRangeBasis';
 import { formatNumber, formatPercent } from '../format';
+import { GearScrollBadge } from './GearScrollBadge';
 import { HelpHint } from './HelpHint';
 import { PrimeBreakdownButton } from './PrimeBreakdownButton';
 import { useStickyTableHeader } from './useStickyTableHeader';
@@ -522,6 +523,7 @@ export function GearAuditTable({
                 </th>
                 <th className="gear-item-cell" scope="row">
                   <span>{item.name}</span>
+                  <GearScrollBadge item={item} />
                   {item.isSuperior && (
                     <span className="gear-mini-badge">Superior</span>
                   )}

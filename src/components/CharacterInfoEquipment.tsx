@@ -7,6 +7,7 @@ import {
 } from '../domain/characterInfo';
 import { formatNumber } from '../format';
 import { useStickyTableHeader } from './useStickyTableHeader';
+import { GearScrollBadge } from './GearScrollBadge';
 
 export function formatNullableNumber(value: number | null, digits = 0): string {
   return value === null ? '—' : formatNumber(value, digits);
@@ -244,6 +245,7 @@ export function EquipmentStatTable({
                 </th>
                 <th className="character-info-item-cell" scope="row">
                   <span>{row.item.name}</span>
+                  <GearScrollBadge item={row.item} />
                   {metaSuffix && (
                     <span className="character-info-item-meta">
                       {' '}

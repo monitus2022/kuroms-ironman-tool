@@ -286,6 +286,22 @@
   white-space: nowrap;
 }
 
+.gear-scroll-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.35rem;
+  border: 1px solid var(--border-warning);
+  border-radius: 999px;
+  padding: 0.02rem 0.38rem;
+  background: var(--surface-gold-soft);
+  color: var(--text-warning-body);
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
 .character-info-stat-table tbody td {
   color: var(--text-table);
   font-variant-numeric: tabular-nums;

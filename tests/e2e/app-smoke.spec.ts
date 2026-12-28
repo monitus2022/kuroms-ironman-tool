@@ -55,6 +55,22 @@ const minimalCharacterCard = {
         itemLevel: 8,
         gems: 0,
       },
+      {
+        position: -10,
+        itemId: 1092088,
+        name: 'Empress Thief Shield',
+        slot: 'shield',
+        slotIndex: null,
+        layer: 'gear',
+        group: 'gear',
+        cosmetic: false,
+        stats: { dex: 149, luk: 149, watk: 159 },
+        upgrades: 13,
+        slotsLeft: 2,
+        hammers: 2,
+        itemLevel: 7,
+        gems: 0,
+      },
     ],
     cosmetic: [],
     pet: [],
@@ -88,7 +104,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v2.13.6');
+  await expect(notesDialog).toContainText('v2.13.7');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -190,6 +206,20 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(page.locator('.gear-audit-table tbody tr').first()).toContainText(
     'Raven Horn Baselard',
   );
+  const auditCompleteRow = page
+    .locator('.gear-audit-table tbody tr')
+    .filter({ hasText: 'Raven Horn Baselard' });
+  const auditIncompleteRow = page
+    .locator('.gear-audit-table tbody tr')
+    .filter({ hasText: 'Empress Thief Shield' });
+  await expect(auditCompleteRow.locator('.gear-scroll-badge')).toHaveCount(0);
+  await expect(auditIncompleteRow.locator('.gear-scroll-badge')).toHaveText(
+    '13/15',
+  );
+  await expect(auditIncompleteRow.locator('.gear-scroll-badge')).toHaveAttribute(
+    'title',
+    '13 of 15 scroll slots used · 2 left',
+  );
 
   const primeButton = page.locator('.gear-prime-button').first();
   await primeButton.click();
@@ -201,4 +231,14 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
 
   await page.getByRole('tab', { name: /Equipment Stats/ }).click();
   await expect(page.getByRole('heading', { name: 'Equipment & Item Stats' })).toBeVisible();
+  const equipmentCompleteRow = page
+    .locator('.character-info-stat-table tbody tr')
+    .filter({ hasText: 'Raven Horn Baselard' });
+  const equipmentIncompleteRow = page
+    .locator('.character-info-stat-table tbody tr')
+    .filter({ hasText: 'Empress Thief Shield' });
+  await expect(equipmentCompleteRow.locator('.gear-scroll-badge')).toHaveCount(0);
+  await expect(equipmentIncompleteRow.locator('.gear-scroll-badge')).toHaveText(
+    '13/15',
+  );
 });
