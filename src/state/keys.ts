@@ -1,0 +1,20 @@
+export const DEFAULT_GUILD_BOSS_DAMAGE = 2;
+
+export const STORAGE_KEY = 'kuroms-ironman-tool-state-v18';
+export const V17_STORAGE_KEY = 'kuroms-ironman-tool-state-v17';
+export const V16_STORAGE_KEY = 'kuroms-ironman-tool-state-v16';
+export const V15_STORAGE_KEY = 'kuroms-ironman-tool-state-v15';
+export const V14_STORAGE_KEY = 'kuroms-ironman-tool-state-v14';
+export const V13_STORAGE_KEY = 'kuroms-ironman-tool-state-v13';
+export const V12_STORAGE_KEY = 'kuroms-ironman-tool-state-v12';
+export const V11_STORAGE_KEY = 'kuroms-ironman-tool-state-v11';
+export const V10_STORAGE_KEY = 'kuroms-ironman-tool-state-v10';
+export const V9_STORAGE_KEY = 'kuroms-ironman-tool-state-v9';
+export const V8_STORAGE_KEY = 'kuroms-ironman-tool-state-v8';
+export const V7_STORAGE_KEY = 'kuroms-ironman-tool-state-v7';
+export const V6_STORAGE_KEY = 'kuroms-ironman-tool-state-v6';
+export const V5_STORAGE_KEY = 'kuroms-ironman-tool-state-v5';
+export const V4_STORAGE_KEY = 'kuroms-ironman-tool-state-v4';
+export const V3_STORAGE_KEY = 'kuroms-ironman-tool-state-v3';
+export const V2_STORAGE_KEY = 'kuroms-ironman-tool-state-v2';
+export const LEGACY_STORAGE_KEYS = [V3_STORAGE_KEY, V2_STORAGE_KEY];

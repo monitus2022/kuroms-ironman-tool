@@ -1,0 +1,81 @@
+.patch-notes-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(720px, 100%);
+  max-height: calc(100vh - 4rem);
+}
+
+.patch-notes-body {
+  min-height: 0;
+  gap: 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.patch-notes-body code {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.02rem 0.28rem;
+  background: var(--panel-alt);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82em;
+}
+
+.patch-notes-version {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.patch-notes-current h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.4rem;
+}
+
+.patch-notes-history {
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+.patch-notes-history summary {
+  color: var(--text-strong);
+  font-size: 0.86rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.patch-notes-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+
+.patch-notes-release h4 {
+  margin: 0 0 0.35rem;
+  color: var(--text-strong);
+  font-size: 0.86rem;
+}
+
+.patch-notes-release ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-body);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.patch-notes-release li + li {
+  margin-top: 0.2rem;
+}
+
+.patch-notes-sublist {
+  margin: 0.2rem 0 0;
+  padding-left: 1rem;
+  list-style: circle;
+  font-size: 0.74rem;
+}
+
+
+/* Character Lookup mode switch and comparison */

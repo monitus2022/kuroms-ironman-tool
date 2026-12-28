@@ -22,14 +22,14 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `formula.ts`, `calculator.ts`, `simulation.ts` — range, damage, DPM, crit, buffs.
   - `farming.ts`, `farmingRate.ts`, `mobs.ts`, `experience.ts` — farming rates and leveling.
   - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
-  - `characterInfo.ts`, `gearProgression.ts`, `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
+  - `characterInfo.ts`, `gearProgression/` (data, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
   - `rankings.ts`, `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings, filters, distributions.
 - `src/components/` — React UI. Presentational helpers and dialogs live here; keep API fetching in domain/data helpers where practical.
 - `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).
 - `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, sources). Treat as source of truth with `data/README.md`.
 - `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
-- `src/state.ts` — persisted `AppState` defaults, hydration, legacy storage migrations, save/load. Storage key: `kuroms-ironman-tool-state-v18`.
-- `src/styles.css` — global styles and semantic tokens for light/dark themes.
+- `src/state/` — persisted `AppState` split into `defaults.ts`, `hydrate.ts`, `hydrateScs.ts`, `lookup.ts`, `migrations.ts`, `storage.ts`, `keys.ts`, `buckets.ts`, `types.ts`; storage key: `kuroms-ironman-tool-state-v18` (see `keys.ts`).
+- `src/styles.css` — entry point importing feature CSS files from `src/styles/` (tokens, base, rankings, shared, components, dialogs, scs, character-lookup, number-input, progression-timeline, patch-notes, character-compare).
 - `docs/` — requirements, formula reference, Kurobot Q&A, player progression, gear RNG notes, user guide, versioning/patch notes, UX reports.
 - `docs/versioning.md` — release history; the in-app Patch Notes dialog parses this file.
 
@@ -48,7 +48,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 2. Add default in `createDefaultState()` in `src/state.ts`.
 3. Add hydration/normalization fallback for missing legacy values; avoid a new storage key unless the schema change is actually breaking.
 4. Wire UI input and any dependent calculations/selectors.
-5. Add/update state hydration tests and domain calculation tests.
+5. Add/update state hydration tests and domain calculation tests (`src/state.test.ts`, `src/domain/`).
 6. Update docs/help copy if user-visible.
 
 ### Change a formula or curated rule
