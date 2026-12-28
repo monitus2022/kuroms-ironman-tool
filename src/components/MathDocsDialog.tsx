@@ -356,9 +356,12 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               progression items with equipped checks matched against the entered IGN&apos;s
               gear; Lv 250 and Lv 270 milestone items appear below the path.
             </p>
-            <pre className="formula-block">{`prime stat = base max + leveling max + absorption max + scrolling max + superior gems + fusion donor bonus
+            <pre className="formula-block">{`prime stat = base max + Maker crafting max + leveling max + absorption max
+             + scrolling max + superior gems + fusion donor bonus
 
 base max = KuroDB midpoint + base roll
+Maker crafting max = advanced Maker gems + Production Stimulator
+                     (Maker-crafted set gear only)
 leveling max = max per-level gain × max level
 absorption max = max per-roll gain × max absorptions (boss drops only)
 
@@ -407,6 +410,19 @@ scrolling slots = TUC + hammer slots`}</pre>
                 Scroll max +7 all stats and +7 Watt/Matt per slot.
               </li>
               <li>
+                <strong>Maker crafting:</strong> Maker-crafted set gear (Von Leon, Empress,
+                Tyrant armor, CRA/Fafnir, and AbsoLab armor/weapons; dropped
+                accessories/shoulders/belts excluded) adds max advanced gems and
+                Production Stimulator. Layout rule: <strong>Weapon = Advanced
+                Diamond/Sapphire + Advanced Black Crystal + chosen main-stat crystal</strong>;
+                <strong>Non-weapon = Advanced Black Crystal + chosen main-stat crystal +
+                Advanced Dark Crystal</strong>; Production Stimulator applies to either
+                layout (+2 per non-zero stat). That gives +5 Watt/Matt on non-weapons (+3
+                Black +2 Stimulator) or +8 on weapons (+3 Diamond/Sapphire +3 Black +2
+                Stimulator), plus main-stat crystal +5, Advanced Dark Crystal +5 existing
+                stats on non-weapons.
+              </li>
+              <li>
                 <strong>Superior gems:</strong> max +11 all stats (+7 chosen main stat) and
                 +14 Watt/Matt when the base item has an attack type.
               </li>
@@ -422,15 +438,16 @@ scrolling slots = TUC + hammer slots`}</pre>
             <ul>
               <li>
                 <strong>Fusion:</strong> fused prime adds 20% of the best matching
-                previous-set donor&apos;s final stats (base, leveling, scrolling,
-                absorption, and superior gems), rounded to nearest integer; same job/slot,
+                previous-set donor&apos;s final stats (base, Maker crafting, leveling,
+                scrolling, absorption, and superior gems), rounded to nearest integer; same job/slot,
                 weapon class must match. Fused is auto-checked for fusible items when the
                 current item&apos;s Watt/Matt is higher than its unfused prime attack
                 (other stats are ignored); manual toggles override the automatic default.
               </li>
               <li>
                 <strong>Prime breakdown:</strong> click any prime value in the Gear Audit
-                table to open its component-by-item calculation — base roll, leveling,
+                table to open its component-by-item calculation — base roll, Maker
+                crafting (advanced gems + Production Stimulator), leveling,
                 absorption, scrolling (scroll name and slot count), superior gems, and the
                 fusion donor bonus when Fused is checked.
               </li>

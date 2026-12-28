@@ -93,10 +93,10 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
     - Advanced Dark Crystal - +1 to +5 (positive only) to each existing stat (STR, DEX, INT, LUK, Accuracy, Avoidability > 0)
 - Gear dropped directly by bosses do not have the above RNG, since it's roll within range (e.g. 1-3) can be reset by Innocence Scroll. However, if gears crafted by `Maker` skill were applied an Innocence Scroll, all the bonuses granted by advanced gems disappear, therefore it is not advised to do so.
 
-- Weapon and non-weapon crafting use different advanced gems:
-  - Weapons use 1 from diamond and saphhire, 1 Black and 1 from Power/Wisdom/Dex/Luk
-  - Non-weapons use 1 Black, 1 from Power/Wisdom/Dex/Luk, and 1 dark
-- A normal (non-superior) **Production Stimulator** can also be used while crafting with `Maker`:
+- Weapon and non-weapon Maker crafting use different advanced gem layouts:
+  - **Weapon:** Advanced Diamond or Advanced Sapphire + Advanced Black Crystal + chosen **main-stat** crystal (Power / Wisdom / Dex / Luk matching the character's main stat)
+  - **Non-weapon:** Advanced Black Crystal + chosen **main-stat** crystal + Advanced Dark Crystal
+- A normal (non-superior) **Production Stimulator** can also be used on either layout while crafting with `Maker`:
   - Rolls a positive-only bonus on every non-zero stat of the crafted equip (applied after Maker crystals/gems, so stats added by crystals can also roll):
     - STR, DEX, INT, LUK, Watt, Matt, Accuracy, Avoidability, Jump: `+0 to +2` each
     - Weapon DEF, Magic DEF, MaxHP, MaxMP: `+0 to +5` each
@@ -106,6 +106,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Crafted non-weapon max W.Att = Black Crystal `+3` + Production Stimulator `+2` = `5` (matches armor `Stim/Gems = 5`)
   - Crafted weapon max W.Att = Diamond `+3` + Black Crystal `+3` + Production Stimulator `+2` = `8` (matches weapon `Stim/Gems = 8`)
   - Superior slots (`S.Stim/Gems`) max W.Att = `14`, tracked separately
+- Gear Audit prime includes max Maker crafting (`Stim/Gems`): Maker-crafted set gear (Von Leon, Empress, Tyrant armor, CRA/Fafnir, AbsoLab armor/weapons; dropped accessories/shoulders/belts excluded) adds advanced gems and Production Stimulator to prime before Superior gems, and the same total is used as part of fusion donor final stats.
 
 ## Leveling RNG
 

@@ -25,8 +25,8 @@ export function useStickyTableHeader(
       frame = 0;
       const table = wrap.querySelector<HTMLTableElement>(tableSelector);
       const thead = table?.querySelector<HTMLTableSectionElement>('thead');
-      const sampleRow = table?.querySelector<HTMLTableRowElement>('tbody tr');
-      if (!table || !thead || !sampleRow) {
+      const headerRow = thead?.querySelector<HTMLTableRowElement>('tr');
+      if (!table || !thead || !headerRow) {
         setOverlay((previous) => (previous === null ? previous : null));
         return;
       }
@@ -41,7 +41,9 @@ export function useStickyTableHeader(
         setOverlay((previous) => (previous === null ? previous : null));
         return;
       }
-      const columnWidths = Array.from(sampleRow.children).map((cell) =>
+      // Measure header cells, not a body row: body rows may contain a
+      // colSpan cell for unknown items, which would shift the overlay columns.
+      const columnWidths = Array.from(headerRow.children).map((cell) =>
         round(cell.getBoundingClientRect().width),
       );
       const tableWidth = round(
