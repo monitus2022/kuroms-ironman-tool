@@ -128,10 +128,11 @@ Defaults:
 - Skill multipliers: Combat Orders `5%`, Holy Shield `2%`, Other skill / passive `0%`, each defaulting to `Boss only = false`; Combat Orders and Holy Shield are marked as Ironman defaults in the UI while remaining editable; supports adding more rows for class skills/passives and attack-time effects not reflected in stats, range, or basic damage bonuses (e.g. Haste/Dagger Mastery, Shadow Partner/Mirror Image clone damage, True Sight damage-taken increase)
 
 Skill multiplier behavior:
-- Each row is entered as a bonus percentage and contributes `1 + value / 100` independently to final damage: `50%` and `5%` multiply as `×1.50 × ×1.05 = ×1.575`.
-- Each row has a **Boss only** checkbox (default unchecked) for single-target (ST) bossing effects. Checked rows apply in Boss mode only and are ignored in Farming; unchecked rows apply in both modes.
+- The UI stays one unified **Skill multipliers** list. Under the hood, rows recognized as global Final Damage passives/buffs (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage / Class FD, excluding Hyper/Epic Adventure/Holy Shield/Final Cut wording) are added to the main additive Final Damage % pool; all other rows remain independent multiplicative riders.
+- Each remaining multiplicative row is entered as a bonus percentage and contributes `1 + value / 100` independently to final damage: `50%` and `5%` multiply as `×1.50 × ×1.05 = ×1.575`.
+- Each row has a **Boss only** checkbox (default unchecked) for single-target (ST) bossing effects. Checked rows apply in Boss mode only and are ignored in Farming; unchecked rows apply in both modes. Recognized global FD rows respect the same Boss-only filtering.
 - Skill multipliers affect Farming and Boss DPM, SCS Progression Impact, Watt-to-stat DPM gains, and DPM simulations consistently.
-- Visible UI copy explains that rows are multiplicative, must not duplicate bonuses entered elsewhere, and that Boss only rows are ignored in Farming.
+- Visible UI copy explains that recognized global Final Damage rows join the additive pool while other rows are multiplicative, must not duplicate bonuses entered elsewhere, and that Boss only rows are ignored in Farming.
 
 Hyper skill behavior:
 - All Hyper levels scale linearly from Lv 0 to their max.
@@ -196,7 +197,7 @@ Numeric validation applies to all numeric inputs:
 
 ### Skill damage calculations
 - Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
-- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Wild Hunter Legion Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
+- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Wild Hunter Legion Final, Guild Final, Gear Final, and recognized global Final Damage rows from Skill multipliers), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (dedicated class skills/passives and custom riders; Boss-only rows skipped in Farming), and Hyper 3 extra line.
 - Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing always adds a fixed `+5%` to Boss Damage in Boss mode only, and Soul Splitter adds `+10%` to Boss Damage in Boss mode only when its toggle is checked; neither affects Farming.
 - Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.

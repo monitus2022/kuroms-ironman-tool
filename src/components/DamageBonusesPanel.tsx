@@ -267,15 +267,17 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="card-header">
             <div className="card-title">
               <h2>Skill multipliers</h2>
-              <HelpHint text="Enter every multiplicative skill or passive effect here. Each row multiplies final damage independently as 1 + value/100: 50% = ×1.50, 5% = ×1.05, and both together = ×1.575. Include class skills such as Combat Orders, Holy Shield, or Dagger Mastery plus attack-time effects not shown in stats or range, such as Shadow Partner/Mirror Image clones or True Sight. Check Boss only for single-target/bossing effects that should be ignored in Farming." />
+              <HelpHint text="Enter class skills/passives and attack-time effects here. Global Final Damage passives/buffs (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or a row named Final Damage) are added to the main additive Final Damage pool under the hood. Other rows multiply final damage independently as 1 + value/100: 50% = ×1.50, 5% = ×1.05, and both together = ×1.575. Dedicated riders such as Holy Shield, Dagger Mastery, Shadow Partner/Mirror Image clones, or True Sight multiply separately. Check Boss only for single-target/bossing effects that should be ignored in Farming." />
             </div>
             <span className="badge">Multiplicative</span>
           </div>
           <p className="field-note skill-multiplier-note">
-            Each row multiplies final damage independently. Enter bonus %: 50%
-            = ×1.50, 5% = ×1.05. Check Boss only for ST/boss-only effects;
-            those are ignored in Farming. <strong>Combat Orders and Holy Shield
-            are on by default for Ironman players.</strong>
+            Recognized global Final Damage passives (e.g. Combat Orders, Soul
+            Link, Cross Surge) are added to the additive Final Damage pool; other
+            rows multiply independently. Enter bonus %: 50% = ×1.50, 5% = ×1.05.
+            Check Boss only for ST/boss-only effects; those are ignored in
+            Farming. <strong>Combat Orders and Holy Shield are on by default
+            for Ironman players.</strong>
           </p>
           <BucketList
             buckets={bonuses.skillMultipliers}

@@ -5,6 +5,7 @@ import {
   castsPerMinuteFromMeter,
   estimateOverkillAdjustedDpm,
   HYPER2_BOSS_DAMAGE_MAX,
+  isGlobalFinalDamageSkill,
   KUROS_BLESSING_BOSS_DAMAGE,
   linearLevelPercent,
   mtSignatureTargets,
@@ -129,11 +130,43 @@ describe('damage formula', () => {
       ],
     });
     const m = calculateMultipliers(bonuses, 'farming', 95, 85);
-    expect(m.fd).toBeCloseTo(1.52, 6);
+    expect(m.fd).toBeCloseTo(1.57, 6);
     expect(m.target).toBeCloseTo(1.13, 6);
     expect(m.hyper3Fd).toBeCloseTo(1.1, 6);
     expect(m.hyper1Reinforce).toBeCloseTo(1.2, 6);
-    expect(m.skillMultipliers).toBeCloseTo(1.16739, 5);
+    expect(m.skillMultipliers).toBeCloseTo(1.1118, 6);
+  });
+
+  it('routes recognized global FD skill rows into the additive FD pool', () => {
+    expect(isGlobalFinalDamageSkill('Combat Orders')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Soul Link')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Class Final Damage')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Soul Link Final Damage')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Hyper 3 Final Damage')).toBe(false);
+    expect(isGlobalFinalDamageSkill('Holy Shield')).toBe(false);
+    expect(isGlobalFinalDamageSkill('Shadow Partner')).toBe(false);
+
+    const bonuses = makeBonuses({
+      skillMultipliers: [
+        { id: 'co', name: 'Combat Orders', value: 5 },
+        { id: 'soul', name: 'Soul Link', value: 10 },
+        { id: 'holy', name: 'Holy Shield', value: 2 },
+        { id: 'clone', name: 'Shadow Partner', value: 50 },
+        {
+          id: 'boss-fd',
+          name: 'Class Final Damage',
+          value: 8,
+          bossOnly: true,
+        },
+      ],
+    });
+    const farming = calculateMultipliers(bonuses, 'farming', 0, 0);
+    const boss = calculateMultipliers(bonuses, 'boss', 0, 0);
+    expect(farming.fd).toBeCloseTo(1.15, 6);
+    expect(farming.skillMultipliers).toBeCloseTo(1.53, 6);
+    expect(boss.fd).toBeCloseTo(1.23, 6);
+    expect(boss.skillMultipliers).toBeCloseTo(1.53, 6);
+
   });
 
   it('adds Wild Hunter Legion Final Damage to the main FD pool', () => {
