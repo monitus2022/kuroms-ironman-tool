@@ -24,6 +24,11 @@ const STATUS_OPTIONS: Array<{ value: RankingStatusFilter; label: string }> = [
   { value: 'fallen', label: 'Fallen' },
 ];
 
+const LEVEL_OPTIONS: Array<{ value: number; label: string }> = [
+  { value: ENDGAME_MIN_LEVEL, label: `Lv ${ENDGAME_MIN_LEVEL}+` },
+  { value: 291, label: 'Lv 291+' },
+];
+
 function RankingChartList({
   entries,
   tone,
@@ -89,6 +94,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   const [refreshNonce, setRefreshNonce] = useState(0);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<RankingStatusFilter>('all');
+  const [minLevel, setMinLevel] = useState(ENDGAME_MIN_LEVEL);
   const [classValue, setClassValue] = useState('all');
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
@@ -134,11 +140,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
 
   useEffect(() => {
     setPage(1);
-  }, [search, statusFilter, classValue]);
+  }, [search, statusFilter, minLevel, classValue]);
 
   useEffect(() => {
     setShowAllJobs(false);
-  }, [search, statusFilter, classValue, jobChartMode]);
+  }, [search, statusFilter, minLevel, classValue, jobChartMode]);
 
   const classFilter = useMemo(
     () => parseRankingClassOption(classValue),
@@ -151,10 +157,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
       search,
       status: statusFilter,
       classFilter,
+      minLevel,
     });
     const sorted = sortRankingPlayers(filtered, 'level');
     return rankRankingPlayers(sorted);
-  }, [dataset, search, statusFilter, classFilter]);
+  }, [dataset, search, statusFilter, classFilter, minLevel]);
 
   const pagination = useMemo(
     () => paginateRankingPlayers(rankedPlayers, page, RANKING_PAGE_SIZE),
@@ -214,10 +221,10 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     [rankedPlayers],
   );
   const levelDistribution = useMemo(
-    () => buildRankingLevelDistribution(rankedPlayers),
-    [rankedPlayers],
+    () => buildRankingLevelDistribution(rankedPlayers, minLevel),
+    [rankedPlayers, minLevel],
   );
-  const highestLevelLabel = levelDistribution[0]?.label ?? `Lv ${ENDGAME_MIN_LEVEL}`;
+  const highestLevelLabel = levelDistribution[0]?.label ?? `Lv ${minLevel}`;
   const noGuildCount =
     guildDistribution.find((entry) => entry.key === 'no-guild')?.count ?? 0;
 
@@ -357,6 +364,32 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           </div>
         </div>
 
+        <div className="field rankings-field rankings-level-field">
+          <span>Level</span>
+          <div
+            className="rankings-status-buttons"
+            role="group"
+            aria-label="Minimum character level"
+          >
+            {LEVEL_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={[
+                  'rankings-status-button',
+                  minLevel === option.value ? 'active' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
+                aria-pressed={minLevel === option.value}
+                onClick={() => setMinLevel(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <label className="field rankings-field">
           <span>Class</span>
           <select
@@ -416,7 +449,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
 
           {pagination.pageItems.length === 0 ? (
             <p className="rankings-empty">
-              No Lv {ENDGAME_MIN_LEVEL}+ Ironmen match these filters.
+              No Lv {minLevel}+ Ironmen match these filters.
             </p>
           ) : (
             <div className="table-wrap rankings-table-wrap">
@@ -560,7 +593,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
 
           {rankedPlayers.length === 0 ? (
             <p className="rankings-empty">
-              No Lv {ENDGAME_MIN_LEVEL}+ Ironmen match these filters.
+              No Lv {minLevel}+ Ironmen match these filters.
             </p>
           ) : (
             <>
@@ -665,7 +698,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                     <div>
                       <h3 id="rankings-level-chart-title">Level distribution</h3>
                       <p className="rankings-chart-subtitle">
-                        {highestLevelLabel} down to Lv {ENDGAME_MIN_LEVEL} ·{' '}
+                        {highestLevelLabel} down to Lv {minLevel} ·{' '}
                         {formatNumber(filteredCounts.total, 0)} Ironmen
                       </p>
                     </div>

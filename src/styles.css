@@ -1287,7 +1287,7 @@ button {
 
 .rankings-controls {
   display: grid;
-  grid-template-columns: minmax(200px, 1.5fr) auto minmax(190px, 1fr);
+  grid-template-columns: minmax(200px, 1.5fr) auto auto minmax(190px, 1fr);
   gap: 0.65rem;
   align-items: end;
   margin-top: 0.75rem;
