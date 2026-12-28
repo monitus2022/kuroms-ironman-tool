@@ -106,6 +106,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Crafted non-weapon max W.Att = Black Crystal `+3` + Production Stimulator `+2` = `5` (matches armor `Stim/Gems = 5`)
   - Crafted weapon max W.Att = Diamond `+3` + Black Crystal `+3` + Production Stimulator `+2` = `8` (matches weapon `Stim/Gems = 8`)
   - Superior slots (`S.Stim/Gems`) max W.Att = `14`, tracked separately
+- Gear Audit prime includes max Maker crafting (`Stim/Gems`): Maker-crafted set gear (Von Leon, Empress, Tyrant armor, CRA/Fafnir, AbsoLab armor/weapons; dropped accessories/shoulders/belts excluded) adds advanced gems and Production Stimulator to prime before Superior gems, and the same total is used as part of fusion donor final stats.
 
 ## Leveling RNG
 

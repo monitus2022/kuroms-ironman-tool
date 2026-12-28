@@ -474,29 +474,29 @@ describe('gear progression audit', () => {
 
   it('uses Athena Pierce scrolls for Von Leon/Empress weapons, kataras, and Empress shields', () => {
     const empressWeapon = getGearItemPrimeValues('1302152', 'str');
-    expect(empressWeapon?.unfused.str).toBe(130);
-    expect(empressWeapon?.unfused.dex).toBe(52);
-    expect(empressWeapon?.unfused.watk).toBe(268);
+    expect(empressWeapon?.unfused.str).toBe(137);
+    expect(empressWeapon?.unfused.dex).toBe(54);
+    expect(empressWeapon?.unfused.watk).toBe(276);
 
     const vonLeonKatara = getGearItemPrimeValues('1342035', 'luk');
-    expect(vonLeonKatara?.unfused.luk).toBe(105);
-    expect(vonLeonKatara?.unfused.dex).toBe(105);
-    expect(vonLeonKatara?.unfused.watk).toBe(179);
+    expect(vonLeonKatara?.unfused.luk).toBe(112);
+    expect(vonLeonKatara?.unfused.dex).toBe(107);
+    expect(vonLeonKatara?.unfused.watk).toBe(187);
 
     const empressKatara = getGearItemPrimeValues('1342036', 'luk');
-    expect(empressKatara?.unfused.luk).toBe(124);
-    expect(empressKatara?.unfused.dex).toBe(124);
-    expect(empressKatara?.unfused.watk).toBe(206);
+    expect(empressKatara?.unfused.luk).toBe(131);
+    expect(empressKatara?.unfused.dex).toBe(126);
+    expect(empressKatara?.unfused.watk).toBe(214);
 
     const physicalShield = getGearItemPrimeValues('1092088', 'luk');
-    expect(physicalShield?.unfused.dex).toBe(153);
-    expect(physicalShield?.unfused.luk).toBe(153);
-    expect(physicalShield?.unfused.watk).toBe(164);
+    expect(physicalShield?.unfused.dex).toBe(160);
+    expect(physicalShield?.unfused.luk).toBe(165);
+    expect(physicalShield?.unfused.watk).toBe(169);
 
     const mageShield = getGearItemPrimeValues('1092089', 'int');
-    expect(mageShield?.unfused.int).toBe(153);
-    expect(mageShield?.unfused.luk).toBe(153);
-    expect(mageShield?.unfused.matk).toBe(153);
+    expect(mageShield?.unfused.int).toBe(165);
+    expect(mageShield?.unfused.luk).toBe(160);
+    expect(mageShield?.unfused.matk).toBe(158);
   });
 
   it('uses static special scrolls for earrings, gloves, and Fafnir/AbsoLab weapons', () => {
@@ -511,19 +511,53 @@ describe('gear progression audit', () => {
     expect(ifiaEarrings?.unfused.watk).toBe(51);
 
     const absolabGloves = getGearItemPrimeValues('1082636', 'str');
-    expect(absolabGloves?.unfused.str).toBe(225);
-    expect(absolabGloves?.unfused.dex).toBe(218);
-    expect(absolabGloves?.unfused.watk).toBe(151);
+    expect(absolabGloves?.unfused.str).toBe(237);
+    expect(absolabGloves?.unfused.dex).toBe(225);
+    expect(absolabGloves?.unfused.watk).toBe(156);
 
     const fafnirWeapon = getGearItemPrimeValues('1342082', 'luk');
-    expect(fafnirWeapon?.unfused.luk).toBe(407);
-    expect(fafnirWeapon?.unfused.dex).toBe(400);
-    expect(fafnirWeapon?.unfused.watk).toBe(332);
+    expect(fafnirWeapon?.unfused.luk).toBe(414);
+    expect(fafnirWeapon?.unfused.dex).toBe(402);
+    expect(fafnirWeapon?.unfused.watk).toBe(340);
 
     const absolabWeapon = getGearItemPrimeValues('1302333', 'str');
-    expect(absolabWeapon?.unfused.str).toBe(428);
-    expect(absolabWeapon?.unfused.dex).toBe(421);
-    expect(absolabWeapon?.unfused.watk).toBe(424);
+    expect(absolabWeapon?.unfused.str).toBe(435);
+    expect(absolabWeapon?.unfused.dex).toBe(423);
+    expect(absolabWeapon?.unfused.watk).toBe(432);
+  });
+
+  it('includes Maker crafting gems and Production Stimulator in crafted gear prime', () => {
+    const tyrantBoots = getGearItemPrimeValues('1072746', 'luk');
+    expect(tyrantBoots?.unfused.watk).toBe(247);
+    expect(tyrantBoots?.unfused.luk).toBe(430);
+    expect(
+      tyrantBoots?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'crafting',
+      ),
+    ).toEqual({
+      key: 'crafting',
+      label: 'Maker crafting',
+      value: 5,
+      detail: 'Advanced Black Crystal +3 + Production Stimulator +2',
+    });
+    expect(
+      tyrantBoots?.breakdowns.unfused.luk?.components.find(
+        (component) => component.key === 'crafting',
+      ),
+    ).toEqual({
+      key: 'crafting',
+      label: 'Maker crafting',
+      value: 12,
+      detail:
+        'Advanced Dark Crystal +5 + Advanced Luk Crystal +5 + Production Stimulator +2',
+    });
+
+    const droppedBelt = getGearItemPrimeValues('1132177', 'luk');
+    expect(
+      droppedBelt?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'crafting',
+      ),
+    ).toMatchObject({ value: 0, detail: 'Not a Maker-crafted item' });
   });
 
   it('gives Fafnir Saddle and CRA Spirits Superior absorption duplicates', () => {
@@ -643,7 +677,7 @@ describe('gear progression audit', () => {
       { primary: 100, secondary: 10, attack: 500 },
     );
     expect(audit.percentileUnfused).toBeCloseTo(
-      (95890 - 15480) / (98830 - 15480) * 100,
+      (95890 - 15480) / (102600 - 15480) * 100,
       5,
     );
   });
@@ -656,7 +690,7 @@ describe('gear progression audit', () => {
     );
     const shieldWatk = shieldAudit.stats.find((stat) => stat.key === 'watk');
     const shieldBreakdown = shieldWatk?.breakdownUnfused;
-    expect(shieldBreakdown?.total).toBe(164);
+    expect(shieldBreakdown?.total).toBe(169);
     expect(
       shieldBreakdown?.components.map((component) => [
         component.key,
@@ -664,11 +698,20 @@ describe('gear progression audit', () => {
       ]),
     ).toEqual([
       ['base', 33],
+      ['crafting', 5],
       ['leveling', 35],
       ['absorption', 0],
       ['scrolling', 96],
       ['superiorGems', 0],
     ]);
+    expect(
+      shieldBreakdown?.components.find((component) => component.key === 'crafting'),
+    ).toEqual({
+      key: 'crafting',
+      label: 'Maker crafting',
+      value: 5,
+      detail: 'Advanced Black Crystal +3 + Production Stimulator +2',
+    });
     expect(
       shieldBreakdown?.components.find((component) => component.key === 'scrolling')
         ?.detail,
@@ -718,8 +761,8 @@ describe('gear progression audit', () => {
       columns,
       { primary: 100, secondary: 10, attack: 500 },
     );
-    expect(audit.rawGapUnfused).toBe(13);
-    expect(audit.rangeGainUnfused).toBe(4 * 100 + 4 * 10 + 5 * 500);
+    expect(audit.rawGapUnfused).toBe(37);
+    expect(audit.rangeGainUnfused).toBe(16 * 100 + 11 * 10 + 10 * 500);
     expect(audit.rangeGainFused).toBeNull();
   });
 
@@ -732,9 +775,9 @@ describe('gear progression audit', () => {
     const columns = getGearStatColumns(cardWithGear([]));
     const weights = { primary: 206, secondary: 57.22, attack: 447.67 };
     const audit = auditGearItem(item, 'luk', 'Weapon', columns, weights);
-    expect(audit.rawGapUnfused).toBe(8 - 18 - 48);
+    expect(audit.rawGapUnfused).toBe(10 - 11 - 40);
     expect(audit.rangeGainUnfused).toBeCloseTo(
-      8 * 57.22 - 18 * 206 - 48 * 447.67,
+      10 * 57.22 - 11 * 206 - 40 * 447.67,
       6,
     );
     expect(audit.rangeGainUnfused).toBeLessThan(0);

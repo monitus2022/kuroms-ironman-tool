@@ -82,6 +82,21 @@ interface GearRngPool {
   };
 }
 
+interface CraftingGemRule {
+  id: string;
+  label: string;
+  stats: Record<string, [number, number]>;
+}
+
+interface CraftingRules {
+  itemIds?: string[];
+  gems?: CraftingGemRule[];
+  productionStimulator?: {
+    label?: string;
+    stats: Record<string, [number, number]>;
+  };
+}
+
 interface GearSet {
   id: string;
   label: string;
@@ -144,6 +159,19 @@ for (const pool of POOLS) {
     POOL_BY_ITEM_ID.set(itemId, pool);
   }
 }
+const CRAFTING_RULES = (
+  gearRngJson as unknown as { rules?: { crafting?: CraftingRules } }
+).rules?.crafting;
+const MAKER_CRAFTED_IDS = new Set(CRAFTING_RULES?.itemIds ?? []);
+const CRAFTING_GEMS_BY_ID = new Map(
+  (CRAFTING_RULES?.gems ?? []).map((gem) => [gem.id, gem]),
+);
+const STAT_CRYSTAL_BY_MAIN_STAT: Record<GearPrimaryStat, string> = {
+  str: 'advanced-power-crystal',
+  dex: 'advanced-dex-crystal',
+  int: 'advanced-wisdom-crystal',
+  luk: 'advanced-luk-crystal',
+};
 const SETS_BY_ITEM_ID = new Map<string, GearSet[]>();
 for (const set of GEAR_SETS) {
   for (const itemId of set.itemIds) {
@@ -738,6 +766,53 @@ function scrollingRuleForStat(
   );
 }
 
+function craftingGemMax(
+  item: ItemReference,
+  key: GearStatKey,
+  characterMainStat: GearStatKey,
+): { value: number; parts: string[] } {
+  if (!MAKER_CRAFTED_IDS.has(item.itemId)) {
+    return { value: 0, parts: [] };
+  }
+  const baseStat = item.baseStats[key] ?? 0;
+  const isWeapon = item.category === 'Weapon';
+  let value = 0;
+  const parts: string[] = [];
+  const addGem = (gemId: string) => {
+    const gem = CRAFTING_GEMS_BY_ID.get(gemId);
+    const max = gem?.stats[key]?.[1] ?? 0;
+    if (!gem || max <= 0) return;
+    value += max;
+    parts.push(`${gem.label} +${formatNumber(max, 0)}`);
+  };
+
+  if (isWeapon) {
+    if (key === 'watk') addGem('advanced-diamond');
+    if (key === 'matk') addGem('advanced-sapphire');
+    if (baseStat > 0) addGem('advanced-black-crystal');
+  } else if (baseStat > 0) {
+    addGem('advanced-black-crystal');
+    addGem('advanced-dark-crystal');
+  }
+
+  if (
+    key === characterMainStat &&
+    (key === 'str' || key === 'dex' || key === 'int' || key === 'luk')
+  ) {
+    addGem(STAT_CRYSTAL_BY_MAIN_STAT[key]);
+  }
+
+  const stimulator = CRAFTING_RULES?.productionStimulator;
+  const stimulatorMax = stimulator?.stats[key]?.[1] ?? 0;
+  if (stimulatorMax > 0 && (baseStat > 0 || value > 0)) {
+    value += stimulatorMax;
+    parts.push(
+      `${stimulator?.label ?? 'Production Stimulator'} +${formatNumber(stimulatorMax, 0)}`,
+    );
+  }
+  return { value, parts };
+}
+
 function superiorGemMax(
   key: GearStatKey,
   baseStats: Record<string, number>,
@@ -752,6 +827,7 @@ function superiorGemMax(
 
 export type GearPrimeComponentKey =
   | 'base'
+  | 'crafting'
   | 'leveling'
   | 'absorption'
   | 'scrolling'
@@ -866,12 +942,25 @@ function buildUnfusedBreakdown(
         ? 'Superior Stimulator + Dark Crystal (+11 all stats) + chosen main-stat crystal (+7)'
         : 'Superior Stimulator + Dark Crystal (+11 all stats)';
 
+  const crafting = craftingGemMax(item, key, characterMainStat);
+  const craftingDetail = !MAKER_CRAFTED_IDS.has(item.itemId)
+    ? 'Not a Maker-crafted item'
+    : crafting.value > 0
+      ? crafting.parts.join(' + ')
+      : 'No crafting bonus for this stat';
+
   const components: GearPrimeComponent[] = [
     {
       key: 'base',
       label: 'Base roll',
       value: base.max,
       detail: baseDetail,
+    },
+    {
+      key: 'crafting',
+      label: 'Maker crafting',
+      value: crafting.value,
+      detail: craftingDetail,
     },
     {
       key: 'leveling',

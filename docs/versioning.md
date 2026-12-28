@@ -11,6 +11,7 @@ Release history for KuroMS Ironman Tool. Current version: `v2.13.1`.
 - Added the **Lv 291+** rankings level filter toggle alongside Lv 280+
 - Moved **Evolution Pendant** and **Evolution Lab Master** recommended timing from Von Leon to **Gollux** in the progression timeline and guide (they can be obtained as early as Von Leon but cannot be upgraded until Gollux is completed)
 - Fixed the pinned **Gear Audit** sticky header misaligning its columns when the first body row contains a spanned **Prime unknown** cell; header widths are now measured from the real header cells so columns stay aligned while scrolling
+- Added **Maker crafting** to Gear Audit prime for Maker-crafted set gear: advanced Maker gems and Production Stimulator now contribute to prime and breakdowns (Tyrant Lycaon Boots Watt prime 242 → 247 with +3 Black Crystal and +2 Stimulator), while boss-dropped items remain unchanged; fusion donor final stats include crafting bonuses
 - Updated tests and documentation
 
 

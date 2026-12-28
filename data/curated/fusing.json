@@ -245,6 +245,7 @@
       "includes": [
         "baseStats",
         "leveling",
+        "crafting",
         "scrolling",
         "absorption",
         "superiorGems"
@@ -277,6 +278,7 @@
       "includes": [
         "baseStats",
         "leveling",
+        "crafting",
         "scrolling",
         "absorption",
         "superiorGems"
@@ -306,6 +308,7 @@
       "includes": [
         "baseStats",
         "leveling",
+        "crafting",
         "scrolling",
         "absorption",
         "superiorGems"
@@ -335,6 +338,7 @@
       "includes": [
         "baseStats",
         "leveling",
+        "crafting",
         "scrolling",
         "absorption",
         "superiorGems"
@@ -365,6 +369,7 @@
       "includes": [
         "baseStats",
         "leveling",
+        "crafting",
         "scrolling",
         "absorption",
         "superiorGems"

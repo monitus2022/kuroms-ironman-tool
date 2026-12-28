@@ -96,7 +96,7 @@ Only stats present/nonzero on the item are rolled within their group. If any ite
 Global RNG rules, bucket-based pools, and per-item overrides.
 
 - `defaultBasis`: `"gear_rng"` (intrinsic gear RNG only) or `"total_with_scrolls"` (includes SCS). A pool/override may specify its own `basis`.
-- `rules`: global rule definitions for `crafting`, `leveling`, `absorption`, `superior`, `scs`.
+- `rules`: global rule definitions for `crafting`, `leveling`, `absorption`, `superior`, `scs`. `rules.crafting.itemIds` lists Maker-crafted progression set gear (boss-dropped accessories excluded); `gems`, `gemLayout`, and `productionStimulator` store advanced Maker bonus ranges used by Gear Audit prime.
 - `pools`: each pool lists `itemIds` following shared RNG ranges/counts.
 - `overrides`: per-item exceptions keyed by item ID.
 
@@ -178,7 +178,7 @@ Explicit superior eligibility because KuroDB has no reliable superior tag.
 
 Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `nearest` rounding and destroys the source item.
 
-Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling, scrolling, absorption, and superior gems), `includes`, and `weaponClassMustMatch: true`. Valid paths are Von Leon -> Empress, Empress -> Tyrant, Empress -> CRA/Fafnir, Tyrant -> AbsoLab, and CRA/Fafnir -> AbsoLab.
+Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling, Maker crafting, scrolling, absorption, and superior gems), `includes`, and `weaponClassMustMatch: true`. Valid paths are Von Leon -> Empress, Empress -> Tyrant, Empress -> CRA/Fafnir, Tyrant -> AbsoLab, and CRA/Fafnir -> AbsoLab.
 
 ```json
 {
