@@ -318,6 +318,61 @@ export function sortRankingPlayers(
   return sorted;
 }
 
+export type RankingDistributionDimension = 'base-class' | 'job' | 'guild';
+
+export interface RankingDistributionEntry {
+  key: string;
+  label: string;
+  count: number;
+  percentage: number;
+  baseClassId: BaseClassId | null;
+}
+
+export function buildRankingDistribution(
+  players: IronmanRankingPlayer[],
+  dimension: RankingDistributionDimension,
+): RankingDistributionEntry[] {
+  const counts = new Map<
+    string,
+    { label: string; count: number; baseClassId: BaseClassId | null }
+  >();
+  const total = players.length;
+  for (const player of players) {
+    let key: string;
+    let label: string;
+    let baseClassId: BaseClassId | null;
+    if (dimension === 'base-class') {
+      key = player.baseClassId ?? 'other';
+      label = player.baseClassLabel ?? 'Other / Unknown';
+      baseClassId = player.baseClassId;
+    } else if (dimension === 'job') {
+      key = player.jobLineId ?? `job:${player.job}`;
+      label = player.jobLineLabel ?? player.currentJobLabel;
+      baseClassId = player.baseClassId;
+    } else {
+      const guildName = player.guildName.trim();
+      key = guildName ? `guild:${guildName.toLowerCase()}` : 'no-guild';
+      label = guildName || 'No guild';
+      baseClassId = null;
+    }
+    const existing = counts.get(key);
+    if (existing) {
+      existing.count += 1;
+    } else {
+      counts.set(key, { label, count: 1, baseClassId });
+    }
+  }
+  return [...counts.entries()]
+    .map(([key, value]) => ({
+      key,
+      label: value.label,
+      count: value.count,
+      percentage: total > 0 ? (value.count / total) * 100 : 0,
+      baseClassId: value.baseClassId,
+    }))
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
 export interface RankedRankingPlayer extends IronmanRankingPlayer {
   rank: number;
 }

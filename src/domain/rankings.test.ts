@@ -8,6 +8,7 @@ import {
   ENDGAME_MIN_LEVEL,
   RANKING_FETCH_LIMIT,
   RankingFetchError,
+  buildRankingDistribution,
   fetchEndgameRankings,
   filterRankingPlayers,
   normalizeRankingPlayer,
@@ -192,6 +193,56 @@ describe('ranking filters and sorting', () => {
       totalPages: 0,
       pageItems: [],
     });
+  });
+});
+
+describe('ranking distributions', () => {
+  const players = [
+    player({ id: 1, name: 'ThiefOne', job: 422, guildName: 'Ironman' }),
+    player({ id: 2, name: 'ThiefTwo', job: 412, guildName: 'Ironman' }),
+    player({ id: 3, name: 'ThiefThree', job: 432, guildName: 'Walao' }),
+    player({ id: 4, name: 'MageOne', job: 212, guildName: null }),
+    player({ id: 5, name: 'WarriorOne', job: 112, guildName: 'Ironman' }),
+  ];
+
+  it('aggregates base classes, individual jobs, and guilds with percentages', () => {
+    const baseClasses = buildRankingDistribution(players, 'base-class');
+    expect(baseClasses.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Thief', 3],
+      ['Magician', 1],
+      ['Warrior', 1],
+    ]);
+    expect(baseClasses[0].percentage).toBeCloseTo(60, 5);
+
+    const jobs = buildRankingDistribution(players, 'job');
+    expect(jobs.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Dual Blade', 1],
+      ['F/P Arch Mage', 1],
+      ['Hero', 1],
+      ['Night Lord', 1],
+      ['Shadower', 1],
+    ]);
+    expect(jobs.find((entry) => entry.label === 'Shadower')?.baseClassId).toBe(
+      'thief',
+    );
+
+    const guilds = buildRankingDistribution(players, 'guild');
+    expect(guilds.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Ironman', 3],
+      ['No guild', 1],
+      ['Walao', 1],
+    ]);
+    expect(guilds.some((entry) => entry.key === 'no-guild')).toBe(true);
+    expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
+      100,
+      5,
+    );
+  });
+
+  it('returns an empty distribution for an empty player list', () => {
+    expect(buildRankingDistribution([], 'base-class')).toEqual([]);
+    expect(buildRankingDistribution([], 'job')).toEqual([]);
+    expect(buildRankingDistribution([], 'guild')).toEqual([]);
   });
 });
 
