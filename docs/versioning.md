@@ -1,6 +1,17 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.1`.
+
+## v2.13.1 — Legion bonus, Hyper ETC variants, Rankings fixes, and damage logic update
+
+- Added **Legion bonuses → Wild Hunter Final Damage** to **My Character**: Lv 0–5, scaling linearly `+1%` per Lv to `+5%` Final Damage at Lv 5, persisted and added to the additive Final Damage % pool
+- Updated underlying damage logic so recognized global Final Damage skill/passive rows in the existing **Skill multipliers** list (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage / Class FD) join the additive Final Damage pool without splitting the UI; dedicated riders such as Hyper 1 Reinforce, Hyper 3 Final Damage, Holy Shield, clones, and True Sight remain multiplicative
+- Added **Hyper ETC job variants** to Farming: expected Hyper 1/2/3 ETC drops = base drop rate × job variants × ETC rate multiplier, applied consistently in drop tables, overkill comparisons, target estimates, saved farming rate, and SCS planning
+- Replaced the Rankings **Class** select with a custom grouped, internally scrollable dropdown so all 30+ class/job options remain reachable even on short pages; closes on selection, outside click, or Escape
+- Added the **Lv 291+** rankings level filter toggle alongside Lv 280+
+- Moved **Evolution Pendant** and **Evolution Lab Master** recommended timing from Von Leon to **Gollux** in the progression timeline and guide (they can be obtained as early as Von Leon but cannot be upgraded until Gollux is completed)
+- Updated tests and documentation
+
 
 ## v2.13.0 — Character Lookup portrait and ID-based Ranking lookups
 
