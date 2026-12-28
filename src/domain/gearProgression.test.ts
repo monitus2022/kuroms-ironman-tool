@@ -140,8 +140,16 @@ describe('gear progression audit', () => {
     expect(vonLeon?.nonBossItems?.map((item) => item.name)).toEqual([
       'Ereve Brilliance',
       'Henesys Emblem',
+    ]);
+    expect(
+      report.timeline
+        .find((node) => node.id === 'gollux')
+        ?.nonBossItems?.map((item) => item.name),
+    ).toEqual([
+      'Crystal Ventus Badge',
       'Evolution Pendant',
       'Evolution Lab Master',
+      'Royal Black Metal Shoulder',
     ]);
     expect(
       vonLeon?.nonBossItems?.find((item) => item.itemId === '1352973')

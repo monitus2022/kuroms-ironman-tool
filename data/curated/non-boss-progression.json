@@ -45,20 +45,6 @@
       "sourceId": "gear-rng-notes"
     },
     {
-      "itemId": "1122441",
-      "timelineNodeId": "von-leon",
-      "timingLabel": "Von Leon",
-      "obtainedBy": "Evolution Lab",
-      "sourceId": "gear-rng-notes"
-    },
-    {
-      "itemId": "1142513",
-      "timelineNodeId": "von-leon",
-      "timingLabel": "Von Leon",
-      "obtainedBy": "Evolution Lab",
-      "sourceId": "gear-rng-notes"
-    },
-    {
       "itemId": "1112613",
       "timelineNodeId": "cygnus",
       "timingLabel": "Cygnus",
@@ -98,6 +84,20 @@
       "timelineNodeId": "gollux",
       "timingLabel": "Gollux",
       "obtainedBy": "Exchanging ETCs in Pantheon",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1122441",
+      "timelineNodeId": "gollux",
+      "timingLabel": "Gollux",
+      "obtainedBy": "Evolution Lab",
+      "sourceId": "gear-rng-notes"
+    },
+    {
+      "itemId": "1142513",
+      "timelineNodeId": "gollux",
+      "timingLabel": "Gollux",
+      "obtainedBy": "Evolution Lab",
       "sourceId": "gear-rng-notes"
     },
     {
