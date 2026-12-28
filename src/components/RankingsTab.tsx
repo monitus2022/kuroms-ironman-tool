@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { BASE_CLASSES } from '../domain/jobCatalog';
 import { formatCharacterPlaytime } from '../domain/characterInfo';
 import { formatNumber, formatPercent } from '../format';
@@ -98,6 +98,9 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   const [classValue, setClassValue] = useState('all');
   const [page, setPage] = useState(1);
   const [pageInput, setPageInput] = useState('1');
+  const [classMenuOpen, setClassMenuOpen] = useState(false);
+  const classPickerRef = useRef<HTMLDivElement>(null);
+  const classPickerButtonRef = useRef<HTMLButtonElement>(null);
   const [rankingsView, setRankingsView] = useState<'leaderboard' | 'infographics'>(
     'leaderboard',
   );
@@ -145,6 +148,35 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   useEffect(() => {
     setShowAllJobs(false);
   }, [search, statusFilter, minLevel, classValue, jobChartMode]);
+
+  useEffect(() => {
+    if (!classMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        event.target instanceof Node &&
+        !classPickerRef.current?.contains(event.target)
+      ) {
+        setClassMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setClassMenuOpen(false);
+        classPickerButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [classMenuOpen]);
+
+  const chooseClassOption = (value: string) => {
+    setClassValue(value);
+    setClassMenuOpen(false);
+  };
 
   const classFilter = useMemo(
     () => parseRankingClassOption(classValue),
@@ -390,27 +422,92 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           </div>
         </div>
 
-        <label className="field rankings-field">
+        <div className="field rankings-field rankings-class-field">
           <span>Class</span>
-          <select
-            value={classValue}
-            onChange={(event) => setClassValue(event.target.value)}
-          >
-            <option value="all">All classes</option>
-            {BASE_CLASSES.map((baseClass) => (
-              <optgroup key={baseClass.id} label={baseClass.label}>
-                <option value={`base:${baseClass.id}`}>
-                  {baseClass.allLabel}
-                </option>
-                {baseClass.jobs.map((job) => (
-                  <option key={job.id} value={`job:${job.id}`}>
-                    {job.label}
-                  </option>
+          <div className="rankings-class-picker" ref={classPickerRef}>
+            <button
+              ref={classPickerButtonRef}
+              type="button"
+              className="rankings-class-button"
+              aria-haspopup="listbox"
+              aria-expanded={classMenuOpen}
+              aria-controls="rankings-class-menu"
+              onClick={() => setClassMenuOpen((open) => !open)}
+            >
+              <span>{selectedClassLabel}</span>
+              <svg
+                className="guides-menu-chevron"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            {classMenuOpen && (
+              <div
+                className="rankings-class-menu"
+                id="rankings-class-menu"
+                role="listbox"
+                aria-label="Class filter"
+              >
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={classValue === 'all'}
+                  className={`rankings-class-option${classValue === 'all' ? ' active' : ''}`}
+                  onClick={() => chooseClassOption('all')}
+                >
+                  All classes
+                </button>
+                {BASE_CLASSES.map((baseClass) => (
+                  <div
+                    className="rankings-class-group"
+                    role="group"
+                    aria-label={baseClass.label}
+                    key={baseClass.id}
+                  >
+                    <span className="rankings-class-group-heading">
+                      {baseClass.label}
+                    </span>
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={classValue === `base:${baseClass.id}`}
+                      className={`rankings-class-option${
+                        classValue === `base:${baseClass.id}` ? ' active' : ''
+                      }`}
+                      onClick={() => chooseClassOption(`base:${baseClass.id}`)}
+                    >
+                      {baseClass.allLabel}
+                    </button>
+                    {baseClass.jobs.map((job) => (
+                      <button
+                        key={job.id}
+                        type="button"
+                        role="option"
+                        aria-selected={classValue === `job:${job.id}`}
+                        className={`rankings-class-option rankings-class-job-option${
+                          classValue === `job:${job.id}` ? ' active' : ''
+                        }`}
+                        onClick={() => chooseClassOption(`job:${job.id}`)}
+                      >
+                        {job.label}
+                      </button>
+                    ))}
+                  </div>
                 ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {error && (
