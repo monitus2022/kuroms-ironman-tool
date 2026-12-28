@@ -1,6 +1,10 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.4`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.5`.
+
+## v2.13.5 — Maintenance update
+
+- Internal code organization and maintenance improvements; no user-facing functional changes
 
 ## v2.13.4 — Faster Rankings loading with opt-in Group Ironman
 
