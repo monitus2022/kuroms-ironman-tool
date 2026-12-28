@@ -10,6 +10,7 @@ import {
   buildRankingLevelDistribution,
   filterRankingPlayers,
   loadEndgameRankings,
+  loadGroupIronmanRankings,
   paginateRankingPlayers,
   parseRankingClassOption,
   rankRankingPlayers,
@@ -94,6 +95,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const [includeGroupIronman, setIncludeGroupIronman] = useState(false);
+  const [groupDataset, setGroupDataset] = useState<RankingDataset | null>(null);
+  const [groupLoading, setGroupLoading] = useState(false);
+  const [groupError, setGroupError] = useState<string | null>(null);
+  const [groupNonce, setGroupNonce] = useState(0);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<RankingStatusFilter>('all');
   const [minLevel, setMinLevel] = useState(ENDGAME_MIN_LEVEL);
@@ -144,8 +150,45 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   }, [refreshNonce]);
 
   useEffect(() => {
+    if (!includeGroupIronman) {
+      setGroupLoading(false);
+      setGroupError(null);
+      return;
+    }
+    const controller = new AbortController();
+    let cancelled = false;
+    setGroupLoading(true);
+    setGroupError(null);
+    loadGroupIronmanRankings({
+      forceRefresh: groupNonce > 0 || refreshNonce > 0,
+      signal: controller.signal,
+    })
+      .then((nextDataset) => {
+        if (cancelled) return;
+        setGroupDataset(nextDataset);
+        setGroupLoading(false);
+      })
+      .catch((loadError: unknown) => {
+        if (cancelled) return;
+        if (loadError instanceof DOMException && loadError.name === 'AbortError') {
+          return;
+        }
+        setGroupError(
+          loadError instanceof Error
+            ? loadError.message
+            : 'Could not load Group Ironman rankings. Try again in a moment.',
+        );
+        setGroupLoading(false);
+      });
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [includeGroupIronman, groupNonce, refreshNonce]);
+
+  useEffect(() => {
     setPage(1);
-  }, [search, statusFilter, minLevel, classValue]);
+  }, [search, statusFilter, minLevel, classValue, includeGroupIronman]);
 
   useEffect(() => {
     setShowAllJobs(false);
@@ -185,9 +228,23 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     [classValue],
   );
 
+  const toggleGroupIronman = () => {
+    const next = !includeGroupIronman;
+    setIncludeGroupIronman(next);
+    if (!next && statusFilter === 'group') {
+      setStatusFilter('all');
+    }
+  };
+
+  const allPlayers = useMemo(() => {
+    if (!dataset) return [];
+    if (!includeGroupIronman || !groupDataset) return dataset.players;
+    return [...dataset.players, ...groupDataset.players];
+  }, [dataset, includeGroupIronman, groupDataset]);
+
   const rankedPlayers = useMemo(() => {
     if (!dataset) return [];
-    const filtered = filterRankingPlayers(dataset.players, {
+    const filtered = filterRankingPlayers(allPlayers, {
       search,
       status: statusFilter,
       classFilter,
@@ -195,7 +252,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     });
     const sorted = sortRankingPlayers(filtered, 'level');
     return rankRankingPlayers(sorted);
-  }, [dataset, search, statusFilter, classFilter, minLevel]);
+  }, [dataset, allPlayers, search, statusFilter, classFilter, minLevel]);
 
   const pagination = useMemo(
     () => paginateRankingPlayers(rankedPlayers, page, RANKING_PAGE_SIZE),
@@ -224,14 +281,13 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   };
 
   const counts = useMemo(() => {
-    const players = dataset?.players ?? [];
     return {
-      total: players.length,
-      hardcore: players.filter((player) => player.status === 'hardcore').length,
-      fallen: players.filter((player) => player.status === 'fallen').length,
-      group: players.filter((player) => player.status === 'group').length,
+      total: allPlayers.length,
+      hardcore: allPlayers.filter((player) => player.status === 'hardcore').length,
+      fallen: allPlayers.filter((player) => player.status === 'fallen').length,
+      group: allPlayers.filter((player) => player.status === 'group').length,
     };
-  }, [dataset]);
+  }, [allPlayers]);
 
   const filteredCounts = useMemo(
     () => ({
@@ -308,18 +364,25 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
     pagination.page * pagination.pageSize,
     pagination.totalItems,
   );
-  const updatedLabel = dataset
-    ? new Date(dataset.fetchedAt).toLocaleTimeString([], {
+  const updatedAt =
+    dataset && includeGroupIronman && groupDataset
+      ? Math.max(dataset.fetchedAt, groupDataset.fetchedAt)
+      : dataset?.fetchedAt;
+  const updatedLabel = updatedAt
+    ? new Date(updatedAt).toLocaleTimeString([], {
         hour: 'numeric',
         minute: '2-digit',
       })
     : null;
+  const visibleStatusOptions = STATUS_OPTIONS.filter(
+    (option) => option.value !== 'group' || includeGroupIronman,
+  );
 
   return (
     <section
       className="card rankings-card"
       aria-labelledby="rankings-title"
-      aria-busy={loading}
+      aria-busy={loading || (includeGroupIronman && groupLoading)}
     >
       <div className="card-header rankings-header">
         <div>
@@ -331,10 +394,26 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           <p className="rankings-subtitle">
             {rankingsView === 'infographics'
               ? `Lv ${ENDGAME_MIN_LEVEL}+ endgame Ironmen · job and guild distribution`
-              : `Combined Hardcore, Fallen, and Group Ironman leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`}
+              : includeGroupIronman
+                ? `Combined Hardcore, Fallen, and Group Ironman leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`
+                : `Combined Hardcore and Fallen leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`}
           </p>
         </div>
         <div className="rankings-header-actions">
+          <button
+            type="button"
+            className={`secondary-button rankings-group-toggle-button${
+              includeGroupIronman ? ' active' : ''
+            }`}
+            aria-pressed={includeGroupIronman}
+            title="Load Group Ironman teams and combine them with the leaderboard (off by default to keep loading fast)"
+            onClick={toggleGroupIronman}
+          >
+            Include Group Ironman
+            <span className="rankings-group-toggle-state">
+              {includeGroupIronman ? 'On' : 'Off'}
+            </span>
+          </button>
           {rankingsView === 'infographics' ? (
             <button
               type="button"
@@ -392,7 +471,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             role="group"
             aria-label="Ironman status filter"
           >
-            {STATUS_OPTIONS.map((option) => (
+            {visibleStatusOptions.map((option) => (
               <button
                 key={option.value}
                 type="button"
@@ -526,12 +605,33 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
       </div>
 
       <p className="character-info-group-note rankings-group-note" role="note">
-        <strong>Group Ironman:</strong> KuroMS does not expose public guild or
-        gear/equipment information for Group Ironman players. Their italic Ironman
-        group name is shown in the Guild / Ironman Group column and opens group
-        details when clicked; the guild chart covers solo players only, and Look up
-        is unavailable.
+        <strong>Group Ironman:</strong> Off by default so the leaderboard loads
+        quickly. Toggle <strong>Include Group Ironman</strong> to fetch group
+        details and combine them with the current view. KuroMS does not expose
+        public guild or gear/equipment information for Group Ironman players;
+        their italic Ironman group name is shown in the Guild / Ironman Group
+        column and opens group details when clicked, the guild chart covers solo
+        players only, and Look up is unavailable.
       </p>
+
+      {includeGroupIronman && groupLoading && (
+        <p className="rankings-loading rankings-group-loading" role="status">
+          Loading Group Ironman rankings…
+        </p>
+      )}
+
+      {includeGroupIronman && groupError && (
+        <div className="rankings-error rankings-group-error" role="alert">
+          <p>{groupError}</p>
+          <button
+            type="button"
+            className="secondary-button rankings-refresh-button"
+            onClick={() => setGroupNonce((value) => value + 1)}
+          >
+            Retry Group Ironman
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="rankings-error" role="alert">
@@ -562,9 +662,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             </p>
             <p className="rankings-meta">
               Source: KuroMS public rankings · Pool: {formatNumber(counts.hardcore, 0)}{' '}
-              Hardcore · {formatNumber(counts.fallen, 0)} Fallen ·{' '}
-              {formatNumber(counts.group, 0)} Group Ironman · updated{' '}
-              {updatedLabel ?? '—'}
+              Hardcore · {formatNumber(counts.fallen, 0)} Fallen
+              {includeGroupIronman
+                ? ` · ${formatNumber(counts.group, 0)} Group Ironman`
+                : ''}{' '}
+              · updated {updatedLabel ?? '—'}
             </p>
           </div>
 
@@ -732,9 +834,11 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             </p>
             <p className="rankings-meta">
               Source: KuroMS public rankings · Pool: {formatNumber(counts.hardcore, 0)}{' '}
-              Hardcore · {formatNumber(counts.fallen, 0)} Fallen ·{' '}
-              {formatNumber(counts.group, 0)} Group Ironman · updated{' '}
-              {updatedLabel ?? '—'}
+              Hardcore · {formatNumber(counts.fallen, 0)} Fallen
+              {includeGroupIronman
+                ? ` · ${formatNumber(counts.group, 0)} Group Ironman`
+                : ''}{' '}
+              · updated {updatedLabel ?? '—'}
             </p>
           </div>
 
@@ -757,10 +861,12 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                   <span>Fallen</span>
                   <strong>{formatNumber(filteredCounts.fallen, 0)}</strong>
                 </div>
-                <div className="stat-box">
-                  <span>Group Ironman</span>
-                  <strong>{formatNumber(filteredCounts.group, 0)}</strong>
-                </div>
+                {includeGroupIronman && (
+                  <div className="stat-box">
+                    <span>Group Ironman</span>
+                    <strong>{formatNumber(filteredCounts.group, 0)}</strong>
+                  </div>
+                )}
                 <div className="stat-box">
                   <span>No guild</span>
                   <strong>{formatNumber(noGuildCount, 0)}</strong>

@@ -60,6 +60,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 ### API fields / external KuroMS data
 - Public APIs used by the app are under `https://playkuro.com/api/...`. Keep requests cancellable/error-handled; cache public ranking loads for 60s.
 - Group Ironman members do not have public character cards/portraits or guild/gear data; show the group name/details instead and keep Guild distribution solo-only.
+- Rankings default to Hardcore + Fallen only. Group Ironman loading is opt-in via the **Include Group Ironman** toggle (default Off, not persisted); keep solo/group fetches and caches separate so the initial leaderboard loads fast.
 - Do not add bulk character-card fetching or heavy uncached polling.
 
 ## Verification and UI checks

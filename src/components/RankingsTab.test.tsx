@@ -30,14 +30,18 @@ const rawSoloPlayer = {
   quests_completed: 2,
 };
 
+let fetchedUrls: string[] = [];
+
 describe('RankingsTab Group Ironman integration', () => {
   beforeEach(() => {
     clearRankingsCache();
     window.scrollTo = vi.fn();
+    fetchedUrls = [];
     vi.stubGlobal(
       'fetch',
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
+        fetchedUrls.push(url.toString());
         if (url.pathname.endsWith('/group-ironman')) {
           return jsonResponse({
             groups: [
@@ -100,10 +104,23 @@ describe('RankingsTab Group Ironman integration', () => {
     vi.unstubAllGlobals();
   });
 
-  it('merges Group Ironman players, shows group names/details, and disables lookup', async () => {
+  it('keeps Group Ironman off by default, then fetches and merges it on toggle', async () => {
     render(<RankingsTab onLookupCharacter={vi.fn()} />);
     expect(await screen.findByText('SoloOne')).toBeTruthy();
+    expect(screen.queryByText('GroupOne')).toBeNull();
+    const toggle = screen.getByRole('button', {
+      name: /Include Group Ironman/,
+    });
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(fetchedUrls.some((url) => url.includes('group-ironman'))).toBe(false);
+    expect(
+      screen.queryByRole('button', { name: 'Group Ironman' }),
+    ).toBeNull();
+
+    fireEvent.click(toggle);
     expect(await screen.findByText('GroupOne')).toBeTruthy();
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(fetchedUrls.some((url) => url.includes('group-ironman'))).toBe(true);
 
     const rows = Array.from(document.querySelectorAll('.rankings-table tbody tr'));
     const soloRow = rows.find((row) => row.textContent?.includes('SoloOne'));

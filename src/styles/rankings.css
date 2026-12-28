@@ -34,6 +34,46 @@
   gap: 0.5rem;
 }
 
+.rankings-group-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.rankings-group-toggle-button.active {
+  border-color: var(--scs-value-border);
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.rankings-group-toggle-state {
+  border-radius: 999px;
+  padding: 0.04rem 0.32rem;
+  background: var(--panel-alt);
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.rankings-group-toggle-button.active .rankings-group-toggle-state {
+  background: var(--scs-value-border);
+  color: var(--panel);
+}
+
+.rankings-group-loading {
+  margin-top: 0.55rem;
+  text-align: left;
+}
+
+.rankings-group-error {
+  margin-top: 0.65rem;
+}
+
 .rankings-card .rankings-view-button {
   display: inline-flex;
   align-items: center;
@@ -63,7 +103,7 @@
 
 .rankings-infographic-stats {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 0.6rem;
 }
 

@@ -487,13 +487,12 @@ export async function fetchEndgameRankings(
   fetcher: typeof fetch = fetch,
   signal?: AbortSignal,
 ): Promise<RankingDataset> {
-  const [hardcore, fallen, group] = await Promise.all([
+  const [hardcore, fallen] = await Promise.all([
     fetchRankingMode('hardcore', 'hardcore', fetcher, signal),
     fetchRankingMode('hardcore-fallen', 'fallen', fetcher, signal),
-    fetchGroupRankingPlayers(fetcher, signal),
   ]);
   const byId = new Map<string, IronmanRankingPlayer>();
-  for (const player of [...hardcore, ...fallen, ...group.players]) {
+  for (const player of [...hardcore, ...fallen]) {
     if (player.level < ENDGAME_MIN_LEVEL) continue;
     byId.set(`${player.status}:${player.id}`, player);
   }
@@ -503,15 +502,33 @@ export async function fetchEndgameRankings(
     fetchedByMode: {
       hardcore: hardcore.length,
       fallen: fallen.length,
+      group: 0,
+    },
+  };
+}
+
+export async function fetchGroupIronmanRankings(
+  fetcher: typeof fetch = fetch,
+  signal?: AbortSignal,
+): Promise<RankingDataset> {
+  const group = await fetchGroupRankingPlayers(fetcher, signal);
+  return {
+    players: group.players,
+    fetchedAt: Date.now(),
+    fetchedByMode: {
+      hardcore: 0,
+      fallen: 0,
       group: group.fetchedMembers,
     },
   };
 }
 
 let rankingCache: RankingDataset | null = null;
+let groupRankingCache: RankingDataset | null = null;
 
 export function clearRankingsCache(): void {
   rankingCache = null;
+  groupRankingCache = null;
 }
 
 export async function loadEndgameRankings(options?: {
@@ -531,6 +548,26 @@ export async function loadEndgameRankings(options?: {
     options?.signal,
   );
   rankingCache = dataset;
+  return dataset;
+}
+
+export async function loadGroupIronmanRankings(options?: {
+  forceRefresh?: boolean;
+  signal?: AbortSignal;
+  fetcher?: typeof fetch;
+}): Promise<RankingDataset> {
+  if (
+    !options?.forceRefresh &&
+    groupRankingCache &&
+    Date.now() - groupRankingCache.fetchedAt < RANKING_CACHE_MS
+  ) {
+    return groupRankingCache;
+  }
+  const dataset = await fetchGroupIronmanRankings(
+    options?.fetcher ?? fetch,
+    options?.signal,
+  );
+  groupRankingCache = dataset;
   return dataset;
 }
 
