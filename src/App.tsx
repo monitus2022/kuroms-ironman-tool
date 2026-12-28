@@ -28,7 +28,7 @@ import {
   type ThemeMode,
 } from './theme';
 
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.13.0';
 const APP_UPDATED = '2026-12-28';
 
 const TABS: Array<{ key: TabKey; label: string; navLabel?: string; tag?: string }> = [
@@ -111,11 +111,12 @@ export default function App() {
     };
   }, [guidesMenuOpen]);
 
-  const openCharacterLookup = (ign: string) => {
+  const openCharacterLookup = (ign: string, playerId?: number) => {
     characterLookupRequestIdRef.current += 1;
     setCharacterLookupRequest({
       ign,
       id: characterLookupRequestIdRef.current,
+      ...(playerId !== undefined ? { playerId } : {}),
     });
     setTab('characterInfo');
     window.scrollTo(0, 0);

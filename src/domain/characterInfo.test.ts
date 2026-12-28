@@ -3,6 +3,7 @@ import {
   buildEquipmentSlotLabels,
   CharacterInfoLookupError,
   fetchCharacterInfo,
+  fetchCharacterInfoById,
   formatCharacterPlaytime,
   getAssumedMainStat,
   getCharacterJobLabel,
@@ -106,6 +107,29 @@ describe('Character Lookup domain', () => {
       hammers: 2,
       stats: { luk: 148, watk: 316 },
     });
+  });
+
+  it('fetches a card by stable ranking player ID', async () => {
+    const fetchImpl = vi.fn(async () =>
+      new Response(JSON.stringify(minimalPayload()), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    );
+    const card = await fetchCharacterInfoById(25033, { fetchImpl });
+
+    expect(fetchImpl).toHaveBeenCalledWith(
+      'https://playkuro.com/api/rankings/25033/card',
+      expect.objectContaining({
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      }),
+    );
+    expect(card.name).toBe('EclairFarron');
+    expect(card.equipment.gear).toHaveLength(1);
+    await expect(
+      fetchCharacterInfoById(0, { fetchImpl }),
+    ).rejects.toMatchObject({ kind: 'invalid' });
   });
 
   it('distinguishes missing characters from network and invalid responses', async () => {

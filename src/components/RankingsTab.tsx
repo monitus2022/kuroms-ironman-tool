@@ -79,7 +79,7 @@ function RankingChartList({
 }
 
 interface RankingsTabProps {
-  onLookupCharacter: (ign: string) => void;
+  onLookupCharacter: (ign: string, playerId?: number) => void;
 }
 
 export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
@@ -474,7 +474,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                           className="secondary-button rankings-lookup-button"
                           aria-label={`Look up ${player.name} in Character Lookup`}
                           title={`Open ${player.name} in Character Lookup`}
-                          onClick={() => onLookupCharacter(player.name)}
+                          onClick={() => onLookupCharacter(player.name, player.id)}
                         >
                           Look up
                         </button>

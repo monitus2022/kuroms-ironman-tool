@@ -2,6 +2,8 @@ import { getJobLabel } from './jobCatalog';
 
 export const CHARACTER_INFO_API_BASE =
   'https://playkuro.com/api/rankings/card/by-name';
+export const CHARACTER_INFO_BY_ID_API_BASE =
+  'https://playkuro.com/api/rankings';
 
 export type CharacterInfoErrorKind =
   | 'empty'
@@ -420,31 +422,26 @@ function normalizeCharacterInfoPayload(raw: unknown): CharacterInfoCard {
   };
 }
 
-export async function fetchCharacterInfo(
-  ign: string,
-  options: {
-    fetchImpl?: typeof fetch;
-    timeoutMs?: number;
-  } = {},
+interface CharacterInfoFetchOptions {
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+async function requestCharacterInfo(
+  url: string,
+  options: CharacterInfoFetchOptions,
 ): Promise<CharacterInfoCard> {
-  const normalized = normalizeCharacterIgn(ign);
-  if (!normalized) {
-    throw new CharacterInfoLookupError('empty', 'Enter a character IGN first.');
-  }
   const fetchImpl = options.fetchImpl ?? fetch;
   const timeoutMs = options.timeoutMs ?? 12_000;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   try {
-    response = await fetchImpl(
-      `${CHARACTER_INFO_API_BASE}/${encodeURIComponent(normalized)}`,
-      {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      },
-    );
+    response = await fetchImpl(url, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
   } catch (error) {
     if (controller.signal.aborted) {
       throw new CharacterInfoLookupError(
@@ -485,6 +482,33 @@ export async function fetchCharacterInfo(
     );
   }
   return normalizeCharacterInfoPayload(payload);
+}
+
+export async function fetchCharacterInfo(
+  ign: string,
+  options: CharacterInfoFetchOptions = {},
+): Promise<CharacterInfoCard> {
+  const normalized = normalizeCharacterIgn(ign);
+  if (!normalized) {
+    throw new CharacterInfoLookupError('empty', 'Enter a character IGN first.');
+  }
+  return requestCharacterInfo(
+    `${CHARACTER_INFO_API_BASE}/${encodeURIComponent(normalized)}`,
+    options,
+  );
+}
+
+export async function fetchCharacterInfoById(
+  playerId: number,
+  options: CharacterInfoFetchOptions = {},
+): Promise<CharacterInfoCard> {
+  if (!Number.isFinite(playerId) || playerId <= 0) {
+    throw new CharacterInfoLookupError('invalid', 'Invalid player ID.');
+  }
+  return requestCharacterInfo(
+    `${CHARACTER_INFO_BY_ID_API_BASE}/${encodeURIComponent(String(playerId))}/card`,
+    options,
+  );
 }
 
 export function formatCharacterPlaytime(playtimeMs: number | null): string {
