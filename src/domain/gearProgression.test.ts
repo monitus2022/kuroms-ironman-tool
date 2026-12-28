@@ -178,25 +178,8 @@ describe('gear progression audit', () => {
     ]);
   });
 
-  it('lists upcoming AbsoLab ETC crafting recipes and names crafting materials', () => {
+  it('names crafting materials in boss key-drop tooltips', () => {
     const report = buildGearProgressionReport(cardWithGear([]));
-    expect(report.craftingRecipes).toEqual([
-      {
-        id: 'absolab-cape-shoes-gloves',
-        materialItemIds: ['4001843', '4033767'],
-        materials: ['Extraordinary Energy Core (Grade S)', 'Piece of Destruction'],
-        resultLabel: 'AbsoLab cape, shoes, and gloves',
-      },
-      {
-        id: 'absolab-weapon-overall-hat',
-        materialItemIds: ['4001843', '4001869'],
-        materials: [
-          'Extraordinary Energy Core (Grade S)',
-          'Twisted Stigma Spirit Stone',
-        ],
-        resultLabel: 'AbsoLab weapon, overall, and hat',
-      },
-    ]);
     expect(getGearItemName('4001843')).toBe('Extraordinary Energy Core (Grade S)');
     expect(getGearItemName('4001869')).toBe('Twisted Stigma Spirit Stone');
     expect(getGearItemName('4033767')).toBe('Piece of Destruction');

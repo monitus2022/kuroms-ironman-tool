@@ -212,7 +212,7 @@ Supported fusion options include `slotMapping`, `allowedSourceSlots`, `transferB
 
 ### `curated/boss-progression.json`
 
-Manual boss grouping, order, difficulty, and key drops. Optional `itemNames` maps ETC/material item IDs to display names for key-drop tooltips, and optional `craftingRecipes` lists upcoming boss ETC crafting recipes (`id`, `materialItemIds`, `resultLabel`). Store only the boss/mob IDs the tool needs. Optional progress flags: `progressionStage: false` skips a boss in stage detection (Pink Bean), and `upcoming: true` marks future/unreleased nodes in the opt-in progression timeline.
+Manual boss grouping, order, difficulty, and key drops. Optional `itemNames` maps ETC/material item IDs to display names for key-drop tooltips. Store only the boss/mob IDs the tool needs. Optional progress flags: `progressionStage: false` skips a boss in stage detection (Pink Bean), and `upcoming: true` marks future/unreleased nodes in the opt-in progression timeline.
 
 ```json
 {
