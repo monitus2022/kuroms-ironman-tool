@@ -148,6 +148,16 @@ Class attack-time multipliers: e.g. Dual Blade (Final Cut, Advanced Dark Sight),
 Monster debuffs (damage taken): Dawn Warrior True Sight, Pathfinder Ancient Curse, Shade Weaken, Night Lord Frailty Curse (bosses), and Night Walker Mark of Darkness multiply damage taken on the target itself.
 Other separate sources: Arkarium's Secret Medicine (separate 2x hit multiplier), Boss / Normal Monster Damage %, and independent summons, DoTs, and procs (Trifling Wind, Final Attack, Sea Serpent, Swarm Shot, etc.).
 
+Q: Does Wild Hunter's legion stat (Final damage) additive or multiplicative to other sources of final damage, when calculating damage dealt? You can give me a formula for calculation if necessary
+
+A: Additive with the main Final Damage % pool (equip/set FD, Hyper II + Hyper Stat FD, Link Skills, Guild FD, Combat Orders, Monster Park badge, Couple buff, and class FD passives/buffs).
+Formula: totalFD = sum of all those FD% sources, then damage multiplies by (100 + totalFD) / 100 (which then multiplies separately with Boss/Normal Damage and skill-specific modifiers like Hyper I Reinforce / Epic Adventure).
+Example: going from 50% to 52% total FD changes the multiplier from 1.50x to 1.52x.
+
+Note: Wild Hunter Legion has 5 levels scaling linearly, giving +1% Final Damage per level and +5% at Lv 5. This confirms that **global Final Damage %** sources are added into one shared pool; it does not make every skill-specific modifier additive. Hyper I Reinforce, the Hyper III buff/Epic Adventure, and dedicated class/buff riders still multiply separately (see earlier answers), and Normal/Boss Damage, crit, and extra lines remain separate buckets. Earlier answers also described Combat Orders as a skill-% increase / separate multiplier, while this answer lists Combat Orders in the main FD% pool; avoid double-counting it. The app keeps one Skill multipliers UI and routes recognized global Final Damage rows (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or Final Damage / Global Final Damage / Class FD names) into the additive FD% pool under the hood, while other rows remain multiplicative riders.
+
+---
+
 # All damage
 
 Shadow Partner (Night Lord, Thief): 

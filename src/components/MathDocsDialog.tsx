@@ -201,9 +201,14 @@ main_stat_per_scs_watt =
             <pre className="formula-block">{`damage per cast = average range × skill damage % × hits × targets × crit × Final Damage × Normal/Boss Damage × Hyper 3 Final Damage × Hyper 1 MT/ST Reinforce × Skill multipliers`}</pre>
             <ul>
               <li>
-                <strong>Final Damage:</strong> Hyper 2 Reinforce, Hyper Stat Final Damage, Guild
-                skill Final Damage, and Gear Final Damage are added together, then applied as one
-                multiplier.
+                <strong>Final Damage:</strong> Hyper 2 Reinforce, Hyper Stat Final Damage,
+                Wild Hunter Legion Final Damage (+1% per Lv, +5% max at Lv 5), Guild skill Final
+                Damage, Gear Final Damage, and recognized global Final Damage skill rows from the
+                Skill multipliers list (Combat Orders, Soul Link, Cross Surge, Elemental Drain,
+                OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage) are
+                added together, then applied as one multiplier. Dedicated skill/buff riders such
+                as Hyper 1 Reinforce, Hyper 3 Final Damage, and Holy Shield still multiply
+                separately.
               </li>
               <li>
                 <strong>Normal / Boss Damage:</strong> Farming uses Normal Damage; Boss uses Boss
@@ -228,12 +233,13 @@ main_stat_per_scs_watt =
                 <strong>Hyper 1 Spread</strong> adds 1 MT target per level (base 6, max Lv 2 = 8).
               </li>
               <li>
-                <strong>Skill multipliers</strong> combine class skills/passives (e.g. Combat Orders,
-                Holy Shield, Dagger Mastery) and custom attack-time effects not reflected in stats,
-                range, or the damage bonuses above (e.g. clones, monster debuffs). Each row is its
-                own multiplier: enter bonus % (50 = ×1.50, 5 = ×1.05), and rows multiply together
-                (50% and 5% = ×1.575 overall). A row marked <strong>Boss only</strong> applies only to
-                the single-target Boss Calculator and is ignored in Farming.
+                <strong>Skill multipliers</strong> use one list for class
+                skills/passives and custom attack-time effects not reflected in stats, range, or
+                the damage bonuses above. Recognized global Final Damage rows are added into the
+                additive Final Damage pool under the hood; all other rows are independent
+                multipliers (enter bonus %: 50 = ×1.50, 5 = ×1.05; 50% and 5% = ×1.575 overall).
+                A row marked <strong>Boss only</strong> applies only to the single-target Boss
+                Calculator and is ignored in Farming.
               </li>
               <li>
                 <strong>Expected crit multiplier</strong> = crit rate × (1 + crit damage) + (1 −
@@ -254,6 +260,10 @@ main_stat_per_scs_watt =
                 is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
               </li>
               <li>Hyper Stat Final / Normal / Boss Damage: 1% per Lv, 10% max each.</li>
+              <li>
+                Legion bonuses: Wild Hunter Final Damage: 1% per Lv, max Lv 5 (+5%). It is added
+                to the additive Final Damage pool, not multiplied separately.
+              </li>
             </ul>
           </section>
               </>

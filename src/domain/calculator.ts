@@ -31,6 +31,39 @@ export const HYPER1_SPREAD_MAX_LEVEL = 2;
 export const FMA_CASTS_PER_MINUTE = 6;
 export const KUROS_BLESSING_BOSS_DAMAGE = 5;
 export const SOUL_SPLITTER_BOSS_DAMAGE = 10;
+export const LEGION_MAX_LEVEL = 5;
+export const LEGION_WILD_HUNTER_MAX_FD = 5;
+
+const GLOBAL_FD_SKILL_NAMES = new Set([
+  'combat orders',
+  'soul link',
+  'cross surge',
+  'elemental drain',
+  'ooparts code',
+  'hidden peace',
+  'final damage',
+  'final damage %',
+  'global final damage',
+  'global fd',
+  'class final damage',
+  'class fd',
+]);
+
+/**
+ * Global Final Damage passives/buffs share the main additive FD% pool.
+ * Skill multipliers stay in one UI list; known global FD rows are routed
+ * into the FD pool here, while dedicated riders remain multiplicative.
+ */
+export function isGlobalFinalDamageSkill(name: string): boolean {
+  const normalized = name
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+  if (!normalized) return false;
+  if (GLOBAL_FD_SKILL_NAMES.has(normalized)) return true;
+  if (!/\bfinal damage\b/.test(normalized)) return false;
+  return !/\b(hyper|epic|adventure|final cut|holy shield)\b/.test(normalized);
+}
 
 export function castsPerMinuteFromMeter(
   signatureCasts: Num,
@@ -92,11 +125,24 @@ export function calculateMultipliers(
   critDamage: Num,
 ): MultiplierBreakdown {
   const crit = effectiveCritMultiplier(toNum(critRate), toNum(critDamage));
+  const legionFdPercent = linearLevelValue(
+    bonuses.legionWildHunterFinalDamageLevel ?? '',
+    LEGION_MAX_LEVEL,
+    LEGION_WILD_HUNTER_MAX_FD,
+  );
+  const activeSkillRows = (bonuses.skillMultipliers ?? []).filter(
+    (bucket) => mode === 'boss' || bucket.bossOnly !== true,
+  );
+  const additiveSkillFdPercent = activeSkillRows
+    .filter((bucket) => isGlobalFinalDamageSkill(bucket.name))
+    .reduce((sum, bucket) => sum + toNum(bucket.value), 0);
   const fdPercent =
     linearLevelPercent(bonuses.hyper2FinalDamageLevel, HYPER2_MAX_FD) +
     linearLevelPercent(bonuses.hyperStatFinalDamageLevel, HYPER_STAT_MAX_FD) +
+    legionFdPercent +
     toNum(bonuses.guildFinalDamage) +
-    bucketTotal(bonuses.gearFinalDamage);
+    bucketTotal(bonuses.gearFinalDamage) +
+    additiveSkillFdPercent;
   const fd = 1 + fdPercent / 100;
   const hyper3Fd =
     1 + linearLevelPercent(bonuses.hyper3FinalDamageLevel, HYPER3_MAX_FD) / 100;
@@ -120,8 +166,8 @@ export function calculateMultipliers(
         KUROS_BLESSING_BOSS_DAMAGE +
         (bonuses.hasSoulSplitter ? SOUL_SPLITTER_BOSS_DAMAGE : 0);
   const target = 1 + targetPercent / 100;
-  const skillMultiplierFactors = (bonuses.skillMultipliers ?? [])
-    .filter((bucket) => mode === 'boss' || bucket.bossOnly !== true)
+  const skillMultiplierFactors = activeSkillRows
+    .filter((bucket) => !isGlobalFinalDamageSkill(bucket.name))
     .map((bucket) => ({
       id: bucket.id,
       name: bucket.name,

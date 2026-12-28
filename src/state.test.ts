@@ -474,6 +474,30 @@ describe('state storage', () => {
     expect(loadState().bonuses.hasSoulSplitter).toBe(false);
   });
 
+  it('preserves saved Legion bonus levels and defaults missing ones to Lv 0', () => {
+    const defaults = createDefaultState();
+    const legacyBonuses: Record<string, unknown> = { ...defaults.bonuses };
+    delete legacyBonuses.legionWildHunterFinalDamageLevel;
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: legacyBonuses,
+      }),
+    });
+    expect(loadState().bonuses.legionWildHunterFinalDamageLevel).toBe(0);
+
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        bonuses: {
+          ...defaults.bonuses,
+          legionWildHunterFinalDamageLevel: 4,
+        },
+      }),
+    });
+    expect(loadState().bonuses.legionWildHunterFinalDamageLevel).toBe(4);
+  });
+
   it('preserves an explicitly saved manual cast mode', () => {
     const defaults = createDefaultState();
     fakeStorage({
@@ -965,6 +989,7 @@ describe('state storage', () => {
     expect(state.bonuses.guildNormalDamage).toBe(12);
     expect(state.bonuses.guildBossDamage).toBe(2);
     expect(state.bonuses.hasSoulSplitter).toBe(true);
+    expect(state.bonuses.legionWildHunterFinalDamageLevel).toBe(0);
     expect(state.bonuses.gearNormalDamage).toHaveLength(1);
     expect(state.bonuses.gearBossDamage).toHaveLength(1);
     expect(state.bonuses.gearFinalDamage).toHaveLength(1);

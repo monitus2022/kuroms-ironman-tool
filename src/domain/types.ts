@@ -82,6 +82,7 @@ export interface DamageBonuses {
   hyperStatFinalDamageLevel: Num;
   hyperStatNormalDamageLevel: Num;
   hyperStatBossDamageLevel: Num;
+  legionWildHunterFinalDamageLevel: Num;
   guildFinalDamage: Num;
   guildNormalDamage: Num;
   guildBossDamage: Num;
@@ -107,6 +108,7 @@ export interface FarmingTabState {
   customMobHp: Num;
   customEtcName: string;
   customEtcRate: Num;
+  hyperEtcJobCount: Num;
   expRate: Num;
   ppRate: Num;
   etcRate: Num;

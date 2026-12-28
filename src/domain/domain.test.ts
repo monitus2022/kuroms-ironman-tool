@@ -5,6 +5,7 @@ import {
   castsPerMinuteFromMeter,
   estimateOverkillAdjustedDpm,
   HYPER2_BOSS_DAMAGE_MAX,
+  isGlobalFinalDamageSkill,
   KUROS_BLESSING_BOSS_DAMAGE,
   linearLevelPercent,
   mtSignatureTargets,
@@ -12,7 +13,7 @@ import {
 } from './calculator';
 import { calculateFarming, estimateHours, estimateKillTimeSeconds } from './farming';
 import { calculateDamageRange, calculatePower, effectiveCritMultiplier } from './formula';
-import { parseMobsCsv } from './mobs';
+import { isHyperSkillEtc, parseMobsCsv } from './mobs';
 import { simulateDpm } from './simulation';
 import type { DamageBonuses, SkillSet, Stats } from './types';
 import {
@@ -38,6 +39,7 @@ function makeBonuses(overrides: Partial<DamageBonuses> = {}): DamageBonuses {
     hyperStatFinalDamageLevel: 0,
     hyperStatNormalDamageLevel: 0,
     hyperStatBossDamageLevel: 0,
+    legionWildHunterFinalDamageLevel: 0,
     guildFinalDamage: 0,
     guildNormalDamage: 0,
     guildBossDamage: 0,
@@ -128,11 +130,77 @@ describe('damage formula', () => {
       ],
     });
     const m = calculateMultipliers(bonuses, 'farming', 95, 85);
-    expect(m.fd).toBeCloseTo(1.52, 6);
+    expect(m.fd).toBeCloseTo(1.57, 6);
     expect(m.target).toBeCloseTo(1.13, 6);
     expect(m.hyper3Fd).toBeCloseTo(1.1, 6);
     expect(m.hyper1Reinforce).toBeCloseTo(1.2, 6);
-    expect(m.skillMultipliers).toBeCloseTo(1.16739, 5);
+    expect(m.skillMultipliers).toBeCloseTo(1.1118, 6);
+  });
+
+  it('routes recognized global FD skill rows into the additive FD pool', () => {
+    expect(isGlobalFinalDamageSkill('Combat Orders')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Soul Link')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Class Final Damage')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Soul Link Final Damage')).toBe(true);
+    expect(isGlobalFinalDamageSkill('Hyper 3 Final Damage')).toBe(false);
+    expect(isGlobalFinalDamageSkill('Holy Shield')).toBe(false);
+    expect(isGlobalFinalDamageSkill('Shadow Partner')).toBe(false);
+
+    const bonuses = makeBonuses({
+      skillMultipliers: [
+        { id: 'co', name: 'Combat Orders', value: 5 },
+        { id: 'soul', name: 'Soul Link', value: 10 },
+        { id: 'holy', name: 'Holy Shield', value: 2 },
+        { id: 'clone', name: 'Shadow Partner', value: 50 },
+        {
+          id: 'boss-fd',
+          name: 'Class Final Damage',
+          value: 8,
+          bossOnly: true,
+        },
+      ],
+    });
+    const farming = calculateMultipliers(bonuses, 'farming', 0, 0);
+    const boss = calculateMultipliers(bonuses, 'boss', 0, 0);
+    expect(farming.fd).toBeCloseTo(1.15, 6);
+    expect(farming.skillMultipliers).toBeCloseTo(1.53, 6);
+    expect(boss.fd).toBeCloseTo(1.23, 6);
+    expect(boss.skillMultipliers).toBeCloseTo(1.53, 6);
+
+  });
+
+  it('adds Wild Hunter Legion Final Damage to the main FD pool', () => {
+    const base = calculateMultipliers(makeBonuses(), 'farming', 0, 0);
+    const withLegion = calculateMultipliers(
+      makeBonuses({
+        legionWildHunterFinalDamageLevel: 5,
+        hyper2FinalDamageLevel: 10,
+        hyperStatFinalDamageLevel: 10,
+        hyper3FinalDamageLevel: 10,
+      }),
+      'farming',
+      0,
+      0,
+    );
+    expect(base.fd).toBe(1);
+    expect(withLegion.fd).toBeCloseTo(1.35, 6);
+    expect(withLegion.hyper3Fd).toBeCloseTo(1.1, 6);
+  });
+
+  it('scales Wild Hunter Legion Final Damage linearly to Lv 5 and clamps bounds', () => {
+    const atLevel = (level: number) =>
+      calculateMultipliers(
+        makeBonuses({ legionWildHunterFinalDamageLevel: level }),
+        'farming',
+        0,
+        0,
+      ).fd;
+    expect(atLevel(0)).toBe(1);
+    expect(atLevel(1)).toBeCloseTo(1.01, 6);
+    expect(atLevel(3)).toBeCloseTo(1.03, 6);
+    expect(atLevel(5)).toBeCloseTo(1.05, 6);
+    expect(atLevel(99)).toBeCloseTo(1.05, 6);
+    expect(atLevel(-1)).toBe(1);
   });
 
   it('applies Hyper 1 MT/ST Reinforce by mode and Spread to MT targets', () => {
@@ -468,6 +536,58 @@ describe('farming calculations', () => {
     expect(result.ppPerKill).toBe(45);
     expect(result.ppPerHour).toBe(2_700);
     expect(result.etcPerHour[0].perHour).toBe(6);
+  });
+
+  it('multiplies Hyper 1/2/3 ETC drops by job variants', () => {
+    expect(isHyperSkillEtc('Hyper 1')).toBe(true);
+    expect(isHyperSkillEtc('Hyper 2')).toBe(true);
+    expect(isHyperSkillEtc('Hyper 3')).toBe(true);
+    expect(isHyperSkillEtc('Hyper 4')).toBe(false);
+    expect(isHyperSkillEtc('ETC')).toBe(false);
+
+    const result = calculateFarming(
+      4_500_000_000,
+      4_500_000_000,
+      1,
+      1,
+      1,
+      [
+        { etcName: 'Hyper 1', dropRate: 0.05 },
+        { etcName: 'Hyper 2', dropRate: 0.05 },
+        { etcName: 'Other ETC', dropRate: 0.1 },
+      ],
+      { hyperEtcJobCount: 30 },
+    );
+    expect(result.etcPerHour[0]).toMatchObject({
+      etcName: 'Hyper 1',
+      jobVariants: 30,
+      effectiveDropRate: 1.5,
+      perHour: 90,
+    });
+    expect(result.etcPerHour[1]).toMatchObject({
+      jobVariants: 30,
+      effectiveDropRate: 1.5,
+      perHour: 90,
+    });
+    expect(result.etcPerHour[2]).toMatchObject({
+      jobVariants: 1,
+      effectiveDropRate: 0.1,
+      perHour: 6,
+    });
+
+    const defaultCount = calculateFarming(
+      4_500_000_000,
+      4_500_000_000,
+      1,
+      1,
+      1,
+      [{ etcName: 'Hyper 1', dropRate: 0.05 }],
+    );
+    expect(defaultCount.etcPerHour[0]).toMatchObject({
+      jobVariants: 1,
+      effectiveDropRate: 0.05,
+      perHour: 3,
+    });
   });
 
   it('soft-caps kills per minute at 999', () => {

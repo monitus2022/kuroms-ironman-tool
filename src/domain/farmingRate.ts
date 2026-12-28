@@ -83,6 +83,10 @@ export function getSavedFarmingRate(state: AppState): SavedFarmingRate {
     : overkill
       ? overkill.adjustedDpm
       : dpm.totalDpm;
+  const hyperEtcJobCount = Math.max(
+    1,
+    Math.floor(toNum(farming.hyperEtcJobCount) || 1),
+  );
   const farm = calculateFarming(
     effectiveDpm,
     mobHp,
@@ -90,7 +94,7 @@ export function getSavedFarmingRate(state: AppState): SavedFarmingRate {
     toNum(farming.ppRate),
     toNum(farming.etcRate),
     drops,
-    { noPp },
+    { noPp, hyperEtcJobCount },
   );
   const hasRate =
     Number.isFinite(farm.ppPerHour) &&

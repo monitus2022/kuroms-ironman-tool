@@ -214,6 +214,7 @@ export function createDefaultState(): AppState {
       hyperStatFinalDamageLevel: 10,
       hyperStatNormalDamageLevel: 10,
       hyperStatBossDamageLevel: 10,
+      legionWildHunterFinalDamageLevel: 0,
       guildFinalDamage: 2,
       guildNormalDamage: 12,
       guildBossDamage: DEFAULT_GUILD_BOSS_DAMAGE,
@@ -236,6 +237,7 @@ export function createDefaultState(): AppState {
       customMobHp: '',
       customEtcName: '',
       customEtcRate: '',
+      hyperEtcJobCount: 1,
       expRate: 1,
       ppRate: 1,
       etcRate: 1,
@@ -848,6 +850,13 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
           ? parsed.farming.manualDpm
           : defaults.farming.manualDpm,
       skills: normalizeSkillSet(parsed.farming?.skills, defaults.farming.skills),
+      hyperEtcJobCount:
+        parsed.farming?.hyperEtcJobCount === ''
+          ? ''
+          : typeof parsed.farming?.hyperEtcJobCount === 'number' &&
+              Number.isFinite(parsed.farming.hyperEtcJobCount)
+            ? Math.max(1, Math.round(parsed.farming.hyperEtcJobCount))
+            : defaults.farming.hyperEtcJobCount,
     },
     boss: {
       ...defaults.boss,
@@ -1000,6 +1009,8 @@ function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppState {
       legacyFarming.hyperStatNormalLevel ?? defaults.bonuses.hyperStatNormalDamageLevel,
     hyperStatBossDamageLevel:
       legacyBoss.hyperStatBossLevel ?? defaults.bonuses.hyperStatBossDamageLevel,
+    legionWildHunterFinalDamageLevel:
+      defaults.bonuses.legionWildHunterFinalDamageLevel,
     guildFinalDamage: fd.guild,
     guildNormalDamage: normal.guild,
     guildBossDamage: legacyGuildBossDamage,

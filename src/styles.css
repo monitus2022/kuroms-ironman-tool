@@ -1287,7 +1287,7 @@ button {
 
 .rankings-controls {
   display: grid;
-  grid-template-columns: minmax(200px, 1.5fr) auto minmax(190px, 1fr);
+  grid-template-columns: minmax(200px, 1.5fr) auto auto minmax(190px, 1fr);
   gap: 0.65rem;
   align-items: end;
   margin-top: 0.75rem;
@@ -1295,6 +1295,108 @@ button {
 
 .rankings-field {
   gap: 0.3rem;
+}
+
+.rankings-class-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.rankings-class-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  background: var(--surface-control);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.rankings-class-button:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.rankings-class-button:focus-visible {
+  outline: 2px solid var(--focus-ring-soft);
+  border-color: var(--accent);
+}
+
+.rankings-class-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  width: max(100%, 240px);
+  max-width: min(320px, calc(100vw - 2.5rem));
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.35rem;
+  background: var(--panel);
+  box-shadow: 0 14px 36px var(--shadow-popover);
+}
+
+.rankings-class-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.rankings-class-group + .rankings-class-group {
+  margin-top: 0.2rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.35rem;
+}
+
+.rankings-class-group-heading {
+  display: block;
+  padding: 0.25rem 0.55rem 0.15rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.rankings-class-option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  padding: 0.4rem 0.55rem;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.rankings-class-option:hover,
+.rankings-class-option:focus-visible {
+  background: var(--surface-gold-wash);
+  color: var(--text-strong);
+}
+
+.rankings-class-option.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.rankings-class-job-option {
+  padding-left: 1rem;
+  font-weight: 600;
 }
 
 .rankings-status-buttons {
@@ -2938,6 +3040,13 @@ th.num {
   justify-content: space-between;
   padding: 0.18rem 0.35rem;
   font-size: 0.72rem;
+}
+
+.etc-job-variants {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .etc-yield-box .drop-row .badge {

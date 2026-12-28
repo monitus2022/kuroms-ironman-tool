@@ -125,6 +125,17 @@ describe('ranking filters and sorting', () => {
         (entry) => entry.name,
       ),
     ).toEqual(['ShadeOne']);
+    expect(
+      filterRankingPlayers(players, { minLevel: 291 }).map(
+        (entry) => entry.name,
+      ),
+    ).toEqual([
+      'ShadeOne',
+      'NightOne',
+      'VonBonFan',
+      'NightWalkerOne',
+      'PhantomOne',
+    ]);
   });
 
   it('parses class filter option values safely', () => {
@@ -265,6 +276,14 @@ describe('ranking distributions', () => {
     expect(levels.map((entry) => entry.count)).toEqual([2, 0, 0, 0, 0, 1]);
     expect(levels[0].percentage).toBeCloseTo((2 / 3) * 100, 5);
     expect(levels.at(-1)?.percentage).toBeCloseTo((1 / 3) * 100, 5);
+
+    const highOnly = [
+      player({ id: 1, name: 'HighOne', level: 295 }),
+      player({ id: 2, name: 'HighTwo', level: 291 }),
+    ];
+    expect(
+      buildRankingLevelDistribution(highOnly, 291).map((entry) => entry.label),
+    ).toEqual(['Lv 295', 'Lv 294', 'Lv 293', 'Lv 292', 'Lv 291']);
   });
 });
 

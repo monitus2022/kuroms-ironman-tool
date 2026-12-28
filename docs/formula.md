@@ -112,17 +112,19 @@ damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (
 - FD%: include but not exclusive of:
   - Hyper 2 global FD: scales linearly with level, `2%` per level, max `20%` at level 10
   - Hyper Stat global FD: scales linearly with level, `1%` per level, max `10%` at level 10
+  - Legion bonus — Wild Hunter: Final Damage scales linearly with Legion level, `1%` per level, max `5%` at Lv 5
+  - Recognized global Final Damage passives/buffs entered in the single **Skill multipliers** list: Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage / Class FD (added to the FD% pool in the calculator; the UI stays one list)
   - Event item like Hyperburn title, `20%` default `0%` (editable)
   - Guild skill, `2%`
-  - These are added together into one total multiplier
+  - These are added together into one total multiplier. Kurobot confirms Wild Hunter Legion FD and global Final Damage passives/buffs are additive with this main FD% pool (`(100 + totalFD) / 100`), not separate multipliers; dedicated skill/buff riders such as Hyper I Reinforce, the Hyper III buff/Epic Adventure, Holy Shield, Final Cut, and class/debuff riders still multiply separately.
 - FD-hyper3: final damage buff from Hyper 3. It scales linearly with level, `1%` per level, max `10%` at level 10. It applies to all active skills except Hyper 3's full map attack skill (Hyper 3 FMA) itself.
 - FD-hyper1: Hyper 1 has a percent increase for Normal Damage and Boss Damage respectively. It scales linearly with level, `2%` per level, max `20%` at level 10 for both. They only apply to the signature multi-target skill (MT) and single-target skill (ST) for the job only. They do not apply to other trivial skills.
 - Normal Damage (ND%) / Boss Damage (BD%): the Hyper Stat version scales linearly with level, `1%` per level, max `10%` at level 10. Guild skill versions are flat additive values. Gear examples include Hyperburn title for Normal Damage and Go West pocket item for Boss Damage, each default `0%` (editable). Boss Damage also has a Hyper 2 Boss Damage skill: it scales linearly with level, `2%` per level, max `20%` at level 10, the always-active **Kuro's Blessing** passive adds a fixed `+5%` Boss Damage, and **Soul Splitter** adds `+10%` Boss Damage when enabled (on by default for Ironman players or parties with a Shade). Normal Damage and Boss Damage are never additive to each other as every mob in the game can either be a normal mob or a boss only, never both.
-- Other multiplicative factors: percentage bonuses from individual skills and passives are multiplicative to each other, e.g.
-  - Combat Orders skill damage increase
+- Other multiplicative factors: percentage bonuses from dedicated skill/buff riders are multiplicative to each other, e.g.
+  - Hyper III active buff / Epic Adventure
   - Holy Shield
   - Job passive like Dagger Mastery
-  - attack-time skill/passive multipliers not reflected in stats, range, or standard damage bonuses (for example Shadow Partner/Mirror Image clone damage or True Sight damage-taken increase), entered in the app's unified **Skill multipliers** list as bonus percentages; `50%` and `5%` multiply as `1.50 × 1.05 = 1.575`
+  - attack-time skill/passive multipliers not reflected in stats, range, or standard damage bonuses (for example Shadow Partner/Mirror Image clone damage or True Sight damage-taken increase), entered in the app's unified **Skill multipliers** list as bonus percentages; `50%` and `5%` multiply as `1.50 × 1.05 = 1.575`. Global FD passives/buffs in that same list are routed into the additive FD% pool instead.
   - rows marked **Boss only** apply only in single-target/Boss mode and are excluded from Farming calculations
 - Effective critical damage: applied at the end of the damage calculation for each line. Since every damage line can crit independently with probability `crit_rate`, the expected multiplier is `crit_rate * (1 + crit_damage_rate) + (1 - crit_rate)`. At 95% crit rate and 85% crit damage, the effective crit damage multiplier = 0.95 * (1 + 0.85) + (1 - 0.95) ~ 1.81. This is constant across all skills unless any skill specifies otherwise.
 - `extra_line_multiplier`: Hyper 3 generates an additional damage line for every active skill except Hyper 3 FMA. It scales linearly with Hyper 3 Extra Lines level, from `0%` at Lv 0 to `20%` at Lv 10, so at Lv 10 it is equivalent to `1.2` for those skills and `1.0` for Hyper 3 FMA.
@@ -195,6 +197,8 @@ Special rule: mobs in Lionheart Castle never drop PP (`mob_pp = 0` for those mob
 
 So, for a mob with 4,500,000,000 HP, it will yield 300,000,000 EXP and 45 PP (a currency).
 Also, there is a regional item for upgrading character / gear (ETC) dropped by mob, at a fixed rate like 10%. It varies in different region.
+
+Hyper 1 / Hyper 2 / Hyper 3 skill ETCs are job-specific: every job's ETC rolls independently at the listed base drop rate on each kill, so multiple different job ETCs can drop from one mob. Since Ironman players can exchange all Hyper ETC variants 1:1 for their own job, expected Hyper ETC drops per kill = base drop rate × number of job variants observed in inventory (`hyperEtcJobCount`, default 1). Non-Hyper ETCs use the base drop rate once.
 
 EXP, PP, and ETC drops can be affected by consumable items or events that increase their gain rate.
 

@@ -3,6 +3,10 @@ export interface MobDrop {
   dropRate: number;
 }
 
+export function isHyperSkillEtc(etcName: string): boolean {
+  return /^Hyper\s+[123]$/i.test(etcName.trim());
+}
+
 export interface Mob {
   id: string;
   location: string;

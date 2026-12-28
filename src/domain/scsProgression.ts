@@ -71,6 +71,10 @@ function farmingSnapshot(
     : selectedMob.drops;
   const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
   const overkill = estimateOverkillAdjustedDpm(dpm, multipliers, mobHp);
+  const hyperEtcJobCount = Math.max(
+    1,
+    Math.floor(toNum(farming.hyperEtcJobCount) || 1),
+  );
   const adjustedFarm = calculateFarming(
     overkill.adjustedDpm,
     mobHp,
@@ -78,7 +82,7 @@ function farmingSnapshot(
     toNum(farming.ppRate),
     toNum(farming.etcRate),
     drops,
-    { noPp },
+    { noPp, hyperEtcJobCount },
   );
 
   return {

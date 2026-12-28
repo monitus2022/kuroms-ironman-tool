@@ -258,12 +258,15 @@ export function filterRankingPlayers(
     search?: string;
     status?: RankingStatusFilter;
     classFilter?: RankingClassFilter;
+    minLevel?: number;
   },
 ): IronmanRankingPlayer[] {
   const query = (filters.search ?? '').trim().toLowerCase();
   const status = filters.status ?? 'all';
   const classFilter = filters.classFilter ?? { kind: 'all' as const };
+  const minLevel = filters.minLevel ?? 0;
   return players.filter((player) => {
+    if (player.level < minLevel) return false;
     if (status !== 'all' && player.status !== status) return false;
     if (classFilter.kind === 'baseClass') {
       if (player.baseClassId !== classFilter.baseClassId) return false;
@@ -375,17 +378,18 @@ export function buildRankingDistribution(
 
 export function buildRankingLevelDistribution(
   players: IronmanRankingPlayer[],
+  minLevel: number = ENDGAME_MIN_LEVEL,
 ): RankingDistributionEntry[] {
   if (players.length === 0) return [];
   const total = players.length;
-  let highestLevel = ENDGAME_MIN_LEVEL;
+  let highestLevel = minLevel;
   const counts = new Map<number, number>();
   for (const player of players) {
     highestLevel = Math.max(highestLevel, player.level);
     counts.set(player.level, (counts.get(player.level) ?? 0) + 1);
   }
   const entries: RankingDistributionEntry[] = [];
-  for (let level = highestLevel; level >= ENDGAME_MIN_LEVEL; level -= 1) {
+  for (let level = highestLevel; level >= minLevel; level -= 1) {
     const count = counts.get(level) ?? 0;
     entries.push({
       key: `level:${level}`,

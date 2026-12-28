@@ -202,7 +202,7 @@ export function UserGuideDialog({
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
-                <li>Choose active Watt buffs and skill multipliers</li>
+                <li>Choose active Watt buffs, skill multipliers, and Legion bonuses</li>
                 <li><strong>Quick Range Calculator</strong> is at the bottom</li>
                 <li><strong>Reset to default</strong> clears all My Character inputs</li>
               </ul>

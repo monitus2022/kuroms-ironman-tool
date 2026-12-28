@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.13.0
+> **Version:** v2.13.1
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -63,8 +63,8 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 - New top-level **Ironman Rankings** tab (no character setup required) combines the public KuroMS `mode=hardcore` and `mode=hardcore-fallen` ranking endpoints into one ranked list.
 - API-safe fetch: requests **top 250 per mode** (`limit=250`, `sort=level`) from each endpoint and only fetches another page for a mode when the last returned player is still `>= 280` (safety cap 4 pages per mode); currently this is 2 requests (500 rows fetched). Results are cached for 60 seconds; manual **Refresh** forces a reload.
 - Only **Lv 280+** characters are displayed (endgame pool); filters, search, sorts, and pagination run client-side with zero additional API requests. Combined rank is recomputed after filtering; ranking is always by level desc then EXP desc (no alternate sort dropdown).
-- Status filter: **All / Hardcore / Fallen** (default All), with status badges; Fallen tooltip shows death count.
-- Class filter supports three scopes: **All classes**, **one base class** (Warrior / Magician / Bowman / Thief / Pirate, where e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, Xenon), or **one job** (e.g. Shadower); earlier advancement job IDs map to their final job line for filtering while the table shows the current job label.
+- Status filter: **All / Hardcore / Fallen** (default All), with status badges; Fallen tooltip shows death count. Level filter toggles between **Lv 280+** (default) and **Lv 291+**; it applies to the table, charts, charts scope/counts, and level-distribution floor.
+- Class filter supports three scopes via a custom grouped dropdown with an internally scrollable menu panel: **All classes**, **one base class** (Warrior / Magician / Bowman / Thief / Pirate, where e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, Xenon), or **one job** (e.g. Shadower); earlier advancement job IDs map to their final job line for filtering while the table shows the current job label. The menu has a bounded max-height with internal scrolling and closes on selection, outside click, or Escape so its full option list remains reachable even when the page itself is short.
 - Table columns: combined rank, character name, status badge, job, level, EXP %, playtime, guild, and a **Look up** button that switches to Character Lookup, fills the IGN input, and immediately loads the character card using the stable ranking player ID endpoint (`/api/rankings/{playerId}/card`), with manual IGN lookup continuing to use the by-name endpoint; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
 - The Rankings card header has a **View infographics** button that switches to an in-tab **Ironman Infographics** sub-view (Back to leaderboard button returns; table page/filter state is preserved; page scrolls to top; no extra API requests). The infographics view shows matching-count and Hardcore/Fallen/No-guild stat boxes, then two horizontal bar charts sorted descending with count + percentage labels:
   - **Job distribution**: defaults to individual job lines (top 10 with Show all N jobs) with a Jobs / Base classes toggle where base classes (Thief, Warrior, Bowman, Magician, Pirate) are secondary; when a base-class filter is active it shows the selected base class's individual jobs (e.g. All Thieves); bars use base-class colors.
@@ -113,7 +113,7 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 ### Damage bonuses
 Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
 
-- Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat**
+- Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat, Legion bonuses**
 - Right column: **Buffs & passives** (always-active **Kuro's Blessing** `+5%` Boss Damage, and default-on **Soul Splitter** toggle `+10%` Boss Damage for Ironman players or parties with a Shade), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)
 
 Defaults:
@@ -121,16 +121,18 @@ Defaults:
 - Hyper 2: Reinforce Lv 10, Bossrush Lv 10
 - Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
 - Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
+- Legion bonuses: **Wild Hunter Final Damage** Lv 0 default, max Lv 5; scales linearly `1%` per Lv to `5%` Final Damage at Lv 5 and is added to the main additive Final Damage % pool (not a separate multiplier)
 - Buffs & passives: Kuro's Blessing always active `+5%` Boss Damage (read-only); Soul Splitter checkbox default on (`hasSoulSplitter = true`) and `+10%` Boss Damage while checked; both affect Boss mode only and are not added to Farming
 - Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
 - Gear: one `0%` item in each damage group with an empty name showing the `Source name` placeholder (legacy literal `Gear / source` placeholders clear on load); gear/skill rows use unique per-row accessible labels
 - Skill multipliers: Combat Orders `5%`, Holy Shield `2%`, Other skill / passive `0%`, each defaulting to `Boss only = false`; Combat Orders and Holy Shield are marked as Ironman defaults in the UI while remaining editable; supports adding more rows for class skills/passives and attack-time effects not reflected in stats, range, or basic damage bonuses (e.g. Haste/Dagger Mastery, Shadow Partner/Mirror Image clone damage, True Sight damage-taken increase)
 
 Skill multiplier behavior:
-- Each row is entered as a bonus percentage and contributes `1 + value / 100` independently to final damage: `50%` and `5%` multiply as `×1.50 × ×1.05 = ×1.575`.
-- Each row has a **Boss only** checkbox (default unchecked) for single-target (ST) bossing effects. Checked rows apply in Boss mode only and are ignored in Farming; unchecked rows apply in both modes.
+- The UI stays one unified **Skill multipliers** list. Under the hood, rows recognized as global Final Damage passives/buffs (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage / Class FD, excluding Hyper/Epic Adventure/Holy Shield/Final Cut wording) are added to the main additive Final Damage % pool; all other rows remain independent multiplicative riders.
+- Each remaining multiplicative row is entered as a bonus percentage and contributes `1 + value / 100` independently to final damage: `50%` and `5%` multiply as `×1.50 × ×1.05 = ×1.575`.
+- Each row has a **Boss only** checkbox (default unchecked) for single-target (ST) bossing effects. Checked rows apply in Boss mode only and are ignored in Farming; unchecked rows apply in both modes. Recognized global FD rows respect the same Boss-only filtering.
 - Skill multipliers affect Farming and Boss DPM, SCS Progression Impact, Watt-to-stat DPM gains, and DPM simulations consistently.
-- Visible UI copy explains that rows are multiplicative, must not duplicate bonuses entered elsewhere, and that Boss only rows are ignored in Farming.
+- Visible UI copy explains that recognized global Final Damage rows join the additive pool while other rows are multiplicative, must not duplicate bonuses entered elsewhere, and that Boss only rows are ignored in Farming.
 
 Hyper skill behavior:
 - All Hyper levels scale linearly from Lv 0 to their max.
@@ -140,6 +142,7 @@ Hyper skill behavior:
 - Hyper 3 Extra Lines: adds an extra damage line to active skills except the Hyper 3 FMA itself, scaling linearly from `0%` to `20%` at Lv 10.
 - Hyper 3 Final Damage: `1%` per Lv, `10%` max; applies to active skills except the Hyper 3 FMA itself.
 - Hyper Stat Final/Normal/Boss Damage: `1%` per Lv, `10%` max each. Normal is used in Farming; Boss is used in the Boss Calculator.
+- Legion bonuses scale linearly from Lv 0 to Lv 5. Wild Hunter gives Final Damage `1%` per Lv, `5%` max; it joins the additive Final Damage % pool with Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, and Gear Final Damage (confirmed additive by Kurobot, `(100 + totalFD%) / 100`). Skill-specific riders such as Hyper 1 Reinforce, Hyper 3 buff/Epic Adventure, and dedicated class/debuff effects remain separate multiplicative steps.
 - Hyper 3 also provides the FMA skill.
 
 ### Gear defaults and examples
@@ -194,7 +197,7 @@ Numeric validation applies to all numeric inputs:
 
 ### Skill damage calculations
 - Use MT damage in Farming; boss mode uses ST/FMA and boss bonuses.
-- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Guild Final, Gear Final), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (class skills/passives and custom effects; Boss-only rows skipped in Farming), and Hyper 3 extra line.
+- Multipliers include: crit rate/damage, additive Final Damage (Hyper 2 Reinforce, Hyper Stat Final, Wild Hunter Legion Final, Guild Final, Gear Final, and recognized global Final Damage rows from Skill multipliers), active-mode Normal/Boss Damage, Hyper 3 Final Damage, Hyper 1 Reinforce (MT in Farming / ST in Boss), individual multiplicative Skill multipliers (dedicated class skills/passives and custom riders; Boss-only rows skipped in Farming), and Hyper 3 extra line.
 - Normal Damage applies in Farming; Boss Damage applies in Boss mode (including Hyper 2 Bossrush); Normal and Boss Damage are never combined. Kuro's Blessing always adds a fixed `+5%` to Boss Damage in Boss mode only, and Soul Splitter adds `+10%` to Boss Damage in Boss mode only when its toggle is checked; neither affects Farming.
 - Hyper 3 FMA is unaffected by Hyper 3 Final Damage, MT/ST Reinforce, and extra lines.
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.
@@ -203,6 +206,7 @@ Numeric validation applies to all numeric inputs:
 - Select a mob from the bundled mob list or choose `custom` and enter mob name/HP/ETC/drop rate manually.
 - Mob dropdown does not show mob HP; selected mob data is shown as vertically stacked stats (Mob HP, EXP/kill, PP/kill) and drop rates.
 - Rates default to 1 and are paired with their corresponding items: EXP / kill with EXP rate multiplier, PP / kill with PP rate multiplier, and ETC drops (or custom ETC inputs) with ETC rate multiplier. Mob HP is shown separately above the paired yield columns.
+- **Hyper ETC job variants** input (integer ≥1, default 1, persisted): applies only to Hyper 1 / Hyper 2 / Hyper 3 ETC drops. Each job's Hyper ETC rolls independently on a kill, so expected drops per kill = listed base drop rate × job variants × ETC rate multiplier. The input label explains entering the number of distinct job-specific Hyper ETCs observed in inventory; all variants are interchangeable for Ironman 1:1 exchange. ETC tables, drop badges, overkill-comparison rows, and target estimates reflect the multiplier; non-Hyper ETCs remain unchanged.
 - Farming Location hint says the math is decided by KuroMS rather than mentioning CSV files: `EXP = HP / 15`, `PP = HP / 100,000,000`, ETC rates follow each mob.
 - Mobs in Lionheart Castle never drop PP (`PP/kill = 0`).
 - Below the multiplier inputs, show: user can use the `@rates` command in-game to show the effective rate multiplier.

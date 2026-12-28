@@ -238,7 +238,8 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 
 ### 14. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
 - Obtained by: Evolution Lab
-- Recommended timing: Von Leon
+- Recommended timing: Gollux
+- Note: can be obtained as early as Von Leon, but cannot be upgraded until Gollux is completed
 
 ### 15. Royal Black Metal Shoulder (1152170)
 - Obtained by: exchanging ETCs in Heliseum
