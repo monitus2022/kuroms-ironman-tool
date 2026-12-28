@@ -10,7 +10,8 @@ npm run typecheck    # tsc --noEmit
 npm test             # Vitest run (safe, fast)
 npm run test:watch   # Vitest watch
 npm run build        # typecheck + production build
-npm run verify       # typecheck + tests + production build (use before every commit/PR)
+npm run verify       # typecheck + tests + production build + release version check (use before every commit/PR)
+npm run check:release # check package/App/README/docs/patch-notes versions stay in sync
 ```
 
 Node/npm are not on the default shell PATH in this environment; use `export PATH="/opt/homebrew/bin:$PATH"` before npm commands.
@@ -81,5 +82,6 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `docs/requirements.md` version line
   - `docs/versioning.md` current version + new section at top (newest first)
   - `src/domain/patchNotes.test.ts` expected newest version
+  - Run `npm run check:release` (also part of `npm run verify`) to verify version markers match.
 - Do not stage unrelated untracked personal files.
 - Prefer targeted edits and incremental refactors over broad rewrites; keep existing exports/behavior stable and run tests after each step.
