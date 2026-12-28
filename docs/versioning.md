@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.3`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.4`.
+
+## v2.13.4 — Faster Rankings loading with opt-in Group Ironman
+
+- Rankings now loads the Hardcore and Fallen leaderboard immediately without waiting for Group Ironman data, cutting initial loading time to roughly 1 second
+- Added an **Include Group Ironman** header toggle, **Off by default** on every visit. When enabled, Group Ironman teams are fetched and merged into the current leaderboard; the Group Ironman status filter appears only while enabled
+- Turning the toggle off hides Group Ironman players and resets an active Group Ironman filter to All; solo and group data use separate 60-second caches
+- While Group Ironman data is loading, the existing leaderboard stays visible with a loading message; group loading failures show a **Retry Group Ironman** action
+- Aligned the Rankings header action buttons consistently
 
 ## v2.13.3 — Group Ironman in Ironman Rankings
 
