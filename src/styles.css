@@ -389,9 +389,9 @@ button {
   align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1rem;
-  padding-bottom: 0.9rem;
-  border-bottom: 2px solid var(--border-header);
+  margin-bottom: 0.35rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 0;
 }
 
 .app-header h1 {
@@ -411,7 +411,7 @@ button {
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .docs-button {
@@ -429,18 +429,96 @@ button {
   border-color: var(--accent);
 }
 
-.theme-toggle-button {
+.guides-menu {
+  position: relative;
+}
+
+.guides-menu-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
+}
+
+.guides-menu-chevron {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 120ms ease;
+}
+
+.guides-menu-button[aria-expanded='true'] .guides-menu-chevron {
+  transform: rotate(180deg);
+}
+
+.guides-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  max-width: min(300px, calc(100vw - 2rem));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.35rem;
+  background: var(--panel);
+  box-shadow: 0 14px 36px var(--shadow-popover);
+}
+
+.guides-menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  width: 100%;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+  background: transparent;
+  color: var(--text-body);
+  text-align: left;
+}
+
+.guides-menu-item:hover,
+.guides-menu-item:focus-visible {
+  background: var(--surface-gold-wash);
+}
+
+.guides-menu-item strong {
+  color: var(--text-strong);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.guides-menu-item span {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.theme-toggle-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
   white-space: nowrap;
 }
 
 .theme-toggle-icon {
   display: block;
   flex: 0 0 auto;
-  width: 0.95rem;
-  height: 0.95rem;
+  width: 1rem;
+  height: 1rem;
+}
+
+.header-saved-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .app-version-link {
@@ -475,23 +553,75 @@ button {
   border-radius: 4px;
 }
 
-.tabs {
+.app-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  align-items: stretch;
+  gap: 0.1rem;
+  width: 100%;
   margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.tab {
+.app-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-item {
+  position: relative;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.55rem 1rem;
-  background: var(--panel);
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  padding: 0.62rem 0.78rem;
+  background: transparent;
   color: var(--text-label);
-  font-weight: 600;
+  font-size: 0.98rem;
+  font-weight: 700;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.nav-item:hover {
+  color: var(--text-strong);
+  background: var(--surface-gold-wash);
+}
+
+.nav-item.active {
+  color: var(--text-strong);
+  font-weight: 800;
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  right: 0.55rem;
+  bottom: -1px;
+  left: 0.55rem;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+
+.nav-item-personal {
+  margin-left: auto;
+  color: var(--scs-rank-accent);
+}
+
+.nav-item-personal:hover {
+  background: var(--surface-blue-wash);
+  color: var(--scs-rank-accent);
+}
+
+.nav-item-personal.active {
+  color: var(--scs-rank-accent);
+}
+
+.nav-item-personal.active::after {
+  background: var(--scs-rank-accent);
 }
 
 .tab-tag {
@@ -507,56 +637,6 @@ button {
   line-height: 1.1;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-}
-
-.tab.active .tab-tag {
-  border-color: var(--tab-tag-active-border);
-  background: var(--tab-tag-active-bg);
-  color: var(--text-on-accent);
-}
-
-.tab:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-gold-wash);
-}
-
-.tab.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--text-on-accent);
-}
-
-.my-character-tab {
-  border-color: var(--scs-rank-border);
-  background: var(--scs-rank-bg);
-  color: var(--scs-rank-accent);
-}
-
-.my-character-tab:hover {
-  border-color: var(--border-blue-hover);
-  background: var(--surface-blue-wash);
-}
-
-.my-character-tab.active {
-  border-color: var(--scs-rank-accent);
-  background: linear-gradient(135deg, var(--scs-rank-accent), var(--my-character-active-bg));
-  color: var(--text-on-blue);
-  box-shadow: 0 4px 12px var(--shadow-blue-tab);
-}
-
-.quick-start-tab {
-  border: 1px solid var(--quick-start-border);
-  border-radius: 999px;
-  padding: 0.55rem 1rem;
-  background: linear-gradient(135deg, var(--quick-start-bg-start), var(--quick-start-bg-end));
-  color: var(--text-on-accent);
-  font-size: 0.9rem;
-  font-weight: 800;
-  box-shadow: 0 4px 12px var(--shadow-green-tab);
-}
-
-.quick-start-tab:hover {
-  background: linear-gradient(135deg, var(--quick-start-border), var(--quick-start-bg-start));
 }
 
 .workspace {
@@ -978,7 +1058,7 @@ button {
   line-height: 1.45;
 }
 
-.rankings-refresh-button {
+.rankings-card .rankings-refresh-button {
   flex: 0 0 auto;
   margin-top: 0;
   padding: 0.42rem 0.72rem;
@@ -1187,7 +1267,7 @@ button {
   font-size: 0.78rem;
 }
 
-.rankings-page-button {
+.rankings-pagination .rankings-page-button {
   margin-top: 0;
   padding: 0.4rem 0.65rem;
   font-size: 0.78rem;
@@ -1222,6 +1302,15 @@ button {
 
 .rankings-page-jump .rankings-page-button {
   margin-top: 0;
+}
+
+.rankings-table .rankings-lookup-button {
+  margin-top: 0;
+  border-radius: 6px;
+  padding: 0.14rem 0.42rem;
+  font-size: 0.68rem;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
 @media (max-width: 980px) {
@@ -3704,6 +3793,20 @@ th.num {
 
   .header-actions {
     justify-content: flex-start;
+  }
+
+  .guides-menu-panel {
+    right: auto;
+    left: 0;
+  }
+
+  .nav-item {
+    padding: 0.58rem 0.68rem;
+    font-size: 0.92rem;
+  }
+
+  .nav-item-personal {
+    margin-left: 0;
   }
 
   .docs-backdrop {

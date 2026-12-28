@@ -106,6 +106,11 @@ interface BossProgressionEntry {
   upcoming?: boolean;
 }
 
+interface BossProgressionData {
+  bosses: BossProgressionEntry[];
+  itemNames?: Record<string, string>;
+}
+
 interface NonBossProgressionEntry {
   itemId: string;
   timelineNodeId: string | null;
@@ -120,8 +125,10 @@ const GEAR_SETS =
   (gearsetItemsJson as unknown as { sets: GearSet[] }).sets;
 const FUSIONS =
   (fusingJson as unknown as { fusions: FusionRule[] }).fusions;
-const BOSSES =
-  (bossProgressionJson as unknown as { bosses: BossProgressionEntry[] }).bosses;
+const BOSS_PROGRESSION_DATA =
+  bossProgressionJson as unknown as BossProgressionData;
+const BOSSES = BOSS_PROGRESSION_DATA.bosses;
+const PROGRESSION_ITEM_NAMES = BOSS_PROGRESSION_DATA.itemNames ?? {};
 const NON_BOSS_PROGRESSION = (
   nonBossProgressionJson as unknown as { items: NonBossProgressionEntry[] }
 ).items;
@@ -167,8 +174,8 @@ const SET_STAGE_ORDER: Record<string, number> = {
   'von-leon': 5,
   empress: 6,
   tyrant: 9,
-  absolab: 15,
 };
+const ABSOLAB_LOTUS_CATEGORIES = new Set(['Cape', 'Shoes', 'Glove']);
 for (const set of GEAR_SETS) {
   if (set.id === 'cra') {
     // CRA pieces come from specific CRA bosses:
@@ -187,6 +194,17 @@ for (const set of GEAR_SETS) {
                 ? 13
                 : undefined;
       if (order !== undefined) ITEM_STAGE_ORDER.set(itemId, order);
+    }
+    continue;
+  }
+  if (set.id === 'absolab') {
+    // Absolab checklist items are split by stage: capes/shoes/gloves count
+    // toward Lotus (order 14), while hats/overalls/weapons/shoulders count
+    // toward Damien (order 15). Acquisition method is intentionally ignored.
+    for (const itemId of set.itemIds) {
+      const item = ITEM_BY_ID.get(itemId);
+      const order = item && ABSOLAB_LOTUS_CATEGORIES.has(item.category) ? 14 : 15;
+      ITEM_STAGE_ORDER.set(itemId, order);
     }
     continue;
   }
@@ -944,7 +962,11 @@ function findFusionDonor(
 }
 
 export function getGearItemName(itemId: string): string {
-  return ITEM_BY_ID.get(itemId)?.name ?? `Item ${itemId}`;
+  return (
+    ITEM_BY_ID.get(itemId)?.name ??
+    PROGRESSION_ITEM_NAMES[itemId] ??
+    `Item ${itemId}`
+  );
 }
 
 export function getGearItemPrimeValues(

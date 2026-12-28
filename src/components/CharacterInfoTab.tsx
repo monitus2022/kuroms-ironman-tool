@@ -35,9 +35,16 @@ import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
 import { VisualMeter } from './VisualMeter';
 
+export interface CharacterInfoLookupRequest {
+  ign: string;
+  id: number;
+}
+
 interface CharacterInfoTabProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  lookupRequest?: CharacterInfoLookupRequest | null;
+  onLookupRequestConsumed?: () => void;
 }
 
 interface CachedLookup {
@@ -770,7 +777,12 @@ function CharacterInfoResult({
   );
 }
 
-export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
+export function CharacterInfoTab({
+  state,
+  setState,
+  lookupRequest = null,
+  onLookupRequestConsumed,
+}: CharacterInfoTabProps) {
   const savedIgn = state.characterInfo.ign;
   const [viewMode, setViewMode] = useState<'single' | 'compare'>('single');
   const [ignInput, setIgnInput] = useState(savedIgn);
@@ -896,6 +908,7 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
   useEffect(() => {
     if (autoLoadedRef.current) return;
     autoLoadedRef.current = true;
+    if (lookupRequest) return;
     const normalized = normalizeCharacterIgn(savedIgn);
     if (normalized && !getCachedCharacterInfo(normalized)) {
       void runLookup(normalized, false);
@@ -903,6 +916,19 @@ export function CharacterInfoTab({ state, setState }: CharacterInfoTabProps) {
     // Auto-load the persisted IGN once when this tab is first opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!lookupRequest) return;
+    const normalized = normalizeCharacterIgn(lookupRequest.ign);
+    if (!normalized) return;
+    setViewMode('single');
+    setIgnInput(normalized);
+    setCompareIgn1(normalized);
+    setError(null);
+    void runLookup(normalized, true);
+    onLookupRequestConsumed?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lookupRequest?.id]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

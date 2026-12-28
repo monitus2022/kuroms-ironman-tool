@@ -4,6 +4,7 @@ import {
   auditGearItem,
   buildGearProgressionReport,
   detectGearStage,
+  getGearItemName,
   getGearItemPrimeValues,
   getGearStatColumns,
 } from './gearProgression';
@@ -175,6 +176,73 @@ describe('gear progression audit', () => {
       ['Do or Die', 'Lv 250', true],
       ['Go West', 'Lv 270', false],
     ]);
+  });
+
+  it('names crafting materials in boss key-drop tooltips', () => {
+    const report = buildGearProgressionReport(cardWithGear([]));
+    expect(getGearItemName('4001843')).toBe('Extraordinary Energy Core (Grade S)');
+    expect(getGearItemName('4001869')).toBe('Twisted Stigma Spirit Stone');
+    expect(getGearItemName('4033767')).toBe('Piece of Destruction');
+    expect(
+      report.timeline.find((node) => node.id === 'lotus')?.keyDrops,
+    ).toEqual(['Berserked', 'Extraordinary Energy Core (Grade S)']);
+    expect(
+      report.timeline.find((node) => node.id === 'damien')?.keyDrops,
+    ).toEqual([
+      'Magic Eyepatch',
+      'AbsoLab Knight Shoulder',
+      'AbsoLab Mage Shoulder',
+      'AbsoLab Archer Shoulder',
+      'AbsoLab Thief Shoulder',
+      'AbsoLab Pirate Shoulder',
+      'Twisted Stigma Spirit Stone',
+    ]);
+  });
+
+  it('splits Absolab checklist items between Lotus and Damien stages', () => {
+    const lotusReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1102775, 'AbsoLab Knight Cape', 'cape', { str: 20 }),
+        gearItem(1073030, 'AbsoLab Knight Shoes', 'shoes', { str: 20 }),
+        gearItem(1082636, 'AbsoLab Knight Gloves', 'glove', { str: 20 }),
+      ]),
+    );
+    expect(lotusReport.stage).toMatchObject({ order: 14, name: 'Lotus' });
+    expect(lotusReport.stage.evidence.map((entry) => entry.itemId)).toEqual([
+      '1102775',
+      '1073030',
+      '1082636',
+    ]);
+    expect(lotusReport.nextBoss?.name).toBe('Damien');
+    expect(
+      lotusReport.timeline.find((node) => node.id === 'lotus'),
+    ).toMatchObject({ status: 'current', upcoming: true });
+    expect(
+      lotusReport.timeline.find((node) => node.id === 'damien'),
+    ).toMatchObject({ status: 'next', upcoming: true });
+
+    const damienReport = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1004422, 'AbsoLab Knight Helm', 'cap', { str: 20 }),
+        gearItem(1042900, 'AbsoLab Knight Suit', 'top', { str: 20 }),
+        gearItem(1302333, 'AbsoLab Saber', 'weapon', { str: 20 }),
+        gearItem(1152174, 'AbsoLab Knight Shoulder', 'shoulder', { str: 20 }),
+      ]),
+    );
+    expect(damienReport.stage).toMatchObject({ order: 15, name: 'Damien' });
+    expect(damienReport.stage.evidence.map((entry) => entry.itemId)).toEqual([
+      '1004422',
+      '1042900',
+      '1302333',
+      '1152174',
+    ]);
+    expect(damienReport.nextBoss).toBeNull();
+    expect(
+      damienReport.timeline.find((node) => node.id === 'lotus'),
+    ).toMatchObject({ status: 'completed', upcoming: true });
+    expect(
+      damienReport.timeline.find((node) => node.id === 'damien'),
+    ).toMatchObject({ status: 'current', upcoming: true });
   });
 
   it('treats CRA as one grouped stage until all required CRA pieces are present', () => {

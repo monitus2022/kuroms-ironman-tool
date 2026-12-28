@@ -1,6 +1,17 @@
 {
   "version": 1,
   "sourceId": "gear-rng-notes",
+  "itemNames": {
+    "4021010": "Rock of Time",
+    "4310009": "Noble Lion King Medal",
+    "4000659": "Cygnus Circlet",
+    "4033767": "Piece of Destruction",
+    "4033768": "Shard of Eternity",
+    "4033769": "Shard of Anguish",
+    "4033770": "Shard of Mockery",
+    "4001843": "Extraordinary Energy Core (Grade S)",
+    "4001869": "Twisted Stigma Spirit Stone"
+  },
   "bosses": [
     {
       "id": "castellan-toad",

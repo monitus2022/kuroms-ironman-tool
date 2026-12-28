@@ -21,7 +21,11 @@ const STATUS_OPTIONS: Array<{ value: RankingStatusFilter; label: string }> = [
   { value: 'fallen', label: 'Fallen' },
 ];
 
-export function RankingsTab() {
+interface RankingsTabProps {
+  onLookupCharacter: (ign: string) => void;
+}
+
+export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
   const [dataset, setDataset] = useState<RankingDataset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -277,6 +281,7 @@ export function RankingsTab() {
                       Playtime
                     </th>
                     <th scope="col">Guild</th>
+                    <th scope="col">Lookup</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -305,6 +310,17 @@ export function RankingsTab() {
                         {formatCharacterPlaytime(player.playtimeMs)}
                       </td>
                       <td>{player.guildName || '—'}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="secondary-button rankings-lookup-button"
+                          aria-label={`Look up ${player.name} in Character Lookup`}
+                          title={`Open ${player.name} in Character Lookup`}
+                          onClick={() => onLookupCharacter(player.name)}
+                        >
+                          Look up
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

@@ -10,6 +10,7 @@ Next progression stage: Scrapyard, Lotus
 - All boss hp listed are 6-man. In ironman setting, bosses only have 1/6 HP
 - Brackets are item ID from KuroMS Database
 - For each crafted gear set, it uses current boss token (crafting material) + previous boss token. e.g. Von Leon gear needs Von Leon token + Pink Bean Token
+- AbsoLab crafting (upcoming): Lotus's Extraordinary Energy Core (Grade S) + Chaos Vellum's Piece of Destruction crafts the AbsoLab cape, shoes, and gloves; Lotus's Extraordinary Energy Core (Grade S) + Damien's Twisted Stigma Spirit Stone crafts the AbsoLab weapon, overall, and hat
 - Helmet progression: Blackgate gear -> Chaos Zakum Helmet -> CRA hat -> AbsoLab helm (Von Leon and Empress hats are not used in-game and cannot be crafted)
 
 ## Superior items
@@ -143,6 +144,9 @@ Here lists the current boss gear progression.
   - Berserked (1012632)
 - Crafting material drops:
   - Extraordinary Energy Core (Grade S) (4001843)
+- Crafting with Lotus's ETC:
+  - Extraordinary Energy Core (Grade S) (4001843) + Chaos Vellum's Piece of Destruction (4033767) → AbsoLab cape, shoes, and gloves
+  - Extraordinary Energy Core (Grade S) (4001843) + Damien's Twisted Stigma Spirit Stone (4001869) → AbsoLab weapon, overall, and hat
 
 ### 15. Damien (8880101)
 [To be released]
@@ -155,6 +159,8 @@ Here lists the current boss gear progression.
   - AbsoLab Pirate Shoulder (1152179)
 - Crafting material drops:
   - Twisted Stigma Spirit Stone (4001869)
+- Crafting with Damien's ETC:
+  - Twisted Stigma Spirit Stone (4001869) + Lotus's Extraordinary Energy Core (Grade S) (4001843) → AbsoLab weapon, overall, and hat
 
 ## Non-boss gear progression
 

@@ -843,7 +843,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear, and Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -972,13 +972,6 @@ export function GearProgressionPanel({
             </ul>
           </div>
         )}
-        <p className="sim-meta">
-          Pink Bean is not part of the gear progression path because it drops no
-          boss equipment. Stage statuses use equipped boss gear only, not boss
-          clear records. Non-boss item checks use the entered IGN&apos;s
-          equipped gear; Lv 250 and Lv 270 milestones have no boss stage and are
-          listed separately.
-        </p>
       </section>
 
       <GearAuditTable
