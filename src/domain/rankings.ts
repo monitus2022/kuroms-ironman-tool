@@ -1,0 +1,354 @@
+import {
+  BASE_CLASSES,
+  getBaseClassDef,
+  getJobCatalogInfo,
+  type BaseClassId,
+} from './jobCatalog';
+
+export const RANKING_API_BASE = 'https://playkuro.com/api/rankings';
+export const ENDGAME_MIN_LEVEL = 280;
+export const RANKING_FETCH_LIMIT = 250;
+export const RANKING_MAX_PAGES_PER_MODE = 4;
+export const RANKING_PAGE_SIZE = 20;
+export const RANKING_CACHE_MS = 60_000;
+
+export type RankingStatus = 'hardcore' | 'fallen';
+export type RankingStatusFilter = 'all' | RankingStatus;
+export type RankingSortKey =
+  | 'level'
+  | 'fame'
+  | 'quests'
+  | 'bosses'
+  | 'playtime';
+
+export type RankingClassFilter =
+  | { kind: 'all' }
+  | { kind: 'baseClass'; baseClassId: BaseClassId }
+  | { kind: 'job'; jobLineId: string };
+
+export interface RankingApiPlayer {
+  id: number;
+  name: string;
+  level: number;
+  exp: number;
+  expPercent: number;
+  job: number;
+  fame: number;
+  guildName?: string | null;
+  ironman_mode: number;
+  ironman_deaths: number;
+  ironman_bosses_killed: number;
+  ironman_playtime: number;
+  ironman_start_date?: string | null;
+  quests_completed?: number;
+}
+
+export interface RankingApiResponse {
+  players: RankingApiPlayer[];
+  pagination?: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}
+
+export interface IronmanRankingPlayer {
+  id: number;
+  name: string;
+  level: number;
+  exp: number;
+  expPercent: number;
+  job: number;
+  currentJobLabel: string;
+  jobLineId: string | null;
+  jobLineLabel: string | null;
+  baseClassId: BaseClassId | null;
+  baseClassLabel: string | null;
+  fame: number;
+  guildName: string;
+  questsCompleted: number;
+  bossesKilled: number;
+  deaths: number;
+  playtimeMs: number;
+  startDate: string | null;
+  status: RankingStatus;
+}
+
+export interface RankingDataset {
+  players: IronmanRankingPlayer[];
+  fetchedAt: number;
+  fetchedByMode: Record<RankingStatus, number>;
+}
+
+export class RankingFetchError extends Error {
+  status: number | null;
+
+  constructor(message: string, status: number | null = null) {
+    super(message);
+    this.name = 'RankingFetchError';
+    this.status = status;
+  }
+}
+
+export function normalizeRankingPlayer(
+  raw: RankingApiPlayer,
+  status: RankingStatus,
+): IronmanRankingPlayer {
+  const jobInfo = getJobCatalogInfo(Number(raw.job));
+  return {
+    id: Number(raw.id),
+    name: String(raw.name ?? '').trim(),
+    level: Number(raw.level) || 0,
+    exp: Number(raw.exp) || 0,
+    expPercent: Number.isFinite(Number(raw.expPercent))
+      ? Number(raw.expPercent)
+      : 0,
+    job: Number(raw.job) || 0,
+    currentJobLabel: jobInfo.currentLabel,
+    jobLineId: jobInfo.jobLineId,
+    jobLineLabel: jobInfo.jobLineLabel,
+    baseClassId: jobInfo.baseClassId,
+    baseClassLabel: jobInfo.baseClassLabel,
+    fame: Number(raw.fame) || 0,
+    guildName: raw.guildName?.trim() ?? '',
+    questsCompleted: Number(raw.quests_completed) || 0,
+    bossesKilled: Number(raw.ironman_bosses_killed) || 0,
+    deaths: Number(raw.ironman_deaths) || 0,
+    playtimeMs: Number(raw.ironman_playtime) || 0,
+    startDate: raw.ironman_start_date ?? null,
+    status,
+  };
+}
+
+function rankingUrl(apiMode: string, page: number): string {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(RANKING_FETCH_LIMIT),
+    job: 'all',
+    mode: apiMode,
+    sort: 'level',
+    search: '',
+  });
+  return `${RANKING_API_BASE}?${params.toString()}`;
+}
+
+async function fetchRankingMode(
+  apiMode: string,
+  status: RankingStatus,
+  fetcher: typeof fetch,
+  signal?: AbortSignal,
+): Promise<IronmanRankingPlayer[]> {
+  const collected: IronmanRankingPlayer[] = [];
+  for (let page = 1; page <= RANKING_MAX_PAGES_PER_MODE; page += 1) {
+    let response: Response;
+    try {
+      response = await fetcher(rankingUrl(apiMode, page), {
+        signal,
+        headers: { Accept: 'application/json' },
+      });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw new RankingFetchError(
+        'Could not reach the KuroMS ranking service. Check your connection and try again.',
+      );
+    }
+    if (!response.ok) {
+      throw new RankingFetchError(
+        `The KuroMS ranking service returned HTTP ${response.status}. Try again later.`,
+        response.status,
+      );
+    }
+    let payload: Partial<RankingApiResponse>;
+    try {
+      payload = (await response.json()) as Partial<RankingApiResponse>;
+    } catch {
+      throw new RankingFetchError(
+        'The KuroMS ranking service returned an unexpected response.',
+      );
+    }
+    if (!payload || !Array.isArray(payload.players)) {
+      throw new RankingFetchError(
+        'The KuroMS ranking service returned an unexpected response.',
+      );
+    }
+    const rows = payload.players;
+    if (rows.length === 0) break;
+    collected.push(...rows.map((row) => normalizeRankingPlayer(row, status)));
+    const lastLevel = Number(rows[rows.length - 1].level) || 0;
+    const totalPages = payload.pagination?.totalPages;
+    if (
+      lastLevel < ENDGAME_MIN_LEVEL ||
+      (typeof totalPages === 'number' && page >= totalPages)
+    ) {
+      break;
+    }
+  }
+  return collected;
+}
+
+export async function fetchEndgameRankings(
+  fetcher: typeof fetch = fetch,
+  signal?: AbortSignal,
+): Promise<RankingDataset> {
+  const [hardcore, fallen] = await Promise.all([
+    fetchRankingMode('hardcore', 'hardcore', fetcher, signal),
+    fetchRankingMode('hardcore-fallen', 'fallen', fetcher, signal),
+  ]);
+  const byId = new Map<string, IronmanRankingPlayer>();
+  for (const player of [...hardcore, ...fallen]) {
+    if (player.level < ENDGAME_MIN_LEVEL) continue;
+    byId.set(`${player.status}:${player.id}`, player);
+  }
+  return {
+    players: [...byId.values()],
+    fetchedAt: Date.now(),
+    fetchedByMode: {
+      hardcore: hardcore.length,
+      fallen: fallen.length,
+    },
+  };
+}
+
+let rankingCache: RankingDataset | null = null;
+
+export function clearRankingsCache(): void {
+  rankingCache = null;
+}
+
+export async function loadEndgameRankings(options?: {
+  forceRefresh?: boolean;
+  signal?: AbortSignal;
+  fetcher?: typeof fetch;
+}): Promise<RankingDataset> {
+  if (
+    !options?.forceRefresh &&
+    rankingCache &&
+    Date.now() - rankingCache.fetchedAt < RANKING_CACHE_MS
+  ) {
+    return rankingCache;
+  }
+  const dataset = await fetchEndgameRankings(
+    options?.fetcher ?? fetch,
+    options?.signal,
+  );
+  rankingCache = dataset;
+  return dataset;
+}
+
+export function parseRankingClassOption(value: string): RankingClassFilter {
+  if (value.startsWith('base:')) {
+    const id = value.slice('base:'.length) as BaseClassId;
+    if (getBaseClassDef(id)) return { kind: 'baseClass', baseClassId: id };
+  }
+  if (value.startsWith('job:')) {
+    const id = value.slice('job:'.length);
+    for (const baseClass of BASE_CLASSES) {
+      if (baseClass.jobs.some((job) => job.id === id)) {
+        return { kind: 'job', jobLineId: id };
+      }
+    }
+  }
+  return { kind: 'all' };
+}
+
+export function filterRankingPlayers(
+  players: IronmanRankingPlayer[],
+  filters: {
+    search?: string;
+    status?: RankingStatusFilter;
+    classFilter?: RankingClassFilter;
+  },
+): IronmanRankingPlayer[] {
+  const query = (filters.search ?? '').trim().toLowerCase();
+  const status = filters.status ?? 'all';
+  const classFilter = filters.classFilter ?? { kind: 'all' as const };
+  return players.filter((player) => {
+    if (status !== 'all' && player.status !== status) return false;
+    if (classFilter.kind === 'baseClass') {
+      if (player.baseClassId !== classFilter.baseClassId) return false;
+    } else if (classFilter.kind === 'job') {
+      if (player.jobLineId !== classFilter.jobLineId) return false;
+    }
+    if (query && !player.name.toLowerCase().includes(query)) return false;
+    return true;
+  });
+}
+
+function compareRankingTieBreak(
+  a: IronmanRankingPlayer,
+  b: IronmanRankingPlayer,
+): number {
+  return (
+    b.level - a.level ||
+    b.exp - a.exp ||
+    a.name.localeCompare(b.name) ||
+    a.id - b.id ||
+    a.status.localeCompare(b.status)
+  );
+}
+
+export function sortRankingPlayers(
+  players: IronmanRankingPlayer[],
+  sortKey: RankingSortKey,
+): IronmanRankingPlayer[] {
+  const sorted = [...players];
+  sorted.sort((a, b) => {
+    let primary = 0;
+    switch (sortKey) {
+      case 'fame':
+        primary = b.fame - a.fame;
+        break;
+      case 'quests':
+        primary = b.questsCompleted - a.questsCompleted;
+        break;
+      case 'bosses':
+        primary = b.bossesKilled - a.bossesKilled;
+        break;
+      case 'playtime':
+        primary = b.playtimeMs - a.playtimeMs;
+        break;
+      case 'level':
+      default:
+        primary = b.level - a.level || b.exp - a.exp;
+        break;
+    }
+    return primary || compareRankingTieBreak(a, b);
+  });
+  return sorted;
+}
+
+export interface RankedRankingPlayer extends IronmanRankingPlayer {
+  rank: number;
+}
+
+export function rankRankingPlayers(
+  players: IronmanRankingPlayer[],
+): RankedRankingPlayer[] {
+  return players.map((player, index) => ({ ...player, rank: index + 1 }));
+}
+
+export function paginateRankingPlayers<T>(
+  players: T[],
+  page: number,
+  pageSize: number = RANKING_PAGE_SIZE,
+): {
+  page: number;
+  pageSize: number;
+  totalItems: number;
+  totalPages: number;
+  pageItems: T[];
+} {
+  const totalItems = players.length;
+  const totalPages = Math.ceil(totalItems / pageSize);
+  const safePage =
+    totalPages === 0 ? 1 : Math.min(Math.max(Math.round(page) || 1, 1), totalPages);
+  const start = (safePage - 1) * pageSize;
+  return {
+    page: safePage,
+    pageSize,
+    totalItems,
+    totalPages,
+    pageItems: players.slice(start, start + pageSize),
+  };
+}

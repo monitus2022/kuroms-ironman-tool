@@ -1,6 +1,15 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.10.1`.
+Release history for KuroMS Ironman Tool. Current version: `v2.11.0`.
+
+## v2.11.0 — Ironman Rankings
+
+- Added an **Ironman Rankings** tab combining the KuroMS Hardcore and Fallen Ironman rankings into one leaderboard for **Lv 280+** endgame characters only
+- API-safe loading fetches the top 250 per mode and only requests another page when a mode's last player is still Lv 280+; results are cached for 60 seconds with manual Refresh
+- Added a three-scope class filter: **All classes**, a **base class** (Warrior, Magician, Bowman, Thief, Pirate; e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, and Xenon), or an **individual job** (e.g. Shadower), backed by a shared job catalog
+- Added status filter (**All / Hardcore / Fallen**) with red Hardcore and blue Fallen badges, character name search, and level/EXP ranking
+- Table shows combined rank, character, status, job, level, EXP %, playtime, and guild; 20-row pagination includes Previous/Next and a page-number jump input
+- Added a Quick Start shortcut card; updated README, user guide, requirements, and tests
 
 ## v2.10.1 — Non-boss stage alignment and Chaos Root Abyss naming
 

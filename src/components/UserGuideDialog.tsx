@@ -180,6 +180,24 @@ export function UserGuideDialog({
 
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
+                <h3>Ironman Rankings</h3>
+                <span className="guide-card-open" aria-hidden="true">Open →</span>
+              </div>
+              <ul>
+                <li>Combined Hardcore + Fallen leaderboard for Lv 280+ endgame Ironmen</li>
+                <li>Filter by base class (All Thieves) or one job (Shadower)</li>
+                <li>Search by name; ranked by level and EXP</li>
+              </ul>
+              <button
+                type="button"
+                className="guide-card-hit"
+                aria-label="Open Ironman Rankings"
+                onClick={() => onNavigate('rankings')}
+              />
+            </section>
+
+            <section className="guide-card guide-card-action">
+              <div className="guide-card-heading">
                 <h3>My Character</h3>
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>

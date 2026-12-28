@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.10.1
+> **Version:** v2.11.0
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -13,7 +13,8 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 2. **Farming Calculator**
 3. **Boss Calculator** (Beta tag on tab button — single-target formula not yet extensively tested in-game)
 4. **Character Lookup** (includes **Equipment Stats** and **Gear Progression** views)
-5. **My Character**
+5. **Ironman Rankings**
+6. **My Character**
 
 **Quick Start** remains next to My Character, which has a distinct blue tab-button style. Farming, Boss, and Character Lookup remain secondary tools; SCS Optimizer opens first on fresh loads.
 
@@ -56,6 +57,16 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 - Progression Review includes a **View full path / Hide full path** toggle (`aria-expanded`/`aria-controls`) that expands a full-width **Full Progression Path** timeline above Gear Audit. The timeline is visible by default on first use; the user's hide/show decision persists globally in browser state (`characterInfo.showGearProgressionTimeline`) across reloads, tabs, and characters. The timeline lists stages from Blackgate gear through Damien, skips Pink Bean (with a footer note explaining it drops no boss equipment), shows no raw progression order numbers, groups Chaos Root Abyss as one node listing Crimson Queen / Von Bon / Chaos Pierre / Chaos Vellum, and marks nodes Completed, Current (`Starting point`, `You are here`, CRA `In progress` / `Complete`), Next, or Future. Current CRA shows all six required pieces with equipped/missing states and recommended next CRA bosses; Lotus and Damien carry an **Upcoming** badge from the curated `upcoming` flag. Wide layouts above 1450px use a horizontal rail; at 1450px and narrower the timeline stacks vertically so the full path is page-scrollable and never clipped; no page overflow. Native title tooltips list key drops for boss nodes. Each stage also lists the **non-boss progression items** whose recommended timing matches that stage from `docs/player_progression.md` (Blackgate gear, Chaos Horntail, Von Leon, Cygnus, Arkarium, Gollux, Magnus, Chaos Root Abyss, Lotus), with ✓/○ equipped checks matched by item ID against the entered IGN's equipped gear and tooltips naming how to obtain each item; **Do or Die** (Lv 250) and **Go West** (Lv 270) appear under a separate **Level milestones** row below the timeline with the same equipped checks. Non-boss items never advance the detected stage.
 
 Skills/rotations belong to the calculator tabs because farming and boss rotations are different. Stored Character data is shared by Farming (Calculate DPM mode) and Boss calculations.
+
+## Ironman Rankings page
+
+- New top-level **Ironman Rankings** tab (no character setup required) combines the public KuroMS `mode=hardcore` and `mode=hardcore-fallen` ranking endpoints into one ranked list.
+- API-safe fetch: requests **top 250 per mode** (`limit=250`, `sort=level`) from each endpoint and only fetches another page for a mode when the last returned player is still `>= 280` (safety cap 4 pages per mode); currently this is 2 requests (500 rows fetched). Results are cached for 60 seconds; manual **Refresh** forces a reload.
+- Only **Lv 280+** characters are displayed (endgame pool); filters, search, sorts, and pagination run client-side with zero additional API requests. Combined rank is recomputed after filtering; ranking is always by level desc then EXP desc (no alternate sort dropdown).
+- Status filter: **All / Hardcore / Fallen** (default All), with status badges; Fallen tooltip shows death count.
+- Class filter supports three scopes: **All classes**, **one base class** (Warrior / Magician / Bowman / Thief / Pirate, where e.g. All Thieves includes Night Lord, Shadower, Dual Blade, Night Walker, Phantom, Xenon), or **one job** (e.g. Shadower); earlier advancement job IDs map to their final job line for filtering while the table shows the current job label.
+- Table columns: combined rank, character name, status badge, job, level, EXP %, playtime, and guild; includes name search, result/page summary, 20-row pagination with Previous/Next and a page-number jump input (clamped to valid pages), loading/error/retry states, horizontal overflow on narrow screens, and light/dark tokenized styling.
+- Quick Start includes an **Ironman Rankings** shortcut card.
 
 ## My Character page
 
@@ -265,11 +276,11 @@ Numeric validation applies to all numeric inputs:
 
 ### Visuals and guide
 - **Ironman Guide** button in the header opens a **Should you play Ironman?** dialog (`docs/should_you_play_ironman.md` source, last updated 19 Dec 2026) with a sticky section table of contents (what Ironman is, QoL/features, Hardcore Ironman, pros/cons, who it is for, next steps, job/attribute recommendations), styled pros/cons and play/don't-play cards, check/cross badges instead of Discord emoji markup, and job/attribute cards. Quick Start includes a **New to Ironman?** callout opening the same guide, and the footer has an **Ironman Guide** button.
-- **Quick Start** button sits next to the **My Character** tab in the navigation (which has a distinct blue tab-button style) with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a compact flowchart-style SCS four-step guide (set character, check roll, plan policy, inspect & pin) plus concise clickable shortcut cards that close the guide and switch to Boss, Farming, Character Lookup/Gear Progression, and My Character, and an in-guide link to open How the math works; it avoids long explanations and does not duplicate formulas.
+- **Quick Start** button sits next to the **My Character** tab in the navigation (which has a distinct blue tab-button style) with a distinct green background, opening the guide modal. **How the math works** remains in the header. Quick Start is a compact flowchart-style SCS four-step guide (set character, check roll, plan policy, inspect & pin) plus concise clickable shortcut cards that close the guide and switch to Boss, Farming, Character Lookup/Gear Progression, Ironman Rankings, and My Character, and an in-guide link to open How the math works; it avoids long explanations and does not duplicate formulas.
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.10.1 · Updated 2026-12-28` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
+- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.11.0 · Updated 2026-12-28` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style
