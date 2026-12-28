@@ -972,13 +972,6 @@ export function GearProgressionPanel({
             </ul>
           </div>
         )}
-        <p className="sim-meta">
-          Pink Bean is not part of the gear progression path because it drops no
-          boss equipment. Stage statuses use equipped boss gear only, not boss
-          clear records. Non-boss item checks use the entered IGN&apos;s
-          equipped gear; Lv 250 and Lv 270 milestones have no boss stage and are
-          listed separately.
-        </p>
       </section>
 
       <GearAuditTable
