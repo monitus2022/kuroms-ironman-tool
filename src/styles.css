@@ -1079,10 +1079,23 @@ button {
 }
 
 .rankings-card .rankings-view-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   margin-top: 0;
   padding: 0.42rem 0.72rem;
   font-size: 0.8rem;
   white-space: nowrap;
+}
+
+.rankings-view-icon {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: 0 0 auto;
+}
+
+.rankings-group-note {
+  margin-top: 0.65rem;
 }
 
 .rankings-infographics {
@@ -1094,7 +1107,7 @@ button {
 
 .rankings-infographic-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.6rem;
 }
 
@@ -1552,6 +1565,167 @@ button {
   border-color: var(--scs-rank-border);
   background: var(--scs-rank-bg);
   color: var(--scs-rank-accent);
+}
+
+.rankings-status-badge.is-group {
+  border-color: var(--scs-value-border);
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+}
+
+.rankings-lookup-unavailable {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.rankings-group-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-style: italic;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.rankings-group-link:hover,
+.rankings-group-link:focus-visible {
+  color: var(--accent-dark);
+}
+
+.rankings-group-popover {
+  position: fixed;
+  z-index: 95;
+  width: min(330px, calc(100vw - 16px));
+  border: 1px solid var(--border-accent);
+  border-radius: 10px;
+  padding: 0.7rem 0.78rem;
+  background: var(--panel);
+  box-shadow: 0 12px 32px var(--shadow-popover);
+  color: var(--text-body);
+  font-size: 0.76rem;
+  line-height: 1.4;
+}
+
+.rankings-group-popover-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rankings-group-popover-header div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.rankings-group-popover-header strong {
+  color: var(--text-strong);
+  font-size: 0.88rem;
+  font-style: italic;
+}
+
+.rankings-group-popover-header span {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rankings-group-popover-close {
+  border: 0;
+  padding: 0 0.15rem;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rankings-group-popover-close:hover {
+  color: var(--text-strong);
+}
+
+.rankings-group-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 0.65rem;
+  margin: 0.6rem 0 0;
+}
+
+.rankings-group-facts div {
+  min-width: 0;
+}
+
+.rankings-group-facts dt {
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
+.rankings-group-facts dd {
+  margin: 0.05rem 0 0;
+  color: var(--text-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.rankings-group-members {
+  margin: 0.6rem 0 0;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  color: var(--text-body);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.rankings-group-members > strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--text-strong);
+}
+
+.rankings-group-members-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.rankings-group-members-table th,
+.rankings-group-members-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.22rem 0.25rem;
+  text-align: left;
+}
+
+.rankings-group-members-table th {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.rankings-group-members-table td {
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.rankings-group-members-table th.num,
+.rankings-group-members-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankings-group-members-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .rankings-empty {

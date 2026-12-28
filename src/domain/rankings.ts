@@ -11,8 +11,11 @@ export const RANKING_FETCH_LIMIT = 250;
 export const RANKING_MAX_PAGES_PER_MODE = 4;
 export const RANKING_PAGE_SIZE = 20;
 export const RANKING_CACHE_MS = 60_000;
+export const GROUP_RANKING_LIST_LIMIT = 100;
+export const GROUP_RANKING_MAX_PAGES = 5;
+export const GROUP_DETAIL_CONCURRENCY = 6;
 
-export type RankingStatus = 'hardcore' | 'fallen';
+export type RankingStatus = 'hardcore' | 'fallen' | 'group';
 export type RankingStatusFilter = 'all' | RankingStatus;
 export type RankingSortKey =
   | 'level'
@@ -53,6 +56,100 @@ export interface RankingApiResponse {
   };
 }
 
+export interface GroupIronmanListApiGroup {
+  id: number;
+  group_name: string;
+  member_count: number;
+  total_level: number | string;
+  average_level: number | string;
+  created_date?: string | null;
+  created_days_ago?: number;
+  leader_id?: number;
+  leader_name?: string;
+  member_names?: string;
+  members_detail?: string;
+  groupRank?: number;
+}
+
+export interface GroupIronmanListApiResponse {
+  groups: GroupIronmanListApiGroup[];
+  pagination?: {
+    page: number;
+    limit: number;
+    totalItems: number;
+    totalPages: number;
+  };
+}
+
+export interface GroupIronmanMemberApi {
+  id: number;
+  name: string;
+  level: number;
+  exp: number;
+  expPercent?: number;
+  job: number;
+  fame?: number;
+  guildName?: string | null;
+  ironman_mode?: number;
+  ironman_deaths?: number;
+  ironman_bosses_killed?: number;
+  ironman_playtime?: number;
+  ironman_start_date?: string | null;
+  quests_completed?: number;
+  is_leader?: number | boolean;
+}
+
+export interface GroupIronmanDetailGroupApi {
+  id?: number;
+  group_name?: string;
+  leader_id?: number;
+  created_date?: string | null;
+  days_active?: number;
+  member_count?: number;
+  total_level?: number | string;
+  average_level?: number | string;
+  highest_level?: number;
+  lowest_level?: number;
+  total_meso?: number | string;
+  total_fame?: number | string;
+  total_bosses_killed?: number | string;
+  total_deaths?: number | string;
+  avg_playtime?: number | string;
+  [key: string]: unknown;
+}
+
+export interface GroupIronmanDetailApiResponse {
+  group?: GroupIronmanDetailGroupApi;
+  members?: GroupIronmanMemberApi[];
+  achievements?: Array<{
+    achievement: string;
+    tier: string;
+    value: string;
+  }>;
+}
+
+export interface RankingGroupMember {
+  name: string;
+  level: number;
+  job: number;
+}
+
+export interface RankingGroupInfo {
+  id: number;
+  name: string;
+  leaderName: string;
+  memberCount: number;
+  averageLevel: number;
+  totalLevel: number;
+  highestLevel: number | null;
+  lowestLevel: number | null;
+  daysActive: number | null;
+  totalBossesKilled: number | null;
+  totalDeaths: number | null;
+  avgPlaytimeMs: number | null;
+  members: RankingGroupMember[];
+}
+
 export interface IronmanRankingPlayer {
   id: number;
   name: string;
@@ -67,6 +164,8 @@ export interface IronmanRankingPlayer {
   baseClassLabel: string | null;
   fame: number;
   guildName: string;
+  groupName: string;
+  groupInfo?: RankingGroupInfo;
   questsCompleted: number;
   bossesKilled: number;
   deaths: number;
@@ -112,6 +211,7 @@ export function normalizeRankingPlayer(
     baseClassLabel: jobInfo.baseClassLabel,
     fame: Number(raw.fame) || 0,
     guildName: raw.guildName?.trim() ?? '',
+    groupName: '',
     questsCompleted: Number(raw.quests_completed) || 0,
     bossesKilled: Number(raw.ironman_bosses_killed) || 0,
     deaths: Number(raw.ironman_deaths) || 0,
@@ -119,6 +219,32 @@ export function normalizeRankingPlayer(
     startDate: raw.ironman_start_date ?? null,
     status,
   };
+}
+
+export function normalizeGroupRankingPlayer(
+  raw: GroupIronmanMemberApi,
+  groupName = '',
+): IronmanRankingPlayer {
+  const player = normalizeRankingPlayer(
+    {
+      id: Number(raw.id),
+      name: String(raw.name ?? ''),
+      level: Number(raw.level),
+      exp: Number(raw.exp),
+      expPercent: Number(raw.expPercent ?? 0),
+      job: Number(raw.job),
+      fame: Number(raw.fame ?? 0),
+      guildName: raw.guildName ?? null,
+      ironman_mode: Number(raw.ironman_mode ?? 3),
+      ironman_deaths: Number(raw.ironman_deaths ?? 0),
+      ironman_bosses_killed: Number(raw.ironman_bosses_killed ?? 0),
+      ironman_playtime: Number(raw.ironman_playtime ?? 0),
+      ironman_start_date: raw.ironman_start_date ?? null,
+      quests_completed: Number(raw.quests_completed ?? 0),
+    },
+    'group',
+  );
+  return { ...player, groupName: groupName.trim() };
 }
 
 function rankingUrl(apiMode: string, page: number): string {
@@ -133,6 +259,105 @@ function rankingUrl(apiMode: string, page: number): string {
   return `${RANKING_API_BASE}?${params.toString()}`;
 }
 
+function groupRankingUrl(page: number): string {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(GROUP_RANKING_LIST_LIMIT),
+    sort: 'average_level',
+  });
+  return `${RANKING_API_BASE}/group-ironman?${params.toString()}`;
+}
+
+function groupDetailUrl(groupId: number | string): string {
+  return `${RANKING_API_BASE}/group/${encodeURIComponent(String(groupId))}`;
+}
+
+function optionalNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+function buildRankingGroupInfo(
+  listGroup: GroupIronmanListApiGroup,
+  detailGroup: GroupIronmanDetailGroupApi | undefined,
+  members: GroupIronmanMemberApi[],
+): RankingGroupInfo {
+  const id = Number(detailGroup?.id ?? listGroup.id) || 0;
+  const name = String(detailGroup?.group_name ?? listGroup.group_name ?? '').trim();
+  const leaderId = optionalNumber(detailGroup?.leader_id ?? listGroup.leader_id);
+  const leaderMember =
+    members.find((member) => Number(member.is_leader) === 1) ??
+    (leaderId !== null
+      ? members.find((member) => Number(member.id) === leaderId)
+      : undefined);
+  const memberCount =
+    optionalNumber(detailGroup?.member_count) ??
+    optionalNumber(listGroup.member_count) ??
+    members.length;
+  return {
+    id,
+    name,
+    leaderName: String(
+      listGroup.leader_name ?? leaderMember?.name ?? '',
+    ).trim(),
+    memberCount,
+    averageLevel:
+      optionalNumber(detailGroup?.average_level) ??
+      optionalNumber(listGroup.average_level) ??
+      0,
+    totalLevel:
+      optionalNumber(detailGroup?.total_level) ??
+      optionalNumber(listGroup.total_level) ??
+      0,
+    highestLevel: optionalNumber(detailGroup?.highest_level),
+    lowestLevel: optionalNumber(detailGroup?.lowest_level),
+    daysActive:
+      optionalNumber(detailGroup?.days_active) ??
+      optionalNumber(listGroup.created_days_ago),
+    totalBossesKilled: optionalNumber(detailGroup?.total_bosses_killed),
+    totalDeaths: optionalNumber(detailGroup?.total_deaths),
+    avgPlaytimeMs: optionalNumber(detailGroup?.avg_playtime),
+    members: members.map((member) => ({
+      name: String(member.name ?? '').trim(),
+      level: Number(member.level) || 0,
+      job: Number(member.job) || 0,
+    })),
+  };
+}
+
+async function fetchRankingJson<T>(
+  url: string,
+  fetcher: typeof fetch,
+  signal?: AbortSignal,
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetcher(url, {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new RankingFetchError(
+      'Could not reach the KuroMS ranking service. Check your connection and try again.',
+    );
+  }
+  if (!response.ok) {
+    throw new RankingFetchError(
+      `The KuroMS ranking service returned HTTP ${response.status}. Try again later.`,
+      response.status,
+    );
+  }
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new RankingFetchError(
+      'The KuroMS ranking service returned an unexpected response.',
+    );
+  }
+}
+
 async function fetchRankingMode(
   apiMode: string,
   status: RankingStatus,
@@ -141,32 +366,11 @@ async function fetchRankingMode(
 ): Promise<IronmanRankingPlayer[]> {
   const collected: IronmanRankingPlayer[] = [];
   for (let page = 1; page <= RANKING_MAX_PAGES_PER_MODE; page += 1) {
-    let response: Response;
-    try {
-      response = await fetcher(rankingUrl(apiMode, page), {
-        signal,
-        headers: { Accept: 'application/json' },
-      });
-    } catch (error) {
-      if (signal?.aborted) throw error;
-      throw new RankingFetchError(
-        'Could not reach the KuroMS ranking service. Check your connection and try again.',
-      );
-    }
-    if (!response.ok) {
-      throw new RankingFetchError(
-        `The KuroMS ranking service returned HTTP ${response.status}. Try again later.`,
-        response.status,
-      );
-    }
-    let payload: Partial<RankingApiResponse>;
-    try {
-      payload = (await response.json()) as Partial<RankingApiResponse>;
-    } catch {
-      throw new RankingFetchError(
-        'The KuroMS ranking service returned an unexpected response.',
-      );
-    }
+    const payload = await fetchRankingJson<Partial<RankingApiResponse>>(
+      rankingUrl(apiMode, page),
+      fetcher,
+      signal,
+    );
     if (!payload || !Array.isArray(payload.players)) {
       throw new RankingFetchError(
         'The KuroMS ranking service returned an unexpected response.',
@@ -187,16 +391,109 @@ async function fetchRankingMode(
   return collected;
 }
 
+function groupMayContainEndgamePlayer(group: GroupIronmanListApiGroup): boolean {
+  const memberCount = Math.max(1, Number(group.member_count) || 1);
+  const totalLevel = Number(group.total_level);
+  if (!Number.isFinite(totalLevel)) return true;
+  return totalLevel - (memberCount - 1) >= ENDGAME_MIN_LEVEL;
+}
+
+async function fetchGroupRankingList(
+  fetcher: typeof fetch,
+  signal?: AbortSignal,
+): Promise<GroupIronmanListApiGroup[]> {
+  const groups: GroupIronmanListApiGroup[] = [];
+  for (let page = 1; page <= GROUP_RANKING_MAX_PAGES; page += 1) {
+    const payload = await fetchRankingJson<Partial<GroupIronmanListApiResponse>>(
+      groupRankingUrl(page),
+      fetcher,
+      signal,
+    );
+    if (!payload || !Array.isArray(payload.groups)) {
+      throw new RankingFetchError(
+        'The KuroMS ranking service returned an unexpected response.',
+      );
+    }
+    groups.push(...payload.groups);
+    const totalPages = payload.pagination?.totalPages;
+    if (
+      payload.groups.length === 0 ||
+      (typeof totalPages === 'number' && page >= totalPages)
+    ) {
+      break;
+    }
+  }
+  return groups;
+}
+
+async function fetchGroupRankingPlayers(
+  fetcher: typeof fetch,
+  signal?: AbortSignal,
+): Promise<{ players: IronmanRankingPlayer[]; fetchedMembers: number }> {
+  const groups = await fetchGroupRankingList(fetcher, signal);
+  const candidates = groups.filter(groupMayContainEndgamePlayer);
+  const players: IronmanRankingPlayer[] = [];
+  let fetchedMembers = 0;
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < candidates.length) {
+      const group = candidates[cursor];
+      cursor += 1;
+      let payload: Partial<GroupIronmanDetailApiResponse>;
+      try {
+        payload = await fetchRankingJson<Partial<GroupIronmanDetailApiResponse>>(
+          groupDetailUrl(group.id),
+          fetcher,
+          signal,
+        );
+      } catch (error) {
+        if (error instanceof RankingFetchError && error.status === 404) {
+          continue;
+        }
+        throw error;
+      }
+      if (!payload || !Array.isArray(payload.members)) {
+        throw new RankingFetchError(
+          'The KuroMS ranking service returned an unexpected response.',
+        );
+      }
+      const groupName =
+        typeof payload.group?.group_name === 'string' &&
+        payload.group.group_name.trim()
+          ? payload.group.group_name.trim()
+          : String(group.group_name ?? '').trim();
+      const groupInfo = buildRankingGroupInfo(
+        group,
+        payload.group,
+        payload.members,
+      );
+      fetchedMembers += payload.members.length;
+      for (const member of payload.members) {
+        const player = normalizeGroupRankingPlayer(member, groupName);
+        if (player.level >= ENDGAME_MIN_LEVEL) {
+          players.push({ ...player, groupInfo });
+        }
+      }
+    }
+  };
+
+  const workerCount = Math.min(GROUP_DETAIL_CONCURRENCY, candidates.length);
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  return { players, fetchedMembers };
+}
+
 export async function fetchEndgameRankings(
   fetcher: typeof fetch = fetch,
   signal?: AbortSignal,
 ): Promise<RankingDataset> {
-  const [hardcore, fallen] = await Promise.all([
+  const [hardcore, fallen, group] = await Promise.all([
     fetchRankingMode('hardcore', 'hardcore', fetcher, signal),
     fetchRankingMode('hardcore-fallen', 'fallen', fetcher, signal),
+    fetchGroupRankingPlayers(fetcher, signal),
   ]);
   const byId = new Map<string, IronmanRankingPlayer>();
-  for (const player of [...hardcore, ...fallen]) {
+  for (const player of [...hardcore, ...fallen, ...group.players]) {
     if (player.level < ENDGAME_MIN_LEVEL) continue;
     byId.set(`${player.status}:${player.id}`, player);
   }
@@ -206,6 +503,7 @@ export async function fetchEndgameRankings(
     fetchedByMode: {
       hardcore: hardcore.length,
       fallen: fallen.length,
+      group: group.fetchedMembers,
     },
   };
 }
@@ -339,8 +637,12 @@ export function buildRankingDistribution(
     string,
     { label: string; count: number; baseClassId: BaseClassId | null }
   >();
-  const total = players.length;
-  for (const player of players) {
+  const eligiblePlayers =
+    dimension === 'guild'
+      ? players.filter((player) => player.status !== 'group')
+      : players;
+  const total = eligiblePlayers.length;
+  for (const player of eligiblePlayers) {
     let key: string;
     let label: string;
     let baseClassId: BaseClassId | null;

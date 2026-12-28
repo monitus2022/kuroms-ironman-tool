@@ -12,6 +12,7 @@ import {
   buildRankingLevelDistribution,
   fetchEndgameRankings,
   filterRankingPlayers,
+  normalizeGroupRankingPlayer,
   normalizeRankingPlayer,
   paginateRankingPlayers,
   parseRankingClassOption,
@@ -138,6 +139,31 @@ describe('ranking filters and sorting', () => {
     ]);
   });
 
+  it('filters Group Ironman players and mixes them into the combined order', () => {
+    const groupPlayers = [
+      player({ id: 30, name: 'GroupAlpha', level: 291, exp: 900 }, 'group'),
+      player({ id: 31, name: 'GroupBeta', level: 291, exp: 100 }, 'group'),
+    ];
+    expect(
+      filterRankingPlayers([...players, ...groupPlayers], { status: 'group' }).map(
+        (entry) => entry.name,
+      ),
+    ).toEqual(['GroupAlpha', 'GroupBeta']);
+    expect(
+      sortRankingPlayers([...players, ...groupPlayers], 'level')
+        .slice(0, 7)
+        .map((entry) => entry.name),
+    ).toEqual([
+      'ShadeOne',
+      'NightOne',
+      'VonBonFan',
+      'NightWalkerOne',
+      'GroupAlpha',
+      'PhantomOne',
+      'GroupBeta',
+    ]);
+  });
+
   it('parses class filter option values safely', () => {
     expect(parseRankingClassOption('all')).toEqual({ kind: 'all' });
     expect(parseRankingClassOption('base:thief')).toEqual({
@@ -251,6 +277,27 @@ describe('ranking distributions', () => {
     );
   });
 
+  it('excludes Group Ironman members from the guild distribution', () => {
+    const groupPlayer = normalizeGroupRankingPlayer(
+      { id: 9, name: 'Groupie', job: 422, level: 285, exp: 1 },
+      'Endgame Team',
+    );
+    const guilds = buildRankingDistribution(
+      [groupPlayer, ...players],
+      'guild',
+    );
+    expect(guilds.map((entry) => [entry.label, entry.count])).toEqual([
+      ['Ironman', 3],
+      ['No guild', 1],
+      ['Walao', 1],
+    ]);
+    expect(guilds.some((entry) => entry.label === 'Endgame Team')).toBe(false);
+    expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
+      100,
+      5,
+    );
+  });
+
   it('returns an empty distribution for an empty player list', () => {
     expect(buildRankingDistribution([], 'base-class')).toEqual([]);
     expect(buildRankingDistribution([], 'job')).toEqual([]);
@@ -347,6 +394,17 @@ describe('fetching endgame rankings', () => {
 
     const fetcher = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
+      if (url.pathname.endsWith('/api/rankings/group-ironman')) {
+        expect(url.searchParams.get('limit')).toBe('100');
+        expect(url.searchParams.get('sort')).toBe('average_level');
+        return new Response(
+          JSON.stringify({
+            groups: [],
+            pagination: { page: 1, limit: 100, totalItems: 0, totalPages: 1 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
       const mode = url.searchParams.get('mode');
       const page = Number(url.searchParams.get('page'));
       expect(url.searchParams.get('limit')).toBe('250');
@@ -360,13 +418,205 @@ describe('fetching endgame rankings', () => {
     }) as unknown as typeof fetch;
 
     const dataset = await fetchEndgameRankings(fetcher);
-    expect(fetcher).toHaveBeenCalledTimes(3);
-    expect(dataset.fetchedByMode).toEqual({ hardcore: 300, fallen: 250 });
+    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(dataset.fetchedByMode).toEqual({
+      hardcore: 300,
+      fallen: 250,
+      group: 0,
+    });
     expect(dataset.players).toHaveLength(265);
     expect(dataset.players.every((entry) => entry.level >= ENDGAME_MIN_LEVEL)).toBe(
       true,
     );
     expect(dataset.players.some((entry) => entry.status === 'fallen')).toBe(true);
+  });
+
+  it('combines Group Ironman members into the endgame pool and skips groups that cannot contain Lv 280+', async () => {
+    const requested: string[] = [];
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      requested.push(url.toString());
+      if (url.pathname.endsWith('/api/rankings/group-ironman')) {
+        expect(url.searchParams.get('page')).toBe('1');
+        expect(url.searchParams.get('limit')).toBe('100');
+        expect(url.searchParams.get('sort')).toBe('average_level');
+        return new Response(
+          JSON.stringify({
+            groups: [
+              {
+                id: 10,
+                group_name: 'Endgame Team',
+                member_count: 3,
+                total_level: 847,
+                average_level: '282.3333',
+                leader_id: 501,
+                leader_name: 'GroupOne',
+                created_days_ago: 5,
+              },
+              {
+                id: 11,
+                group_name: 'Low Team',
+                member_count: 2,
+                total_level: 200,
+                average_level: '100.0000',
+                leader_name: 'LowOne',
+              },
+            ],
+            pagination: { page: 1, limit: 100, totalItems: 2, totalPages: 1 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      if (url.pathname.endsWith('/api/rankings/group/10')) {
+        return new Response(
+          JSON.stringify({
+            group: {
+              id: 10,
+              group_name: 'Endgame Team',
+              leader_id: 501,
+              member_count: 3,
+              total_level: 847,
+              average_level: '282.3333',
+              highest_level: 285,
+              lowest_level: 279,
+              days_active: 5,
+              total_bosses_killed: 20,
+              total_deaths: 1,
+              avg_playtime: 200000,
+            },
+            members: [
+              {
+                id: 501,
+                name: 'GroupOne',
+                job: 422,
+                level: 285,
+                exp: 1200,
+                expPercent: 33.3,
+                fame: 4,
+                ironman_deaths: 0,
+                ironman_bosses_killed: 9,
+                ironman_playtime: 123456,
+                ironman_start_date: '2026-12-01T00:00:00.000Z',
+              },
+              {
+                id: 502,
+                name: 'GroupLow',
+                job: 412,
+                level: 279,
+                exp: 10,
+                expPercent: 1,
+              },
+              {
+                id: 503,
+                name: 'GroupTwo',
+                job: 2412,
+                level: 283,
+                exp: 999,
+                expPercent: 12.5,
+              },
+            ],
+            achievements: [],
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      if (url.pathname.endsWith('/api/rankings/group/11')) {
+        throw new Error('Skipped group detail should not be fetched');
+      }
+      return responseWith([], 1);
+    }) as unknown as typeof fetch;
+
+    const dataset = await fetchEndgameRankings(fetcher);
+    expect(requested.some((url) => url.endsWith('/api/rankings/group/10'))).toBe(
+      true,
+    );
+    expect(requested.some((url) => url.endsWith('/api/rankings/group/11'))).toBe(
+      false,
+    );
+    expect(dataset.fetchedByMode).toEqual({
+      hardcore: 0,
+      fallen: 0,
+      group: 3,
+    });
+    expect(
+      dataset.players
+        .map((entry) => ({
+          name: entry.name,
+          status: entry.status,
+          level: entry.level,
+          jobLineId: entry.jobLineId,
+          guildName: entry.guildName,
+          groupName: entry.groupName,
+        }))
+        .sort((a, b) => b.level - a.level),
+    ).toEqual([
+      {
+        name: 'GroupOne',
+        status: 'group',
+        level: 285,
+        jobLineId: 'shadower',
+        guildName: '',
+        groupName: 'Endgame Team',
+      },
+      {
+        name: 'GroupTwo',
+        status: 'group',
+        level: 283,
+        jobLineId: 'phantom',
+        guildName: '',
+        groupName: 'Endgame Team',
+      },
+    ]);
+    const groupInfo = dataset.players.find(
+      (entry) => entry.name === 'GroupOne',
+    )?.groupInfo;
+    expect(groupInfo).toMatchObject({
+      id: 10,
+      name: 'Endgame Team',
+      leaderName: 'GroupOne',
+      memberCount: 3,
+      averageLevel: 282.3333,
+      totalLevel: 847,
+      highestLevel: 285,
+      lowestLevel: 279,
+      daysActive: 5,
+      totalBossesKilled: 20,
+      totalDeaths: 1,
+      avgPlaytimeMs: 200000,
+    });
+    expect(groupInfo?.members.map((member) => member.name)).toEqual([
+      'GroupOne',
+      'GroupLow',
+      'GroupTwo',
+    ]);
+  });
+
+  it('normalizes Group Ironman members as group status without guild data', () => {
+    const member = normalizeGroupRankingPlayer(
+      {
+        id: 501,
+        name: 'GroupOne',
+        job: 422,
+        level: 285,
+        exp: 1200,
+        expPercent: 33.3,
+        ironman_bosses_killed: 9,
+        ironman_deaths: 0,
+        ironman_playtime: 123456,
+        ironman_start_date: '2026-12-01T00:00:00.000Z',
+      },
+      'Endgame Team',
+    );
+    expect(member).toMatchObject({
+      id: 501,
+      status: 'group',
+      jobLineId: 'shadower',
+      guildName: '',
+      groupName: 'Endgame Team',
+      bossesKilled: 9,
+      playtimeMs: 123456,
+      startDate: '2026-12-01T00:00:00.000Z',
+    });
   });
 
   it('throws a helpful error when the API responds with an error status', async () => {

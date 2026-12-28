@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { BASE_CLASSES } from '../domain/jobCatalog';
+import { RankingsGroupButton } from './RankingsGroupButton';
 import { formatCharacterPlaytime } from '../domain/characterInfo';
 import { formatNumber, formatPercent } from '../format';
 import {
@@ -22,6 +23,7 @@ const STATUS_OPTIONS: Array<{ value: RankingStatusFilter; label: string }> = [
   { value: 'all', label: 'All' },
   { value: 'hardcore', label: 'Hardcore' },
   { value: 'fallen', label: 'Fallen' },
+  { value: 'group', label: 'Group Ironman' },
 ];
 
 const LEVEL_OPTIONS: Array<{ value: number; label: string }> = [
@@ -227,6 +229,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
       total: players.length,
       hardcore: players.filter((player) => player.status === 'hardcore').length,
       fallen: players.filter((player) => player.status === 'fallen').length,
+      group: players.filter((player) => player.status === 'group').length,
     };
   }, [dataset]);
 
@@ -236,6 +239,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
       hardcore: rankedPlayers.filter((player) => player.status === 'hardcore')
         .length,
       fallen: rankedPlayers.filter((player) => player.status === 'fallen').length,
+      group: rankedPlayers.filter((player) => player.status === 'group').length,
     }),
     [rankedPlayers],
   );
@@ -327,7 +331,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           <p className="rankings-subtitle">
             {rankingsView === 'infographics'
               ? `Lv ${ENDGAME_MIN_LEVEL}+ endgame Ironmen · job and guild distribution`
-              : `Combined Hardcore and Fallen Ironman leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`}
+              : `Combined Hardcore, Fallen, and Group Ironman leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`}
           </p>
         </div>
         <div className="rankings-header-actions">
@@ -345,6 +349,17 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
               className="secondary-button rankings-view-button"
               onClick={() => switchRankingsView('infographics')}
             >
+              <svg
+                className="rankings-view-icon"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  d="M4 20V11h4v9H4Zm6 0V4h4v16h-4Zm6 0v-6h4v6h-4Z"
+                  fill="currentColor"
+                />
+              </svg>
               View infographics
             </button>
           )}
@@ -510,6 +525,14 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
         </div>
       </div>
 
+      <p className="character-info-group-note rankings-group-note" role="note">
+        <strong>Group Ironman:</strong> KuroMS does not expose public guild or
+        gear/equipment information for Group Ironman players. Their italic Ironman
+        group name is shown in the Guild / Ironman Group column and opens group
+        details when clicked; the guild chart covers solo players only, and Look up
+        is unavailable.
+      </p>
+
       {error && (
         <div className="rankings-error" role="alert">
           <p>{error}</p>
@@ -539,7 +562,8 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             </p>
             <p className="rankings-meta">
               Source: KuroMS public rankings · Pool: {formatNumber(counts.hardcore, 0)}{' '}
-              Hardcore · {formatNumber(counts.fallen, 0)} Fallen · updated{' '}
+              Hardcore · {formatNumber(counts.fallen, 0)} Fallen ·{' '}
+              {formatNumber(counts.group, 0)} Group Ironman · updated{' '}
               {updatedLabel ?? '—'}
             </p>
           </div>
@@ -568,7 +592,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                     <th scope="col" className="num">
                       Playtime
                     </th>
-                    <th scope="col">Guild</th>
+                    <th scope="col">Guild / Ironman Group</th>
                     <th scope="col">Lookup</th>
                   </tr>
                 </thead>
@@ -585,10 +609,16 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                           title={
                             player.status === 'hardcore'
                               ? 'Hardcore Ironman'
-                              : `Fallen Ironman · ${formatNumber(player.deaths, 0)} deaths`
+                              : player.status === 'fallen'
+                                ? `Fallen Ironman · ${formatNumber(player.deaths, 0)} deaths`
+                                : 'Group Ironman · no public character card'
                           }
                         >
-                          {player.status === 'hardcore' ? 'Hardcore' : 'Fallen'}
+                          {player.status === 'hardcore'
+                            ? 'Hardcore'
+                            : player.status === 'fallen'
+                              ? 'Fallen'
+                              : 'Group Ironman'}
                         </span>
                       </td>
                       <td>{player.currentJobLabel}</td>
@@ -597,17 +627,36 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                       <td className="num">
                         {formatCharacterPlaytime(player.playtimeMs)}
                       </td>
-                      <td>{player.guildName || '—'}</td>
                       <td>
-                        <button
-                          type="button"
-                          className="secondary-button rankings-lookup-button"
-                          aria-label={`Look up ${player.name} in Character Lookup`}
-                          title={`Open ${player.name} in Character Lookup`}
-                          onClick={() => onLookupCharacter(player.name, player.id)}
-                        >
-                          Look up
-                        </button>
+                        {player.status === 'group' ? (
+                          player.groupInfo ? (
+                            <RankingsGroupButton group={player.groupInfo} />
+                          ) : (
+                            player.groupName || '—'
+                          )
+                        ) : (
+                          player.guildName || '—'
+                        )}
+                      </td>
+                      <td>
+                        {player.status === 'group' ? (
+                          <span
+                            className="rankings-lookup-unavailable"
+                            title="Group Ironman characters are not available in public Character Lookup"
+                          >
+                            —
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="secondary-button rankings-lookup-button"
+                            aria-label={`Look up ${player.name} in Character Lookup`}
+                            title={`Open ${player.name} in Character Lookup`}
+                            onClick={() => onLookupCharacter(player.name, player.id)}
+                          >
+                            Look up
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -683,7 +732,8 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             </p>
             <p className="rankings-meta">
               Source: KuroMS public rankings · Pool: {formatNumber(counts.hardcore, 0)}{' '}
-              Hardcore · {formatNumber(counts.fallen, 0)} Fallen · updated{' '}
+              Hardcore · {formatNumber(counts.fallen, 0)} Fallen ·{' '}
+              {formatNumber(counts.group, 0)} Group Ironman · updated{' '}
               {updatedLabel ?? '—'}
             </p>
           </div>
@@ -706,6 +756,10 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                 <div className="stat-box">
                   <span>Fallen</span>
                   <strong>{formatNumber(filteredCounts.fallen, 0)}</strong>
+                </div>
+                <div className="stat-box">
+                  <span>Group Ironman</span>
+                  <strong>{formatNumber(filteredCounts.group, 0)}</strong>
                 </div>
                 <div className="stat-box">
                   <span>No guild</span>
@@ -775,16 +829,23 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
                     <div>
                       <h3 id="rankings-guild-chart-title">Guild distribution</h3>
                       <p className="rankings-chart-subtitle">
-                        Guild membership · {formatNumber(filteredCounts.total, 0)}{' '}
+                        Solo guild membership ·{' '}
+                        {formatNumber(filteredCounts.total - filteredCounts.group, 0)}{' '}
                         Ironmen
                       </p>
                     </div>
                   </div>
-                  <RankingChartList
-                    entries={guildDistribution}
-                    tone="guild"
-                    ariaLabel="Guild distribution"
-                  />
+                  {guildDistribution.length === 0 ? (
+                    <p className="rankings-chart-subtitle">
+                      No solo guild data for the current filters.
+                    </p>
+                  ) : (
+                    <RankingChartList
+                      entries={guildDistribution}
+                      tone="guild"
+                      ariaLabel="Guild distribution"
+                    />
+                  )}
                 </section>
 
                 <section
