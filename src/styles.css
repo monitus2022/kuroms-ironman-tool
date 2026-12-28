@@ -2940,6 +2940,13 @@ th.num {
   font-size: 0.72rem;
 }
 
+.etc-job-variants {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 .etc-yield-box .drop-row .badge {
   padding: 0.05rem 0.35rem;
   font-size: 0.66rem;

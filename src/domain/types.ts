@@ -107,6 +107,7 @@ export interface FarmingTabState {
   customMobHp: Num;
   customEtcName: string;
   customEtcRate: Num;
+  hyperEtcJobCount: Num;
   expRate: Num;
   ppRate: Num;
   etcRate: Num;

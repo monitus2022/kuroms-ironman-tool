@@ -236,6 +236,7 @@ export function createDefaultState(): AppState {
       customMobHp: '',
       customEtcName: '',
       customEtcRate: '',
+      hyperEtcJobCount: 1,
       expRate: 1,
       ppRate: 1,
       etcRate: 1,
@@ -848,6 +849,13 @@ function hydrateCurrentState(parsed: StoredPartialState): AppState {
           ? parsed.farming.manualDpm
           : defaults.farming.manualDpm,
       skills: normalizeSkillSet(parsed.farming?.skills, defaults.farming.skills),
+      hyperEtcJobCount:
+        parsed.farming?.hyperEtcJobCount === ''
+          ? ''
+          : typeof parsed.farming?.hyperEtcJobCount === 'number' &&
+              Number.isFinite(parsed.farming.hyperEtcJobCount)
+            ? Math.max(1, Math.round(parsed.farming.hyperEtcJobCount))
+            : defaults.farming.hyperEtcJobCount,
     },
     boss: {
       ...defaults.boss,

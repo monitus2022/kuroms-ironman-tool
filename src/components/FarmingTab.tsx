@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { MOBS } from '../data/mobs';
+import { isHyperSkillEtc } from '../domain/mobs';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import {
   calculateMultipliers,
@@ -22,6 +23,10 @@ import { LevelingEstimatorCard } from './LevelingEstimatorCard';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
+
+function formatJobVariants(count: number): string {
+  return `× ${formatNumber(count, 0)} ${count === 1 ? 'job' : 'jobs'}`;
+}
 
 interface FarmingTabProps {
   state: AppState;
@@ -65,6 +70,10 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
   const mobHp = isCustom ? toNum(farming.customMobHp) : selectedMob.hp;
   const drops = isCustom ? customDrops : selectedMob.drops;
   const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
+  const hyperEtcJobCount = Math.max(
+    1,
+    Math.floor(toNum(farming.hyperEtcJobCount) || 1),
+  );
   const farm = calculateFarming(
     effectiveDpm,
     mobHp,
@@ -72,7 +81,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     toNum(farming.ppRate),
     toNum(farming.etcRate),
     drops,
-    { noPp },
+    { noPp, hyperEtcJobCount },
   );
   const overkill = estimateOverkillAdjustedDpm(dpm, multipliers, mobHp);
   const overkillHintText =
@@ -84,7 +93,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     toNum(farming.ppRate),
     toNum(farming.etcRate),
     drops,
-    { noPp },
+    { noPp, hyperEtcJobCount },
   );
 
   const updateFarming = (patch: Partial<AppState['farming']>) => {
@@ -156,7 +165,14 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
             {farm.etcPerHour.map((drop, index) => (
               <tr key={`${drop.etcName}-${index}`}>
                 <td>{drop.etcName}</td>
-                <td className="num">{formatPercent(drop.dropRate * 100)}</td>
+                <td className="num">
+                  {formatPercent(drop.dropRate * 100)}
+                  {isHyperSkillEtc(drop.etcName) && (
+                    <span className="etc-job-variants">
+                      {' '}{formatJobVariants(drop.jobVariants)}
+                    </span>
+                  )}
+                </td>
                 <td className="num">{formatNumber(drop.perHour, 2)}</td>
               </tr>
             ))}
@@ -310,6 +326,11 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                         <span className="badge">
                           {formatPercent(drop.dropRate * 100)} base drop
                         </span>
+                        {isHyperSkillEtc(drop.etcName) && (
+                          <span className="badge">
+                            {formatJobVariants(hyperEtcJobCount)}
+                          </span>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -329,6 +350,23 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                 onValueChange={(value) => updateFarming({ etcRate: value })}
               />
             </label>
+            <label className="field">
+              <span>Hyper ETC job variants</span>
+              <NumInput
+                value={farming.hyperEtcJobCount}
+                min={1}
+                step={1}
+                placeholder="e.g. 30"
+                title="Number of distinct job-specific Hyper 1/2/3 ETCs you see in your inventory. Each job ETC rolls independently, so expected drops = base rate × this count."
+                onValueChange={(value) =>
+                  updateFarming({ hyperEtcJobCount: value })
+                }
+              />
+            </label>
+            <p className="field-note">
+              Applies to Hyper 1/2/3 ETC drops. Enter how many job variants you
+              see in your inventory; expected drops = base rate × variants.
+            </p>
           </div>
         </div>
 
@@ -476,7 +514,11 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                   {farm.etcPerHour.map((drop, index) => (
                     <tr key={`compare-${drop.etcName}-${index}`}>
                       <td>
-                        {drop.etcName} (drops / hour · {formatPercent(drop.dropRate * 100)} base)
+                        {drop.etcName} (drops / hour · {formatPercent(drop.dropRate * 100)} base
+                        {isHyperSkillEtc(drop.etcName)
+                          ? ` ${formatJobVariants(drop.jobVariants)}`
+                          : ''}
+                        )
                       </td>
                       <td className="num">{formatNumber(drop.perHour, 2)}</td>
                       <td className="num">

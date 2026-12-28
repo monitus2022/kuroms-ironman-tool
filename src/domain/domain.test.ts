@@ -12,7 +12,7 @@ import {
 } from './calculator';
 import { calculateFarming, estimateHours, estimateKillTimeSeconds } from './farming';
 import { calculateDamageRange, calculatePower, effectiveCritMultiplier } from './formula';
-import { parseMobsCsv } from './mobs';
+import { isHyperSkillEtc, parseMobsCsv } from './mobs';
 import { simulateDpm } from './simulation';
 import type { DamageBonuses, SkillSet, Stats } from './types';
 import {
@@ -468,6 +468,58 @@ describe('farming calculations', () => {
     expect(result.ppPerKill).toBe(45);
     expect(result.ppPerHour).toBe(2_700);
     expect(result.etcPerHour[0].perHour).toBe(6);
+  });
+
+  it('multiplies Hyper 1/2/3 ETC drops by job variants', () => {
+    expect(isHyperSkillEtc('Hyper 1')).toBe(true);
+    expect(isHyperSkillEtc('Hyper 2')).toBe(true);
+    expect(isHyperSkillEtc('Hyper 3')).toBe(true);
+    expect(isHyperSkillEtc('Hyper 4')).toBe(false);
+    expect(isHyperSkillEtc('ETC')).toBe(false);
+
+    const result = calculateFarming(
+      4_500_000_000,
+      4_500_000_000,
+      1,
+      1,
+      1,
+      [
+        { etcName: 'Hyper 1', dropRate: 0.05 },
+        { etcName: 'Hyper 2', dropRate: 0.05 },
+        { etcName: 'Other ETC', dropRate: 0.1 },
+      ],
+      { hyperEtcJobCount: 30 },
+    );
+    expect(result.etcPerHour[0]).toMatchObject({
+      etcName: 'Hyper 1',
+      jobVariants: 30,
+      effectiveDropRate: 1.5,
+      perHour: 90,
+    });
+    expect(result.etcPerHour[1]).toMatchObject({
+      jobVariants: 30,
+      effectiveDropRate: 1.5,
+      perHour: 90,
+    });
+    expect(result.etcPerHour[2]).toMatchObject({
+      jobVariants: 1,
+      effectiveDropRate: 0.1,
+      perHour: 6,
+    });
+
+    const defaultCount = calculateFarming(
+      4_500_000_000,
+      4_500_000_000,
+      1,
+      1,
+      1,
+      [{ etcName: 'Hyper 1', dropRate: 0.05 }],
+    );
+    expect(defaultCount.etcPerHour[0]).toMatchObject({
+      jobVariants: 1,
+      effectiveDropRate: 0.05,
+      perHour: 3,
+    });
   });
 
   it('soft-caps kills per minute at 999', () => {

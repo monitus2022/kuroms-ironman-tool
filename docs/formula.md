@@ -196,6 +196,8 @@ Special rule: mobs in Lionheart Castle never drop PP (`mob_pp = 0` for those mob
 So, for a mob with 4,500,000,000 HP, it will yield 300,000,000 EXP and 45 PP (a currency).
 Also, there is a regional item for upgrading character / gear (ETC) dropped by mob, at a fixed rate like 10%. It varies in different region.
 
+Hyper 1 / Hyper 2 / Hyper 3 skill ETCs are job-specific: every job's ETC rolls independently at the listed base drop rate on each kill, so multiple different job ETCs can drop from one mob. Since Ironman players can exchange all Hyper ETC variants 1:1 for their own job, expected Hyper ETC drops per kill = base drop rate × number of job variants observed in inventory (`hyperEtcJobCount`, default 1). Non-Hyper ETCs use the base drop rate once.
+
 EXP, PP, and ETC drops can be affected by consumable items or events that increase their gain rate.
 
 Based on the above, we can use DPM to estimate the profits from farming an hour: `kill_per_minute (KPM) = DPM / mob_hp`

@@ -1,4 +1,10 @@
-import type { MobDrop } from './mobs';
+import { isHyperSkillEtc, type MobDrop } from './mobs';
+
+export interface FarmingEtcDrop extends MobDrop {
+  perHour: number;
+  effectiveDropRate: number;
+  jobVariants: number;
+}
 
 export interface FarmingResult {
   kpm: number;
@@ -7,13 +13,14 @@ export interface FarmingResult {
   ppPerKill: number;
   expPerHour: number;
   ppPerHour: number;
-  etcPerHour: Array<MobDrop & { perHour: number }>;
+  etcPerHour: FarmingEtcDrop[];
 }
 
 export const KPM_SOFT_CAP = 999;
 
 export interface FarmingOptions {
   noPp?: boolean;
+  hyperEtcJobCount?: number;
 }
 
 export function calculateFarming(
@@ -30,6 +37,13 @@ export function calculateFarming(
   const killsPerHour = kpm * 60;
   const expPerKill = mobHp / 15;
   const ppPerKill = options.noPp ? 0 : mobHp / 1e8;
+  const rawHyperJobCount = options.hyperEtcJobCount;
+  const hyperEtcJobCount =
+    typeof rawHyperJobCount === 'number' &&
+    Number.isFinite(rawHyperJobCount) &&
+    rawHyperJobCount >= 1
+      ? Math.floor(rawHyperJobCount)
+      : 1;
 
   return {
     kpm,
@@ -38,10 +52,16 @@ export function calculateFarming(
     ppPerKill,
     expPerHour: killsPerHour * expPerKill * expRate,
     ppPerHour: killsPerHour * ppPerKill * ppRate,
-    etcPerHour: drops.map((drop) => ({
-      ...drop,
-      perHour: killsPerHour * drop.dropRate * etcRate,
-    })),
+    etcPerHour: drops.map((drop) => {
+      const jobVariants = isHyperSkillEtc(drop.etcName) ? hyperEtcJobCount : 1;
+      const effectiveDropRate = drop.dropRate * jobVariants;
+      return {
+        ...drop,
+        jobVariants,
+        effectiveDropRate,
+        perHour: killsPerHour * effectiveDropRate * etcRate,
+      };
+    }),
   };
 }
 
