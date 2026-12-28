@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v2.10.0`**
+**Current version: `v2.10.1`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 

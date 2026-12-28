@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.10.0`.
+Release history for KuroMS Ironman Tool. Current version: `v2.10.1`.
+
+## v2.10.1 — Non-boss stage alignment and Chaos Root Abyss naming
+
+- Moved **Root Abyss Master** to **Chaos Root Abyss** and **Total Control** to **Lotus** (alongside Annihilation Weapon Lotusroid) in the curated non-boss progression data and updated the recommended timings in `docs/player_progression.md`
+- Renamed the grouped CRA stage/set labels and timeline node from “Crimson Root Abyss” to **Chaos Root Abyss** across the UI, curated set data, current docs, and tests; the boss name **Crimson Queen** is unchanged
+- Confirmed non-boss items remain display-only recommendations on the timeline and never change the detected gear stage, next boss recommendation, or stage statuses
+- Updated tests
 
 ## v2.10.0 — Non-boss progression items on the progression timeline
 
