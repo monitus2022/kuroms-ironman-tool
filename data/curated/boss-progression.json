@@ -1,6 +1,35 @@
 {
   "version": 1,
   "sourceId": "gear-rng-notes",
+  "itemNames": {
+    "4021010": "Rock of Time",
+    "4310009": "Noble Lion King Medal",
+    "4000659": "Cygnus Circlet",
+    "4033767": "Piece of Destruction",
+    "4033768": "Shard of Eternity",
+    "4033769": "Shard of Anguish",
+    "4033770": "Shard of Mockery",
+    "4001843": "Extraordinary Energy Core (Grade S)",
+    "4001869": "Twisted Stigma Spirit Stone"
+  },
+  "craftingRecipes": [
+    {
+      "id": "absolab-cape-shoes-gloves",
+      "materialItemIds": [
+        "4001843",
+        "4033767"
+      ],
+      "resultLabel": "AbsoLab cape, shoes, and gloves"
+    },
+    {
+      "id": "absolab-weapon-overall-hat",
+      "materialItemIds": [
+        "4001843",
+        "4001869"
+      ],
+      "resultLabel": "AbsoLab weapon, overall, and hat"
+    }
+  ],
   "bosses": [
     {
       "id": "castellan-toad",

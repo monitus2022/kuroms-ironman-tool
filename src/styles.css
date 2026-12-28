@@ -6685,6 +6685,36 @@ th.num {
   font-weight: 600;
 }
 
+.gear-timeline-crafting {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin-top: 0.45rem;
+}
+
+.gear-timeline-crafting-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-body);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.gear-timeline-crafting-material {
+  color: var(--text-label);
+  font-weight: 700;
+}
+
+.gear-timeline-crafting-result {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
 .gear-timeline-level-milestones {
   display: flex;
   flex-direction: column;

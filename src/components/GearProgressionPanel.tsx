@@ -843,7 +843,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Upcoming boss ETC crafting combinations for AbsoLab gear are listed below the timeline, along with Lv 250 and Lv 270 milestone items. Statuses reflect equipped boss gear only, not boss clears." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -948,6 +948,29 @@ export function GearProgressionPanel({
             ))}
           </ol>
         </div>
+        {report.craftingRecipes.length > 0 && (
+          <div className="gear-timeline-crafting">
+            <span className="gear-timeline-nonboss-label">
+              Upcoming boss crafting
+            </span>
+            <ul
+              className="gear-timeline-crafting-list"
+              aria-label="Upcoming boss crafting recipes"
+            >
+              {report.craftingRecipes.map((recipe) => (
+                <li key={recipe.id}>
+                  <span className="gear-timeline-crafting-material">
+                    {recipe.materials.join(' + ')}
+                  </span>
+                  <span aria-hidden="true"> → </span>
+                  <span className="gear-timeline-crafting-result">
+                    {recipe.resultLabel}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {report.nonBossLevelMilestones.length > 0 && (
           <div className="gear-timeline-level-milestones">
             <span className="gear-timeline-nonboss-label">

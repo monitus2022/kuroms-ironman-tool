@@ -96,6 +96,12 @@ interface FusionRule {
   slotMapping: Record<string, string>;
 }
 
+interface BossCraftingRecipe {
+  id: string;
+  materialItemIds: string[];
+  resultLabel: string;
+}
+
 interface BossProgressionEntry {
   id: string;
   name: string;
@@ -104,6 +110,12 @@ interface BossProgressionEntry {
   keyItemIds: string[];
   progressionStage?: boolean;
   upcoming?: boolean;
+}
+
+interface BossProgressionData {
+  bosses: BossProgressionEntry[];
+  itemNames?: Record<string, string>;
+  craftingRecipes?: BossCraftingRecipe[];
 }
 
 interface NonBossProgressionEntry {
@@ -120,8 +132,11 @@ const GEAR_SETS =
   (gearsetItemsJson as unknown as { sets: GearSet[] }).sets;
 const FUSIONS =
   (fusingJson as unknown as { fusions: FusionRule[] }).fusions;
-const BOSSES =
-  (bossProgressionJson as unknown as { bosses: BossProgressionEntry[] }).bosses;
+const BOSS_PROGRESSION_DATA =
+  bossProgressionJson as unknown as BossProgressionData;
+const BOSSES = BOSS_PROGRESSION_DATA.bosses;
+const PROGRESSION_ITEM_NAMES = BOSS_PROGRESSION_DATA.itemNames ?? {};
+const BOSS_CRAFTING_RECIPES = BOSS_PROGRESSION_DATA.craftingRecipes ?? [];
 const NON_BOSS_PROGRESSION = (
   nonBossProgressionJson as unknown as { items: NonBossProgressionEntry[] }
 ).items;
@@ -327,11 +342,19 @@ export interface AuditedGearItem {
   currentSummary: string;
 }
 
+export interface ProgressionCraftingRecipe {
+  id: string;
+  materialItemIds: string[];
+  materials: string[];
+  resultLabel: string;
+}
+
 export interface GearProgressionReport {
   stage: DetectedGearStage;
   nextBoss: NextBossRecommendation | null;
   recommendedBosses: NextBossRecommendation[];
   timeline: ProgressionTimelineNode[];
+  craftingRecipes: ProgressionCraftingRecipe[];
   nonBossLevelMilestones: ProgressionNonBossItem[];
   statColumns: GearStatColumn[];
   rangeWeights: GearRangeWeights | null;
@@ -944,7 +967,11 @@ function findFusionDonor(
 }
 
 export function getGearItemName(itemId: string): string {
-  return ITEM_BY_ID.get(itemId)?.name ?? `Item ${itemId}`;
+  return (
+    ITEM_BY_ID.get(itemId)?.name ??
+    PROGRESSION_ITEM_NAMES[itemId] ??
+    `Item ${itemId}`
+  );
 }
 
 export function getGearItemPrimeValues(
@@ -1461,6 +1488,14 @@ export function buildGearProgressionReport(
       rangeWeights,
     ),
   );
+  const craftingRecipes: ProgressionCraftingRecipe[] = BOSS_CRAFTING_RECIPES.map(
+    (recipe) => ({
+      id: recipe.id,
+      materialItemIds: [...recipe.materialItemIds],
+      materials: recipe.materialItemIds.map(getGearItemName),
+      resultLabel: recipe.resultLabel,
+    }),
+  );
   const scoreOf = (item: AuditedGearItem) =>
     rangeWeights ? item.rangeGainUnfused : item.rawGapUnfused;
   const suggestions = [...items]
@@ -1474,6 +1509,7 @@ export function buildGearProgressionReport(
     nextBoss,
     recommendedBosses,
     timeline,
+    craftingRecipes,
     nonBossLevelMilestones,
     statColumns,
     rangeWeights,

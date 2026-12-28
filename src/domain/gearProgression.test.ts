@@ -4,6 +4,7 @@ import {
   auditGearItem,
   buildGearProgressionReport,
   detectGearStage,
+  getGearItemName,
   getGearItemPrimeValues,
   getGearStatColumns,
 } from './gearProgression';
@@ -174,6 +175,44 @@ describe('gear progression audit', () => {
     ).toEqual([
       ['Do or Die', 'Lv 250', true],
       ['Go West', 'Lv 270', false],
+    ]);
+  });
+
+  it('lists upcoming AbsoLab ETC crafting recipes and names crafting materials', () => {
+    const report = buildGearProgressionReport(cardWithGear([]));
+    expect(report.craftingRecipes).toEqual([
+      {
+        id: 'absolab-cape-shoes-gloves',
+        materialItemIds: ['4001843', '4033767'],
+        materials: ['Extraordinary Energy Core (Grade S)', 'Piece of Destruction'],
+        resultLabel: 'AbsoLab cape, shoes, and gloves',
+      },
+      {
+        id: 'absolab-weapon-overall-hat',
+        materialItemIds: ['4001843', '4001869'],
+        materials: [
+          'Extraordinary Energy Core (Grade S)',
+          'Twisted Stigma Spirit Stone',
+        ],
+        resultLabel: 'AbsoLab weapon, overall, and hat',
+      },
+    ]);
+    expect(getGearItemName('4001843')).toBe('Extraordinary Energy Core (Grade S)');
+    expect(getGearItemName('4001869')).toBe('Twisted Stigma Spirit Stone');
+    expect(getGearItemName('4033767')).toBe('Piece of Destruction');
+    expect(
+      report.timeline.find((node) => node.id === 'lotus')?.keyDrops,
+    ).toEqual(['Berserked', 'Extraordinary Energy Core (Grade S)']);
+    expect(
+      report.timeline.find((node) => node.id === 'damien')?.keyDrops,
+    ).toEqual([
+      'Magic Eyepatch',
+      'AbsoLab Knight Shoulder',
+      'AbsoLab Mage Shoulder',
+      'AbsoLab Archer Shoulder',
+      'AbsoLab Thief Shoulder',
+      'AbsoLab Pirate Shoulder',
+      'Twisted Stigma Spirit Stone',
     ]);
   });
 
