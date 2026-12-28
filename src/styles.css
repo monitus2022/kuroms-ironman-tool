@@ -962,6 +962,259 @@ button {
   line-height: 1.45;
 }
 
+.rankings-card {
+  min-width: 0;
+}
+
+.rankings-header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.rankings-subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.rankings-refresh-button {
+  flex: 0 0 auto;
+  margin-top: 0;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.8rem;
+}
+
+.rankings-refresh-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.rankings-controls {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.4fr) auto minmax(170px, 1fr) minmax(150px, 1fr);
+  gap: 0.65rem;
+  align-items: end;
+  margin-top: 0.75rem;
+}
+
+.rankings-field {
+  gap: 0.3rem;
+}
+
+.rankings-status-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.2rem;
+  background: var(--panel-alt);
+}
+
+.rankings-status-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.4rem 0.62rem;
+  background: transparent;
+  color: var(--text-label);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.rankings-status-button:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.rankings-status-button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.rankings-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border-danger-strong);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface-danger-soft);
+  color: var(--text-alert);
+  font-size: 0.82rem;
+}
+
+.rankings-error p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.rankings-loading {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.rankings-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+}
+
+.rankings-summary p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.rankings-summary strong {
+  color: var(--text-strong);
+}
+
+.rankings-meta {
+  color: var(--muted) !important;
+  font-size: 0.74rem !important;
+}
+
+.rankings-table-wrap {
+  margin-top: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-alt);
+}
+
+.rankings-table {
+  min-width: 780px;
+  font-size: 0.79rem;
+}
+
+.rankings-table th {
+  background: var(--surface-gold-wash);
+  color: var(--text-label);
+}
+
+.rankings-table th,
+.rankings-table td {
+  padding: 0.5rem 0.45rem;
+}
+
+.rankings-table tbody tr:hover td {
+  background: var(--surface-row-hover);
+}
+
+.rankings-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.rankings-col-rank {
+  width: 3rem;
+}
+
+.rankings-rank {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.rankings-name {
+  color: var(--text-strong);
+  font-weight: 800;
+}
+
+.rankings-status-badge {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.14rem 0.48rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.rankings-status-badge.is-hardcore {
+  border-color: var(--border-success-glow);
+  background: var(--surface-success-soft);
+  color: var(--success-strong);
+}
+
+.rankings-status-badge.is-fallen {
+  border-color: var(--border-danger-soft);
+  background: var(--surface-danger-soft);
+  color: var(--text-negative);
+}
+
+.rankings-empty {
+  margin: 0.75rem 0 0;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+.rankings-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.rankings-page-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-body);
+  font-size: 0.78rem;
+}
+
+.rankings-page-button {
+  margin-top: 0;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.78rem;
+}
+
+.rankings-page-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 980px) {
+  .rankings-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .rankings-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .rankings-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 .app-footer {
   margin-top: 1.5rem;
   border-top: 1px solid var(--border);

@@ -1,3 +1,5 @@
+import { getJobLabel } from './jobCatalog';
+
 export const CHARACTER_INFO_API_BASE =
   'https://playkuro.com/api/rankings/card/by-name';
 
@@ -85,59 +87,6 @@ export interface CharacterInfoCard {
   };
 }
 
-const JOB_LABELS: Record<number, string> = {
-  0: 'Beginner',
-  100: 'Swordsman',
-  110: 'Fighter',
-  111: 'Crusader',
-  112: 'Hero',
-  120: 'Page',
-  121: 'White Knight',
-  122: 'Paladin',
-  130: 'Spearman',
-  131: 'Dragon Knight',
-  132: 'Dark Knight',
-  200: 'Magician',
-  210: 'F/P Wizard',
-  211: 'F/P Mage',
-  212: 'F/P Arch Mage',
-  220: 'I/L Wizard',
-  221: 'I/L Mage',
-  222: 'I/L Arch Mage',
-  230: 'Cleric',
-  231: 'Priest',
-  232: 'Bishop',
-  300: 'Archer',
-  310: 'Hunter',
-  311: 'Ranger',
-  312: 'Bowmaster',
-  320: 'Crossbowman',
-  321: 'Sniper',
-  322: 'Marksman',
-  400: 'Thief',
-  410: 'Assassin',
-  411: 'Hermit',
-  412: 'Night Lord',
-  420: 'Bandit',
-  421: 'Chief Bandit',
-  422: 'Shadower',
-  430: 'Blade Recruit',
-  431: 'Blade Acolyte',
-  432: 'Blade Specialist',
-  433: 'Blade Lord',
-  434: 'Dual Blade',
-  500: 'Pirate',
-  510: 'Brawler',
-  511: 'Marauder',
-  512: 'Buccaneer',
-  520: 'Gunslinger',
-  521: 'Outlaw',
-  522: 'Corsair',
-  530: 'Cannoneer',
-  531: 'Cannon Trooper',
-  532: 'Cannon Master',
-};
-
 const EQUIPMENT_SLOT_LABELS: Record<string, string> = {
   weapon: 'Weapon',
   secondary: 'Secondary',
@@ -194,7 +143,7 @@ export function normalizeCharacterIgn(value: string): string {
 
 export function getCharacterJobLabel(job: number | null): string {
   if (job === null) return 'Unknown job';
-  return JOB_LABELS[job] ?? `Job ${job}`;
+  return getJobLabel(job);
 }
 
 function getBaseEquipmentSlotLabel(slot: string, itemName = ''): string {

@@ -1,0 +1,286 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  BASE_CLASSES,
+  getJobCatalogInfo,
+  getJobLabel,
+} from './jobCatalog';
+import {
+  ENDGAME_MIN_LEVEL,
+  RANKING_FETCH_LIMIT,
+  RankingFetchError,
+  fetchEndgameRankings,
+  filterRankingPlayers,
+  normalizeRankingPlayer,
+  paginateRankingPlayers,
+  parseRankingClassOption,
+  rankRankingPlayers,
+  sortRankingPlayers,
+  type IronmanRankingPlayer,
+  type RankingApiPlayer,
+  type RankingStatus,
+} from './rankings';
+
+function rawPlayer(
+  partial: Partial<RankingApiPlayer> & { id: number; name: string },
+): RankingApiPlayer {
+  return {
+    level: 285,
+    exp: 1000,
+    expPercent: 50,
+    job: 422,
+    fame: 0,
+    guildName: null,
+    ironman_mode: 2,
+    ironman_deaths: 0,
+    ironman_bosses_killed: 0,
+    ironman_playtime: 0,
+    ironman_start_date: null,
+    quests_completed: 0,
+    ...partial,
+  };
+}
+
+function player(
+  partial: Partial<RankingApiPlayer> & { id: number; name: string },
+  status: RankingStatus = 'hardcore',
+): IronmanRankingPlayer {
+  return normalizeRankingPlayer(rawPlayer(partial), status);
+}
+
+describe('job catalog', () => {
+  it('defines five base classes with six jobs each and maps cross-faction jobs', () => {
+    expect(BASE_CLASSES.map((base) => base.label)).toEqual([
+      'Warrior',
+      'Magician',
+      'Bowman',
+      'Thief',
+      'Pirate',
+    ]);
+    expect(BASE_CLASSES.every((base) => base.jobs.length === 6)).toBe(true);
+    const thief = BASE_CLASSES.find((base) => base.id === 'thief');
+    expect(thief?.jobs.map((job) => job.label)).toEqual([
+      'Night Lord',
+      'Shadower',
+      'Dual Blade',
+      'Night Walker',
+      'Phantom',
+      'Xenon',
+    ]);
+    expect(getJobCatalogInfo(422)).toMatchObject({
+      baseClassId: 'thief',
+      jobLineId: 'shadower',
+      currentLabel: 'Shadower',
+    });
+    expect(getJobCatalogInfo(412).jobLineId).toBe('night-lord');
+    expect(getJobCatalogInfo(432).jobLineId).toBe('dual-blade');
+    expect(getJobCatalogInfo(1412).baseClassId).toBe('thief');
+    expect(getJobCatalogInfo(2412).baseClassId).toBe('thief');
+    expect(getJobCatalogInfo(3612).baseClassId).toBe('thief');
+    expect(getJobCatalogInfo(112).baseClassId).toBe('warrior');
+    expect(getJobCatalogInfo(1212).baseClassId).toBe('magician');
+    expect(getJobCatalogInfo(1312).baseClassId).toBe('bowman');
+    expect(getJobCatalogInfo(1512).baseClassId).toBe('pirate');
+    expect(getJobLabel(99999)).toBe('Job 99999');
+  });
+});
+
+describe('ranking filters and sorting', () => {
+  const players = [
+    player({ id: 1, name: 'ShadeOne', job: 422, level: 295, exp: 100, fame: 10, quests_completed: 50, ironman_bosses_killed: 100 }, 'hardcore'),
+    player({ id: 2, name: 'NightOne', job: 412, level: 294, exp: 200, fame: 20, quests_completed: 70, ironman_bosses_killed: 80 }, 'fallen'),
+    player({ id: 3, name: 'VonBonFan', job: 432, level: 293, exp: 300, fame: 30, quests_completed: 60, ironman_bosses_killed: 120 }, 'hardcore'),
+    player({ id: 4, name: 'NightWalkerOne', job: 1412, level: 292, exp: 400 }, 'fallen'),
+    player({ id: 5, name: 'PhantomOne', job: 2412, level: 291, exp: 500 }, 'hardcore'),
+    player({ id: 6, name: 'XenonOne', job: 3612, level: 290, exp: 600 }, 'fallen'),
+    player({ id: 7, name: 'HeroOne', job: 112, level: 289, exp: 700 }, 'hardcore'),
+  ];
+
+  it('filters by all, base class, individual job, status, and search', () => {
+    expect(filterRankingPlayers(players, {})).toHaveLength(7);
+    const thieves = filterRankingPlayers(players, {
+      classFilter: { kind: 'baseClass', baseClassId: 'thief' },
+    });
+    expect(thieves.map((entry) => entry.name)).toEqual([
+      'ShadeOne',
+      'NightOne',
+      'VonBonFan',
+      'NightWalkerOne',
+      'PhantomOne',
+      'XenonOne',
+    ]);
+    expect(
+      filterRankingPlayers(players, {
+        classFilter: { kind: 'job', jobLineId: 'shadower' },
+      }).map((entry) => entry.name),
+    ).toEqual(['ShadeOne']);
+    expect(
+      filterRankingPlayers(players, { status: 'fallen' }).map(
+        (entry) => entry.name,
+      ),
+    ).toEqual(['NightOne', 'NightWalkerOne', 'XenonOne']);
+    expect(
+      filterRankingPlayers(players, { search: 'shade' }).map(
+        (entry) => entry.name,
+      ),
+    ).toEqual(['ShadeOne']);
+  });
+
+  it('parses class filter option values safely', () => {
+    expect(parseRankingClassOption('all')).toEqual({ kind: 'all' });
+    expect(parseRankingClassOption('base:thief')).toEqual({
+      kind: 'baseClass',
+      baseClassId: 'thief',
+    });
+    expect(parseRankingClassOption('job:shadower')).toEqual({
+      kind: 'job',
+      jobLineId: 'shadower',
+    });
+    expect(parseRankingClassOption('base:unknown')).toEqual({ kind: 'all' });
+    expect(parseRankingClassOption('job:unknown')).toEqual({ kind: 'all' });
+  });
+
+  it('sorts by level/exp, fame, quests, bosses, and playtime with tie-breaks', () => {
+    expect(
+      sortRankingPlayers(players, 'level').map((entry) => entry.name),
+    ).toEqual([
+      'ShadeOne',
+      'NightOne',
+      'VonBonFan',
+      'NightWalkerOne',
+      'PhantomOne',
+      'XenonOne',
+      'HeroOne',
+    ]);
+    expect(
+      sortRankingPlayers(players, 'fame').map((entry) => entry.name)[0],
+    ).toBe('VonBonFan');
+    expect(
+      sortRankingPlayers(players, 'quests').map((entry) => entry.name)[0],
+    ).toBe('NightOne');
+    expect(
+      sortRankingPlayers(players, 'bosses').map((entry) => entry.name)[0],
+    ).toBe('VonBonFan');
+
+    const tied = [
+      player({ id: 20, name: 'Alpha', level: 290, exp: 100 }),
+      player({ id: 21, name: 'Beta', level: 290, exp: 500 }),
+      player({ id: 22, name: 'Aardvark', level: 290, exp: 500 }),
+    ];
+    expect(
+      sortRankingPlayers(tied, 'level').map((entry) => entry.name),
+    ).toEqual(['Aardvark', 'Beta', 'Alpha']);
+  });
+
+  it('ranks players and paginates with safe page clamping', () => {
+    const ranked = rankRankingPlayers(sortRankingPlayers(players, 'level'));
+    expect(ranked.map((entry) => entry.rank)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+
+    const many = Array.from({ length: 45 }, (_, index) =>
+      player({ id: index + 1, name: `Player${index + 1}` }),
+    );
+    const first = paginateRankingPlayers(many, 1, 20);
+    expect(first.page).toBe(1);
+    expect(first.totalPages).toBe(3);
+    expect(first.pageItems).toHaveLength(20);
+    const last = paginateRankingPlayers(many, 99, 20);
+    expect(last.page).toBe(3);
+    expect(last.pageItems).toHaveLength(5);
+    const empty = paginateRankingPlayers([], 5, 20);
+    expect(empty).toMatchObject({
+      page: 1,
+      totalItems: 0,
+      totalPages: 0,
+      pageItems: [],
+    });
+  });
+});
+
+describe('fetching endgame rankings', () => {
+  function responseWith(players: RankingApiPlayer[], totalPages: number): Response {
+    return new Response(
+      JSON.stringify({
+        players,
+        pagination: {
+          page: 1,
+          limit: RANKING_FETCH_LIMIT,
+          totalItems: players.length,
+          totalPages,
+        },
+      }),
+      { status: 200, headers: { 'content-type': 'application/json' } },
+    );
+  }
+
+  it('fetches 250 rows per mode and stops once a page drops below Lv 280', async () => {
+    const hardcorePage1 = Array.from({ length: 250 }, (_, index) =>
+      rawPlayer({
+        id: index + 1,
+        name: `Hard${index + 1}`,
+        level: 295,
+        exp: 1000 - index,
+      }),
+    );
+    const hardcorePage2 = [
+      ...Array.from({ length: 5 }, (_, index) =>
+        rawPlayer({
+          id: 251 + index,
+          name: `HardEnd${index + 1}`,
+          level: 280,
+        }),
+      ),
+      ...Array.from({ length: 45 }, (_, index) =>
+        rawPlayer({
+          id: 256 + index,
+          name: `HardLow${index + 1}`,
+          level: 279,
+        }),
+      ),
+    ];
+    const fallenPage1 = [
+      ...Array.from({ length: 10 }, (_, index) =>
+        rawPlayer({
+          id: 1001 + index,
+          name: `Fallen${index + 1}`,
+          level: 280,
+        }),
+      ),
+      ...Array.from({ length: 240 }, (_, index) =>
+        rawPlayer({
+          id: 1011 + index,
+          name: `FallenLow${index + 1}`,
+          level: 279,
+        }),
+      ),
+    ];
+
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      const mode = url.searchParams.get('mode');
+      const page = Number(url.searchParams.get('page'));
+      expect(url.searchParams.get('limit')).toBe('250');
+      expect(url.searchParams.get('sort')).toBe('level');
+      if (mode === 'hardcore') {
+        return page === 1
+          ? responseWith(hardcorePage1, 3)
+          : responseWith(hardcorePage2, 3);
+      }
+      return responseWith(fallenPage1, 2);
+    }) as unknown as typeof fetch;
+
+    const dataset = await fetchEndgameRankings(fetcher);
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    expect(dataset.fetchedByMode).toEqual({ hardcore: 300, fallen: 250 });
+    expect(dataset.players).toHaveLength(265);
+    expect(dataset.players.every((entry) => entry.level >= ENDGAME_MIN_LEVEL)).toBe(
+      true,
+    );
+    expect(dataset.players.some((entry) => entry.status === 'fallen')).toBe(true);
+  });
+
+  it('throws a helpful error when the API responds with an error status', async () => {
+    const fetcher = vi.fn(async () => new Response('error', { status: 503 })) as unknown as typeof fetch;
+    await expect(fetchEndgameRankings(fetcher)).rejects.toBeInstanceOf(
+      RankingFetchError,
+    );
+  });
+});

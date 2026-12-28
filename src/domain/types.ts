@@ -201,4 +201,5 @@ export type TabKey =
   | 'boss'
   | 'scs'
   | 'character'
-  | 'characterInfo';
+  | 'characterInfo'
+  | 'rankings';

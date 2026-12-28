@@ -11,6 +11,7 @@ import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
+import { RankingsTab } from './components/RankingsTab';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
 import type { AppState, DpmMode, TabKey } from './domain/types';
@@ -35,6 +36,7 @@ const TABS: Array<{ key: TabKey; label: string; tag?: string }> = [
   { key: 'farming', label: 'Farming Calculator' },
   { key: 'boss', label: 'Boss Calculator', tag: 'Beta' },
   { key: 'characterInfo', label: 'Character Lookup' },
+  { key: 'rankings', label: 'Ironman Rankings' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -269,6 +271,7 @@ export default function App() {
             {tab === 'characterInfo' && (
               <CharacterInfoTab state={state} setState={setState} />
             )}
+            {tab === 'rankings' && <RankingsTab />}
           </div>
         )}
       </main>
