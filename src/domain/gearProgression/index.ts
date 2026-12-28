@@ -1,9 +1,6 @@
 export * from './types';
-export {
-  getGearItemName,
-  getGearItemPrimeValues,
-  getGearStatColumns,
-} from './prime';
+export { getGearItemName, getGearItemPrimeValues } from './prime';
+export { getGearStatColumns } from './stats';
 export {
   buildNonBossLevelMilestones,
   buildProgressionTimeline,
