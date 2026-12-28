@@ -579,7 +579,7 @@ button {
   padding: 0.62rem 0.78rem;
   background: transparent;
   color: var(--text-label);
-  font-size: 0.88rem;
+  font-size: 0.98rem;
   font-weight: 700;
   white-space: nowrap;
   scroll-snap-align: start;
@@ -3793,7 +3793,7 @@ th.num {
 
   .nav-item {
     padding: 0.58rem 0.68rem;
-    font-size: 0.84rem;
+    font-size: 0.92rem;
   }
 
   .nav-item-personal {
