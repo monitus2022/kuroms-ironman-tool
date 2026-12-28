@@ -3,7 +3,7 @@
 This folder holds curated datasets and the existing flat CSV datasets used by the app.
 
 - `curated/` — manually maintained KuroMS-specific knowledge from credited sources: RNG rules, superior eligibility, fusing, boss progression, source credits, and individual item references.
-- `*.csv` — existing flat datasets (`experience.csv`, `kuroms_mobs.csv`) used directly by the app.
+- `*.csv` — existing flat datasets: `experience.csv` and `kuroms_mobs.csv` are used directly by the app; `gear_leveling.csv` and `gear_absorption.csv` are legacy reference tables only (runtime uses `curated/gear-rng.json`).
 
 ## KuroDB usage policy
 

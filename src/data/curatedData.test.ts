@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import itemReferencesJson from '../../data/curated/item-references.json';
+import gearsetItemsJson from '../../data/curated/gearset_items.json';
+import fusingJson from '../../data/curated/fusing.json';
+import gearRngJson from '../../data/curated/gear-rng.json';
+import superiorItemsJson from '../../data/curated/superior-items.json';
+import bossProgressionJson from '../../data/curated/boss-progression.json';
+import nonBossProgressionJson from '../../data/curated/non-boss-progression.json';
+import sourcesJson from '../../data/curated/sources.json';
+
+interface ItemReference {
+  itemId: string;
+}
+
+interface GearSet {
+  id: string;
+  itemIds: string[];
+}
+
+interface Fusion {
+  id: string;
+  fromSet: string;
+  toSet: string;
+  slotMapping: Record<string, string>;
+  allowedSourceSlots?: string[];
+}
+
+interface GearRngData {
+  rules: {
+    crafting: { itemIds: string[]; gems: Array<{ id: string }> };
+  };
+  pools: Array<{ id: string; itemIds: string[] }>;
+  overrides: Record<string, unknown>;
+}
+
+interface BossProgressionData {
+  itemNames?: Record<string, string>;
+  bosses: Array<{ id: string; keyItemIds: string[] }>;
+}
+
+interface NonBossProgressionData {
+  items: Array<{ itemId: string; timelineNodeId: string | null }>;
+}
+
+const itemReferences = (itemReferencesJson as { items: ItemReference[] }).items;
+const itemIds = new Set(itemReferences.map((item) => item.itemId));
+const sources = (sourcesJson as { sources: Array<{ id: string }> }).sources;
+const sourceIds = new Set(sources.map((source) => source.id));
+const gearSets = (gearsetItemsJson as { sets: GearSet[] }).sets;
+const setById = new Map(gearSets.map((set) => [set.id, set]));
+const allSetItemIds = new Set(gearSets.flatMap((set) => set.itemIds));
+const fusing = fusingJson as unknown as {
+  sets: GearSet[];
+  fusions: Fusion[];
+};
+const gearRng = gearRngJson as unknown as GearRngData;
+const superiorItems = (
+  superiorItemsJson as { items: Array<{ itemId: string }> }
+).items;
+const bosses = bossProgressionJson as BossProgressionData;
+const nonBossItems = (
+  nonBossProgressionJson as NonBossProgressionData
+).items;
+
+function collectSourceIds(value: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) {
+    for (const entry of value) collectSourceIds(entry, found);
+  } else if (value && typeof value === 'object') {
+    const record = value as Record<string, unknown>;
+    if (typeof record.sourceId === 'string') found.add(record.sourceId);
+    for (const entry of Object.values(record)) collectSourceIds(entry, found);
+  }
+  return found;
+}
+
+describe('curated data integrity', () => {
+  it('uses unique item references and known source IDs', () => {
+    expect(itemIds.size).toBe(itemReferences.length);
+    for (const source of sources) {
+      expect(source.id.trim()).not.toBe('');
+    }
+    for (const dataset of [
+      itemReferencesJson,
+      gearsetItemsJson,
+      fusingJson,
+      gearRngJson,
+      superiorItemsJson,
+      bossProgressionJson,
+      nonBossProgressionJson,
+    ]) {
+      for (const sourceId of collectSourceIds(dataset)) {
+        expect(sourceIds.has(sourceId), `unknown sourceId ${sourceId}`).toBe(true);
+      }
+    }
+  });
+
+  it('keeps gear sets and fusion rules internally consistent', () => {
+    for (const set of gearSets) {
+      expect(set.itemIds.length, `empty gear set ${set.id}`).toBeGreaterThan(0);
+      for (const itemId of set.itemIds) {
+        expect(itemIds.has(itemId), `${set.id} references unknown item ${itemId}`).toBe(true);
+      }
+    }
+    for (const set of fusing.sets) {
+      for (const itemId of set.itemIds) {
+        expect(itemIds.has(itemId), `fusion set ${set.id} references unknown item ${itemId}`).toBe(true);
+      }
+    }
+    const fusionSetIds = new Set(fusing.sets.map((set) => set.id));
+    for (const fusion of fusing.fusions) {
+      expect(fusionSetIds.has(fusion.fromSet), `${fusion.id} unknown fromSet`).toBe(true);
+      expect(fusionSetIds.has(fusion.toSet), `${fusion.id} unknown toSet`).toBe(true);
+      for (const sourceSlot of fusion.allowedSourceSlots ?? Object.keys(fusion.slotMapping)) {
+        expect(
+          fusion.slotMapping[sourceSlot],
+          `${fusion.id} missing slot mapping for ${sourceSlot}`,
+        ).toBeTruthy();
+      }
+    }
+  });
+
+  it('keeps curated progression, superior, and crafting references resolvable', () => {
+    for (const itemId of gearRng.rules.crafting.itemIds) {
+      expect(itemIds.has(itemId), `crafting item ${itemId} missing from item references`).toBe(true);
+      expect(allSetItemIds.has(itemId), `crafting item ${itemId} not in a gear set`).toBe(true);
+    }
+    const gemIds = gearRng.rules.crafting.gems.map((gem) => gem.id);
+    expect(new Set(gemIds).size).toBe(gemIds.length);
+    for (const pool of gearRng.pools) {
+      for (const itemId of pool.itemIds) {
+        expect(itemIds.has(itemId), `pool ${pool.id} references unknown item ${itemId}`).toBe(true);
+      }
+    }
+    for (const itemId of Object.keys(gearRng.overrides)) {
+      expect(itemIds.has(itemId), `override references unknown item ${itemId}`).toBe(true);
+    }
+    for (const item of superiorItems) {
+      expect(itemIds.has(item.itemId), `superior item ${item.itemId} missing from references`).toBe(true);
+    }
+    const bossItemNames = new Set(Object.keys(bosses.itemNames ?? {}));
+    for (const boss of bosses.bosses) {
+      for (const itemId of boss.keyItemIds) {
+        expect(
+          itemIds.has(itemId) || bossItemNames.has(itemId),
+          `boss ${boss.id} references unresolved item ${itemId}`,
+        ).toBe(true);
+      }
+    }
+    const timelineNodeIds = new Set([
+      'blackgate-gear',
+      ...bosses.bosses.map((boss) => boss.id),
+    ]);
+    for (const item of nonBossItems) {
+      expect(itemIds.has(item.itemId), `non-boss item ${item.itemId} missing from references`).toBe(true);
+      if (item.timelineNodeId && !item.timelineNodeId.startsWith('level-milestone')) {
+        expect(
+          timelineNodeIds.has(item.timelineNodeId) ||
+            item.timelineNodeId === 'chaos-root-abyss',
+          `non-boss item ${item.itemId} references unknown timeline node ${item.timelineNodeId}`,
+        ).toBe(true);
+      }
+    }
+    for (const set of gearSets) {
+      expect(setById.get(set.id)?.itemIds).toBe(set.itemIds);
+    }
+  });
+});
