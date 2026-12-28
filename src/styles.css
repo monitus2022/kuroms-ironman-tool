@@ -1686,8 +1686,46 @@ button {
   overflow-wrap: anywhere;
 }
 
-.rankings-group-members strong {
+.rankings-group-members > strong {
+  display: block;
+  margin-bottom: 0.3rem;
   color: var(--text-strong);
+}
+
+.rankings-group-members-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.rankings-group-members-table th,
+.rankings-group-members-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.22rem 0.25rem;
+  text-align: left;
+}
+
+.rankings-group-members-table th {
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.rankings-group-members-table td {
+  color: var(--text-body);
+  font-weight: 600;
+}
+
+.rankings-group-members-table th.num,
+.rankings-group-members-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankings-group-members-table tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .rankings-empty {

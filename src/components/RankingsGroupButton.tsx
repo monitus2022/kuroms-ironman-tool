@@ -176,12 +176,27 @@ export function RankingsGroupButton({ group }: RankingsGroupButtonProps) {
               </div>
             </dl>
             {group.members.length > 0 && (
-              <p className="rankings-group-members">
-                <strong>Members:</strong>{' '}
-                {group.members
-                  .map((member) => `${member.name} (Lv.${member.level})`)
-                  .join(', ')}
-              </p>
+              <div className="rankings-group-members">
+                <strong>Members</strong>
+                <table className="rankings-group-members-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">IGN</th>
+                      <th scope="col" className="num">
+                        Level
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {group.members.map((member, index) => (
+                      <tr key={`${member.name}-${index}`}>
+                        <td>{member.name}</td>
+                        <td className="num">{formatNumber(member.level, 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>,
           document.body,
