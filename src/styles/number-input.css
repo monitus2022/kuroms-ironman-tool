@@ -1,0 +1,38 @@
+.num-input-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.field > .num-input-shell,
+.level-bonus-input > .num-input-shell,
+.input-with-suffix > .num-input-shell,
+.meter-cast-field > .num-input-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.num-input-shell > input {
+  width: 100%;
+}
+
+.num-input-shell[data-invalid='true'] > input {
+  border-color: var(--border-invalid);
+}
+
+.num-input-shell .num-input-hint {
+  color: var(--text-positive);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+
+/* Gear progression timeline */

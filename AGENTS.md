@@ -1,0 +1,85 @@
+# AGENTS.md — KuroMS Ironman Tool
+
+This repo is a static React + TypeScript + Vite webapp. Keep changes small, behavior-preserving, and verified. This file is the quick operating guide for coding agents; detailed behavior lives in `docs/requirements.md`, formulas in `docs/formula.md`, data rules in `data/README.md`, and release history in `docs/versioning.md`.
+
+## Commands
+
+```bash
+npm run dev          # local Vite dev server
+npm run typecheck    # tsc --noEmit
+npm test             # Vitest run (safe, fast)
+npm run test:watch   # Vitest watch
+npm run build        # typecheck + production build
+npm run verify       # typecheck + tests + production build (use before every commit/PR)
+```
+
+Node/npm are not on the default shell PATH in this environment; use `export PATH="/opt/homebrew/bin:$PATH"` before npm commands.
+
+## Architecture map
+
+- `src/App.tsx` — top-level tabs, header/guides dialogs, theme, and app-wide state wiring.
+- `src/domain/` — pure calculations, parsing, selectors, and domain types. Put formula/logic changes here and cover them with Vitest.
+  - `formula.ts`, `calculator.ts`, `simulation.ts` — range, damage, DPM, crit, buffs.
+  - `farming.ts`, `farmingRate.ts`, `mobs.ts`, `experience.ts` — farming rates and leveling.
+  - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
+  - `characterInfo.ts`, `gearProgression/` (data, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
+  - `rankings.ts`, `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings, filters, distributions.
+- `src/components/` — React UI. Presentational helpers and dialogs live here; keep API fetching in domain/data helpers where practical.
+- `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).
+- `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, sources). Treat as source of truth with `data/README.md`.
+- `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
+- `src/state/` — persisted `AppState` split into `defaults.ts`, `hydrate.ts`, `hydrateScs.ts`, `lookup.ts`, `migrations.ts`, `storage.ts`, `keys.ts`, `buckets.ts`, `types.ts`; storage key: `kuroms-ironman-tool-state-v18` (see `keys.ts`).
+- `src/styles.css` — entry point importing feature CSS files from `src/styles/` (tokens, base, rankings, shared, components, dialogs, scs, character-lookup, number-input, progression-timeline, patch-notes, character-compare).
+- `docs/` — requirements, formula reference, Kurobot Q&A, player progression, gear RNG notes, user guide, versioning/patch notes, UX reports.
+- `docs/versioning.md` — release history; the in-app Patch Notes dialog parses this file.
+
+## Data and content rules
+
+- Never fabricate metrics, dates, item stats, drop rates, or range values. Trace numbers to docs, curated data, or public character/KuroDB data.
+- Do not commit bulk KuroDB/KuroMS database extracts. Add only minimal individual item IDs/info needed by curated rules.
+- Keep public site/README/docs free of private, NDA, caregiving/medical, or personal details. Do not use betting/gambling terminology.
+- Do not invent passives, set bonuses, or hidden formulas; mark unknown prime/data as unknown rather than guessing.
+- If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/formula.md` for math, `docs/gear_rng.md` or `data/README.md` for gear data, `docs/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.
+
+## Change recipes
+
+### Add or change an input/state field
+1. Update `src/domain/types.ts`.
+2. Add default in `createDefaultState()` in `src/state.ts`.
+3. Add hydration/normalization fallback for missing legacy values; avoid a new storage key unless the schema change is actually breaking.
+4. Wire UI input and any dependent calculations/selectors.
+5. Add/update state hydration tests and domain calculation tests (`src/state.test.ts`, `src/domain/`).
+6. Update docs/help copy if user-visible.
+
+### Change a formula or curated rule
+1. Update pure domain code and curated JSON/docs source.
+2. Add a focused regression test with a concrete example.
+3. Run `npm run verify`.
+4. Check related consumers (SCS progression, farming rate, simulations, gear audit, rankings) rather than only the immediate screen.
+
+### API fields / external KuroMS data
+- Public APIs used by the app are under `https://playkuro.com/api/...`. Keep requests cancellable/error-handled; cache public ranking loads for 60s.
+- Group Ironman members do not have public character cards/portraits or guild/gear data; show the group name/details instead and keep Guild distribution solo-only.
+- Rankings default to Hardcore + Fallen only. Group Ironman loading is opt-in via the **Include Group Ironman** toggle (default Off, not persisted); keep solo/group fetches and caches separate so the initial leaderboard loads fast.
+- Do not add bulk character-card fetching or heavy uncached polling.
+
+## Verification and UI checks
+
+- Domain/state logic is covered by Vitest; run `npm run verify` before committing.
+- Lightweight UI component tests use Vitest + Testing Library + jsdom (`// @vitest-environment jsdom` at the top of `.test.tsx` files).
+- For UI changes, also verify in the browser (dev/preview), including responsive/narrow behavior and light/dark styling when relevant. Check console errors and horizontal overflow.
+- When changing shared sticky headers, popovers, or tables, test scrolling and click/outside-click/Escape behavior.
+
+## Git, PRs, and releases
+
+- Work on `dev`; do not commit directly to `main`.
+- Release workflow: commit/push `dev`, open a PR to `main`, and **never merge it yourself** — the user approves/merges.
+- Patch release checklist (update together):
+  - `package.json` + `package-lock.json` via `npm version <x.y.z> --no-git-tag-version`
+  - `src/App.tsx` `APP_VERSION` / `APP_UPDATED`
+  - `README.md` current version
+  - `docs/requirements.md` version line
+  - `docs/versioning.md` current version + new section at top (newest first)
+  - `src/domain/patchNotes.test.ts` expected newest version
+- Do not stage unrelated untracked personal files.
+- Prefer targeted edits and incremental refactors over broad rewrites; keep existing exports/behavior stable and run tests after each step.

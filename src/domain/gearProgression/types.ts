@@ -1,0 +1,152 @@
+export type GearStatKey = 'str' | 'dex' | 'int' | 'luk' | 'watk' | 'matk';
+export type GearPrimaryStat = 'str' | 'dex' | 'int' | 'luk';
+export type GearStatRole = 'primary' | 'secondary' | 'attack';
+
+export interface GearStatColumn {
+  key: GearStatKey;
+  label: string;
+  role: GearStatRole;
+}
+
+export interface GearRangeWeights {
+  /** Estimated average range gain per +1 primary stat. */
+  primary: number;
+  /** Estimated average range gain per +1 secondary stat. */
+  secondary: number;
+  /** Estimated average range gain per +1 pre-buff Watt/Matt. */
+  attack: number;
+}
+
+export type DetectedGearStageKind = 'standard' | 'cra-in-progress' | 'cra-complete';
+
+export interface DetectedGearStage {
+  order: number;
+  name: string;
+  kind: DetectedGearStageKind;
+  evidence: Array<{ itemId: string; name: string }>;
+  craMissing?: string[];
+}
+
+export interface NextBossRecommendation {
+  id: string;
+  name: string;
+  order: number;
+  keyItemIds: string[];
+}
+
+export type ProgressionTimelineStatus =
+  | 'completed'
+  | 'current'
+  | 'next'
+  | 'future';
+
+export type ProgressionTimelineNodeKind = 'start' | 'boss' | 'group';
+
+export interface ProgressionTimelinePiece {
+  label: string;
+  equipped: boolean;
+}
+
+export interface ProgressionNonBossItem {
+  itemId: string;
+  name: string;
+  timingLabel: string;
+  obtainedBy: string;
+  equipped: boolean;
+}
+
+export interface ProgressionTimelineNode {
+  id: string;
+  name: string;
+  kind: ProgressionTimelineNodeKind;
+  status: ProgressionTimelineStatus;
+  upcoming: boolean;
+  bosses?: string[];
+  pieces?: ProgressionTimelinePiece[];
+  nonBossItems?: ProgressionNonBossItem[];
+  nextBosses?: string[];
+  keyDrops?: string[];
+}
+
+export interface GearAuditStat {
+  key: GearStatKey;
+  label: string;
+  current: number;
+  baseMin: number | null;
+  baseMax: number | null;
+  primeUnfused: number | null;
+  primeFused: number | null;
+  gapUnfused: number | null;
+  gapFused: number | null;
+  breakdownUnfused: GearPrimeBreakdown | null;
+  breakdownFused: GearPrimeBreakdown | null;
+}
+
+export interface AuditedGearItem {
+  position: number | null;
+  slot: string;
+  slotIndex: number | null;
+  slotLabel: string;
+  itemId: string | null;
+  name: string;
+  recognized: boolean;
+  isSuperior: boolean;
+  fusible: boolean;
+  autoFused: boolean;
+  primeUnknown: boolean;
+  stats: GearAuditStat[];
+  rawGapUnfused: number | null;
+  rawGapFused: number | null;
+  rangeGainUnfused: number | null;
+  rangeGainFused: number | null;
+  percentileUnfused: number | null;
+  percentileFused: number | null;
+  currentSummary: string;
+}
+
+export interface GearProgressionReport {
+  stage: DetectedGearStage;
+  nextBoss: NextBossRecommendation | null;
+  recommendedBosses: NextBossRecommendation[];
+  timeline: ProgressionTimelineNode[];
+  nonBossLevelMilestones: ProgressionNonBossItem[];
+  statColumns: GearStatColumn[];
+  rangeWeights: GearRangeWeights | null;
+  items: AuditedGearItem[];
+  suggestions: AuditedGearItem[];
+}
+
+export type GearPrimeComponentKey =
+  | 'base'
+  | 'crafting'
+  | 'leveling'
+  | 'absorption'
+  | 'scrolling'
+  | 'superiorGems'
+  | 'fusion';
+
+export interface GearPrimeComponent {
+  key: GearPrimeComponentKey;
+  label: string;
+  value: number;
+  detail: string;
+}
+
+export interface GearPrimeBreakdown {
+  statKey: GearStatKey;
+  statLabel: string;
+  mode: 'unfused' | 'fused';
+  total: number;
+  components: GearPrimeComponent[];
+}
+
+export interface PrimeValues {
+  unfused: Record<GearStatKey, number | null>;
+  fused: Record<GearStatKey, number | null> | null;
+  fusible: boolean;
+  breakdowns: {
+    unfused: Record<GearStatKey, GearPrimeBreakdown | null>;
+    fused: Record<GearStatKey, GearPrimeBreakdown | null> | null;
+  };
+  donor: { itemId: string; name: string } | null;
+}

@@ -11,6 +11,7 @@ import {
   buildRankingDistribution,
   buildRankingLevelDistribution,
   fetchEndgameRankings,
+  fetchGroupIronmanRankings,
   filterRankingPlayers,
   normalizeGroupRankingPlayer,
   normalizeRankingPlayer,
@@ -394,17 +395,7 @@ describe('fetching endgame rankings', () => {
 
     const fetcher = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
-      if (url.pathname.endsWith('/api/rankings/group-ironman')) {
-        expect(url.searchParams.get('limit')).toBe('100');
-        expect(url.searchParams.get('sort')).toBe('average_level');
-        return new Response(
-          JSON.stringify({
-            groups: [],
-            pagination: { page: 1, limit: 100, totalItems: 0, totalPages: 1 },
-          }),
-          { status: 200, headers: { 'content-type': 'application/json' } },
-        );
-      }
+      expect(url.pathname).not.toContain('group');
       const mode = url.searchParams.get('mode');
       const page = Number(url.searchParams.get('page'));
       expect(url.searchParams.get('limit')).toBe('250');
@@ -418,7 +409,7 @@ describe('fetching endgame rankings', () => {
     }) as unknown as typeof fetch;
 
     const dataset = await fetchEndgameRankings(fetcher);
-    expect(fetcher).toHaveBeenCalledTimes(4);
+    expect(fetcher).toHaveBeenCalledTimes(3);
     expect(dataset.fetchedByMode).toEqual({
       hardcore: 300,
       fallen: 250,
@@ -431,7 +422,7 @@ describe('fetching endgame rankings', () => {
     expect(dataset.players.some((entry) => entry.status === 'fallen')).toBe(true);
   });
 
-  it('combines Group Ironman members into the endgame pool and skips groups that cannot contain Lv 280+', async () => {
+  it('fetches Group Ironman members separately and skips groups that cannot contain Lv 280+', async () => {
     const requested: string[] = [];
     const fetcher = vi.fn(async (input: RequestInfo | URL) => {
       const url = new URL(String(input));
@@ -526,7 +517,7 @@ describe('fetching endgame rankings', () => {
       return responseWith([], 1);
     }) as unknown as typeof fetch;
 
-    const dataset = await fetchEndgameRankings(fetcher);
+    const dataset = await fetchGroupIronmanRankings(fetcher);
     expect(requested.some((url) => url.endsWith('/api/rankings/group/10'))).toBe(
       true,
     );

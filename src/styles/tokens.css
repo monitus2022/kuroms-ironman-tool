@@ -1,0 +1,326 @@
+:root {
+  color-scheme: light;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  /* Core existing semantic tokens */
+  --border: #e3d2b0;
+  --muted: #7b654f;
+  --accent: #a61b1b;
+  --accent-dark: #7f1111;
+  --accent-solid-hover: #7f1111;
+  --gold: #b98512;
+  --gold-dark: #8a5a06;
+  --gold-light: #fff5dd;
+  --panel: #fffdf8;
+  --panel-alt: #fbf5e7;
+  --shadow: 0 8px 28px rgba(110, 45, 15, 0.08);
+  --chart-fill-top: #e9bf54;
+  --chart-fill-bottom: #f3d994;
+
+  /* Page, text, and surfaces */
+  --bg-page: #f6ecd8;
+  --body-glow: rgba(255, 248, 228, 0.95);
+  --text-primary: #2b1d14;
+  --text-strong: #5b2b16;
+  --text-body: #5e402b;
+  --text-label: #5b3a29;
+  --text-code: #4e2f1d;
+  --text-table: #3d2a1c;
+  --text-dpm-label: #3d2a1d;
+  --text-gold-brown: #6b431f;
+  --text-label-warm: #6b4a23;
+  --text-fallback-note: #6b4a1f;
+  --text-warning-body: #6c3d16;
+  --text-exclusions-title: #6b3f26;
+  --text-warning-strong: #8a3c12;
+  --text-alert: #8a4b16;
+  --text-unknown-badge: #8a4a1f;
+  --text-muted-brown: #7a4d1f;
+  --text-upcoming: #7a5416;
+  --text-timeline-future: #6b5a49;
+  --text-character-row: #274c74;
+  --text-disabled: #a59580;
+  --text-placeholder: #b3a28a;
+  --text-help-icon: #ffe9a6;
+  --text-on-accent: #fff7df;
+  --text-on-accent-muted: #ffe6bd;
+  --text-on-blue: #f4f9ff;
+  --text-positive: #a04418;
+  --text-negative: #913a22;
+  --success-strong: #2f6b3a;
+  --icon-button-color: #9b866b;
+  --surface-control: #fffdf9;
+  --surface-row-hover: #fffaf0;
+  --surface-warm-end: #faf3e2;
+  --surface-warm-card: #fff7e8;
+  --surface-profile-card: #fff8e8;
+  --surface-gold-soft: #fff6dd;
+  --surface-gold-wash: #fff7e4;
+  --surface-gold-hover: #f9e9be;
+  --surface-chart: #fbf2df;
+  --surface-ratio-hero: #faf0d3;
+  --surface-danger-wash: #fff1ec;
+  --surface-danger-soft: #fdf1ed;
+  --surface-danger-verdict: #fff4df;
+  --surface-note: #fff2d6;
+  --surface-success-soft: #eef8ec;
+  --surface-success-hover: #e1f2dd;
+  --surface-disabled: #f1e8d7;
+  --surface-disabled-soft: #f4efe3;
+  --surface-upcoming: #f1e6c7;
+  --surface-blue-wash: #e2eefb;
+  --surface-white: #ffffff;
+  --surface-track: #eadfc8;
+  --surface-track-alt: #efe4ce;
+  --surface-badge: #f7e5b5;
+  --border-badge: #e7cd8d;
+  --border-accent: #d8b35f;
+  --border-warning: #d9ad55;
+  --border-hover: #cfa85a;
+  --border-help: #e2bd63;
+  --border-header: #e3c889;
+  --border-danger-strong: #d8a35f;
+  --border-note: #d99a4e;
+  --border-danger-soft: #e0b0a4;
+  --border-danger-muted: #e1b0a6;
+  --border-invalid: #b2452d;
+  --border-disabled: #d9c7a3;
+  --border-blue-hover: #7097c4;
+  --border-success-glow: #7aa67c;
+  --border-percent-glow: #b58dcc;
+  --timeline-next-line: #c9a25a;
+  --timeline-success-border: #7dae84;
+
+  /* Brand / navigation accents */
+  --quick-start-border: #255630;
+  --quick-start-bg-start: #2f6b3a;
+  --quick-start-bg-end: #3d7d4b;
+  --my-character-active-bg: #3e79b5;
+  --footer-github: #3b2a1e;
+  --footer-github-hover: #1f1712;
+  --footer-discord: #4752c4;
+  --footer-discord-hover: #5865f2;
+
+  /* SCS threshold tokens */
+  --scs-rank-accent: #2e5f95;
+  --scs-rank-bg: #eef4fc;
+  --scs-rank-border: #9bb7d9;
+  --scs-value-accent: #2f6b3a;
+  --scs-value-bg: #f1f8ef;
+  --scs-value-border: #9ac29b;
+  --scs-percent-accent: #6f458c;
+  --scs-percent-bg: #f7f1fa;
+  --scs-percent-border: #c8a8d9;
+
+  /* Charts and meters */
+  --chart-blue-strong: #3b6ea5;
+  --chart-blue-soft: #86b4df;
+  --chart-blue-mid: #78a8d6;
+  --chart-green-strong: #4f8f5b;
+  --chart-green-soft: #8cc495;
+  --chart-purple-strong: #7a4d9c;
+  --chart-purple-soft: #c39add;
+  --chart-purple-mid: #b790d0;
+  --chart-warning-strong: #c46a2c;
+  --chart-warning-soft: #e6a15a;
+  --chart-orange: #d9773f;
+  --chart-terracotta-strong: #c2572f;
+  --chart-terracotta-soft: #e49a66;
+  --chart-red-soft: #dc6a5c;
+  --chart-gold-soft: #e7bf5c;
+  --chart-axis: #d4b57c;
+  --chart-grid-stroke: rgba(185, 133, 18, 0.2);
+  --chart-curve-shadow: rgba(166, 27, 27, 0.16);
+
+  /* Focus rings, shadows, and overlays */
+  --focus-ring-soft: rgba(166, 27, 27, 0.22);
+  --focus-ring: rgba(166, 27, 27, 0.3);
+  --focus-ring-help: rgba(166, 27, 27, 0.25);
+  --focus-ring-strong: rgba(166, 27, 27, 0.35);
+  --focus-ring-timeline: rgba(166, 27, 27, 0.28);
+  --overlay-backdrop: rgba(43, 29, 20, 0.48);
+  --shadow-blue-tab: rgba(46, 95, 149, 0.24);
+  --shadow-green-tab: rgba(47, 107, 58, 0.22);
+  --shadow-button: rgba(127, 17, 17, 0.24);
+  --shadow-button-hover: rgba(127, 17, 17, 0.32);
+  --shadow-tab-active: rgba(127, 17, 17, 0.22);
+  --shadow-popover: rgba(52, 28, 12, 0.22);
+  --shadow-modal: rgba(52, 28, 12, 0.25);
+  --shadow-sm: rgba(110, 45, 15, 0.12);
+  --shadow-sticky: rgba(110, 45, 15, 0.14);
+  --shadow-sticky-column: rgba(52, 28, 12, 0.12);
+  --shadow-note: rgba(196, 106, 44, 0.08);
+  --tab-tag-active-border: rgba(255, 247, 223, 0.45);
+  --tab-tag-active-bg: rgba(255, 247, 223, 0.18);
+  --meter-marker-ring: rgba(255, 253, 248, 0.8);
+  --scs-dot-ring: rgba(255, 253, 248, 0.85);
+  --gear-sort-active-bg: rgba(185, 133, 18, 0.12);
+  --gear-row-unknown-bg: rgba(247, 229, 181, 0.22);
+  --timeline-current-halo: rgba(166, 27, 27, 0.13);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Core existing semantic tokens */
+  --border: #413b32;
+  --muted: #b1a18e;
+  --accent: #9c382c;
+  --accent-dark: #f0c18a;
+  --accent-solid-hover: #7f2c23;
+  --gold: #d9a74d;
+  --gold-dark: #caa35b;
+  --gold-light: #2d2618;
+  --panel: #1e1d1a;
+  --panel-alt: #26241f;
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+  --chart-fill-top: #d6a84c;
+  --chart-fill-bottom: #6c5127;
+
+  /* Page, text, and surfaces */
+  --bg-page: #141311;
+  --body-glow: rgba(214, 176, 106, 0.07);
+  --text-primary: #f1e8db;
+  --text-strong: #f5dfc2;
+  --text-body: #dfcfba;
+  --text-label: #d8c5ad;
+  --text-code: #ecdcc4;
+  --text-table: #ded0bd;
+  --text-dpm-label: #e5d7c4;
+  --text-gold-brown: #e0b772;
+  --text-label-warm: #d9bc91;
+  --text-fallback-note: #e6be7c;
+  --text-warning-body: #ebc89d;
+  --text-exclusions-title: #dfb786;
+  --text-warning-strong: #f4c58d;
+  --text-alert: #f2a76f;
+  --text-unknown-badge: #f1ba7e;
+  --text-muted-brown: #d5ba94;
+  --text-upcoming: #e6be7b;
+  --text-timeline-future: #b7a793;
+  --text-character-row: #c2dcf5;
+  --text-disabled: #897d6d;
+  --text-placeholder: #9b8e7c;
+  --text-help-icon: #ffe6aa;
+  --text-on-accent: #fff8ed;
+  --text-on-accent-muted: #f4dfc2;
+  --text-on-blue: #f1f6ff;
+  --text-positive: #eaa067;
+  --text-negative: #f09d8a;
+  --success-strong: #6fbd7c;
+  --icon-button-color: #c3b49e;
+  --surface-control: #25231f;
+  --surface-row-hover: #2b2823;
+  --surface-warm-end: #24211d;
+  --surface-warm-card: #24211d;
+  --surface-profile-card: #24211d;
+  --surface-gold-soft: #2c2519;
+  --surface-gold-wash: #29251b;
+  --surface-gold-hover: #3b3120;
+  --surface-chart: #211f1c;
+  --surface-ratio-hero: #2a2419;
+  --surface-danger-wash: #33201b;
+  --surface-danger-soft: #381f1b;
+  --surface-danger-verdict: #3b231d;
+  --surface-note: #2e271a;
+  --surface-success-soft: #1f2f24;
+  --surface-success-hover: #263a2c;
+  --surface-disabled: #2a2824;
+  --surface-disabled-soft: #24221f;
+  --surface-upcoming: #332b1c;
+  --surface-blue-wash: #1c2835;
+  --surface-white: #f2efe8;
+  --surface-track: #3a342b;
+  --surface-track-alt: #342f28;
+  --surface-badge: #3b2f1c;
+  --border-badge: #5e4a27;
+  --border-accent: #7a6130;
+  --border-warning: #7c622c;
+  --border-hover: #927538;
+  --border-help: #8a6e33;
+  --border-header: #59472a;
+  --border-danger-strong: #955a3c;
+  --border-note: #9a6b36;
+  --border-danger-soft: #7c4638;
+  --border-danger-muted: #805044;
+  --border-invalid: #d96955;
+  --border-disabled: #463f36;
+  --border-blue-hover: #557ba7;
+  --border-success-glow: #60946a;
+  --border-percent-glow: #9270bc;
+  --timeline-next-line: #a98542;
+  --timeline-success-border: #63956b;
+
+  /* Brand / navigation accents */
+  --quick-start-border: #2e4f36;
+  --quick-start-bg-start: #356a43;
+  --quick-start-bg-end: #3f7d4e;
+  --my-character-active-bg: #3a72ab;
+  --footer-github: #d8c8b4;
+  --footer-github-hover: #fff3df;
+  --footer-discord: #a3adff;
+  --footer-discord-hover: #c0c7ff;
+
+  /* SCS threshold tokens */
+  --scs-rank-accent: #8bb8e8;
+  --scs-rank-bg: #192635;
+  --scs-rank-border: #3f5f82;
+  --scs-value-accent: #7fcd8e;
+  --scs-value-bg: #1b2d22;
+  --scs-value-border: #3f6b4d;
+  --scs-percent-accent: #c7a3e6;
+  --scs-percent-bg: #2a2034;
+  --scs-percent-border: #5e4479;
+
+  /* Charts and meters */
+  --chart-blue-strong: #5c9ad8;
+  --chart-blue-soft: #8ec0f0;
+  --chart-blue-mid: #76aee6;
+  --chart-green-strong: #61ad6e;
+  --chart-green-soft: #8fd39a;
+  --chart-purple-strong: #a27ccc;
+  --chart-purple-soft: #cba6eb;
+  --chart-purple-mid: #b58fd9;
+  --chart-warning-strong: #df8748;
+  --chart-warning-soft: #eda866;
+  --chart-orange: #e58a4e;
+  --chart-terracotta-strong: #d9784d;
+  --chart-terracotta-soft: #eaa37a;
+  --chart-red-soft: #e67868;
+  --chart-gold-soft: #ebc46a;
+  --chart-axis: #8d7a5f;
+  --chart-grid-stroke: rgba(255, 213, 133, 0.14);
+  --chart-curve-shadow: rgba(0, 0, 0, 0.35);
+
+  /* Focus rings, shadows, and overlays */
+  --focus-ring-soft: rgba(240, 161, 143, 0.28);
+  --focus-ring: rgba(240, 161, 143, 0.42);
+  --focus-ring-help: rgba(240, 161, 143, 0.35);
+  --focus-ring-strong: rgba(240, 161, 143, 0.5);
+  --focus-ring-timeline: rgba(240, 161, 143, 0.4);
+  --overlay-backdrop: rgba(0, 0, 0, 0.62);
+  --shadow-blue-tab: rgba(0, 0, 0, 0.35);
+  --shadow-green-tab: rgba(0, 0, 0, 0.35);
+  --shadow-button: rgba(0, 0, 0, 0.35);
+  --shadow-button-hover: rgba(0, 0, 0, 0.5);
+  --shadow-tab-active: rgba(0, 0, 0, 0.35);
+  --shadow-popover: rgba(0, 0, 0, 0.55);
+  --shadow-modal: rgba(0, 0, 0, 0.65);
+  --shadow-sm: rgba(0, 0, 0, 0.25);
+  --shadow-sticky: rgba(0, 0, 0, 0.45);
+  --shadow-sticky-column: rgba(0, 0, 0, 0.45);
+  --shadow-note: rgba(0, 0, 0, 0.2);
+  --tab-tag-active-border: rgba(255, 247, 223, 0.35);
+  --tab-tag-active-bg: rgba(255, 247, 223, 0.12);
+  --meter-marker-ring: rgba(20, 19, 17, 0.85);
+  --scs-dot-ring: rgba(30, 29, 26, 0.85);
+  --gear-sort-active-bg: rgba(217, 167, 77, 0.16);
+  --gear-row-unknown-bg: rgba(217, 167, 77, 0.08);
+  --timeline-current-halo: rgba(240, 161, 143, 0.22);
+}
+
+
+
