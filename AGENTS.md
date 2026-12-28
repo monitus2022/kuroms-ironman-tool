@@ -24,7 +24,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
   - `characterInfo.ts`, `gearProgression/` (data, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
   - `rankings/` (constants, types, normalize, api, selectors), `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings, filters, distributions.
-- `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`); keep API fetching in domain/data helpers where practical.
+- `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`, and the SCS `useScsTabModel` + setup/results/deep-dive views); keep API fetching in domain/data helpers where practical.
 - `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).
 - `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, sources). Treat as source of truth with `data/README.md`.
 - `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
