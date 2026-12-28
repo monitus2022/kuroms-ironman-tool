@@ -104,7 +104,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v2.13.6');
+  await expect(notesDialog).toContainText('v2.13.7');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 

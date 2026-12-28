@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.6`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.7`.
+
+## v2.13.7 — Incomplete scroll slot badges for gear
+
+- Character Lookup **Equipment Stats** and **Gear Audit** now show a compact scroll-slot badge such as `13/15` when a gear piece is not fully scrolled, with tooltip/accessible text showing used and remaining slots
+- Fully scrolled gear, non-scrollable items, and gear without slot data show no badge
 
 ## v2.13.6 — Maintenance update
 
