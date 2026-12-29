@@ -30,7 +30,7 @@ const JOB_ORDER = new Map(
   HYPER_JOBS.map((job, index) => [job.jobId, index]),
 );
 
-type SortKey = 'category' | 'median' | 'lowest' | 'listings' | 'stock';
+type SortKey = 'category' | 'median' | 'lowest' | 'highest' | 'listings' | 'stock';
 type SortDirection = 'asc' | 'desc';
 
 function formatPriceMagnitude(value: number): string {
@@ -41,12 +41,6 @@ function formatPriceMagnitude(value: number): string {
 function formatHyperPp(value: number | null): string {
   if (value === null) return '—';
   return `${formatPriceMagnitude(value)} PP`;
-}
-
-function formatHyperRange(low: number | null, high: number | null): string {
-  if (low === null || high === null) return '—';
-  if (low === high) return formatHyperPp(low);
-  return `${formatPriceMagnitude(low)}–${formatHyperPp(high)}`;
 }
 
 function formatUpdatedLabel(timestamp: number): string {
@@ -67,6 +61,7 @@ function getSortValue(row: HyperPriceRow, key: SortKey): number | null {
   if (key === 'category') return CATEGORY_ORDER.get(row.baseClass) ?? null;
   if (key === 'median') return row.medianPp;
   if (key === 'lowest') return row.lowestPp;
+  if (key === 'highest') return row.highestPp;
   if (key === 'listings') return row.listingCount;
   return row.stock;
 }
@@ -174,14 +169,6 @@ export function HyperPricesTab() {
 
   const activeJobs = tierRows.filter((row) => row.listingCount > 0).length;
   const totalListings = tierRows.reduce((sum, row) => sum + row.listingCount, 0);
-  const totalShops = new Set(
-    tierRows.flatMap((row) =>
-      row.listings.map(
-        (listing) =>
-          `${listing.shopOwner}|${listing.channel ?? ''}|${listing.mapId ?? ''}`,
-      ),
-    ),
-  ).size;
 
   const cooldownMs = getHyperManualCooldownRemaining(snapshot, clock);
   const cooldownSeconds = Math.ceil(cooldownMs / 1000);
@@ -229,7 +216,7 @@ export function HyperPricesTab() {
         <div>
           <div className="card-title">
             <h2 id="hyper-prices-title">Hyper ETC Prices</h2>
-            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class in the fixed order Warrior, Magician, Bowman, Thief, Pirate; rows default to that category order, then job ID order. Typical price is the median across listings; Lowest is the cheapest active unit listing; Range shows the lowest to highest active listing. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. FM Room is derived from the KuroMS Market map ID (910000000 + room) and matches KuroMS Market's displayed FM1–FM22 labels. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
+            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class in the fixed order Warrior, Magician, Bowman, Thief, Pirate; rows default to that category order, then job ID order. Typical price is the median across listings; Lowest is the cheapest active unit listing; Maximum is the highest active unit listing. Listings counts active listings after duplicate same-shop rows at the same unit price are combined. Unit price = bundle price ÷ bundle quantity. FM Room is derived from the KuroMS Market map ID (910000000 + room) and matches KuroMS Market's displayed FM1–FM22 labels. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
           </div>
           <p className="hyper-prices-subtitle">
             Current Perfect Pitch listings for all 40 jobs · Hyper 1/2/3 ·
@@ -338,8 +325,7 @@ export function HyperPricesTab() {
             <p>
               <strong>{formatNumber(activeJobs, 0)}</strong> of{' '}
               {HYPER_JOBS.length} jobs listed ·{' '}
-              <strong>{formatNumber(totalListings, 0)}</strong> listings ·{' '}
-              <strong>{formatNumber(totalShops, 0)}</strong> shops
+              <strong>{formatNumber(totalListings, 0)}</strong> listings
             </p>
             <p className="hyper-meta">
               Updated {formatUpdatedLabel(snapshot.fetchedAt)} · auto-refreshes
@@ -350,9 +336,9 @@ export function HyperPricesTab() {
 
           <p className="hyper-methodology">
             Typical price is the median of active PP listings; duplicate
-            same-shop rows at the same price are combined. Range shows the
-            lowest to highest active listing. Category is the job&apos;s base
-            class. Default order is Category (Warrior → Pirate), then job order.
+            same-shop rows at the same price are combined. Maximum is the
+            highest active listing. Category is the job&apos;s base class.
+            Default order is Category (Warrior → Pirate), then job order.
           </p>
 
           {visibleRows.length === 0 ? (
@@ -393,15 +379,19 @@ export function HyperPricesTab() {
                     >
                       {renderSortButton('lowest', 'Lowest PP')}
                     </th>
-                    <th scope="col" className="num">
-                      Range (min–max)
+                    <th
+                      scope="col"
+                      className="num"
+                      aria-sort={getAriaSort('highest', sortKey, sortDir)}
+                    >
+                      {renderSortButton('highest', 'Maximum PP')}
                     </th>
                     <th
                       scope="col"
                       className="num"
                       aria-sort={getAriaSort('listings', sortKey, sortDir)}
                     >
-                      {renderSortButton('listings', 'Listings / Shops')}
+                      {renderSortButton('listings', 'Listings')}
                     </th>
                     <th
                       scope="col"
@@ -448,15 +438,13 @@ export function HyperPricesTab() {
                             {formatHyperPp(row.lowestPp)}
                           </td>
                           <td className="num">
-                            {formatHyperRange(row.lowestPp, row.highestPp)}
+                            {formatHyperPp(row.highestPp)}
                           </td>
                           <td className="num">
                             {isEmpty
                               ? '—'
                               : `${formatNumber(row.listingCount, 0)} listing${
                                   row.listingCount === 1 ? '' : 's'
-                                } · ${formatNumber(row.shopCount, 0)} shop${
-                                  row.shopCount === 1 ? '' : 's'
                                 }`}
                           </td>
                           <td className="num">
@@ -499,9 +487,7 @@ export function HyperPricesTab() {
                                   </strong>
                                   <span>
                                     {formatNumber(row.listingCount, 0)} listing
-                                    {row.listingCount === 1 ? '' : 's'} from{' '}
-                                    {formatNumber(row.shopCount, 0)} shop
-                                    {row.shopCount === 1 ? '' : 's'} ·{' '}
+                                    {row.listingCount === 1 ? '' : 's'} ·{' '}
                                     {formatNumber(row.stock, 0)} units
                                   </span>
                                 </div>

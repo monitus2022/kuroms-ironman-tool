@@ -105,8 +105,9 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   });
   await expect(heroRow).toContainText('50 PP');
   await expect(heroRow).toContainText('30 PP');
-  await expect(heroRow).toContainText('30–100 PP');
-  await expect(heroRow).toContainText('3 listings · 3 shops');
+  await expect(heroRow).toContainText('100 PP');
+  await expect(heroRow).toContainText('3 listings');
+  await expect(heroRow).not.toContainText('shops');
   await expect(heroRow).toContainText('Warrior');
   await expect(page.locator('.hyper-no-listings')).toHaveCount(39);
   expect(market.requests).toBe(3);
@@ -238,7 +239,10 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await page.reload();
   await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle('KuroMS Ironman Tool');
-  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/ironman\/farming$/);
+  await expect(
+    page.getByRole('heading', { name: 'Farming Location', level: 2 }),
+  ).toBeVisible();
   expect(market.requests).toBe(3);
 });
 

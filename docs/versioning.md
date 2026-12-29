@@ -1,6 +1,19 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.2.1`.
+
+## v3.2.1 — URL-based mode routing and Hyper price refinements
+
+- **Mode URLs and navigation**
+  - Added URL-based mode routing: `/ironman/...` and `/regular/...` canonical tab paths, with `/ironman` / `/regular` redirecting to each mode's default page
+  - `/` redirects to the last-used mode default (stored in `kuroms-tool-site-mode`), keeping returning visitors in the same mode without a separate home page
+  - Tab changes and the header mode switch update history without a full reload; browser Back/Forward, refresh, and direct links restore the exact mode/tab
+  - Invalid or cross-mode routes fall back to that mode's default page
+  - Added `public/_redirects` SPA fallback for Cloudflare Pages direct nested-route loads
+- **Hyper Prices refinements**
+  - Replaced **Range (min–max)** with a sortable **Maximum PP** column (highest active listing) alongside Typical (median) and Lowest
+  - Removed duplicate **Shops** counts from the table, summary, and expanded listings; **Listings** now shows only the active listing count
+- Updated requirements, user guide, README, and tests
 
 ## v3.2.0 — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
 
