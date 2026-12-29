@@ -6,7 +6,7 @@ import {
   SCS_TOTAL_OUTCOMES,
   type ScsOutcome,
 } from '../domain/scs';
-import type { ScsState } from '../domain/types';
+import type { ScsState, ScsTier } from '../domain/types';
 import { formatHours, formatNumber, formatPercent } from '../format';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
@@ -132,12 +132,27 @@ export function ScsMarketComparisonCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Regular Server Market Comparison</h2>
-          <HelpHint text="For regular (non-Ironman) servers where Superior Chaos Scrolls can be traded. Select the minimum scroll attribute and attack and enter a market price per scroll in PP. Compares the market price with the average self-generation PP cost of rolling for this scroll or better (outcomes meeting at least the selected attribute and attack). The break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator overkill-adjusted PP/hour when available (or manual/theoretical fallback shown below)." />
+          <HelpHint text="For regular (non-Ironman) servers where Superior Chaos Scrolls can be traded. Choose the SCS tier (synced with the SCS Optimizer), the minimum scroll attribute and attack, and enter a market price per scroll in PP. Compares the market price with the average self-generation PP cost of rolling for this scroll or better (outcomes meeting at least the selected attribute and attack). The break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator overkill-adjusted PP/hour when available (or manual/theoretical fallback shown below)." />
         </div>
         <span className="badge">Regular server</span>
       </div>
 
       <div className="scs-market-controls">
+        <label className="field">
+          <span>SCS tier</span>
+          <select
+            value={scs.tier}
+            onChange={(event) =>
+              onUpdate({ tier: Number(event.target.value) as ScsTier })
+            }
+          >
+            {([1, 2, 3, 4, 5, 6] as ScsTier[]).map((tier) => (
+              <option key={tier} value={tier}>
+                SCS {tier}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="field">
           <span>Minimum scroll attribute</span>
           <select
