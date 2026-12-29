@@ -210,5 +210,4 @@ export type TabKey =
   | 'character'
   | 'characterInfo'
   | 'rankings'
-  | 'regulars'
-  | 'guides';
+  | 'regulars';

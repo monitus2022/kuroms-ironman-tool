@@ -22,7 +22,7 @@ Use the header sun/moon icon to switch themes. The header **Guides** menu contai
 
 ## Other tools
 
-- **Guides** — article hub for **Ironman Guide** and **How the math works**. **Quick Start** is a direct button in the header.
+- **Guides** — hover the **Guides** nav button and choose **Ironman Guide** or **How the math works**. **Quick Start** is a direct button in the header.
 
 - **Boss Calculator** — pick a **Boss preset** → choose HP scaling (`1/6`–`6/6`; Ironman solo `1/6` gives same loot as `6/6`) → set boss time limit (default 20m). Manual DPM works; skill DPM formula is under construction.
 - **Farming Calculator** — mob → DPM → EXP/PP/ETC per hour, overkill-adjusted comparison, target time, leveling projection; the selected bundled mob shows a larger KuroDB monster icon centered above the mob selector, and bundled ETC drops show their KuroDB item icons side by side in one row in the drop list plus the yield tables, target selector, and SCS progression impact rows (generic Hyper 1/2/3 labels share a generic `H` icon, and custom ETCs show no icon). For Hyper 1/2/3 ETC drops, set **Hyper ETC job variants** to the number of distinct job variants observed in inventory or storage; expected drops = base rate × variants.

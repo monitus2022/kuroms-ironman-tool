@@ -107,10 +107,9 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: 'Close user guide' }).click();
   await expect(quickStartDialog).toBeHidden();
 
-  await page.getByRole('button', { name: 'Guides', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Guides', level: 2 })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Ironman Guide' })).toBeVisible();
-  await page.getByRole('button', { name: /How the math works/ }).click();
+  await page.getByRole('button', { name: 'Guides', exact: true }).hover();
+  await expect(page.getByRole('menu', { name: 'Guides' })).toBeVisible();
+  await page.getByRole('menuitem', { name: /How the math works/ }).click();
   const mathDialog = page.getByRole('dialog', { name: 'How the calculations work' });
   await expect(mathDialog).toBeVisible();
   await page.getByRole('button', { name: 'Close calculation details' }).click();

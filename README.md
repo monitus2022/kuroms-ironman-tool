@@ -18,7 +18,7 @@ A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scro
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **My Character** | Saved stats, class/weapon, buffs, Hyper stats, Legion bonuses, skill multipliers, gear bonuses, and Quick Range Calculator. |
 | **For Regulars** | Regular-server SCS market price comparison against self-generation cost. |
-| **Guides** | Article hub for Ironman Guide and How the math works; Quick Start opens from the header. |
+| **Guides** | Hover the Guides nav button to open Ironman Guide or How the math works; Quick Start opens from the header. |
 | **Convenience** | Local auto-save with schema migration, JSON export, responsive light/dark UI, and inline help hints. |
 
 ## Tech Stack

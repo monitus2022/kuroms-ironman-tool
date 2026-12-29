@@ -15,10 +15,9 @@ Top-level tabs (SCS Optimizer is first and the default landing page):
 4. **Character Lookup** (includes **Equipment Stats** and **Gear Progression** views)
 5. **Ironman Ranking**
 6. **For Regulars**
-7. **Guides**
-8. **My Character**
+7. **My Character**
 
-The primary destinations sit in a horizontal top navigation bar below the header: SCS Optimizer, Farming, Boss (Beta), Character Lookup, Ironman Ranking, For Regulars, Guides, and My Character (right-aligned with a blue accent). Active nav items use bold text and a colored bottom underline. The header right side has a direct **Quick Start** button and an icon-only theme toggle (no Guides dropdown). The subtitle under the site title reads `Plan scrolls and review your character. Everything saved locally in this browser.` Farming, Boss, and Character Lookup remain secondary tools; SCS Optimizer opens first on fresh loads.
+The primary destinations sit in a horizontal top navigation bar below the header: SCS Optimizer, Farming, Boss (Beta), Character Lookup, Ironman Ranking, For Regulars, **Guides** hover menu, and My Character (right-aligned with a blue accent). Active nav items use bold text and a colored bottom underline. The header right side has a direct **Quick Start** button and an icon-only theme toggle. The subtitle under the site title reads `Plan scrolls and review your character. Everything saved locally in this browser.` Farming, Boss, and Character Lookup remain secondary tools; SCS Optimizer opens first on fresh loads.
 
 ### First-time character onboarding
 - A **Set up your character first** card appears as **Step 0** of SCS Optimizer and at the top of Farming/Boss when they are in Calculate DPM mode while required character inputs are missing and setup is not complete. Step 0 stays visible while entering SCS fields and disappears after clicking **Save character & continue** (or after My Character setup is complete), when the saved-character summary bar replaces it. My Character auto-marks setup ready once main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % are all filled.
@@ -155,7 +154,7 @@ Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. U
 - Final Damage: `Hyperburn title, Empress weapon`
 
 ### Help and documentation UI
-- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog opened from the **Guides** tab explains formulas, including the Watt-to-stat reference ratio, plain-language DPM scaling with a generic example for saved rotations, and Gear Progression prime/Gear %/range-gain formulas. The dialog organizes all content into four tabs (**Range & stats**, **Damage & skills**, **Farming & DPM**, **Gear progression**) with arrow-key tab navigation, a scrollable panel, and grouped Gear progression sub-sections so the full reference stays available without cutting any content.
+- The main input flow does not explain which bonuses add or multiply. A **How the math works** dialog opened from the nav **Guides** hover menu explains formulas, including the Watt-to-stat reference ratio, plain-language DPM scaling with a generic example for saved rotations, and Gear Progression prime/Gear %/range-gain formulas. The dialog organizes all content into four tabs (**Range & stats**, **Damage & skills**, **Farming & DPM**, **Gear progression**) with arrow-key tab navigation, a scrollable panel, and grouped Gear progression sub-sections so the full reference stays available without cutting any content.
 - Help hints (`?`) open on both hover and click; clicking pins them, clicking outside or pressing `Escape` closes them.
 - Hints with examples can show an image; the casts/min hint shows `assets/mt_count.png` as an example of the in-game damage statistic widget.
 - Public UI copy must not reference the repository or internal documentation files.
@@ -297,15 +296,11 @@ Numeric validation applies to all numeric inputs:
 
 - Top-level **For Regulars** tab holds **Regular Server Market Comparison** for regular (non-Ironman) servers where SCS are tradeable. It reuses the shared SCS tier, scroll slots, saved character stats, and PP budget state from the SCS Optimizer.
 
-## Guides tab
-
-- Top-level **Guides** tab is an article hub for longer guides (Quick Start remains a separate header button). It currently lists **Ironman Guide** and **How the math works** as article cards opening their dialogs, and is structured as an extensible article grid for future guides.
-
 ## Footer
 
 ### Visuals and guide
-- **Ironman Guide** in the **Guides** tab opens a **Should you play Ironman?** dialog (`docs/should_you_play_ironman.md` source, last updated 19 Dec 2026) with a sticky section table of contents (what Ironman is, QoL/features, Hardcore Ironman, pros/cons, who it is for, next steps, job/attribute recommendations), styled pros/cons and play/don't-play cards, check/cross badges instead of Discord emoji markup, and job/attribute cards. Quick Start includes a **New to Ironman?** callout opening the same guide, and the footer has an **Ironman Guide** button.
-- **Quick Start** is a direct button in the header (same position previously used by the Guides dropdown), opening the Quick Start modal. Quick Start is a compact flowchart-style SCS guide reflecting the numbered optimizer steps (character & budget, choose Loose/Strict path, review matrix & planner outcome, progression impact & Deep Dive) plus concise clickable shortcut cards that close the guide and switch to Boss, Farming, Character Lookup/Gear Progression, Ironman Ranking, For Regulars, and My Character, and an in-guide link to open How the math works; it avoids long explanations and does not duplicate formulas.
+- **Ironman Guide** in the nav **Guides** hover menu opens a **Should you play Ironman?** dialog (`docs/should_you_play_ironman.md` source, last updated 19 Dec 2026) with a sticky section table of contents (what Ironman is, QoL/features, Hardcore Ironman, pros/cons, who it is for, next steps, job/attribute recommendations), styled pros/cons and play/don't-play cards, check/cross badges instead of Discord emoji markup, and job/attribute cards. Quick Start includes a **New to Ironman?** callout opening the same guide, and the footer has an **Ironman Guide** button.
+- **Guides** is a nav button with an on-hover dropdown menu listing **Ironman Guide** and **How the math works** (also clickable for keyboard/touch; closes on mouse leave, outside click, Escape, or scroll/resize). **Quick Start** is a direct button in the header, opening the Quick Start modal. Quick Start is a compact flowchart-style SCS guide reflecting the numbered optimizer steps (character & budget, choose Loose/Strict path, review matrix & planner outcome, progression impact & Deep Dive) plus concise clickable shortcut cards that close the guide and switch to Boss, Farming, Character Lookup/Gear Progression, Ironman Ranking, For Regulars, and My Character, and an in-guide link to open How the math works; it avoids long explanations and does not duplicate formulas.
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.

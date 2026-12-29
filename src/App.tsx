@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { BossTab } from './components/BossTab';
 import { CharacterInfoTab, type CharacterInfoLookupRequest } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
@@ -7,7 +7,6 @@ import { CharacterSummaryBar } from './components/CharacterSummaryBar';
 import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
-import { GuidesTab } from './components/GuidesTab';
 import { ForRegularsTab } from './components/ForRegularsTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
@@ -40,7 +39,6 @@ const TABS: Array<{ key: TabKey; label: string; navLabel?: string; tag?: string 
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
   { key: 'regulars', label: 'For Regulars' },
-  { key: 'guides', label: 'Guides' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -51,10 +49,17 @@ export default function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [ironmanGuideOpen, setIronmanGuideOpen] = useState(false);
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
+  const [guidesMenuOpen, setGuidesMenuOpen] = useState(false);
+  const [guidesMenuPosition, setGuidesMenuPosition] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
   const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
   const [characterLookupRequest, setCharacterLookupRequest] =
     useState<CharacterInfoLookupRequest | null>(null);
   const characterLookupRequestIdRef = useRef(0);
+  const guidesMenuRef = useRef<HTMLDivElement>(null);
+  const guidesButtonRef = useRef<HTMLButtonElement>(null);
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
@@ -86,6 +91,54 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  const openGuidesMenu = () => {
+    const rect = guidesButtonRef.current?.getBoundingClientRect();
+    if (rect) {
+      setGuidesMenuPosition({
+        top: rect.bottom + 4,
+        left: Math.max(8, Math.min(rect.left, window.innerWidth - 280)),
+      });
+    }
+    setGuidesMenuOpen(true);
+  };
+
+  const toggleGuidesMenu = () => {
+    if (guidesMenuOpen) {
+      setGuidesMenuOpen(false);
+    } else {
+      openGuidesMenu();
+    }
+  };
+
+  useEffect(() => {
+    if (!guidesMenuOpen) return;
+    const closeMenu = () => setGuidesMenuOpen(false);
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        event.target instanceof Node &&
+        !guidesMenuRef.current?.contains(event.target)
+      ) {
+        closeMenu();
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeMenu();
+        guidesButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', closeMenu);
+    window.addEventListener('scroll', closeMenu, true);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', closeMenu);
+      window.removeEventListener('scroll', closeMenu, true);
+    };
+  }, [guidesMenuOpen]);
 
   const openCharacterLookup = (ign: string, playerId?: number) => {
     characterLookupRequestIdRef.current += 1;
@@ -192,25 +245,103 @@ export default function App() {
       </header>
 
       <nav className="app-nav" aria-label="Main sections">
-        {TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            className={[
-              'nav-item',
-              tab === item.key ? 'active' : '',
-              item.key === 'character' ? 'nav-item-personal' : '',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-            aria-current={tab === item.key ? 'page' : undefined}
-            aria-label={item.tag ? `${item.label} (${item.tag})` : item.label}
-            onClick={() => setTab(item.key)}
-          >
-            {item.navLabel ?? item.label}
-            {item.tag && <span className="tab-tag">{item.tag}</span>}
-          </button>
-        ))}
+        {TABS.map((item) => {
+          const tabButton = (
+            <button
+              key={item.key}
+              type="button"
+              className={[
+                'nav-item',
+                tab === item.key ? 'active' : '',
+                item.key === 'character' ? 'nav-item-personal' : '',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              aria-current={tab === item.key ? 'page' : undefined}
+              aria-label={item.tag ? `${item.label} (${item.tag})` : item.label}
+              onClick={() => setTab(item.key)}
+            >
+              {item.navLabel ?? item.label}
+              {item.tag && <span className="tab-tag">{item.tag}</span>}
+            </button>
+          );
+          if (item.key !== 'character') return tabButton;
+          return (
+            <Fragment key="nav-guides-and-character">
+              <div
+                className="nav-guides"
+                ref={guidesMenuRef}
+                onMouseEnter={openGuidesMenu}
+                onMouseLeave={() => setGuidesMenuOpen(false)}
+              >
+                <button
+                  ref={guidesButtonRef}
+                  type="button"
+                  className="nav-item nav-guides-button"
+                  aria-haspopup="menu"
+                  aria-expanded={guidesMenuOpen}
+                  aria-controls="nav-guides-menu"
+                  onClick={toggleGuidesMenu}
+                >
+                  Guides
+                  <svg
+                    className="nav-guides-chevron"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      d="m6 9 6 6 6-6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                {guidesMenuOpen && guidesMenuPosition && (
+                  <div
+                    className="nav-guides-menu"
+                    id="nav-guides-menu"
+                    role="menu"
+                    aria-label="Guides"
+                    style={{
+                      top: guidesMenuPosition.top,
+                      left: guidesMenuPosition.left,
+                    }}
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-guides-menu-item"
+                      onClick={() => {
+                        setGuidesMenuOpen(false);
+                        setIronmanGuideOpen(true);
+                      }}
+                    >
+                      <strong>Ironman Guide</strong>
+                      <span>Should you play Ironman?</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-guides-menu-item"
+                      onClick={() => {
+                        setGuidesMenuOpen(false);
+                        setDocsOpen(true);
+                      }}
+                    >
+                      <strong>How the math works</strong>
+                      <span>Formulas and calculation details</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+              {tabButton}
+            </Fragment>
+          );
+        })}
       </nav>
 
       <main className="workspace">
@@ -280,12 +411,6 @@ export default function App() {
             )}
             {tab === 'regulars' && (
               <ForRegularsTab state={state} setState={setState} />
-            )}
-            {tab === 'guides' && (
-              <GuidesTab
-                onOpenIronmanGuide={() => setIronmanGuideOpen(true)}
-                onOpenMathDocs={() => setDocsOpen(true)}
-              />
             )}
           </div>
         )}
