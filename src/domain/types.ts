@@ -209,4 +209,5 @@ export type TabKey =
   | 'scs'
   | 'character'
   | 'characterInfo'
-  | 'rankings';
+  | 'rankings'
+  | 'regulars';

@@ -190,7 +190,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
                 : 'Saved Farming Calculator PP/hour is unavailable'
               : hasBudget
                 ? `${slots} slot${slots === 1 ? '' : 's'} to fill`
-                : 'Enter a PP budget or Farming hours in Inputs'}
+                : 'Enter a PP budget in Inputs'}
           </small>
         </div>
 

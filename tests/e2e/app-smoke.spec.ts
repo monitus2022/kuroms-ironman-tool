@@ -85,11 +85,17 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
     'Farming Calculator',
     'Boss Calculator (Beta)',
     'Character Lookup',
-    'Ironman Rankings',
+    'Ironman Ranking',
+    'For Regulars',
     'My Character',
   ]) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   }
+
+  await page.getByRole('button', { name: 'For Regulars', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Regular Server Market Comparison' }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
@@ -112,6 +118,45 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('SCS Step 0 onboarding saves once and disappears', async ({ page }) => {
+  await page.goto('/');
+  const step0 = page.locator('.scs-step').filter({ hasText: 'Step 0' });
+  await expect(step0).toBeVisible();
+  const card = page.locator('.character-onboarding-card');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'LUK (main, required)' })
+    .locator('input')
+    .fill('1000');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Weapon attack (final panel, required)' })
+    .locator('input')
+    .fill('100');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Mastery % (required)' })
+    .locator('input')
+    .fill('50');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Crit rate % (required)' })
+    .locator('input')
+    .fill('90');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Crit damage % (required)' })
+    .locator('input')
+    .fill('85');
+  await page.getByRole('button', { name: 'Save character & continue' }).click();
+  await expect(step0).toHaveCount(0);
+  await expect(
+    page.getByRole('region', { name: 'Saved character summary' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.scs-step').filter({ hasText: 'Step 0' })).toHaveCount(0);
 });
 
 test('Legion bonus input updates, displays, persists, and survives reload', async ({ page }) => {
@@ -241,7 +286,8 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(batchCard).toContainText('Top 10 by range gain');
   await expect(batchCard).toContainText('660,000 PP');
   await expect(batchCard).toContainText('94.92%');
-  await page.getByRole('button', { name: 'Strict threshold', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Select path: Loose vs Strict/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Strict · Threshold filter/ }).click();
   await expect(page.locator('.scs-outcome-cell.batch-byproduct')).toHaveCount(0);
   await expect(page.locator('.scs-outcome-cell.accepted-value')).toHaveCount(10);
   const strictCard = page.locator('.scs-batch-path-card');
@@ -251,6 +297,8 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
 
   await page.getByRole('tab', { name: /Deep Dive/ }).click();
   await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Budget & Settle Advisor' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Weapon Attack Buffs' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 

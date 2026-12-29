@@ -102,7 +102,7 @@ export function StatWatkRatioCard({
               ? `${formatNumber(reciprocal, 2)} Watt`
               : '—'}{' '}
             · Approximate reference at your current stats; exact roll results are in
-            the Roll Checker above.
+            the Roll Checker under Deep Dive.
           </p>
           {(!hasFarmingDpm || !hasBossDpm) && (
             <p className="sim-meta">

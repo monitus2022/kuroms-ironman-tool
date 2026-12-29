@@ -290,7 +290,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           <h2 id="rankings-title">
             {rankingsView === 'infographics'
               ? 'Ironman Infographics'
-              : 'Ironman Rankings'}
+              : 'Ironman Ranking'}
           </h2>
           <p className="rankings-subtitle">
             {rankingsView === 'infographics'

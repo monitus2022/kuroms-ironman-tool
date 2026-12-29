@@ -13,6 +13,12 @@ describe('ScsTab', () => {
 
     expect(screen.getByRole('heading', { name: 'SCS Optimizer' })).toBeTruthy();
     expect(
+      screen.getByRole('heading', { name: 'Set up your character first' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: /Select path: Loose vs Strict/ }),
+    ).toBeTruthy();
+    expect(
       screen.getByRole('heading', { name: 'Batch SCS Planner' }),
     ).toBeTruthy();
     expect(
@@ -25,11 +31,23 @@ describe('ScsTab', () => {
       container.querySelectorAll('.scs-outcome-cell.batch-byproduct').length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getByRole('heading', { name: 'Budget & Settle Advisor' }),
+      screen.getByRole('heading', { name: 'Review progression impact' }),
     ).toBeTruthy();
+    expect(
+      screen.queryByRole('heading', { name: 'Budget & Settle Advisor' }),
+    ).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: /Deep Dive/ }));
 
+    expect(
+      screen.getByRole('heading', { name: 'Budget & Settle Advisor' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Should I take this roll?' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Weapon Attack Buffs' }),
+    ).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Scroll Outcomes' }),
     ).toBeTruthy();
@@ -41,6 +59,18 @@ describe('ScsTab', () => {
     ).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Active Thresholds' }),
+    ).toBeTruthy();
+  });
+
+  it('hides Step 0 and shows the saved character bar once setup is complete', () => {
+    const state = createDefaultState();
+    state.character.setupComplete = true;
+    render(<ScsTab state={state} setState={() => {}} />);
+    expect(
+      screen.queryByRole('heading', { name: 'Set up your character first' }),
+    ).toBeNull();
+    expect(
+      screen.getByRole('heading', { name: /Enter SCS tier, slots to fill/ }),
     ).toBeTruthy();
   });
 });

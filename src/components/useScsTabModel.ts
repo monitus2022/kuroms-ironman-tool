@@ -168,12 +168,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
   const savedFarmingRate = getSavedFarmingRate(state);
   const farmingPpHour = savedFarmingRate.ppPerHour;
   const farmingRateLabel = savedFarmingRate.label;
-  const budget =
-    scs.budgetMode === 'hours'
-      ? farmingPpHour > 0
-        ? toNum(scs.budgetHours) * farmingPpHour
-        : 0
-      : toNum(scs.budget);
+  const budget = toNum(scs.budget);
 
   const rankedOutcomes = outcomes
     .map((outcome) => ({

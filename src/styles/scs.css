@@ -1,3 +1,195 @@
+.scs-page-heading {
+  grid-column: 1 / -1;
+}
+
+.scs-page-heading h2 {
+  margin: 0;
+}
+
+.scs-page-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.scs-step {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.scs-step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.scs-step-index {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.scs-step-heading {
+  min-width: 0;
+}
+
+.scs-step-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scs-step-title-row h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.scs-step-description {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 1050px;
+}
+
+.scs-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.scs-step-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scs-step-3-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scs-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.scs-input-grid.scs-setup-inputs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+  align-items: start;
+}
+
+.scs-path-card {
+  padding: 0.75rem;
+}
+
+.scs-path-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.scs-path-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  background: var(--panel-alt);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scs-path-option:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.scs-path-option.active {
+  border-color: var(--accent);
+  background: var(--gold-light);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.scs-path-option-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  color: var(--text-strong);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.scs-path-option-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scs-watk-card .scs-watk-body {
+  margin-top: 0.7rem;
+}
+
+.for-regulars-tab > .card {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 980px) {
+  .scs-step-3-grid,
+  .scs-step-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scs-step-3-grid .scs-outcome-table th,
+.scs-step-3-grid .scs-outcome-table td {
+  width: 74px;
+  padding: 0.3rem 0.28rem;
+  font-size: 0.72rem;
+}
+
+.scs-step-3-grid .scs-outcome-table th:first-child,
+.scs-step-3-grid .scs-outcome-table td:first-child {
+  width: 78px;
+}
+
+.scs-step-3-grid .scs-batch-controls {
+  grid-template-columns: 1fr;
+}
+
+@media (max-width: 760px) {
+  .scs-input-grid.scs-setup-inputs,
+  .scs-path-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 .scs-batch-card {
   display: flex;
   flex-direction: column;
@@ -112,7 +304,7 @@
 }
 
 .scs-batch-rank-card .scs-batch-metrics {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .scs-batch-details {
@@ -247,20 +439,14 @@
 @media (max-width: 900px) {
   .scs-batch-controls,
   .scs-batch-recos,
-  .scs-batch-paths,
-  .scs-batch-rank-card .scs-batch-metrics {
+  .scs-batch-paths {
     grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 900px) and (min-width: 521px) {
-  .scs-batch-rank-card .scs-batch-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 520px) {
-  .scs-batch-metrics {
+  .scs-batch-metrics,
+  .scs-batch-rank-card .scs-batch-metrics {
     grid-template-columns: 1fr;
   }
 }

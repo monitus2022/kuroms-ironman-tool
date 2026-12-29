@@ -1,9 +1,12 @@
 import type { ScsTabModel } from './useScsTabModel';
+import { RollCheckerCard } from './RollCheckerCard';
+import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
 import { ScsOutcomesCard } from './ScsOutcomesCard';
 import { ScsCompareThresholdsCard } from './ScsCompareThresholdsCard';
 import { ScsActiveThresholdsCard } from './ScsActiveThresholdsCard';
 import { ScsValueThresholdOptionsCard } from './ScsValueThresholdOptionsCard';
+import { ScsWatkBuffsCard } from './ScsWatkBuffsCard';
 
 export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
   const {
@@ -24,10 +27,66 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
     updateScs,
     rankAcceptedOutcomeIds,
     valueAcceptedOutcomeIds,
+    hasRangeStats,
+    maxRangeGain,
+    farmingPpHour,
+    farmingRateLabel,
+    rankedOutcomes,
+    mainStatLabel,
+    projectAverageRollRange,
+    policyCandidates,
+    advisorRecommendations,
+    advisorImpactPolicyConfig,
+    openOutcomesTable,
+    viewAcceptedOnGrid,
+    rollCheckAttribute,
+    rollCheckAttack,
+    rollCheckGain,
+    rollCheckRank,
+    rollCheckPolicyAccepts,
+    rollCheckPercentOfMax,
   } = model;
 
   return (
     <>
+      <div className="scs-quick-tools-grid">
+        <RollCheckerCard
+          mainStatLabel={mainStatLabel}
+          checkedAttribute={rollCheckAttribute}
+          checkedAttack={rollCheckAttack}
+          hasRangeStats={hasRangeStats}
+          policyLabel={advisorImpactPolicyConfig.label}
+          policyTone={advisorImpactPolicyConfig.tone}
+          policyAvailable={advisorImpactPolicyConfig.available}
+          policyAccepts={rollCheckPolicyAccepts}
+          rank={rollCheckRank}
+          rangeGain={rollCheckGain.rangeGain}
+          rangeGainPercent={rollCheckGain.rangeGainPercent}
+          percentOfMax={rollCheckPercentOfMax}
+          perfectRangeGain={maxRangeGain}
+          onOpenOutcomesTable={openOutcomesTable}
+          onChange={(patch) => updateScs(patch)}
+        />
+        <ScsWatkBuffsCard model={model} />
+      </div>
+
+      <ScsBudgetAdvisorCard
+        scs={scs}
+        tier={scs.tier}
+        slots={slots}
+        effectiveBudget={budget}
+        farmingPpHour={farmingPpHour}
+        farmingRateLabel={farmingRateLabel}
+        hasRangeStats={hasRangeStats}
+        mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
+        candidates={policyCandidates}
+        recommendations={advisorRecommendations}
+        projectTotalRangeGain={projectAverageRollRange}
+        onUpdate={updateScs}
+        onViewAcceptedOnGrid={viewAcceptedOnGrid}
+      />
+
       {gridNotice && (
         <div className="scs-grid-notice" role="status">
           <span>
@@ -56,9 +115,9 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
         their own selected policy.
       </p>
       <div className="scs-outcome-threshold-grid">
-      <ScsOutcomesCard model={model} />
-      <ScsCompareThresholdsCard model={model} />
-      <ScsActiveThresholdsCard model={model} />
+        <ScsOutcomesCard model={model} />
+        <ScsCompareThresholdsCard model={model} />
+        <ScsActiveThresholdsCard model={model} />
 
         <ScsSimulationCard
           tier={scs.tier}

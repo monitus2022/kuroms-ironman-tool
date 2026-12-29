@@ -7,6 +7,7 @@ import { CharacterSummaryBar } from './components/CharacterSummaryBar';
 import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
+import { ForRegularsTab } from './components/ForRegularsTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
@@ -36,7 +37,8 @@ const TABS: Array<{ key: TabKey; label: string; navLabel?: string; tag?: string 
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
   { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss', tag: 'Beta' },
   { key: 'characterInfo', label: 'Character Lookup' },
-  { key: 'rankings', label: 'Ironman Rankings', navLabel: 'Rankings' },
+  { key: 'rankings', label: 'Ironman Ranking' },
+  { key: 'regulars', label: 'For Regulars' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -58,7 +60,6 @@ export default function App() {
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
   const needsCharacterSetup =
-    tab === 'scs' ||
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
   const characterSetupReady =
@@ -307,11 +308,7 @@ export default function App() {
           <CharacterOnboardingCard
             state={state}
             setState={setState}
-            badgeLabel={
-              tab === 'scs'
-                ? 'Required for SCS'
-                : 'Character stats required for DPM'
-            }
+            badgeLabel="Character stats required for DPM"
           />
         )}
 
@@ -351,7 +348,7 @@ export default function App() {
           </>
         )}
 
-        {tab === 'scs' && !showCharacterOnboarding && (
+        {tab === 'scs' && state.character.setupComplete && (
           <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
         )}
 
@@ -370,6 +367,9 @@ export default function App() {
             )}
             {tab === 'rankings' && (
               <RankingsTab onLookupCharacter={openCharacterLookup} />
+            )}
+            {tab === 'regulars' && (
+              <ForRegularsTab state={state} setState={setState} />
             )}
           </div>
         )}
