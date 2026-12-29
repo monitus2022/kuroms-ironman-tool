@@ -42,7 +42,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 
 - Never fabricate metrics, dates, item stats, drop rates, or range values. Trace numbers to docs, curated data, or public character/KuroDB data.
 - Do not commit bulk KuroDB/KuroMS database extracts. Add only minimal individual item IDs/info/icons needed by curated rules.
-- `data/curated/hyper-items.json` is the manually maintained all-jobs universe for the Regular Hyper price page. After any KuroMS server update that adds, removes, or renames a job or adds, removes, or changes a Hyper ETC item/tier (including newly detected in-game Hyper items), check KuroDB's item index and update the mapping, its `snapshotDate`/`fetchedAt`/`notes`, and `src/data/curatedData.test.ts` before shipping. Never discover jobs from market search results: jobs with no active listings must remain visible.
+- `data/curated/hyper-items.json` is the manually maintained all-jobs universe for the Regular Hyper price page. After any KuroMS server update that adds, removes, or renames a job or adds, removes, or changes a Hyper ETC item/tier (including newly detected in-game Hyper items), check KuroDB's item index and public job-branch references and update the mapping, each job's `baseClass` category, its `snapshotDate`/`fetchedAt`/`notes`, and `src/data/curatedData.test.ts` before shipping. Never discover jobs from market search results: jobs with no active listings must remain visible.
 - Keep public site/README/docs free of private, NDA, caregiving/medical, or personal details. Do not use betting/gambling terminology.
 - Do not invent passives, set bonuses, or hidden formulas; mark unknown prime/data as unknown rather than guessing.
 - If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/formula.md` for math, `docs/gear_rng.md` or `data/README.md` for gear data, `docs/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.
@@ -64,9 +64,9 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 4. Check related consumers (SCS progression, farming rate, simulations, gear audit, rankings) rather than only the immediate screen.
 
 ### KuroMS server update (jobs / Hyper ETC items)
-1. Check KuroDB's current item index for added, removed, or renamed jobs and for changed `Hyper 1/2/3` items or item IDs.
-2. Update `data/curated/hyper-items.json` with only the minimal job labels and Hyper 1/2/3 item IDs, and refresh `snapshotDate`/`fetchedAt`/`notes`.
-3. Update `src/data/curatedData.test.ts` expectations (count/unique IDs/sample mappings) and any display label mappings when the job universe changes.
+1. Check KuroDB's current item index for added, removed, or renamed jobs and for changed `Hyper 1/2/3` items or item IDs, then confirm each affected job's base class from public job-branch references.
+2. Update `data/curated/hyper-items.json` with only the minimal job labels, Hyper 1/2/3 item IDs, and `baseClass` category, and refresh `snapshotDate`/`fetchedAt`/`notes`.
+3. Update `src/data/curatedData.test.ts` expectations (count/unique IDs/base classes/sample mappings) and any display label mappings when the job universe changes.
 4. Run `npm run verify`.
 
 ### API fields / external KuroMS data

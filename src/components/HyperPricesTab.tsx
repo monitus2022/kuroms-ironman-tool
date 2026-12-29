@@ -1,8 +1,11 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import {
+  HYPER_BASE_CLASSES,
   HYPER_JOBS,
   HYPER_TIERS,
+  getHyperBaseClassLabel,
   getHyperTierLabel,
+  type HyperBaseClassId,
   type HyperTier,
 } from '../data/hyperItems';
 import {
@@ -81,6 +84,9 @@ export function HyperPricesTab() {
   const [clock, setClock] = useState(() => Date.now());
   const [selectedTier, setSelectedTier] = useState<HyperTier>(1);
   const [search, setSearch] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState<
+    HyperBaseClassId | 'all'
+  >('all');
   const [sortKey, setSortKey] = useState<SortKey>('median');
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
   const [expandedItemId, setExpandedItemId] = useState<number | null>(null);
@@ -137,7 +143,8 @@ export function HyperPricesTab() {
     const normalizedSearch = search.trim().toLowerCase();
     const filtered = tierRows.filter(
       (row) =>
-        !normalizedSearch || row.job.toLowerCase().includes(normalizedSearch),
+        (categoryFilter === 'all' || row.baseClass === categoryFilter) &&
+        (!normalizedSearch || row.job.toLowerCase().includes(normalizedSearch)),
     );
     const direction = sortDir === 'asc' ? 1 : -1;
     return [...filtered].sort((a, b) => {
@@ -150,7 +157,7 @@ export function HyperPricesTab() {
         ? a.job.localeCompare(b.job)
         : (aValue - bValue) * direction;
     });
-  }, [tierRows, search, sortKey, sortDir]);
+  }, [tierRows, search, categoryFilter, sortKey, sortDir]);
 
   const activeJobs = tierRows.filter((row) => row.listingCount > 0).length;
   const totalListings = tierRows.reduce((sum, row) => sum + row.listingCount, 0);
@@ -209,7 +216,7 @@ export function HyperPricesTab() {
         <div>
           <div className="card-title">
             <h2 id="hyper-prices-title">Hyper ETC Prices</h2>
-            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Typical price is the median across listings; Lowest is the cheapest active unit listing; P25–P75 is the middle half of listings and is shown when at least 3 exist. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
+            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class (Warrior, Magician, Bowman, Thief, or Pirate). Typical price is the median across listings; Lowest is the cheapest active unit listing; P25–P75 is the middle half of listings and is shown when at least 3 exist. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
           </div>
           <p className="hyper-prices-subtitle">
             Current Perfect Pitch listings for all 40 jobs · Hyper 1/2/3 ·
@@ -269,6 +276,24 @@ export function HyperPricesTab() {
                 onChange={(event) => setSearch(event.target.value)}
               />
             </label>
+            <label className="field hyper-category-field">
+              <span>Category</span>
+              <select
+                value={categoryFilter}
+                onChange={(event) =>
+                  setCategoryFilter(
+                    event.target.value as HyperBaseClassId | 'all',
+                  )
+                }
+              >
+                <option value="all">All categories</option>
+                {HYPER_BASE_CLASSES.map((baseClass) => (
+                  <option key={baseClass.id} value={baseClass.id}>
+                    {baseClass.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <div className="field hyper-tier-field">
               <span>Hyper tier</span>
               <div
@@ -312,13 +337,19 @@ export function HyperPricesTab() {
 
           <p className="hyper-methodology">
             Typical price is the median of active PP listings; duplicate
-            same-shop rows at the same price are combined. Typical range
-            (P25–P75) appears with at least 3 listings.
+            same-shop rows at the same price are combined. Range (P25–P75)
+            appears with at least 3 listings. Category is the job&apos;s base
+            class.
           </p>
 
           {visibleRows.length === 0 ? (
             <p className="hyper-empty">
-              No jobs match “{search.trim()}”.
+              No jobs match
+              {search.trim() ? ` “${search.trim()}”` : ''}
+              {categoryFilter !== 'all'
+                ? ` in ${getHyperBaseClassLabel(categoryFilter)}`
+                : ''}
+              .
             </p>
           ) : (
             <div className="table-wrap hyper-table-wrap">
@@ -329,6 +360,7 @@ export function HyperPricesTab() {
                 <thead>
                   <tr>
                     <th scope="col">Job</th>
+                    <th scope="col">Category</th>
                     <th
                       scope="col"
                       className="num"
@@ -378,6 +410,13 @@ export function HyperPricesTab() {
                           <th scope="row" className="hyper-job-cell">
                             {row.job}
                           </th>
+                          <td>
+                            <span
+                              className={`hyper-category-badge is-${row.baseClass}`}
+                            >
+                              {getHyperBaseClassLabel(row.baseClass)}
+                            </span>
+                          </td>
                           <td className="num hyper-median-cell">
                             {row.medianPp !== null ? (
                               <strong>{formatHyperPp(row.medianPp)}</strong>
@@ -432,7 +471,7 @@ export function HyperPricesTab() {
                         </tr>
                         {expanded && (
                           <tr className="hyper-listings-row" id={listingsId}>
-                            <td colSpan={7}>
+                            <td colSpan={8}>
                               <div className="hyper-listings-panel">
                                 <div className="hyper-listings-head">
                                   <strong>

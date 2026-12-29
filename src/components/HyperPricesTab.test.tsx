@@ -109,6 +109,7 @@ describe('HyperPricesTab', () => {
     expect(
       within(heroRow as HTMLElement).getByText('3 listings · 3 shops'),
     ).toBeTruthy();
+    expect(within(heroRow as HTMLElement).getByText('Warrior')).toBeTruthy();
     expect(within(heroRow as HTMLElement).getByText('13')).toBeTruthy();
     expect(
       document.querySelector('.hyper-summary')?.textContent?.replace(/\s+/g, ' '),
@@ -121,6 +122,28 @@ describe('HyperPricesTab', () => {
     fireEvent.change(search, { target: { value: 'no-such-job' } });
     expect(screen.getByText('No jobs match “no-such-job”.')).toBeTruthy();
     fireEvent.change(search, { target: { value: '' } });
+    expect(
+      within(
+        screen.getByRole('table', { name: 'Hyper ETC prices for Hyper 1' }),
+      ).getAllByRole('row'),
+    ).toHaveLength(41);
+
+    const categorySelect = screen.getByLabelText('Category');
+    fireEvent.change(categorySelect, { target: { value: 'pirate' } });
+    const pirateTable = screen.getByRole('table', {
+      name: 'Hyper ETC prices for Hyper 1',
+    });
+    expect(within(pirateTable).getAllByRole('row')).toHaveLength(9);
+    expect(
+      within(pirateTable).queryByRole('rowheader', { name: 'Hero' }),
+    ).toBeNull();
+    expect(
+      within(pirateTable).getByRole('rowheader', { name: 'Angelic Buster' }),
+    ).toBeTruthy();
+    expect(
+      within(pirateTable).getByRole('rowheader', { name: 'Buccaneer' }),
+    ).toBeTruthy();
+    fireEvent.change(categorySelect, { target: { value: 'all' } });
     expect(
       within(
         screen.getByRole('table', { name: 'Hyper ETC prices for Hyper 1' }),

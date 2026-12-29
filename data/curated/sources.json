@@ -9,6 +9,12 @@
       "notes": "Individual item info, base stats, and all-jobs Hyper 1/2/3 item IDs. KuroDB snapshot 2026-12-23; item info fetched 2026-12-26, Hyper mapping fetched 2026-12-29. Re-check the KuroDB item index after KuroMS server updates that add/rename jobs or add/change Hyper ETC items."
     },
     {
+      "id": "maple-job-branches",
+      "name": "MapleStory job branch references",
+      "url": "https://grandislibrary.com/classes",
+      "notes": "Base-class categories (Warrior, Magician, Bowman, Thief, Pirate) for the 40 Hyper jobs, verified 2026-12-29 against public Grandis Library class overviews and MapleStory job-branch references."
+    },
+    {
       "id": "gear-rng-notes",
       "name": "Gear RNG notes (local reference)",
       "url": "docs/gear_rng.md",

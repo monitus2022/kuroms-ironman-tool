@@ -1,5 +1,6 @@
 import { CharacterOnboardingCard } from './CharacterOnboardingCard';
 import { ScsDeepDiveView } from './ScsDeepDiveView';
+import { ScsQuickRangeCard } from './ScsQuickRangeCard';
 import { ScsResultsView } from './ScsResultsView';
 import { ScsSetupCard } from './ScsSetupCard';
 import { ScsStep } from './ScsStep';
@@ -61,15 +62,18 @@ export function ScsTab({ state, setState }: ScsTabProps) {
       <ScsStep
         step={1}
         title="Enter SCS tier, slots to fill, and PP budget"
-        description="Choose the SCS tier you are generating, how many scroll slots you want to fill, and your maximum PP budget. The Watt-to-stat reference shows how this character values SCS Watt versus main stat; active Watt buffs are edited in My Character."
-        helpText="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 Watt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier. The Watt-to-stat reference uses your saved character's current stats, weapon multiplier, effective mastery, secondary stats, and active Watt buff multiplier."
+        description="Choose the SCS tier you are generating, how many scroll slots you want to fill, and your maximum PP budget. The Watt-to-stat reference shows how this character values SCS Watt versus main stat, and the Quick Roll Calculator previews one stat/Watt roll's range increase and expected PP for this roll or better. Active Watt buffs are edited in My Character."
+        helpText="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 Watt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier. The Watt-to-stat reference uses your saved character's current stats, weapon multiplier, effective mastery, secondary stats, and active Watt buff multiplier. The Quick Roll Calculator applies one chosen roll to your saved character and shows expected self-generation PP for that roll or better using this tier and slot count."
       >
         <div className="scs-step-two-col scs-step-1-grid">
           <ScsSetupCard model={model} />
-          <StatWatkRatioCard
-            mainStatLabel={mainStatLabel}
-            reference={watkStatReference}
-          />
+          <div className="scs-step-1-side">
+            <StatWatkRatioCard
+              mainStatLabel={mainStatLabel}
+              reference={watkStatReference}
+            />
+            <ScsQuickRangeCard model={model} />
+          </div>
         </div>
       </ScsStep>
 

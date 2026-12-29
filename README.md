@@ -11,15 +11,15 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 
 | Area | Highlights |
 | :--- | :--- |
-| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, hides Ironman-only items, and relabels For Regulars to **SCS Market**. |
-| **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with median, lowest, P25–P75 range, listings/shops, stock, and expandable shop listings; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
-| **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
+| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, and adds Regular-only **SCS Market**; Ironman mode keeps Ironman Ranking and hides Regular-only pages. |
+| **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter, median, lowest, P25–P75 range, listings/shops, stock, and expandable shop listings; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
+| **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
 | **Farming Calculator** | Manual DPM (default) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
 | **Boss Calculator (Beta)** | Manual or skill-based boss DPM, estimated kill time, and 20-minute time-limit comparison. |
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake suggestions and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **My Character** | Saved stats, class/weapon, buffs, Hyper stats, Legion bonuses, skill multipliers, gear bonuses, and Quick Range Calculator. |
-| **For Regulars / SCS Market** | Regular-server SCS market price comparison against self-generation cost; labeled For Regulars in Ironman mode and SCS Market in Regular mode. |
+| **SCS Market (Regular)** | Regular-server SCS market price comparison against self-generation cost; shown only in Regular mode. |
 | **Guides** | Hover the Guides nav button to open Ironman Guide or How the math works; Quick Start opens from the header. |
 | **Convenience** | Local auto-save with schema migration, JSON export, responsive light/dark UI, and inline help hints. |
 

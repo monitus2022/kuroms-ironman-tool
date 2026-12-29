@@ -50,6 +50,7 @@ interface HyperItemsData {
     hyper1: string;
     hyper2: string;
     hyper3: string;
+    baseClass: string;
   }>;
 }
 
@@ -79,8 +80,12 @@ function collectSourceIds(value: unknown, found = new Set<string>()): Set<string
     for (const entry of value) collectSourceIds(entry, found);
   } else if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
-    if (typeof record.sourceId === 'string') found.add(record.sourceId);
-    for (const entry of Object.values(record)) collectSourceIds(entry, found);
+    for (const [key, entry] of Object.entries(record)) {
+      if (key.toLowerCase().endsWith('sourceid') && typeof entry === 'string') {
+        found.add(entry);
+      }
+      collectSourceIds(entry, found);
+    }
   }
   return found;
 }
@@ -146,10 +151,28 @@ describe('curated data integrity', () => {
     for (const itemId of hyperIds) {
       expect(itemId).toMatch(/^4037\d{3}$/);
     }
+    const baseClasses = new Set(['warrior', 'magician', 'bowman', 'thief', 'pirate']);
+    expect(new Set(hyperJobs.map((entry) => entry.baseClass))).toEqual(baseClasses);
+    for (const entry of hyperJobs) {
+      expect(baseClasses.has(entry.baseClass), `${entry.jobId} baseClass`).toBe(true);
+    }
     expect(hyperJobs.find((entry) => entry.jobId === 'hero')).toMatchObject({
       hyper1: '4037000',
       hyper2: '4037030',
       hyper3: '4037060',
+      baseClass: 'warrior',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'angelic-buster')).toMatchObject({
+      baseClass: 'pirate',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'kain')).toMatchObject({
+      baseClass: 'bowman',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'khali')).toMatchObject({
+      baseClass: 'thief',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'illium')).toMatchObject({
+      baseClass: 'magician',
     });
     expect(hyperJobs.find((entry) => entry.jobId === 'xenon')).toMatchObject({
       hyper1: '4037102',

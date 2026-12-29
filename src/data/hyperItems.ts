@@ -1,7 +1,15 @@
 import hyperItemsJson from '../../data/curated/hyper-items.json';
+import { BASE_CLASSES, type BaseClassId } from '../domain/jobCatalog';
 
 export const HYPER_TIERS = [1, 2, 3] as const;
 export type HyperTier = (typeof HYPER_TIERS)[number];
+export type HyperBaseClassId = BaseClassId;
+
+export const HYPER_BASE_CLASSES: Array<{ id: HyperBaseClassId; label: string }> =
+  BASE_CLASSES.map((baseClass) => ({
+    id: baseClass.id,
+    label: baseClass.label,
+  }));
 
 export interface HyperJobDef {
   jobId: string;
@@ -9,11 +17,13 @@ export interface HyperJobDef {
   hyper1: string;
   hyper2: string;
   hyper3: string;
+  baseClass: HyperBaseClassId;
 }
 
 interface HyperItemsData {
   version: number;
   sourceId: string;
+  baseClassSourceId: string;
   snapshotDate: string;
   fetchedAt: string;
   notes: string;
@@ -31,4 +41,14 @@ export function getHyperItemId(job: HyperJobDef, tier: HyperTier): string {
 
 export function getHyperTierLabel(tier: HyperTier): string {
   return `Hyper ${tier}`;
+}
+
+export function isHyperBaseClassId(value: unknown): value is HyperBaseClassId {
+  return HYPER_BASE_CLASSES.some((baseClass) => baseClass.id === value);
+}
+
+export function getHyperBaseClassLabel(id: HyperBaseClassId): string {
+  return (
+    HYPER_BASE_CLASSES.find((baseClass) => baseClass.id === id)?.label ?? id
+  );
 }

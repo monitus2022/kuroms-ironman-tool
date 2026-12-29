@@ -117,6 +117,7 @@ describe('aggregateHyperMarket', () => {
     const hero = snapshot.tiers[1].find((row) => row.jobId === 'hero');
     expect(hero).toMatchObject({
       tier: 1,
+      baseClass: 'warrior',
       itemId: 4037000,
       medianPp: 50,
       lowestPp: 30,
@@ -153,6 +154,7 @@ describe('aggregateHyperMarket', () => {
 
     const fpHyper3 = snapshot.tiers[3].find((row) => row.jobId === 'fp-arch-mage');
     expect(fpHyper3).toMatchObject({
+      baseClass: 'magician',
       medianPp: 1.8,
       lowestPp: 1.8,
       p25Pp: null,

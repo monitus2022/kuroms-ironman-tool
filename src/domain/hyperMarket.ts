@@ -3,6 +3,8 @@ import {
   HYPER_TIERS,
   getHyperItemId,
   getHyperTierLabel,
+  isHyperBaseClassId,
+  type HyperBaseClassId,
   type HyperJobDef,
   type HyperTier,
 } from '../data/hyperItems';
@@ -13,7 +15,7 @@ export const HYPER_PRICE_MANUAL_COOLDOWN_MS = 30_000;
 export const HYPER_PRICE_TIMEOUT_MS = 20_000;
 export const HYPER_PRICE_CACHE_STORAGE_KEY = 'kuroms-regular-hyper-prices-v1';
 
-const HYPER_PRICE_CACHE_VERSION = 1;
+const HYPER_PRICE_CACHE_VERSION = 2;
 
 export interface HyperMarketListing {
   shopOwner: string;
@@ -26,6 +28,7 @@ export interface HyperMarketListing {
 export interface HyperPriceRow {
   jobId: string;
   job: string;
+  baseClass: HyperBaseClassId;
   tier: HyperTier;
   itemId: number;
   medianPp: number | null;
@@ -131,6 +134,7 @@ function buildPriceRow(
   return {
     jobId: job.jobId,
     job: job.job,
+    baseClass: job.baseClass,
     tier,
     itemId,
     medianPp: computeQuantile(prices, 0.5),
@@ -367,6 +371,7 @@ function isHyperPriceRow(value: unknown, tier: HyperTier): value is HyperPriceRo
   return (
     typeof value.jobId === 'string' &&
     typeof value.job === 'string' &&
+    isHyperBaseClassId(value.baseClass) &&
     value.tier === tier &&
     typeof value.itemId === 'number' &&
     Number.isFinite(value.itemId) &&

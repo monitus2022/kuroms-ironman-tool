@@ -77,4 +77,50 @@ describe('ScsTab', () => {
       screen.getByRole('heading', { name: /Enter SCS tier, slots to fill/ }),
     ).toBeTruthy();
   });
+
+  it('shows the Step 1 Quick Roll Calculator and updates range, PP cost, and budget status', () => {
+    const state = createDefaultState();
+    state.character.setupComplete = true;
+    state.character.classKey = 'thief';
+    state.character.weaponId = 'thief-dagger';
+    state.character.stats = { str: '', dex: 300, int: '', luk: 1000 };
+    state.character.weaponAttack = 100;
+    state.character.masteryPercent = 50;
+    state.scs.tier = 3;
+    state.scs.slots = 10;
+    state.scs.budget = 1_000_000;
+
+    const { container } = render(<ScsTab state={state} setState={() => {}} />);
+    expect(
+      screen.getByRole('heading', { name: 'Quick Roll Calculator' }),
+    ).toBeTruthy();
+    const attributeSelect = screen.getByLabelText('Main stat gain') as HTMLSelectElement;
+    const attackSelect = screen.getByLabelText('Watt gain') as HTMLSelectElement;
+    expect(attributeSelect.value).toBe('16');
+    expect(attackSelect.value).toBe('9');
+
+    const heroText = () =>
+      container.querySelector('.scs-quick-roll-hero')?.textContent ?? '';
+    const initialHero = heroText();
+    expect(initialHero).toContain('+16 LUK / +9 Watt');
+    expect(
+      container.querySelector('.scs-quick-roll-stats')?.textContent,
+    ).toContain('10/66 accepted');
+    expect(
+      container.querySelector('.scs-quick-roll-budget')?.textContent,
+    ).toContain('within your 1,000,000 PP budget by 340,000 PP');
+
+    fireEvent.change(attributeSelect, { target: { value: '20' } });
+    fireEvent.change(attackSelect, { target: { value: '10' } });
+    expect(heroText()).not.toBe(initialHero);
+    expect(heroText()).toContain('+20 LUK / +10 Watt');
+    expect(
+      container.querySelector('.scs-quick-roll-stats')?.textContent,
+    ).toContain('1/66 accepted');
+    const overBudget = container.querySelector('.scs-quick-roll-budget');
+    expect(overBudget?.className).toContain('is-over');
+    expect(overBudget?.textContent).toContain(
+      'above your 1,000,000 PP budget',
+    );
+  });
 });

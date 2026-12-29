@@ -52,7 +52,6 @@ const IRONMAN_TABS: NavTabDef[] = [
   { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss', tag: 'Beta' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
-  { key: 'regulars', label: 'For Regulars' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -484,8 +483,8 @@ export default function App() {
             {tab === 'rankings' && !isRegular && (
               <RankingsTab onLookupCharacter={openCharacterLookup} />
             )}
-            {tab === 'regulars' && (
-              <ForRegularsTab state={state} setState={setState} mode={mode} />
+            {tab === 'regulars' && isRegular && (
+              <ForRegularsTab state={state} setState={setState} />
             )}
             {tab === 'hyperPrices' && isRegular && <HyperPricesTab />}
           </div>

@@ -87,10 +87,95 @@
   align-items: start;
 }
 
+.scs-step-1-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .scs-setup-card {
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+}
+
+.scs-quick-roll-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  align-items: end;
+  margin-top: 0.7rem;
+}
+
+.scs-quick-roll-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+
+.scs-quick-roll-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  border: 1px solid var(--border-accent);
+  border-radius: 12px;
+  padding: 0.65rem 0.75rem;
+  background: linear-gradient(135deg, var(--surface-gold-soft), var(--surface-ratio-hero));
+}
+
+.scs-quick-roll-hero > span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.scs-quick-roll-hero strong {
+  color: var(--accent-dark);
+  font-size: 1.16rem;
+  line-height: 1.2;
+}
+
+.scs-quick-roll-hero strong small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.scs-quick-roll-hero > small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.scs-quick-roll-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.scs-quick-roll-stats .stat-box strong {
+  font-size: 0.92rem;
+}
+
+.scs-quick-roll-budget {
+  margin: 0;
+  border-left: 3px solid var(--scs-value-border);
+  border-radius: 0 6px 6px 0;
+  padding: 0.35rem 0.55rem;
+  background: var(--scs-value-bg);
+  color: var(--scs-value-accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.scs-quick-roll-budget.is-over {
+  border-left-color: var(--border-danger-strong);
+  background: var(--surface-danger-soft);
+  color: var(--text-alert);
 }
 
 .scs-input-grid.scs-setup-inputs {
@@ -209,6 +294,13 @@
 @media (max-width: 760px) {
   .scs-input-grid.scs-setup-inputs,
   .scs-path-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .scs-quick-roll-controls,
+  .scs-quick-roll-stats {
     grid-template-columns: 1fr;
   }
 }

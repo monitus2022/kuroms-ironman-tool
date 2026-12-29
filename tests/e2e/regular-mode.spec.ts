@@ -94,8 +94,23 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(heroRow).toContainText('30 PP');
   await expect(heroRow).toContainText('40–75 PP');
   await expect(heroRow).toContainText('3 listings · 3 shops');
+  await expect(heroRow).toContainText('Warrior');
   await expect(page.locator('.hyper-no-listings')).toHaveCount(39);
   expect(market.requests).toBe(3);
+
+  const categorySelect = page.getByRole('combobox', {
+    name: 'Category',
+    exact: true,
+  });
+  await categorySelect.selectOption('pirate');
+  await expect(rows).toHaveCount(8);
+  await expect(heroRow).toHaveCount(0);
+  const angelicRow = rows.filter({
+    has: page.locator('.hyper-job-cell', { hasText: /^Angelic Buster$/ }),
+  });
+  await expect(angelicRow).toContainText('Pirate');
+  await categorySelect.selectOption('all');
+  await expect(rows).toHaveCount(40);
 
   await page
     .getByRole('button', { name: 'Show active listings for Hero Hyper 1' })

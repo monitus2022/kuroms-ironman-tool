@@ -96,7 +96,7 @@ export function UserGuideDialog({
               <ul>
                 <li><strong>Step 0</strong>: enter character info once; disappears after saving</li>
                 <li><strong>Step 1</strong>: SCS tier, slots to fill, PP budget</li>
-                <li>Watt-to-stat reference on the right</li>
+                <li>Watt-to-stat reference and Quick Roll Calculator on the right</li>
               </ul>
             </section>
 
@@ -126,11 +126,9 @@ export function UserGuideDialog({
               <ul>
                 <li><strong>Step 4</strong>: progression impact</li>
                 <li>Deep Dive: Roll Checker, Outcome Explorer, Threshold Lab &amp; Advanced Policy Explorer</li>
-                <li>
-                  {isRegular
-                    ? 'Hyper prices live in Hyper Prices; SCS market comparison is in SCS Market'
-                    : 'Regular-server market comparison is in For Regulars'}
-                </li>
+                {isRegular && (
+                  <li>Hyper prices live in Hyper Prices; SCS market comparison is in SCS Market</li>
+                )}
               </ul>
             </section>
           </div>
@@ -233,23 +231,25 @@ export function UserGuideDialog({
               </section>
             )}
 
-            <section className="guide-card guide-card-action">
-              <div className="guide-card-heading">
-                <h3>{isRegular ? 'SCS Market' : 'For Regulars'}</h3>
-                <span className="guide-card-open" aria-hidden="true">Open →</span>
-              </div>
-              <ul>
-                <li>Regular-server SCS market comparison</li>
-                <li>Compare market price against self-generation PP cost</li>
-                <li>See break-even price, savings, and verdict</li>
-              </ul>
-              <button
-                type="button"
-                className="guide-card-hit"
-                aria-label={isRegular ? 'Open SCS Market' : 'Open For Regulars'}
-                onClick={() => onNavigate('regulars')}
-              />
-            </section>
+            {isRegular && (
+              <section className="guide-card guide-card-action">
+                <div className="guide-card-heading">
+                  <h3>SCS Market</h3>
+                  <span className="guide-card-open" aria-hidden="true">Open →</span>
+                </div>
+                <ul>
+                  <li>Regular-server SCS market comparison</li>
+                  <li>Compare market price against self-generation PP cost</li>
+                  <li>See break-even price, savings, and verdict</li>
+                </ul>
+                <button
+                  type="button"
+                  className="guide-card-hit"
+                  aria-label="Open SCS Market"
+                  onClick={() => onNavigate('regulars')}
+                />
+              </section>
+            )}
 
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
