@@ -36,7 +36,7 @@ import {
   type SiteMode,
 } from './siteMode';
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const APP_UPDATED = '2026-12-29';
 
 interface NavTabDef {

@@ -1,6 +1,21 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
+
+## v3.2.0 — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
+
+- **SCS Market tier selector**
+  - Added an **SCS 1–SCS 6** selector to the Regular-mode SCS Market comparison, synced with SCS Optimizer through shared `scs.tier` state
+  - Market comparison controls now use 4 columns on desktop and 2 columns on narrower screens
+- **My Character cleanup**
+  - Labeled the Character card **Essential stats** and marked **Damage bonuses** as **Optional — required only for Calculate DPM**
+  - Moved **Quick Range Calculator** directly above Damage bonuses and labeled it **Optional what-if** in both Ironman and Regular modes
+  - Regular mode removes the entire **Damage bonuses** panel while keeping the Character card and Quick Range Calculator; Reset confirmation copy is mode-aware
+  - Labeled Power exclusions as optional and Power-display-only
+- **Progression data**
+  - Added **Pink Holy Cup** (item `1162025`) as a Blackgate gear stage non-boss progression item, exchanged via NPC at Temple of Time
+  - Added its individual item reference and updated progression/RNG docs and timeline tests
+- Updated requirements, user guide, README, and tests
 
 ## v3.1.0 — Regular Tool mode, Hyper ETC prices, and SCS Quick Roll Calculator
 
@@ -10,8 +25,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
   - Regular mode uses **manual DPM input only** for Farming (party skills vary), removes the Farming mode selector row and hides Calculate DPM/Skills; Ironman DPM mode preferences stay untouched
   - **Boss Calculator is removed from Regular mode** (not in Regular navigation or Quick Start) because party DPM cannot be estimated directly in-game; SCS Progression Impact notes Boss Calculator is unavailable in Regular mode
   - Removed the **Beta** tag from the Boss Calculator tab; the under-construction formula warning now shows only in Calculate DPM mode
-  - **My Character** now labels the Character card **Essential stats**, moves **Quick Range Calculator** directly above Damage bonuses as an optional what-if in both modes, and marks Damage bonuses **Optional — required only for Calculate DPM**; Regular mode removes the entire Damage bonuses panel but keeps Quick Range Calculator
-  - Regular-only **SCS Market** (formerly available as For Regulars in Ironman mode) is the second tab in Regular mode and remains the regular-server SCS market comparison, now with an **SCS tier** selector synced with SCS Optimizer; Ironman navigation and Quick Start no longer include a For Regulars entry
+  - Regular-only **SCS Market** (formerly available as For Regulars in Ironman mode) is the second tab in Regular mode and remains the regular-server SCS market comparison; Ironman navigation and Quick Start no longer include a For Regulars entry
   - Regular mode hides **Ironman Ranking**, hides the Ironman Guide menu item and Quick Start callout, and swaps in Regular-aware Quick Start cards; switching modes lands on that mode's default tab
 - **SCS Quick Roll Calculator (Step 1)**
   - Added a **Quick Roll Calculator** on the right side of SCS Optimizer Step 1, with the **Watt-to-stat Reference** moved below the tier/slots/budget inputs on the left
@@ -29,8 +43,6 @@ Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
 - **Curated Hyper job mapping**
   - Added `data/curated/hyper-items.json` (40 jobs × Hyper 1/2/3 item IDs and base-class categories from KuroDB/public job-branch references) and integrity tests
   - Documented the server-update maintenance requirement in `data/README.md`, `AGENTS.md`, and `docs/requirements.md`
-- **Progression data**
-  - Added **Pink Holy Cup** (item `1162025`) as a Blackgate gear stage non-boss progression item, exchanged via NPC at Temple of Time; added its individual item reference and updated progression/RNG docs and timeline tests
 - Updated Quick Start, Guides, README, requirements, user guide, and tests
 
 ## v3.0.0 — Guided SCS workflow, Batch SCS Planner, and UI revamp
