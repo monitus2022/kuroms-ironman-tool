@@ -253,6 +253,26 @@ export function UserGuideDialog({
               </section>
             )}
 
+            {isRegular && (
+              <section className="guide-card guide-card-action">
+                <div className="guide-card-heading">
+                  <h3>Player Ranking</h3>
+                  <span className="guide-card-open" aria-hidden="true">Open →</span>
+                </div>
+                <ul>
+                  <li>Combined Regular, Hardcore, and Fallen leaderboard for Lv 280+ players</li>
+                  <li>Filter status, level (280+ / 291+), class, or search by name</li>
+                  <li>Open <strong>View infographics</strong> for job, guild, and level distributions</li>
+                </ul>
+                <button
+                  type="button"
+                  className="guide-card-hit"
+                  aria-label="Open Player Ranking"
+                  onClick={() => onNavigate('rankings')}
+                />
+              </section>
+            )}
+
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
                 <h3>My Character</h3>

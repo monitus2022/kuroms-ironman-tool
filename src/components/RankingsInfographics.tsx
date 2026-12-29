@@ -9,8 +9,11 @@ import {
   type RankingDistributionEntry,
 } from '../domain/rankings';
 
+import type { SiteMode } from '../siteMode';
+
 interface RankingCounts {
   total: number;
+  regular: number;
   hardcore: number;
   fallen: number;
   group: number;
@@ -22,6 +25,7 @@ interface RankingsInfographicsProps {
   filteredCounts: RankingCounts;
   minLevel: number;
   includeGroupIronman: boolean;
+  mode?: SiteMode;
   updatedLabel: string | null;
   classFilter: RankingClassFilter;
   selectedClassLabel: string;
@@ -88,10 +92,13 @@ export function RankingsInfographics({
   filteredCounts,
   minLevel,
   includeGroupIronman,
+  mode = 'ironman',
   updatedLabel,
   classFilter,
   selectedClassLabel,
 }: RankingsInfographicsProps) {
+  const isRegular = mode === 'regular';
+  const playerNoun = isRegular ? 'players' : 'Ironmen';
   const [jobChartMode, setJobChartMode] = useState<'base-class' | 'job'>('job');
   const [showAllJobs, setShowAllJobs] = useState(false);
 
@@ -129,20 +136,24 @@ export function RankingsInfographics({
   const jobChartSubtitle =
     classFilter.kind === 'all'
       ? effectiveJobChartMode === 'base-class'
-        ? `By base class · ${formatNumber(filteredCounts.total, 0)} Ironmen`
+        ? `By base class · ${formatNumber(filteredCounts.total, 0)} ${playerNoun}`
         : `By individual job · ${formatNumber(jobDistribution.length, 0)} job lines`
-      : `Within ${selectedClassLabel} · ${formatNumber(filteredCounts.total, 0)} Ironmen`;
+      : `Within ${selectedClassLabel} · ${formatNumber(filteredCounts.total, 0)} ${playerNoun}`;
 
   return <div className="rankings-infographics">
           <div className="rankings-summary" aria-live="polite">
             <p>
               <strong>{formatNumber(filteredCounts.total, 0)}</strong> matching of{' '}
-              <strong>{formatNumber(counts.total, 0)}</strong> Lv {ENDGAME_MIN_LEVEL}+
-              Ironmen
+              <strong>{formatNumber(counts.total, 0)}</strong> Lv {ENDGAME_MIN_LEVEL}+{' '}
+              {playerNoun}
             </p>
             <p className="rankings-meta">
-              Source: KuroMS public rankings · Pool: {formatNumber(counts.hardcore, 0)}{' '}
-              Hardcore · {formatNumber(counts.fallen, 0)} Fallen
+              Source: KuroMS public rankings · Pool:{' '}
+              {isRegular
+                ? `${formatNumber(counts.regular, 0)} Regular · `
+                : ''}
+              {formatNumber(counts.hardcore, 0)} Hardcore ·{' '}
+              {formatNumber(counts.fallen, 0)} Fallen
               {includeGroupIronman
               ? ` · ${formatNumber(counts.group, 0)} Group Ironman`
               : ''}{' '}
@@ -152,15 +163,21 @@ export function RankingsInfographics({
 
           {rankedPlayers.length === 0 ? (
             <p className="rankings-empty">
-              No Lv {minLevel}+ Ironmen match these filters.
+              No Lv {minLevel}+ {playerNoun} match these filters.
             </p>
           ) : (
             <>
               <div className="rankings-infographic-stats">
                 <div className="stat-box">
-                  <span>Matching Ironmen</span>
+                  <span>Matching {playerNoun}</span>
                   <strong>{formatNumber(filteredCounts.total, 0)}</strong>
                 </div>
+                {isRegular && (
+                  <div className="stat-box">
+                    <span>Regular</span>
+                    <strong>{formatNumber(filteredCounts.regular, 0)}</strong>
+                  </div>
+                )}
                 <div className="stat-box">
                   <span>Hardcore</span>
                   <strong>{formatNumber(filteredCounts.hardcore, 0)}</strong>
@@ -245,7 +262,7 @@ export function RankingsInfographics({
                       <p className="rankings-chart-subtitle">
                         Solo guild membership ·{' '}
                         {formatNumber(filteredCounts.total - filteredCounts.group, 0)}{' '}
-                        Ironmen
+                        {playerNoun}
                       </p>
                     </div>
                   </div>
@@ -271,7 +288,7 @@ export function RankingsInfographics({
                       <h3 id="rankings-level-chart-title">Level distribution</h3>
                       <p className="rankings-chart-subtitle">
                         {highestLevelLabel} down to Lv {minLevel} ·{' '}
-                        {formatNumber(filteredCounts.total, 0)} Ironmen
+                        {formatNumber(filteredCounts.total, 0)} {playerNoun}
                       </p>
                     </div>
                   </div>

@@ -28,7 +28,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `farming.ts`, `farmingRate.ts`, `mobs.ts`, `experience.ts` — farming rates and leveling.
   - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
   - `characterInfo.ts`, `gearProgression/` (data, stats, rules, gems, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
-  - `rankings/` (constants, types, normalize, api, selectors), `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings, filters, distributions.
+  - `rankings/` (constants, types, normalize, api, selectors), `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings plus Regular-mode Regular/Hardcore/Fallen player rankings, filters, distributions.
   - `hyperMarket.ts` — Regular-mode KuroMS Market Hyper 1/2/3 aggregation, PP percentile stats, 15-minute cache/in-flight dedupe, timeout and error handling.
 - `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`, the SCS `useScsTabModel`/`useScsBudgetAdvisorModel` + setup/results/deep-dive cards and Budget Advisor view); keep API fetching in domain/data helpers where practical.
 - `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).

@@ -42,7 +42,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.2.1';
+const APP_VERSION = '3.3.0';
 const APP_UPDATED = '2026-12-29';
 
 interface NavTabDef {
@@ -67,6 +67,7 @@ const REGULAR_TABS: NavTabDef[] = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
   { key: 'characterInfo', label: 'Character Lookup' },
+  { key: 'rankings', label: 'Player Ranking' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -570,8 +571,8 @@ export default function App() {
                 onLookupRequestConsumed={() => setCharacterLookupRequest(null)}
               />
             )}
-            {tab === 'rankings' && !isRegular && (
-              <RankingsTab onLookupCharacter={openCharacterLookup} />
+            {tab === 'rankings' && (
+              <RankingsTab mode={mode} onLookupCharacter={openCharacterLookup} />
             )}
             {tab === 'regulars' && isRegular && (
               <ForRegularsTab state={effectiveState} setState={setState} />

@@ -7,3 +7,6 @@ export const RANKING_CACHE_MS = 60_000;
 export const GROUP_RANKING_LIST_LIMIT = 100;
 export const GROUP_RANKING_MAX_PAGES = 5;
 export const GROUP_DETAIL_CONCURRENCY = 6;
+export const REGULAR_RANKING_API_MODE = 'normal';
+export const REGULAR_RANKING_FETCH_LIMIT = 1000;
+export const REGULAR_RANKING_PREFETCH_PAGES = 2;
