@@ -28,6 +28,8 @@ Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
 - **Curated Hyper job mapping**
   - Added `data/curated/hyper-items.json` (40 jobs × Hyper 1/2/3 item IDs and base-class categories from KuroDB/public job-branch references) and integrity tests
   - Documented the server-update maintenance requirement in `data/README.md`, `AGENTS.md`, and `docs/requirements.md`
+- **Progression data**
+  - Added **Pink Holy Cup** (item `1162025`) as a Blackgate gear stage non-boss progression item, exchanged via NPC at Temple of Time; added its individual item reference and updated progression/RNG docs and timeline tests
 - Updated Quick Start, Guides, README, requirements, user guide, and tests
 
 ## v3.0.0 — Guided SCS workflow, Batch SCS Planner, and UI revamp

@@ -61,6 +61,7 @@ describe('gear progression stage and timeline', () => {
           watk: 10,
         }),
         gearItem(1182175, 'Golden Flower Badge', 'badge', { str: 5 }),
+        gearItem(1162025, 'Pink Holy Cup', 'pocket', { str: 5, watk: 5 }),
         gearItem(1352973, 'Ereve Brilliance', 'emblem', { str: 10 }),
         gearItem(1142123, 'Do or Die', 'medal', { str: 25 }),
       ]),
@@ -74,7 +75,15 @@ describe('gear progression stage and timeline', () => {
     ).toEqual([
       ['Golden Flower Badge', true],
       ['Lion Castle Emblem', false],
+      ['Pink Holy Cup', true],
     ]);
+    expect(
+      blackgate?.nonBossItems?.find((item) => item.itemId === '1162025'),
+    ).toMatchObject({
+      name: 'Pink Holy Cup',
+      timingLabel: 'Blackgate gear',
+      obtainedBy: 'Exchanging ETCs via NPC at Temple of Time',
+    });
 
     const horntail = report.timeline.find(
       (node) => node.id === 'chaos-horntail',

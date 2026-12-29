@@ -139,9 +139,10 @@ Here are the stat increase ranges per NPC level-up for each set (each stat rolls
 - **Lion Castle Emblem:** max **6 levels**, `+2–4` per level → max `24` (Von Leon tier).
 - **Henesys Emblem / Kerning City Emblem:** Henesys max **10 levels**; Kerning City max **20 levels**; each level gives `+1–2` to each stat (KuroDB descriptions).
 - **Do or Die / Go West:** milestone rewards; cannot be leveled or scrolled.
+- **Pink Holy Cup:** non-boss pocket item exchanged via NPC at Temple of Time (Blackgate gear timing); 0 upgrade slots, not superior, no absorption.
 - **Von Leon / Empress hats:** not used in-game and cannot be crafted; helmet progression is Blackgate -> Chaos Zakum Helmet -> CRA hat -> AbsoLab helm.
 - **Kill-EXP / 4-level gear** (Golden Flower Badge, Golden Flower Ring, Figurines): sheet total `8` = `4 × +2 W.Att max`, matching Kurobot's `+1–2` range.
-- **Not in current progression:** old Timeless set, Balrog Shoulder, Pink Holy Cup (ignore their rows when reconciling).
+- **Not in current progression:** old Timeless set, Balrog Shoulder (ignore their rows when reconciling).
 
 
 ## Absorption RNG
@@ -163,8 +164,8 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 - **Superior / late-game boss gear (`12` total):** `4 absorbs × +3 W.Att max` — Red/Blue Arkarium rings, Dominator Pendant, Gollux ring/earrings/belt/pendant, Tyrant Belt, Fafnir Saddle, and Crimson Queen / Pierre / Von Bon / Vellum Spirits.
 - **Other non-superior items with `12` absorb (`4 absorbs × +3 W.Att max`):** Cygnus Kohinoor Ring, Lionheart Battle Shoulder. All Empress items are not superior, including crafted and dropped items.
 - **Sheet-derived early counts:** Golden Flower Ring `3`, Figurine totems `3` (totals `6` at max `+2`). Figurines confirmed in-game as 3 absorbs: Beodog, Mansa, Adler, Billy Figurine.
-- **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem.
-- **Not in current progression:** PRT rings, Balrog Shoulder, Pink Holy Cup.
+- **No absorption:** crafted Von Leon/Empress/Tyrant armor/weapons, Golden Flower Monocle, Android/Heart/Secondary weapon, Golden Flower Badge, Lion Castle Emblem, Mark of Naricain, Forest's Nightmare saddle, Evolution items, Lireni's Wish, Eternal Time Emblem, Pink Holy Cup.
+- **Not in current progression:** PRT rings, Balrog Shoulder.
 
 ## Superior items RNG
 
