@@ -213,6 +213,110 @@
   min-height: 42px;
   padding: 0.45rem 0.65rem;
 }
+.scs-batch-topn-options {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  gap: 0.55rem;
+}
+
+.scs-batch-topn-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.scs-batch-topn-recommended {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+}
+
+.scs-batch-topn-option-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.scs-batch-topn-rec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.scs-batch-topn-rec-top strong {
+  font-size: 0.95rem;
+}
+
+.scs-batch-topn-option small {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.scs-batch-topn-option .json-button {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.7rem;
+}
+
+.scs-batch-topn-empty {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scs-generator-filter-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.55rem 0.7rem;
+  background: linear-gradient(135deg, var(--gold-light), var(--surface-gold-soft));
+  box-shadow: 0 4px 12px var(--shadow-sm);
+}
+
+.scs-generator-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scs-generator-filter-kicker {
+  color: var(--accent-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.scs-generator-filter-result strong {
+  color: var(--accent-dark);
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.scs-generator-filter-result small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .scs-batch-topn-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 .scs-batch-stat-box strong {
   font-size: 0.9rem;

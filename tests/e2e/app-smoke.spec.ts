@@ -280,6 +280,15 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Scroll Outcome Matrix' })).toBeVisible();
   await expect(page.locator('.scs-outcome-cell.accepted-rank')).toHaveCount(10);
   await expect(page.locator('.scs-outcome-cell.batch-byproduct')).not.toHaveCount(0);
+  await expect(
+    page.locator('.scs-batch-topn-field'),
+  ).toContainText('Manual');
+  await expect(
+    page.locator('.scs-batch-topn-field'),
+  ).toContainText('Recommended');
+  await expect(
+    page.locator('.scs-generator-filter-result'),
+  ).toContainText('Final filter');
   await page.getByLabel('PP budget available').fill('1000000');
   const batchCard = page.locator('.scs-batch-rank-card');
   await expect(batchCard).toBeVisible();

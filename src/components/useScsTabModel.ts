@@ -65,7 +65,7 @@ export type PinnedImpactSource =
 export function useScsTabModel({ state, setState }: ScsTabProps) {
   const { character, scs } = state;
   const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
-    'range' | 'percent' | 'maxPercent'
+    'range' | 'maxPercent'
   >('range');
   const [hoveredOutcome, setHoveredOutcome] = useState<{
     attribute: number;
@@ -139,11 +139,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     }),
   );
   const displayedGainById =
-    outcomeDisplayMode === 'range'
-      ? rangeGainById
-      : outcomeDisplayMode === 'percent'
-        ? gainById
-        : relativeMaxById;
+    outcomeDisplayMode === 'range' ? rangeGainById : relativeMaxById;
   const maxDisplayedGain = Math.max(...Array.from(displayedGainById.values()));
   const tierConfig = SCS_TIERS[scs.tier];
   const slots = Math.max(0, Math.floor(toNum(scs.slots)));

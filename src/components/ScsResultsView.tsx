@@ -27,7 +27,7 @@ export function ScsResultsView({ model }: { model: ScsTabModel }) {
       <ScsStep
         step={2}
         title="Select path: Loose vs Strict"
-        description="Loose uses the Top N rank filter by range gain and is the default for most players. Strict uses a rectangular threshold filter and scrolls every generated scroll."
+        description="Choose how the generator filters SCS: Loose (default) or Strict."
         helpText="Loose (Top N by range gain) keeps the best combinations for your saved character, derives the generator floor from their lowest main stat and Watt, and leaves by-products to be discarded by hand. Strict threshold scrolls every generated scroll passing a rectangular min main stat / Watt filter, which can exclude comparable off-corner rolls such as 20/9 under a 16/10 filter."
       >
         <ScsPathSelectorCard scs={scs} onUpdate={updateScs} />

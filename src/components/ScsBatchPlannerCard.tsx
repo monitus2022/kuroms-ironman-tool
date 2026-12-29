@@ -8,7 +8,6 @@ import {
   estimateScsBatchTopN,
   getScsBatchRecommendations,
   type ScsBatchEstimate,
-  type ScsBatchRankCandidate,
   type ScsBatchThresholdCandidate,
 } from '../domain/scsBatch';
 import type {
@@ -195,49 +194,6 @@ function BatchResultCard({
   );
 }
 
-function RankRecommendationChip({
-  label,
-  candidate,
-  activeTopN,
-  onUse,
-}: {
-  label: string;
-  candidate: ScsBatchRankCandidate | null;
-  activeTopN: number;
-  onUse: (rank: number) => void;
-}) {
-  if (!candidate) {
-    return (
-      <div className="scs-batch-reco">
-        <span>{label}</span>
-        <em>No Top N reaches the target chance within this budget.</em>
-      </div>
-    );
-  }
-  const inUse = candidate.rank === activeTopN;
-  return (
-    <div className="scs-batch-reco">
-      <span>{label}</span>
-      <strong>Top {candidate.rank}</strong>
-      <small>
-        Generator floor +{candidate.result.minAttribute}/
-        {candidate.result.minAttack} · avg roll +
-        {formatNumber(candidate.result.estimate.averageAttribute, 2)}/+
-        {formatNumber(candidate.result.estimate.averageAttack, 2)} ·{' '}
-        {formatPp(candidate.result.estimate.expectedTotalPp)}
-      </small>
-      <button
-        type="button"
-        className="json-button"
-        disabled={inUse}
-        onClick={() => onUse(candidate.rank)}
-      >
-        {inUse ? 'In use' : 'Use'}
-      </button>
-    </div>
-  );
-}
-
 function ThresholdRecommendationChip({
   label,
   candidate,
@@ -363,28 +319,82 @@ export function ScsBatchPlannerCard({
         </div>
         {mode === 'rank' ? (
           <>
-            <label className="field">
+            <div className="field scs-batch-topn-field">
               <span>Top N scrolls to keep (1–66)</span>
-              <NumInput
-                aria-label="Top N scrolls to keep"
-                value={scs.batchTopN}
-                min={1}
-                max={SCS_TOTAL_OUTCOMES}
-                step={1}
-                onValueChange={(value) => onUpdate({ batchTopN: value })}
-              />
-            </label>
+              <div className="scs-batch-topn-options">
+                <label className="scs-batch-topn-option">
+                  <span className="scs-batch-topn-option-label">Manual</span>
+                  <NumInput
+                    aria-label="Top N scrolls to keep"
+                    value={scs.batchTopN}
+                    min={1}
+                    max={SCS_TOTAL_OUTCOMES}
+                    step={1}
+                    onValueChange={(value) => onUpdate({ batchTopN: value })}
+                  />
+                </label>
+                <div className="scs-batch-topn-option scs-batch-topn-recommended">
+                  <span className="scs-batch-topn-option-label">Recommended</span>
+                  {recommendations.topN ? (
+                    <>
+                      <div className="scs-batch-topn-rec-top">
+                        <strong>Top {recommendations.topN.rank}</strong>
+                        <button
+                          type="button"
+                          className="json-button"
+                          disabled={recommendations.topN.rank === topN}
+                          onClick={() =>
+                            onUpdate({
+                              batchTopN: recommendations.topN?.rank ?? topN,
+                            })
+                          }
+                        >
+                          {recommendations.topN.rank === topN ? 'Applied' : 'Use'}
+                        </button>
+                      </div>
+                      <small>
+                        Floor +{recommendations.topN.result.minAttribute}/
+                        {recommendations.topN.result.minAttack} · avg roll +
+                        {formatNumber(
+                          recommendations.topN.result.estimate.averageAttribute,
+                          2,
+                        )}
+                        /+
+                        {formatNumber(
+                          recommendations.topN.result.estimate.averageAttack,
+                          2,
+                        )}{' '}
+                        ·{' '}
+                        {formatPp(
+                          recommendations.topN.result.estimate.expectedTotalPp,
+                        )}
+                      </small>
+                    </>
+                  ) : (
+                    <em className="scs-batch-topn-empty">
+                      {budget <= 0 || !hasRangeStats
+                        ? 'Enter budget and character stats for a recommendation.'
+                        : `No Top N reaches ${confidence}% within this budget.`}
+                    </em>
+                  )}
+                </div>
+              </div>
+            </div>
             <div className="field">
               <span>Generator filter (auto)</span>
-              <div className="stat-box scs-readonly-box scs-batch-stat-box">
+              <div className="scs-generator-filter-result" aria-live="polite">
+                <div className="scs-generator-filter-heading">
+                  <span className="scs-generator-filter-kicker">
+                    Enter this in the SCS generator
+                  </span>
+                  <span className="badge">Final filter</span>
+                </div>
                 <strong>
                   {topNResult
-                    ? `+${topNResult.minAttribute}/+${topNResult.minAttack}`
+                    ? `+${topNResult.minAttribute} / +${topNResult.minAttack}`
                     : '—'}
                 </strong>
-                <small className="stat-sub">
-                  Lowest stat / Watt inside Top {topN}
-                </small>
+                <small>Lowest main stat / Watt inside Top {topN}</small>
               </div>
             </div>
           </>
@@ -426,22 +436,33 @@ export function ScsBatchPlannerCard({
         )}
       </div>
 
+      {mode === 'threshold' && (
+        <div className="field">
+          <span>Generator filter (final)</span>
+          <div className="scs-generator-filter-result" aria-live="polite">
+            <div className="scs-generator-filter-heading">
+              <span className="scs-generator-filter-kicker">
+                Enter this in the SCS generator
+              </span>
+              <span className="badge">Final filter</span>
+            </div>
+            <strong>
+              +{thresholdResult.minAttribute} / +{thresholdResult.minAttack}
+            </strong>
+            <small>Scroll every generated scroll at this threshold.</small>
+          </div>
+        </div>
+      )}
+
       {slots <= 0 ? (
         <p className="special-rule">
           Enter scroll slots to fill in the Inputs card above to plan a batch.
         </p>
       ) : (
         <>
-          {canRecommend ? (
-            <div className="scs-batch-recos single">
-              {mode === 'rank' ? (
-                <RankRecommendationChip
-                  label={`Best Top N for ${confidence}% chance`}
-                  candidate={recommendations.topN}
-                  activeTopN={topN}
-                  onUse={(rank) => onUpdate({ batchTopN: rank })}
-                />
-              ) : (
+          {mode === 'threshold' &&
+            (canRecommend ? (
+              <div className="scs-batch-recos single">
                 <ThresholdRecommendationChip
                   label={`Best strict filter for ${confidence}% chance`}
                   candidate={recommendations.threshold}
@@ -454,15 +475,14 @@ export function ScsBatchPlannerCard({
                     })
                   }
                 />
-              )}
-            </div>
-          ) : (
-            <p className="field-note scs-batch-hint">
-              {budget <= 0
-                ? 'Enter a PP budget in Inputs to get suggested filters and finish chances.'
-                : 'Enter your character stats and Weapon attack in My Character to get range-based filter suggestions.'}
-            </p>
-          )}
+              </div>
+            ) : (
+              <p className="field-note scs-batch-hint">
+                {budget <= 0
+                  ? 'Enter a PP budget in Inputs to get suggested filters and finish chances.'
+                  : 'Enter your character stats and Weapon attack in My Character to get range-based filter suggestions.'}
+              </p>
+            ))}
 
           <div className="scs-batch-paths single">
             {mode === 'rank' ? (

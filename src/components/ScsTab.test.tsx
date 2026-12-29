@@ -24,6 +24,9 @@ describe('ScsTab', () => {
     expect(
       screen.getByRole('heading', { name: 'Scroll Outcome Matrix' }),
     ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Range increase' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '% of max (20/10)' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: '% increase' })).toBeNull();
     expect(
       container.querySelectorAll('.scs-outcome-cell.accepted-rank').length,
     ).toBe(10);
