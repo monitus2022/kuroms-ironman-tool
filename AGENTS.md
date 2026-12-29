@@ -39,7 +39,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 ## Data and content rules
 
 - Never fabricate metrics, dates, item stats, drop rates, or range values. Trace numbers to docs, curated data, or public character/KuroDB data.
-- Do not commit bulk KuroDB/KuroMS database extracts. Add only minimal individual item IDs/info needed by curated rules.
+- Do not commit bulk KuroDB/KuroMS database extracts. Add only minimal individual item IDs/info/icons needed by curated rules.
 - Keep public site/README/docs free of private, NDA, caregiving/medical, or personal details. Do not use betting/gambling terminology.
 - Do not invent passives, set bonuses, or hidden formulas; mark unknown prime/data as unknown rather than guessing.
 - If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/formula.md` for math, `docs/gear_rng.md` or `data/README.md` for gear data, `docs/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.

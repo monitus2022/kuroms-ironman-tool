@@ -1,21 +1,21 @@
-Location, Mob_Name, HP, ETC_Name, Drop_Rate
-Lionheart Castle, Castle Golem, 2000000, Castle's Brick, 0.4
-Future Henesys, Mutant Snail, 7500000, Ruined Fragment, 0.4
-Future Henesys, Official Knight A, 30000000, Dark Fusion Fragment, 0.4
-Future Henesys, Official Knight A, 30000000, Neinheart's Blessing, 0.33
-Twilight Perion, Swollen Stump, 60000000, Neinheart's Approval, 0.8
-Leafre in Flames, Corrupted Wyvern, 500000000, Fragment of Disgrace, 0.1
-Leafre in Flames, Corrupted Wyvern, 500000000, Hyper 1, 0.05
-Distorted Temple of Time, Corrupted Chief Memory Guardian, 1000000000, Disgraceful Fragment, 0.1
-Phantom Forest, Corrupted Master, 1500000000, Raven Ninja Coin, 0.1
-Phantom Forest, Corrupted Master, 1500000000, Hyper 2, 0.05
-Pantheon, Sleepy Grobbler, 2000000000, Pantheon's Myth, 0.1
-Pantheon, Sleepy Grobbler, 2000000000, Hyper 3, 0.05
-Heliseum, Blue Speeyor, 2500000000, Heliseum's Crystal, 0.1
-Tyrant's Castle, Purple Reagent Rock, 3000000000, Tyrant's Crystal, 0.1
-Chaos Root Abyss, Blazing Imp, 3500000000, Gnarled Wooden Key, 0.1
-Chaos Root Abyss, Blazing Imp, 3500000000, Root Abyss Coin, 0.1
-Scrapyard, Modded Scaredroid, 4000000000, Scrap Iron, 0.1
-Scrapyard, Modded Scaredroid, 4000000000, Legion Blocks, 0.1
-Black Heaven Deck, Chaseroid Blue, 4500000000, Scrap Metal, 0.1
-Black Heaven Deck, Chaseroid Blue, 4500000000, Black Wing Machine, 0.1
+Location,Mob_Name,HP,Mob_ID,ETC_Name,ETC_ID,Drop_Rate
+Lionheart Castle,Castle Golem,2000000,8210005,Castle's Brick,4000629,0.4
+Future Henesys,Mutant Snail,7500000,8600000,Ruined Fragment,4021060,0.4
+Future Henesys,Official Knight A,30000000,8610005,Dark Fusion Fragment,4009165,0.4
+Future Henesys,Official Knight A,30000000,8610005,Neinheart's Blessing,2022444,0.33
+Twilight Perion,Swollen Stump,60000000,8620000,Neinheart's Approval,4009243,0.8
+Leafre in Flames,Corrupted Wyvern,500000000,8220016,Fragment of Disgrace,4038000,0.1
+Leafre in Flames,Corrupted Wyvern,500000000,8220016,Hyper 1,,0.05
+Distorted Temple of Time,Corrupted Chief Memory Guardian,1000000000,8220020,Disgraceful Fragment,4021020,0.1
+Phantom Forest,Corrupted Master,1500000000,9601266,Raven Ninja Coin,4038005,0.1
+Phantom Forest,Corrupted Master,1500000000,9601266,Hyper 2,,0.05
+Pantheon,Sleepy Grobbler,2000000000,2400000,Pantheon's Myth,4038001,0.1
+Pantheon,Sleepy Grobbler,2000000000,2400000,Hyper 3,,0.05
+Heliseum,Blue Speeyor,2500000000,2400100,Heliseum's Crystal,4038002,0.1
+Tyrant's Castle,Purple Reagent Rock,3000000000,2400118,Tyrant's Crystal,4038003,0.1
+Chaos Root Abyss,Blazing Imp,3500000000,7120110,Gnarled Wooden Key,4033611,0.1
+Chaos Root Abyss,Blazing Imp,3500000000,7120110,Root Abyss Coin,4038004,0.1
+Scrapyard,Modded Scaredroid,4000000000,8250000,Scrap Iron,4038007,0.1
+Scrapyard,Modded Scaredroid,4000000000,8250000,Legion Blocks,4038014,0.1
+Black Heaven Deck,Chaseroid Blue,4500000000,8250004,Scrap Metal,4038008,0.1
+Black Heaven Deck,Chaseroid Blue,4500000000,8250004,Black Wing Machine,4038017,0.1

@@ -28,7 +28,7 @@ import {
   type ThemeMode,
 } from './theme';
 
-const APP_VERSION = '2.13.7';
+const APP_VERSION = '2.13.8';
 const APP_UPDATED = '2026-12-29';
 
 const TABS: Array<{ key: TabKey; label: string; navLabel?: string; tag?: string }> = [

@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v2.13.7
+> **Version:** v2.13.8
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman players with SCS optimization, farming, and boss damage tools, plus a read-only public character-info lookup. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas).
@@ -204,10 +204,12 @@ Numeric validation applies to all numeric inputs:
 - DPM per skill = damage per cast × casts/min; Total DPM = sum of skills + Hyper 3 extra line contribution.
 
 ### Farming Location
-- Select a mob from the bundled mob list or choose `custom` and enter mob name/HP/ETC/drop rate manually.
+- Select a mob from the bundled mob list or choose `custom` and enter mob name/HP/ETC/drop rate manually. The selected bundled mob shows its KuroDB monster icon centered above the mob selector at a larger size (bundled locally at `/mob-icons/{mobId}.png`, mapped via `Mob_ID` in `data/kuroms_mobs.csv`); icons are hidden gracefully if loading fails, and custom mobs show no icon.
+- Bundled non-Hyper ETC drops show their KuroDB item icon next to the ETC name in the drop list, ETC tables, overkill comparison, target estimator ETC selector, and SCS progression impact rows (bundled locally at `/etc-icons/{etcId}.png`, mapped via `ETC_ID` in `data/kuroms_mobs.csv`). Generic `Hyper 1/2/3` labels share a generic `H` icon (`/etc-icons/hyper.svg`); custom ETCs show no icon.
+- In Farming Location, the EXP / kill and PP / kill columns are narrower so the ETC drops column is wider and can show two ETC drops side by side in one row with larger icons; on narrow screens the ETC drops stack vertically.
 - Mob dropdown does not show mob HP; selected mob data is shown as vertically stacked stats (Mob HP, EXP/kill, PP/kill) and drop rates.
 - Rates default to 1 and are paired with their corresponding items: EXP / kill with EXP rate multiplier, PP / kill with PP rate multiplier, and ETC drops (or custom ETC inputs) with ETC rate multiplier. Mob HP is shown separately above the paired yield columns.
-- **Hyper ETC job variants** input (integer ≥1, default 1, persisted): applies only to Hyper 1 / Hyper 2 / Hyper 3 ETC drops. Each job's Hyper ETC rolls independently on a kill, so expected drops per kill = listed base drop rate × job variants × ETC rate multiplier. The input label explains entering the number of distinct job-specific Hyper ETCs observed in inventory; all variants are interchangeable for Ironman 1:1 exchange. ETC tables, drop badges, overkill-comparison rows, and target estimates reflect the multiplier; non-Hyper ETCs remain unchanged.
+- **Hyper ETC job variants** input (integer ≥1, default 1, persisted): applies only to Hyper 1 / Hyper 2 / Hyper 3 ETC drops. Each job's Hyper ETC rolls independently on a kill, so expected drops per kill = listed base drop rate × job variants × ETC rate multiplier. The input label explains entering the number of distinct job-specific Hyper ETCs observed in inventory or storage; all variants are interchangeable for Ironman 1:1 exchange. ETC tables, drop badges, overkill-comparison rows, and target estimates reflect the multiplier; non-Hyper ETCs remain unchanged.
 - Farming Location hint says the math is decided by KuroMS rather than mentioning CSV files: `EXP = HP / 15`, `PP = HP / 100,000,000`, ETC rates follow each mob.
 - Mobs in Lionheart Castle never drop PP (`PP/kill = 0`).
 - Below the multiplier inputs, show: user can use the `@rates` command in-game to show the effective rate multiplier.
@@ -290,7 +292,7 @@ Numeric validation applies to all numeric inputs:
 - My Character summary includes horizontal bars for used stat distribution.
 - Farming/Boss results include DPM contribution bars, overkill efficiency meter, boss kill-time meter against the 20-minute limit, and leveling progress meter.
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
-- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.13.7 · Updated 2026-12-29` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
+- Top site header (under the tagline) displays the latest version number and update date as a clickable **`v2.13.8 · Updated 2026-12-29` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported) with a collapsed **Previous releases** section containing the rest of the release history; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and keeps credit text `Site made by IGN:Eclair`, a Discord icon contact link `Contact: nostalgiaday` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`), a GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub`), a separator and **Ironman Guide** button opening the Ironman guide dialog, and the Nexon copyright notice.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
 
 ## Persistence and visual style

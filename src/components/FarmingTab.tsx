@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { MOBS } from '../data/mobs';
-import { isHyperSkillEtc } from '../domain/mobs';
+import { isHyperSkillEtc, type MobDrop } from '../domain/mobs';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import {
   calculateMultipliers,
@@ -18,8 +18,10 @@ import {
 } from '../format';
 import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
+import { EtcIcon } from './EtcIcon';
 import { HelpHint } from './HelpHint';
 import { LevelingEstimatorCard } from './LevelingEstimatorCard';
+import { MobIcon } from './MobIcon';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
@@ -57,7 +59,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
   const selectedMob = MOBS.find((mob) => mob.id === farming.mobId) ?? null;
   const isCustom = farming.mobId === 'custom' || !selectedMob;
   const customDropRate = toNum(farming.customEtcRate);
-  const customDrops =
+  const customDrops: MobDrop[] =
     farming.customEtcName.trim() || customDropRate > 0
       ? [
           {
@@ -164,7 +166,12 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           <tbody>
             {farm.etcPerHour.map((drop, index) => (
               <tr key={`${drop.etcName}-${index}`}>
-                <td>{drop.etcName}</td>
+                <td>
+                  <span className="etc-drop-name">
+                    <EtcIcon etcId={drop.etcId} name={drop.etcName} />
+                    {drop.etcName}
+                  </span>
+                </td>
                 <td className="num">
                   {formatPercent(drop.dropRate * 100)}
                   {isHyperSkillEtc(drop.etcName) && (
@@ -204,20 +211,25 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
 
         <label className="field">
           <span>Mob</span>
-          <select
-            value={isCustom ? 'custom' : farming.mobId}
-            onChange={(event) => {
-              const value = event.target.value;
-              updateFarming({ mobId: value, targetDropIndex: 0 });
-            }}
-          >
-            {MOBS.map((mob) => (
-              <option key={mob.id} value={mob.id}>
-                {mob.location} — {mob.name}
-              </option>
-            ))}
-            <option value="custom">Custom mob</option>
-          </select>
+          <div className="mob-select-control mob-select-above">
+            {!isCustom && selectedMob && (
+              <MobIcon mobId={selectedMob.mobId} name={selectedMob.name} />
+            )}
+            <select
+              value={isCustom ? 'custom' : farming.mobId}
+              onChange={(event) => {
+                const value = event.target.value;
+                updateFarming({ mobId: value, targetDropIndex: 0 });
+              }}
+            >
+              {MOBS.map((mob) => (
+                <option key={mob.id} value={mob.id}>
+                  {mob.location} — {mob.name}
+                </option>
+              ))}
+              <option value="custom">Custom mob</option>
+            </select>
+          </div>
         </label>
 
         {isCustom ? (
@@ -322,15 +334,20 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                         className="drop-row"
                         key={`${selectedMob.id}-${drop.etcName}-${index}`}
                       >
-                        <span>{drop.etcName}</span>
-                        <span className="badge">
-                          {formatPercent(drop.dropRate * 100)} base drop
-                        </span>
-                        {isHyperSkillEtc(drop.etcName) && (
-                          <span className="badge">
-                            {formatJobVariants(hyperEtcJobCount)}
+                        <EtcIcon etcId={drop.etcId} name={drop.etcName} />
+                        <div className="etc-drop-info">
+                          <span className="etc-drop-title">{drop.etcName}</span>
+                          <span className="etc-drop-badges">
+                            <span className="badge">
+                              {formatPercent(drop.dropRate * 100)} base drop
+                            </span>
+                            {isHyperSkillEtc(drop.etcName) && (
+                              <span className="badge">
+                                {formatJobVariants(hyperEtcJobCount)}
+                              </span>
+                            )}
                           </span>
-                        )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -357,7 +374,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                 min={1}
                 step={1}
                 placeholder="e.g. 30"
-                title="Number of distinct job-specific Hyper 1/2/3 ETCs you see in your inventory. Each job ETC rolls independently, so expected drops = base rate × this count."
+                title="Number of distinct job-specific Hyper 1/2/3 ETCs you see in your inventory or storage. Each job ETC rolls independently, so expected drops = base rate × this count."
                 onValueChange={(value) =>
                   updateFarming({ hyperEtcJobCount: value })
                 }
@@ -365,7 +382,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
             </label>
             <p className="field-note">
               Applies to Hyper 1/2/3 ETC drops. Enter how many job variants you
-              see in your inventory; expected drops = base rate × variants.
+              see in your inventory or storage; expected drops = base rate × variants.
             </p>
           </div>
         </div>
@@ -514,11 +531,17 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                   {farm.etcPerHour.map((drop, index) => (
                     <tr key={`compare-${drop.etcName}-${index}`}>
                       <td>
-                        {drop.etcName} (drops / hour · {formatPercent(drop.dropRate * 100)} base
-                        {isHyperSkillEtc(drop.etcName)
-                          ? ` ${formatJobVariants(drop.jobVariants)}`
-                          : ''}
-                        )
+                        <span className="etc-drop-name">
+                          <EtcIcon etcId={drop.etcId} name={drop.etcName} />
+                          <span>
+                            {drop.etcName} (drops / hour ·{' '}
+                            {formatPercent(drop.dropRate * 100)} base
+                            {isHyperSkillEtc(drop.etcName)
+                              ? ` ${formatJobVariants(drop.jobVariants)}`
+                              : ''}
+                            )
+                          </span>
+                        </span>
                       </td>
                       <td className="num">{formatNumber(drop.perHour, 2)}</td>
                       <td className="num">
@@ -562,18 +585,24 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
             {farming.targetMetric === 'etc' && drops.length > 0 && (
               <label className="field">
                 <span>ETC item</span>
-                <select
-                  value={safeDropIndex}
-                  onChange={(event) =>
-                    updateFarming({ targetDropIndex: Number(event.target.value) })
-                  }
-                >
-                  {drops.map((drop, index) => (
-                    <option key={`${drop.etcName}-${index}`} value={index}>
-                      {drop.etcName}
-                    </option>
-                  ))}
-                </select>
+                <div className="mob-select-control etc-select-control">
+                  <EtcIcon
+                    etcId={drops[safeDropIndex]?.etcId}
+                    name={drops[safeDropIndex]?.etcName ?? ''}
+                  />
+                  <select
+                    value={safeDropIndex}
+                    onChange={(event) =>
+                      updateFarming({ targetDropIndex: Number(event.target.value) })
+                    }
+                  >
+                    {drops.map((drop, index) => (
+                      <option key={`${drop.etcName}-${index}`} value={index}>
+                        {drop.etcName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </label>
             )}
             <label className="field">

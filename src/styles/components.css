@@ -722,6 +722,63 @@ th.num {
   padding: 0;
 }
 
+.mob-select-control {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.mob-select-control.mob-select-above {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.mob-select-above .mob-select-icon {
+  width: 4rem;
+  height: 4rem;
+  align-self: center;
+}
+
+.mob-select-control.mob-select-above select {
+  width: 100%;
+  flex: 0 0 auto;
+}
+
+.mob-select-control select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mob-select-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.etc-drop-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.etc-item-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.etc-yield-box .drop-row .etc-item-icon {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
 .mob-details {
   margin-top: 0.6rem;
 }
@@ -732,7 +789,7 @@ th.num {
 
 .yield-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 1.6fr);
   gap: 0.75rem;
   align-items: start;
   margin-top: 0.7rem;
@@ -760,19 +817,53 @@ th.num {
   justify-content: flex-start;
   gap: 0.2rem;
   padding: 0.5rem 0.65rem;
+  height: auto;
+  min-height: 5.9rem;
 }
 
 .etc-yield-box .drop-list {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  gap: 0.18rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.35rem;
   margin-top: 0;
 }
 
 .etc-yield-box .drop-row {
-  justify-content: space-between;
-  padding: 0.18rem 0.35rem;
-  font-size: 0.72rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: initial;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.78rem;
+  min-width: 0;
+}
+
+.etc-drop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.etc-drop-title {
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.etc-drop-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+@media (max-width: 620px) {
+  .etc-yield-box .drop-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .etc-job-variants {
