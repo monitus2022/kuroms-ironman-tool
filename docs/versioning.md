@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.7`.
+Release history for KuroMS Ironman Tool. Current version: `v2.13.8`.
+
+## v2.13.8 — KuroDB icons for Farming mobs and ETC drops
+
+- Farming Calculator now shows the selected bundled mob's KuroDB monster icon next to the mob selector
+- Bundled Farming ETC drops now show their KuroDB item icon next to the ETC name in the drop list, yield tables, overkill comparison, target estimator selector, and SCS progression impact rows
+- Generic **Hyper 1/2/3** drop labels share a local generic **H** icon; custom mobs and custom ETCs show no icon
+- All 13 bundled mob names and 17 non-Hyper ETC names were verified against KuroDB, and icons are bundled locally under `public/` so they load without cross-origin requests
 
 ## v2.13.7 — Incomplete scroll slot badges for gear
 
