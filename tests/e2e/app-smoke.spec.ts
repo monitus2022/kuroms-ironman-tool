@@ -97,6 +97,15 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
   await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Job', { exact: true })).toHaveValue('shadower');
+  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
+    'Call of the Wild',
+  );
+  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
+    "Empress's Prayer",
+  );
+  await expect(page.getByText('Echo of Hero', { exact: true })).toHaveCount(0);
+  await expect(page.locator('.watk-buff-field input[type="checkbox"]')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toBeVisible();
   await expect(page.getByText(/Optional — required only for Calculate DPM/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
@@ -129,7 +138,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v3.3.0');
+  await expect(notesDialog).toContainText('v3.4.0');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -144,6 +153,7 @@ test('SCS Step 0 onboarding saves once and disappears', async ({ page }) => {
   const step0 = page.locator('.scs-step').filter({ hasText: 'Step 0' });
   await expect(step0).toBeVisible();
   const card = page.locator('.character-onboarding-card');
+  await expect(card.getByLabel('Job', { exact: true })).toHaveValue('shadower');
   await card
     .locator('label.field')
     .filter({ hasText: 'LUK (main, required)' })

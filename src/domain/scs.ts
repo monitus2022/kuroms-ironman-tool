@@ -1,9 +1,10 @@
 import {
+  calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
-  calculateWeaponAttackMultiplier,
   toNum,
   type RangeResult,
 } from './formula';
+import type { SiteMode } from '../siteMode';
 import type { CharacterState, ClassDef, ScsTier, WeaponDef } from './types';
 
 export interface ScsTierConfig {
@@ -298,8 +299,12 @@ export function calculateScsOutcomeRangeGain(
   weapon: WeaponDef,
   outcome: ScsOutcome,
   baselineRange: RangeResult,
+  mode: SiteMode = 'ironman',
 ): { newRange: RangeResult; rangeGainPercent: number } {
-  const multiplier = calculateWeaponAttackMultiplier(character);
+  const multiplier = calculateCharacterWeaponAttackMultiplier(
+    mode,
+    character.jobId,
+  );
   const nextStats = {
     ...character.stats,
     [classDef.mainStat]:
@@ -339,9 +344,13 @@ export function calculateProjectedScsRange(
   averageAttribute: number,
   averageAttack: number,
   slots: number,
+  mode: SiteMode = 'ironman',
 ): ScsProjectedRange {
   const safeSlots = Math.max(0, slots);
-  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
+    mode,
+    character.jobId,
+  );
   const addedMainStat = Math.max(0, averageAttribute) * safeSlots;
   const addedWeaponAttack =
     Math.max(0, averageAttack) * safeSlots * watkMultiplier;

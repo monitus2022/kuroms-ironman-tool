@@ -167,8 +167,13 @@ main_stat_per_scs_watt =
                 STR + DEX for Thief).
               </li>
               <li>
-                The active Watt buff multiplier is the same Echo of Hero / Call of the Wild /
-                Empress&apos;s Prayer multiplier shown in Inputs.
+                The active Watt buff multiplier is automatic from mode and job. Ironman
+                mode always applies Call of the Wild (+10%) and Empress&apos;s Prayer (+4%),
+                combined ×1.144. Regular mode applies the selected job&apos;s attack buff
+                when it has one — Wild Hunter Call of the Wild (+10%), Dawn Warrior
+                Empress&apos;s Prayer (+4%), Bowmaster Marksmanship (+25%), Corsair Jolly
+                Roger (+20%), or Buccaneer Crossbones (+15%) using max-level values — and
+                ×1 for other jobs.
               </li>
               <li>
                 If Farming or Boss has a saved rotation in Calculate DPM mode, DPM scales
@@ -400,8 +405,10 @@ scrolling slots = TUC + hammer slots`}</pre>
                 <strong>Prime scrolling:</strong> slots with a dedicated static special
                 scroll use that scroll instead of the random MCS/SCS ceiling — Athena
                 Pierce for Von Leon/Empress weapons, kataras, and Empress shields;
-                Ruin&apos;s/Tyrant&apos;s for gloves; Ruin&apos;s/Forest&apos;s for earrings;
-                Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and
+                Ruin&apos;s Gloves Scroll for Von Leon/Empress gloves; Tyrant&apos;s Glove
+                Scroll (2049542) for Tyrant gloves; AbsoLab&apos;s Glove Scroll (2049560)
+                for AbsoLab gloves; Ruin&apos;s/Forest&apos;s for earrings; Chaos Dragon,
+                Fragment of Distorted Time, and Advanced Gollux for accessories; and
                 Fafnir/AbsoLab weapon scrolls where applicable.
               </li>
               <li>

@@ -24,6 +24,7 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
     scs,
     slots,
     budget,
+    mode,
   } = model;
 
   const outcome = { id: outcomeId(attribute, attack), attribute, attack };
@@ -34,6 +35,7 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
         weapon,
         outcome,
         baselineRange,
+        mode,
       )
     : null;
   const rangeGain = outcomeResult
@@ -50,6 +52,7 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
           attribute,
           attack,
           slots,
+          mode,
         )
       : null;
   const estimate = estimateScsThreshold(scs.tier, attribute, attack, slots);

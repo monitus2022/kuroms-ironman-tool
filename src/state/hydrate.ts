@@ -1,10 +1,5 @@
-import {
-  CALL_OF_THE_WILD_WATT_MULTIPLIER,
-  DEFAULT_WEAPON_ATTACK_MULTIPLIER,
-  ECHO_OF_HERO_WATT_MULTIPLIER,
-  EMPRESS_PRAYER_WATT_MULTIPLIER,
-} from '../domain/formula';
 import { getClassDef } from '../data/classes';
+import { normalizeCharacterJobId } from '../domain/characterJobs';
 import type {
   AppState,
   Bucket,
@@ -33,9 +28,18 @@ export function hydrateCharacter(
     powerExSecondary: legacySecondary,
     powerExAttackMultiplier: legacyAttackMultiplier,
     weaponAttackMultiplier: legacyWeaponAttackMultiplier,
+    hasEchoOfHero: legacyEchoOfHero,
+    hasCallOfTheWild: legacyCallOfTheWild,
+    hasEmpressPrayer: legacyEmpressPrayer,
     ...characterRest
   } = parsed ?? {};
+  void legacyAttackMultiplier;
+  void legacyWeaponAttackMultiplier;
+  void legacyEchoOfHero;
+  void legacyCallOfTheWild;
+  void legacyEmpressPrayer;
   const classKey = characterRest.classKey ?? defaults.classKey;
+  const weaponId = characterRest.weaponId ?? defaults.weaponId;
   const classDef = getClassDef(classKey);
   const legacyExclusionFor = (stat: 'str' | 'dex' | 'luk'): Num => {
     if (classDef.powerPrimary === stat) return legacyPrimary ?? '';
@@ -47,53 +51,11 @@ export function hydrateCharacter(
     legacyFallback: Num,
   ): Num => (value !== undefined && value !== '' ? value : legacyFallback);
 
-  const hasBuffFlags =
-    typeof characterRest.hasEchoOfHero === 'boolean' ||
-    typeof characterRest.hasCallOfTheWild === 'boolean' ||
-    typeof characterRest.hasEmpressPrayer === 'boolean';
-  const buffFlags = hasBuffFlags
-    ? {
-        hasEchoOfHero: characterRest.hasEchoOfHero ?? defaults.hasEchoOfHero,
-        hasCallOfTheWild:
-          characterRest.hasCallOfTheWild ?? defaults.hasCallOfTheWild,
-        hasEmpressPrayer:
-          characterRest.hasEmpressPrayer ?? defaults.hasEmpressPrayer,
-      }
-    : (() => {
-        const raw =
-          legacyWeaponAttackMultiplier ?? legacyAttackMultiplier;
-        const value =
-          raw !== undefined && raw !== '' && Number.isFinite(Number(raw))
-            ? Number(raw)
-            : DEFAULT_WEAPON_ATTACK_MULTIPLIER;
-        const candidates = [
-          {
-            value: 1,
-            flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: false },
-          },
-          {
-            value: EMPRESS_PRAYER_WATT_MULTIPLIER,
-            flags: { hasEchoOfHero: false, hasCallOfTheWild: false, hasEmpressPrayer: true },
-          },
-          {
-            value: ECHO_OF_HERO_WATT_MULTIPLIER * EMPRESS_PRAYER_WATT_MULTIPLIER,
-            flags: { hasEchoOfHero: true, hasCallOfTheWild: false, hasEmpressPrayer: true },
-          },
-          {
-            value: CALL_OF_THE_WILD_WATT_MULTIPLIER,
-            flags: { hasEchoOfHero: false, hasCallOfTheWild: true, hasEmpressPrayer: false },
-          },
-          {
-            value: DEFAULT_WEAPON_ATTACK_MULTIPLIER,
-            flags: { hasEchoOfHero: false, hasCallOfTheWild: true, hasEmpressPrayer: true },
-          },
-        ];
-        return candidates.reduce((closest, candidate) =>
-          Math.abs(candidate.value - value) < Math.abs(closest.value - value)
-            ? candidate
-            : closest,
-        ).flags;
-      })();
+  const jobId = normalizeCharacterJobId(
+    classKey,
+    characterRest.jobId,
+    weaponId,
+  );
 
   const stats: Stats = {
     ...defaults.stats,
@@ -101,6 +63,7 @@ export function hydrateCharacter(
   };
   const derivedSetupComplete = isCharacterSetupReady({
     classKey,
+    jobId,
     stats,
     weaponAttack: characterRest.weaponAttack ?? defaults.weaponAttack,
     masteryPercent: characterRest.masteryPercent ?? defaults.masteryPercent,
@@ -117,6 +80,7 @@ export function hydrateCharacter(
   return {
     ...defaults,
     ...characterRest,
+    jobId,
     setupComplete:
       typeof characterRest.setupComplete === 'boolean'
         ? characterRest.setupComplete
@@ -134,9 +98,6 @@ export function hydrateCharacter(
     powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),
     powerExLuk: pickExclusion(characterRest.powerExLuk, legacyExclusionFor('luk')),
     powerExAttack: characterRest.powerExAttack ?? defaults.powerExAttack,
-    hasEchoOfHero: buffFlags.hasEchoOfHero,
-    hasCallOfTheWild: buffFlags.hasCallOfTheWild,
-    hasEmpressPrayer: buffFlags.hasEmpressPrayer,
   };
 }
 

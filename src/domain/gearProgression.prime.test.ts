@@ -146,6 +146,20 @@ describe('gear progression prime and audit', () => {
     expect(absolabGloves?.unfused.str).toBe(237);
     expect(absolabGloves?.unfused.dex).toBe(225);
     expect(absolabGloves?.unfused.watk).toBe(156);
+    const absolabGloveScroll =
+      absolabGloves?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'scrolling',
+      );
+    expect(absolabGloveScroll?.detail).toContain("AbsoLab's Glove Scroll");
+    expect(absolabGloveScroll?.detail).not.toContain("Tyrant's Glove Scroll");
+
+    const tyrantGloves = getGearItemPrimeValues('1082546', 'luk');
+    const tyrantGloveScroll =
+      tyrantGloves?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'scrolling',
+      );
+    expect(tyrantGloveScroll?.detail).toContain("Tyrant's Glove Scroll");
+    expect(tyrantGloveScroll?.detail).not.toContain("AbsoLab's Glove Scroll");
 
     const fafnirWeapon = getGearItemPrimeValues('1342082', 'luk');
     expect(fafnirWeapon?.unfused.luk).toBe(414);

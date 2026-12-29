@@ -1,11 +1,13 @@
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import { calculateDpm, calculateMultipliers } from './calculator';
 import {
+  calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
   calculateWeaponAttackMultiplier,
   sumStats,
   toNum,
 } from './formula';
+import type { SiteMode } from '../siteMode';
 import type { AppState, Mode } from './types';
 import type { WeaponAttackBuffFlags } from './formula';
 
@@ -49,7 +51,7 @@ function rotationDpm(
  */
 export function calculateWatkStatReference(
   state: AppState,
-  buffFlags?: WeaponAttackBuffFlags,
+  options: { buffFlags?: WeaponAttackBuffFlags; mode?: SiteMode } = {},
 ): WatkStatReference | null {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
@@ -66,7 +68,12 @@ export function calculateWatkStatReference(
   const rangePerSecondaryStat = weaponAttack / 100;
   const rangePerPanelWatk = (main * mainCoefficient + secondary) / 100;
   if (!(rangePerMainStat > 0) || !(rangePerPanelWatk > 0)) return null;
-  const watkMultiplier = calculateWeaponAttackMultiplier(buffFlags ?? character);
+  const watkMultiplier = options.buffFlags
+    ? calculateWeaponAttackMultiplier(options.buffFlags)
+    : calculateCharacterWeaponAttackMultiplier(
+        options.mode ?? 'ironman',
+        character.jobId,
+      );
   const rangePerScsWatk = rangePerPanelWatk * watkMultiplier;
   const mainStatPerScsWatk = rangePerScsWatk / rangePerMainStat;
   if (

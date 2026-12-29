@@ -84,6 +84,7 @@ export function createDefaultState(): AppState {
   return {
     character: {
       classKey: 'thief',
+      jobId: 'shadower',
       weaponId: 'thief-dagger',
       setupComplete: false,
       stats: { str: '', dex: '', int: '', luk: '' },
@@ -97,9 +98,6 @@ export function createDefaultState(): AppState {
       powerExDex: '',
       powerExLuk: '',
       powerExAttack: '',
-      hasEchoOfHero: false,
-      hasCallOfTheWild: true,
-      hasEmpressPrayer: true,
     },
     bonuses: {
       hyper1MtReinforceLevel: 10,
@@ -207,11 +205,18 @@ export function createDefaultState(): AppState {
 export function isCharacterSetupReady(
   character: Pick<
     CharacterState,
-    'classKey' | 'stats' | 'weaponAttack' | 'masteryPercent' | 'critRate' | 'critDamage'
+    | 'classKey'
+    | 'jobId'
+    | 'stats'
+    | 'weaponAttack'
+    | 'masteryPercent'
+    | 'critRate'
+    | 'critDamage'
   >,
 ): boolean {
   const classDef = getClassDef(character.classKey);
   return (
+    character.jobId.trim().length > 0 &&
     toNum(character.stats[classDef.mainStat]) > 0 &&
     toNum(character.weaponAttack) > 0 &&
     toNum(character.masteryPercent) > 0 &&

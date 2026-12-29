@@ -178,6 +178,21 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
   await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Job', { exact: true })).toHaveValue('shadower');
+  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
+    'No job attack buffs for Shadower',
+  );
+  await expect(page.locator('.watk-buff-field input[type="checkbox"]')).toHaveCount(0);
+  await page.getByLabel('Base class', { exact: true }).selectOption('bowman');
+  await expect(page.getByLabel('Job', { exact: true })).toHaveValue('bowmaster');
+  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
+    'Marksmanship',
+  );
+  await expect(page.getByText(/automatic multiplier ×1\.25/)).toBeVisible();
+  await page.getByLabel('Job', { exact: true }).selectOption('marksman');
+  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
+    'No job attack buffs for Marksman',
+  );
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
 

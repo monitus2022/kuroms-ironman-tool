@@ -185,14 +185,18 @@ export function scrollingRuleForStat(
         "Forest's Earring Scroll (+20 all stats / +10 Watt-Matt per slot)",
       );
     }
-    if (
-      item.category === 'Glove' &&
-      (setIds.has('tyrant') || setIds.has('absolab'))
-    ) {
+    if (item.category === 'Glove' && setIds.has('tyrant')) {
       return allOrAttack(
         20,
         10,
         "Tyrant's Glove Scroll (+20 all stats / +10 Watt-Matt per slot)",
+      );
+    }
+    if (item.category === 'Glove' && setIds.has('absolab')) {
+      return allOrAttack(
+        20,
+        10,
+        "AbsoLab's Glove Scroll (+20 all stats / +10 Watt-Matt per slot)",
       );
     }
     if (item.category === 'Weapon' && setIds.has('cra')) {

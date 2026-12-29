@@ -42,7 +42,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.3.0';
+const APP_VERSION = '3.4.0';
 const APP_UPDATED = '2026-12-29';
 
 interface NavTabDef {
@@ -501,7 +501,11 @@ export default function App() {
               mode={mode}
               onReset={resetMyCharacter}
             />
-            <RangeQuickCalculatorCard state={state} setState={setState} />
+            <RangeQuickCalculatorCard
+              state={state}
+              setState={setState}
+              mode={mode}
+            />
             {!isRegular && (
               <DamageBonusesPanel state={state} setState={setState} />
             )}
@@ -566,6 +570,7 @@ export default function App() {
                 state={effectiveState}
                 setState={setState}
                 manualOnly={isRegular}
+                mode={mode}
               />
             )}
             {tab === 'characterInfo' && (

@@ -99,6 +99,7 @@ export function ScsProgressionImpactCard({
           stats.averageAttribute,
           stats.averageAttack,
           slots,
+          manualOnly ? 'regular' : 'ironman',
         )
       : null;
 

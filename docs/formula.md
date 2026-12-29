@@ -88,7 +88,7 @@ main_stat_per_SCS_Watt =
 ```
 
 - `secondary_stats` is the class's secondary attribute sum (for example, STR + DEX for Thief).
-- `watt_buff_multiplier` is the combined Echo of Hero / Call of the Wild / Empress's Prayer multiplier from the shared Watt buff checkboxes.
+- `watt_buff_multiplier` is the automatic weapon attack buff multiplier for the saved character: Ironman mode always applies Call of the Wild × Empress's Prayer (`×1.144`); Regular mode applies the selected job's attack buff (see Job attack buffs below) or `×1` when the job has none.
 - Because DPM is linear in average range, a saved rotation's marginal DPM gain for either +1 main stat or +1 SCS Watt is:
   `rotation_DPM * marginal_range_gain / current_average_range`.
 - The ratio is an approximate marginal reference; Roll Checker, Advisor, and Scroll Outcomes calculate exact discrete average-range gains for each of the 66 outcomes.
@@ -155,10 +155,16 @@ The batch SCS generator auto-rerolls with the same generate/reroll/take-out cost
 Some buffs do not add flat stats/attack; they scale existing stats or weapon attack. The order matters when calculating total stats and weapon attack for the damage formula.
 
 - **Maple Warrior and Monkey Warrior:** scale only base AP stats in principle. For Monkey Warrior (+25% all stat at Lv.50), due to server implementation, certain non-equipment stat bonuses are folded into the base-stat field and are also scaled in the stat window: gear set bonuses, Hyper Stats/passives, Legion blocks, Link Skills, Guild Skills, Citizenship, Princess No Effect, Couple buffs, and weekday Badge bonus. Regular worn gear, class passives, and active stat buffs (e.g. Maple Magic) are excluded.
-- **Echo of Hero (+4% Watt, all jobs):** shares a buff slot with Call of the Wild; if both are active, only the stronger Call of the Wild applies.
-- **Empress's Prayer (+4% Watt):** applies first to gear, gear set bonuses, passives, Hyper/Legion/Link/Guild ATT, before active ATT buffs such as potions or Rage.
-- **Call of the Wild (+10% Watt, Wild Hunter and Ironman):** applies after Empress's Prayer and active ATT buffs, so it scales gear, set bonuses, passives, the Empress's Prayer bonus, and active ATT buffs. Only Blessing of the Fairy and projectile ATT (stars/arrows/bullets) are added after it.
-- With both Empress's Prayer and Call of the Wild, equipment Watt is multiplied by approximately `1.04 * 1.10 = 1.144` (×1.144 combined).
+Weapon attack buffs are selected automatically from mode and job (no My Character checkboxes):
+- **Ironman mode:** Call of the Wild (+10% Watt) and Empress's Prayer (+4% Watt) are always on for every job; combined `1.04 * 1.10 = 1.144` (×1.144). Regular-only job attack buffs below are not included in Ironman mode. Echo of Hero is not offered in My Character.
+- **Regular mode job attack buffs (max-level values confirmed from kurobot):**
+  - **Wild Hunter:** Call of the Wild (+10% Watt)
+  - **Dawn Warrior:** Empress's Prayer (+4% Watt)
+  - **Bowmaster:** Marksmanship (3rd job passive, +25% Weapon ATT)
+  - **Corsair:** Jolly Roger (4th job buff, +20% Weapon ATT)
+  - **Buccaneer:** Crossbones (4th job passive, +15% Weapon ATT)
+  - Other jobs have no automatic job attack buff (`×1`).
+- Character Lookup keeps its separate, independent Watt buff toggles (Echo of Hero / Call of the Wild / Empress's Prayer) for looked-up public cards; those do not read My Character's automatic buffs.
 - Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment Watt and receives these same Watt multipliers, following the scaling order above (with the same Blessing/projectile exceptions).
 
 In the damage formula, total stat and total weapon attack are multiplied together (`stat * Watt`), so +1% total stat and +1% total Watt give the same relative increase in damage. However, gear Watt is scaled further by the % Watt buffs above, making Watt on gear worth more than its raw value.
@@ -316,7 +322,7 @@ For Thieves, Power uses LUK and DEX only, while the damage range formula uses LU
 
 Use the value after accounting for all active buffs and potions.
 
-Note: either weapon attack or magic attack works as the `attack` value. Off-hand Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. If multiplicative Watt buffs are active (for example Echo of Hero, Call of the Wild, or Empress's Prayer), multiply the excluded weapon attack by the combined Watt multiplier before subtracting it from the buffed Weapon attack input. The Ironman default is `1.10 × 1.04 = 1.144` (Call of the Wild × Empress's Prayer). The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
+Note: either weapon attack or magic attack works as the `attack` value. Off-hand Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. The excluded weapon attack is multiplied by the automatic Watt buff multiplier before subtracting it from the buffed Weapon attack input: `×1.144` in Ironman mode (Call of the Wild + Empress's Prayer) and the selected job's buff multiplier (or `×1`) in Regular mode. The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
 
 ## Extra info: hyper skills and hyper stats
 
@@ -363,7 +369,7 @@ superior gems max = +11 all stats (+7 chosen main stat) and +14 attack
 fusion donor bonus = round(donor final stat * 20%) using nearest-integer rounding
 ```
 
-- Slots with a dedicated 100% special scroll use its static bonus for prime instead of the random MCS/SCS ceiling: Athena Pierce (Von Leon/Empress weapons, kataras, Empress shields), Ruin's/Tyrant's/Forest's (earrings and gloves), Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and Fafnir/AbsoLab weapon scrolls.
+- Slots with a dedicated 100% special scroll use its static bonus for prime instead of the random MCS/SCS ceiling: Athena Pierce (Von Leon/Empress weapons, kataras, Empress shields), Ruin's gloves (Von Leon/Empress gloves), Tyrant's Glove Scroll (Tyrant gloves), AbsoLab's Glove Scroll 2049560 (AbsoLab gloves), Forest's earrings, Ruin's earrings, Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, and Fafnir/AbsoLab weapon scrolls.
 - Maker-crafted set gear (Von Leon, Empress, Tyrant armor, CRA/Fafnir, and AbsoLab armor/weapons; boss-dropped accessories/shoulders/belts excluded) includes max Maker crafting bonuses from `data/curated/gear-rng.json`. The advanced gem rule is: **Weapon = Advanced Diamond / Sapphire + Advanced Black Crystal + chosen main-stat crystal**; **Non-weapon = Advanced Black Crystal + chosen main-stat crystal + Advanced Dark Crystal**. Production Stimulator can be used on either layout (+2 to non-zero stats, +5 to W.Def/M.Def/MaxHP/MaxMP). Stat values: Advanced Diamond/Sapphire +3 chosen Watt/Matt, Advanced Black Crystal +3 existing Watt/Matt, Advanced Dark Crystal +5 existing STR/DEX/INT/LUK/Accuracy/Avoidability, main-stat crystal +5 to the character's main stat. For Tyrant Lycaon Boots this adds +5 Watt/Matt and +7/+12 stats (+5 chosen main-stat crystal on the LUK row).
 - Other Superior items use the Superior Chaos Scroll target (chosen stat +20, attack +10 per slot); other eligible items use Miraculous Chaos Scroll max (+7 all stats and attack per slot).
 - Scrolling slots use `TUC + 2` hammer slots, except Evolution Lab Master, Evolution Pendant, and Mark of Naricain (fixed 10 slots, no hammers, no absorption because they are not boss drops). Ruin Force Shield (1099015) is the Demon Slayer default shield given at level 10: fixed +160 STR/DEX/INT/LUK and +160 Watt/Matt, `TUC = 0` (0 upgrade slots, cannot be traded/upgraded), not boss gear, not fusible; its prime equals those fixed base stats.

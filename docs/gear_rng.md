@@ -29,7 +29,10 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Glove scroll used for Von Leon / Empress gloves; also used for critical rate
   - 100% success: +5% Critical Rate, +5 STR/DEX/INT/LUK, +5 Watt/Matt
 - Tyrant's Glove Scroll (2049542)
-  - Tyrant or AbsoLab gloves only; also used for critical rate
+  - Tyrant gloves only; also used for critical rate
+  - 100% success: +5% Critical Rate, +20 STR/DEX/INT/LUK, +10 Watt/Matt
+- AbsoLab's Glove Scroll (2049560)
+  - AbsoLab gloves only; drops from Dark World Tree monsters (KuroDB)
   - 100% success: +5% Critical Rate, +20 STR/DEX/INT/LUK, +10 Watt/Matt
 - Ruin's Earrings Scroll 100% (2040397)
   - Earring scroll used for Von Leon earrings; also used for critical damage
@@ -69,7 +72,7 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Note: Superior Gollux Pendant has `8 + 2` slots (confirmed in-game) and uses its dedicated Advanced Gollux Scroll (`+12 Watt/Matt` per slot), so its max Scrolled is `10 × 12 = 120` (matching the BiS sheet).
   - Slot note: Evolution Lab Master (1142513), Evolution Pendant (1122441), and Mark of Naricain (1122440) have `10` fixed slots, cannot be hammered, and have no absorption (they are not boss drops); their scroll maximum uses `10` slots, not `12`.
   - Fixed non-upgradeable item: Ruin Force Shield (1099015), the Demon Slayer default shield given at level 10, has fixed +160 STR/DEX/INT/LUK and +160 Watt/Matt, 0 upgrade slots, and cannot be traded or upgraded; prime equals its fixed stats and it is not boss gear.
-  - Prime target rule: when a slot has a dedicated 100% special scroll (Athena Pierce, Ruin's/Tyrant's, Forest's, Chaos Dragon, Fragment of Distorted Time, Advanced Gollux, Fafnir/AbsoLab weapon scrolls), gear prime uses that scroll's static bonus instead of the random MCS/SCS ceiling.
+  - Prime target rule: when a slot has a dedicated 100% special scroll (Athena Pierce, Ruin's gloves, Tyrant's Glove Scroll, AbsoLab's Glove Scroll, Forest's/AbsoLab weapon scrolls, Chaos Dragon, Fragment of Distorted Time, Advanced Gollux), gear prime uses that scroll's static bonus instead of the random MCS/SCS ceiling.
 
 ## Crafting RNG
 

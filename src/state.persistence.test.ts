@@ -181,9 +181,10 @@ describe('state persistence and defaults', () => {
     });
 
     const state = loadState();
-    expect(state.character.hasEchoOfHero).toBe(true);
-    expect(state.character.hasCallOfTheWild).toBe(false);
-    expect(state.character.hasEmpressPrayer).toBe(true);
+    expect(state.character.jobId).toBe('shadower');
+    expect('hasEchoOfHero' in state.character).toBe(false);
+    expect('hasCallOfTheWild' in state.character).toBe(false);
+    expect('hasEmpressPrayer' in state.character).toBe(false);
     expect(state.scs.tier).toBe(5);
     expect(state.scs.slots).toBe(12);
     expect(state.scs.minAttribute).toBe(18);
@@ -384,9 +385,10 @@ describe('state persistence and defaults', () => {
     expect(state.character.powerExDex).toBe('');
     expect(state.character.powerExLuk).toBe('');
     expect(state.character.powerExAttack).toBe('');
-    expect(state.character.hasEchoOfHero).toBe(false);
-    expect(state.character.hasCallOfTheWild).toBe(true);
-    expect(state.character.hasEmpressPrayer).toBe(true);
+    expect(state.character.jobId).toBe('shadower');
+    expect('hasEchoOfHero' in state.character).toBe(false);
+    expect('hasCallOfTheWild' in state.character).toBe(false);
+    expect('hasEmpressPrayer' in state.character).toBe(false);
     expect(state.character.setupComplete).toBe(false);
     expect(state.character.quickAddAttribute).toBe('');
     expect(state.character.quickAddWatt).toBe('');

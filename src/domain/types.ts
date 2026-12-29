@@ -53,6 +53,7 @@ export type Mode = 'farming' | 'boss';
 
 export interface CharacterState {
   classKey: ClassKey;
+  jobId: string;
   weaponId: string;
   setupComplete: boolean;
   stats: Stats;
@@ -66,9 +67,6 @@ export interface CharacterState {
   powerExDex: Num;
   powerExLuk: Num;
   powerExAttack: Num;
-  hasEchoOfHero: boolean;
-  hasCallOfTheWild: boolean;
-  hasEmpressPrayer: boolean;
 }
 
 export interface DamageBonuses {

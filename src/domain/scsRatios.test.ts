@@ -55,16 +55,29 @@ describe('Watt to main-stat reference', () => {
     ).toBeCloseTo(expectedGainRatio, 6);
   });
 
-  it('accepts separate buff flags without changing saved character buffs', () => {
+  it('accepts separate lookup buff flags without changing the saved character', () => {
     const state = setup();
     const reference = calculateWatkStatReference(state, {
-      hasEchoOfHero: false,
-      hasCallOfTheWild: false,
-      hasEmpressPrayer: false,
+      buffFlags: {
+        hasEchoOfHero: false,
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      },
     });
     expect(reference).not.toBeNull();
     expect(reference!.watkMultiplier).toBeCloseTo(1, 6);
     expect(reference!.rangePerScsWatk).toBeCloseTo(29.1, 6);
+  });
+
+  it('uses regular job attack buffs when mode is regular', () => {
+    const state = setup();
+    state.character.jobId = 'bowmaster';
+    const regular = calculateWatkStatReference(state, { mode: 'regular' });
+    expect(regular).not.toBeNull();
+    expect(regular!.watkMultiplier).toBeCloseTo(1.25, 6);
+    const ironman = calculateWatkStatReference(state, { mode: 'ironman' });
+    expect(ironman).not.toBeNull();
+    expect(ironman!.watkMultiplier).toBeCloseTo(1.144, 6);
   });
 
   it('returns null until main stat, weapon attack, and mastery are entered', () => {

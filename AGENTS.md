@@ -24,7 +24,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 - `src/routing.ts` — URL mode/tab routes (`/ironman/...`, `/regular/...`), default paths, and invalid/root path resolution; `public/_redirects` provides the Cloudflare Pages SPA fallback.
 - `src/siteMode.ts` — Ironman/Regular site mode preference (`kuroms-tool-site-mode`, Ironman default) and mode-aware title helper.
 - `src/domain/` — pure calculations, parsing, selectors, and domain types. Put formula/logic changes here and cover them with Vitest.
-  - `formula.ts`, `calculator.ts`, `simulation.ts` — range, damage, DPM, crit, buffs.
+  - `formula.ts`, `calculator.ts`, `simulation.ts`, `characterJobs.ts` — range, damage, DPM, crit, automatic mode/job weapon attack buffs, and Character Job options/defaults.
   - `farming.ts`, `farmingRate.ts`, `mobs.ts`, `experience.ts` — farming rates and leveling.
   - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
   - `characterInfo.ts`, `gearProgression/` (data, stats, rules, gems, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.

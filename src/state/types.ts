@@ -36,6 +36,10 @@ export type StoredCharacter = Partial<CharacterState> & {
   powerExSecondary?: Num;
   powerExAttackMultiplier?: Num;
   weaponAttackMultiplier?: Num;
+  /** Legacy My Character Watt-buff checkboxes; replaced by automatic mode/job buffs. */
+  hasEchoOfHero?: boolean;
+  hasCallOfTheWild?: boolean;
+  hasEmpressPrayer?: boolean;
 };
 
 export interface LegacyState {

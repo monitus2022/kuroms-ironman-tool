@@ -604,12 +604,13 @@ describe('state migrations', () => {
     expect(state.boss.manualDpm).toBe('');
   });
 
-  it('migrates v12 state and defaults the weapon attack multiplier to 1.144', () => {
+  it('migrates v12 state and derives job from class and weapon', () => {
     const defaults = createDefaultState();
     const legacyCharacter = {
       ...defaults.character,
       weaponAttackMultiplier: undefined,
       powerExAttackMultiplier: undefined,
+      jobId: undefined,
       hasEchoOfHero: undefined,
       hasCallOfTheWild: undefined,
       hasEmpressPrayer: undefined,
@@ -622,18 +623,22 @@ describe('state migrations', () => {
     });
 
     const state = loadState();
-    expect(state.character.hasCallOfTheWild).toBe(true);
-    expect(state.character.hasEmpressPrayer).toBe(true);
-    expect(state.character.hasEchoOfHero).toBe(false);
+    expect(state.character.jobId).toBe('shadower');
+    expect('hasCallOfTheWild' in state.character).toBe(false);
+    expect('hasEmpressPrayer' in state.character).toBe(false);
+    expect('hasEchoOfHero' in state.character).toBe(false);
   });
 
-  it('migrates v14 weaponAttackMultiplier into buff checkboxes', () => {
+  it('migrates legacy buff checkboxes and weaponAttackMultiplier to automatic job buffs', () => {
     const defaults = createDefaultState();
     fakeStorage({
       [V14_KEY]: JSON.stringify({
         ...defaults,
         character: {
           ...defaults.character,
+          classKey: 'bowman',
+          weaponId: 'bowman-crossbow',
+          jobId: undefined,
           hasEchoOfHero: undefined,
           hasCallOfTheWild: undefined,
           hasEmpressPrayer: undefined,
@@ -643,8 +648,51 @@ describe('state migrations', () => {
     });
 
     const state = loadState();
-    expect(state.character.hasCallOfTheWild).toBe(true);
-    expect(state.character.hasEmpressPrayer).toBe(false);
-    expect(state.character.hasEchoOfHero).toBe(false);
+    expect(state.character.jobId).toBe('marksman');
+    expect('hasCallOfTheWild' in state.character).toBe(false);
+    expect('hasEmpressPrayer' in state.character).toBe(false);
+    expect('hasEchoOfHero' in state.character).toBe(false);
+  });
+
+  it('preserves a saved valid job and falls back to the class default for invalid jobs', () => {
+    const defaults = createDefaultState();
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        character: {
+          ...defaults.character,
+          classKey: 'warrior',
+          weaponId: 'warrior-2h-sword',
+          jobId: 'paladin',
+        },
+      }),
+    });
+    expect(loadState().character.jobId).toBe('paladin');
+
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        character: {
+          ...defaults.character,
+          classKey: 'pirateRanged',
+          weaponId: 'pirate-hand-cannon',
+          jobId: 'corsair',
+        },
+      }),
+    });
+    expect(loadState().character.jobId).toBe('corsair');
+
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        character: {
+          ...defaults.character,
+          classKey: 'bowman',
+          weaponId: 'bowman-crossbow',
+          jobId: 'hero',
+        },
+      }),
+    });
+    expect(loadState().character.jobId).toBe('marksman');
   });
 });

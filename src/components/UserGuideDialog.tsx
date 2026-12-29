@@ -289,13 +289,13 @@ export function UserGuideDialog({
               <ul>
                 {isRegular ? (
                   <>
-                    <li>Enter the essential character stats for Range and SCS tools</li>
+                    <li>Enter the essential stats, including Job; attack buffs follow job and mode automatically</li>
                     <li>Power exclusions are optional and affect the Power display only</li>
                     <li><strong>Quick Range Calculator</strong> sits below Character as an optional what-if</li>
                   </>
                 ) : (
                   <>
-                    <li>Enter the essential stats for Range, SCS, and Calculate DPM</li>
+                    <li>Enter the essential stats, including Job; Ironman attack buffs are automatic</li>
                     <li><strong>Quick Range Calculator</strong> is optional above; Damage bonuses below are optional — required only for Calculate DPM</li>
                     <li><strong>Reset to default</strong> is at the bottom</li>
                   </>

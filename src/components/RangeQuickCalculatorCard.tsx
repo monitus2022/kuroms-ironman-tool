@@ -1,23 +1,26 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { STAT_LABELS, getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import {
+  calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
-  calculateWeaponAttackMultiplier,
   toNum,
 } from '../domain/formula';
 import type { AppState } from '../domain/types';
 import { formatNumber } from '../format';
+import type { SiteMode } from '../siteMode';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 
 interface RangeQuickCalculatorCardProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  mode?: SiteMode;
 }
 
 export function RangeQuickCalculatorCard({
   state,
   setState,
+  mode = 'ironman',
 }: RangeQuickCalculatorCardProps) {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
@@ -28,7 +31,10 @@ export function RangeQuickCalculatorCard({
   const masteryValue = toNum(character.masteryPercent);
   const hasRangeInputs =
     mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
-  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
+    mode,
+    character.jobId,
+  );
 
   const addAttribute = toNum(character.quickAddAttribute);
   const addWatt = toNum(character.quickAddWatt);
