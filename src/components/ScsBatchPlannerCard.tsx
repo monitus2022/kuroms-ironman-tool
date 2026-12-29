@@ -10,6 +10,7 @@ import {
   type ScsBatchEstimate,
   type ScsBatchThresholdCandidate,
 } from '../domain/scsBatch';
+import { SCS_CONFIDENCE_TARGETS } from '../domain/scsAdvisor';
 import type {
   ScsOutcomeWithRange,
   ScsTotalGainProjector,
@@ -302,9 +303,24 @@ export function ScsBatchPlannerCard({
         <span className="badge">
           {budget > 0 ? `Budget ${formatPp(budget)}` : 'No budget set'}
         </span>
-        <span className="badge">
-          Goal: {confidence}% chance within budget
-        </span>
+        <label className="scs-batch-confidence">
+          <span>Confidence target</span>
+          <select
+            aria-label="Batch recommendation confidence target"
+            value={confidence}
+            onChange={(event) =>
+              onUpdate({
+                advisorConfidence: Number(event.target.value) as ScsState['advisorConfidence'],
+              })
+            }
+          >
+            {SCS_CONFIDENCE_TARGETS.map((target) => (
+              <option key={target} value={target}>
+                {target}% chance
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <div className="scs-batch-controls">

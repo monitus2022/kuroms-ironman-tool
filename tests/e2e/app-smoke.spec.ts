@@ -289,6 +289,10 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(
     page.locator('.scs-generator-filter-result'),
   ).toContainText('Final filter');
+  await expect(page.locator('.scs-batch-confidence select')).toHaveValue('80');
+  const impactPolicyBox = page.locator('.scs-impact-policy-box');
+  await expect(impactPolicyBox).toContainText('Policy from Batch Planner');
+  await expect(impactPolicyBox).toContainText('Top 10 by range gain');
   await page.getByLabel('PP budget available').fill('1000000');
   const batchCard = page.locator('.scs-batch-rank-card');
   await expect(batchCard).toBeVisible();
@@ -303,6 +307,7 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(strictCard).toContainText('660,000 PP');
   await page.getByLabel('Minimum main stat', { exact: true }).selectOption('17');
   await expect(strictCard).toContainText('825,000 PP');
+  await expect(impactPolicyBox).toContainText('Strict threshold +17/+9 or better');
 
   await page.getByRole('tab', { name: /Deep Dive/ }).click();
   await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();

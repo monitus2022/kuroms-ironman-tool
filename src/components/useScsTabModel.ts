@@ -466,6 +466,45 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     };
   })();
 
+  const batchImpactPolicyConfig = (() => {
+    if (scs.batchMode === 'threshold') {
+      const batchAttribute = clampAttribute(scs.batchMinAttribute);
+      const batchAttack = clampAttack(scs.batchMinAttack);
+      const outcomes = !hasRangeStats
+        ? []
+        : rankedOutcomes.filter(
+            (outcome) =>
+              outcome.attribute >= batchAttribute &&
+              outcome.attack >= batchAttack,
+          );
+      return {
+        source: 'planner' as const,
+        sourceLabel: 'Batch Planner',
+        label: `Strict threshold +${batchAttribute}/+${batchAttack} or better`,
+        detail: 'Strict path selected in Step 2',
+        outcomes,
+        available: outcomes.length > 0 && slots > 0,
+        tone: 'value' as const,
+      };
+    }
+    const batchTopN = Math.min(
+      SCS_TOTAL_OUTCOMES,
+      Math.max(1, Math.round(toNum(scs.batchTopN) || 10)),
+    );
+    const outcomes = !hasRangeStats
+      ? []
+      : rankedOutcomes.slice(0, batchTopN);
+    return {
+      source: 'planner' as const,
+      sourceLabel: 'Batch Planner',
+      label: `Top ${batchTopN} by range gain`,
+      detail: 'Loose path selected in Step 2',
+      outcomes,
+      available: outcomes.length > 0 && slots > 0,
+      tone: 'rank' as const,
+    };
+  })();
+
   const pinnedImpactPolicyConfig = pinnedImpactSource
     ? (() => {
         if (
@@ -525,7 +564,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
       })()
     : null;
   const impactPolicyConfig =
-    pinnedImpactPolicyConfig ?? advisorImpactPolicyConfig;
+    pinnedImpactPolicyConfig ?? batchImpactPolicyConfig;
   const pinImpactPolicy = (source: PinnedImpactSource) => {
     setPinnedImpactSource(source);
     setScsSubTab('results');
