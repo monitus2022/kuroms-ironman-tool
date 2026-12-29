@@ -318,7 +318,7 @@ export function RankingsTab({
           </h2>
           <p className="rankings-subtitle">
             {rankingsView === 'infographics'
-              ? `Lv ${ENDGAME_MIN_LEVEL}+ endgame ${playerNoun} · job and guild distribution`
+              ? `Lv ${ENDGAME_MIN_LEVEL}+ endgame ${playerNoun} · job, guild, and level distributions`
               : isRegular
                 ? `Combined Regular, Hardcore, and Fallen leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`
                 : includeGroupIronman
@@ -380,7 +380,7 @@ export function RankingsTab({
             disabled={loading}
             onClick={() => setRefreshNonce((value) => value + 1)}
           >
-            {loading ? 'Refreshing…' : 'Refresh'}
+            {loading ? (dataset ? 'Refreshing…' : 'Loading…') : 'Refresh'}
           </button>
         </div>
       </div>

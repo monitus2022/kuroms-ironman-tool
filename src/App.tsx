@@ -292,7 +292,7 @@ export default function App() {
           <h1>{siteTitle}</h1>
           <p>
             {isRegular
-              ? 'Track Hyper ETC prices and plan scrolls. Everything saved locally in this browser.'
+              ? 'Track Hyper ETC prices, plan scrolls, and review your character. Everything saved locally in this browser.'
               : 'Plan scrolls and review your character. Everything saved locally in this browser.'}
           </p>
           <button
@@ -495,7 +495,12 @@ export default function App() {
 
         {tab === 'character' && (
           <>
-            <CharacterPanel state={state} setState={setState} onReset={resetMyCharacter} />
+            <CharacterPanel
+              state={state}
+              setState={setState}
+              mode={mode}
+              onReset={resetMyCharacter}
+            />
             <RangeQuickCalculatorCard state={state} setState={setState} />
             {!isRegular && (
               <DamageBonusesPanel state={state} setState={setState} />

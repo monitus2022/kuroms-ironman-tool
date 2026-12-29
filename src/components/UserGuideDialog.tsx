@@ -96,7 +96,7 @@ export function UserGuideDialog({
               <ul>
                 <li><strong>Step 0</strong>: enter character info once; disappears after saving</li>
                 <li><strong>Step 1</strong>: SCS tier, slots to fill, PP budget</li>
-                <li>Watt-to-stat reference and Quick Roll Calculator on the right</li>
+                <li>Watt-to-stat reference on the left; Quick Roll Calculator on the right</li>
               </ul>
             </section>
 
@@ -142,7 +142,7 @@ export function UserGuideDialog({
                 </div>
                 <ul>
                   <li>All 40 jobs for Hyper 1, Hyper 2, and Hyper 3</li>
-                  <li>Base-class categories, median, lowest PP, typical range, depth, and stock</li>
+                  <li>Base-class categories, typical (median PP), lowest, maximum, listings, and stock</li>
                   <li>15-minute cache with manual refresh and expandable listings</li>
                 </ul>
                 <button
@@ -161,8 +161,7 @@ export function UserGuideDialog({
                   <span className="guide-card-open" aria-hidden="true">Open →</span>
                 </div>
                 <ul>
-                  <li>Regular-server SCS market comparison</li>
-                  <li>Compare market price against self-generation PP cost</li>
+                  <li>Compare tradable SCS market prices with self-generation PP cost</li>
                   <li>See break-even price, savings, and verdict</li>
                 </ul>
                 <button
@@ -202,8 +201,17 @@ export function UserGuideDialog({
               </div>
               <ul>
                 <li>Pick mob → enter DPM → see EXP/PP/ETC per hour</li>
-                <li>Compare theoretical vs overkill-adjusted rates</li>
-                <li>Check target time and leveling projection</li>
+                {isRegular ? (
+                  <>
+                    <li>Manual DPM only in Regular mode (party skills vary)</li>
+                    <li>Check target time and leveling projection</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Compare theoretical vs overkill-adjusted rates</li>
+                    <li>Check target time and leveling projection</li>
+                  </>
+                )}
               </ul>
               <button
                 type="button"
@@ -242,7 +250,7 @@ export function UserGuideDialog({
                   <li>Combined Hardcore + Fallen + Group Ironman leaderboard for Lv 280+ endgame Ironmen</li>
                   <li>Filter by base class (All Thieves) or one job (Shadower)</li>
                   <li>Search by name; ranked by level and EXP; Group Ironman rows have no Look up button</li>
-                  <li>Open <strong>View infographics</strong> for job and guild distributions</li>
+                  <li>Open <strong>View infographics</strong> for job, guild, and level distributions</li>
                 </ul>
                 <button
                   type="button"
@@ -283,7 +291,7 @@ export function UserGuideDialog({
                   <>
                     <li>Enter the essential character stats for Range and SCS tools</li>
                     <li>Power exclusions are optional and affect the Power display only</li>
-                    <li><strong>Quick Range Calculator</strong> is an optional what-if; Damage bonuses are hidden in Regular mode</li>
+                    <li><strong>Quick Range Calculator</strong> sits below Character as an optional what-if</li>
                   </>
                 ) : (
                   <>

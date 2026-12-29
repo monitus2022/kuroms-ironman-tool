@@ -409,7 +409,7 @@ export function CharacterInfoTab({
             <section className="card character-info-empty-card">
               <p className="sim-placeholder">
                 Enter a KuroMS IGN above to load that character&apos;s public
-                profile, equipment stat sheet, and gear progression review.
+                profile, gear progression review, and equipment stat sheet.
               </p>
             </section>
           )

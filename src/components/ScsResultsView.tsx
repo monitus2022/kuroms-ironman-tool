@@ -63,7 +63,11 @@ export function ScsResultsView({
       <ScsStep
         step={4}
         title="Review progression impact"
-        description="See how the current planner policy changes estimated range, farming rates, boss kill time, and farming payback."
+        description={
+          manualOnly
+            ? 'See how the current planner policy changes estimated range. Farming and boss impact are unavailable in Regular mode because Farming uses manual DPM only and Boss Calculator is hidden.'
+            : 'See how the current planner policy changes estimated range, farming rates, boss kill time, and farming payback.'
+        }
       >
         <ScsProgressionImpactCard
           state={state}

@@ -16,8 +16,7 @@ export function ForRegularsTab({ state, setState }: ForRegularsTabProps) {
       <div className="for-regulars-heading">
         <h2>SCS Market Comparison</h2>
         <p>
-          Compare regular-server Superior Chaos Scroll prices with
-          self-generation cost.
+          Compare Superior Chaos Scroll market prices with self-generation cost.
         </p>
       </div>
       <ScsMarketComparisonCard
