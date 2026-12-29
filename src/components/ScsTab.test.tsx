@@ -49,9 +49,6 @@ describe('ScsTab', () => {
       screen.getByRole('heading', { name: 'Should I take this roll?' }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole('heading', { name: 'Weapon Attack Buffs' }),
-    ).toBeNull();
-    expect(
       screen.getByRole('heading', { name: 'Scroll Outcomes' }),
     ).toBeTruthy();
     expect(

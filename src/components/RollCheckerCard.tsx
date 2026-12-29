@@ -20,7 +20,6 @@ interface RollCheckerCardProps {
   rangeGainPercent: number;
   percentOfMax: number;
   perfectRangeGain: number;
-  onOpenOutcomesTable?: () => void;
   onChange: (patch: {
     rollCheckAttribute?: number;
     rollCheckAttack?: number;
@@ -41,7 +40,6 @@ export function RollCheckerCard({
   rangeGainPercent,
   percentOfMax,
   perfectRangeGain,
-  onOpenOutcomesTable,
   onChange,
 }: RollCheckerCardProps) {
   const isPerfect = checkedAttribute === 20 && checkedAttack === 10;
@@ -181,17 +179,6 @@ export function RollCheckerCard({
         </div>
       )}
 
-      {onOpenOutcomesTable && (
-        <div className="roll-checker-footer">
-          <button
-            type="button"
-            className="roll-checker-table-link"
-            onClick={onOpenOutcomesTable}
-          >
-            View the full 66-outcome table
-          </button>
-        </div>
-      )}
     </section>
   );
 }

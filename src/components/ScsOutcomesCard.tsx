@@ -131,18 +131,17 @@ export function ScsOutcomesCard({
                 {batchMode === 'rank' ? (
                   <>
                     <span className="badge scs-rank-badge">
-                      Top {batchTopN} kept ({batchAcceptedCount})
+                      Blue = kept
                     </span>
                     {batchByproductCount > 0 && (
                       <span className="badge scs-batch-byproduct-badge">
-                        By-products ({batchByproductCount}) — discard
+                        Amber = discard
                       </span>
                     )}
                   </>
                 ) : (
                   <span className="badge scs-accepted-badge">
-                    Scrolled: +{batchFloorAttribute}/{batchFloorAttack} or better (
-                    {batchAcceptedCount})
+                    Green = scrolled
                   </span>
                 )}
               </div>
@@ -213,7 +212,10 @@ export function ScsOutcomesCard({
           </div>
         )}
         <div className="table-wrap scs-outcome-wrap">
-          <table className="scs-outcome-table">
+          <table
+            className="scs-outcome-table"
+            aria-label={isResults ? 'Scroll outcome matrix' : 'Scroll outcomes'}
+          >
             <thead>
               <tr>
                 <th>+{mainStatLabel} \ +Watt</th>

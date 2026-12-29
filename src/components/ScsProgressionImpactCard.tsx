@@ -204,7 +204,7 @@ export function ScsProgressionImpactCard({
             {policy.detail ? `${policy.detail} · ` : ''}
             {stats
               ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} Watt · Average total ${formatPp(stats.expectedTotalPp)}`
-              : 'Change the target or budget in Budget & Settle Advisor above.'}
+              : 'Select a valid Top N or strict threshold in Batch Planner above.'}
           </small>
           <small className="stat-sub">
             {policy.source === 'deepDive'

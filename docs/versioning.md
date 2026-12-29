@@ -1,6 +1,33 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v2.13.8`.
+Release history for KuroMS Ironman Tool. Current version: `v3.0.0`.
+
+## v3.0.0 — Guided SCS workflow, Batch SCS Planner, and UI revamp
+
+- **SCS Optimizer rebuilt as numbered guided steps**
+  - **Step 0** sets up character info and disappears after saving; **Step 1** sets SCS tier, scroll slots, and PP budget beside the simplified Watt-to-stat Reference (Range row only, plus the reciprocal stat-to-Watt line)
+  - **Step 2** chooses **Loose · Top N by range gain** (default) or **Strict · Threshold filter** with shortened descriptions
+  - **Step 3** pairs the new Scroll Outcome Matrix on the left with the Batch SCS Planner on the right: auto-derived generator floor callout, Manual Top N input with Top prefix, **Recommended - based on PP budget** options for 50/80/90/95% chance, compact selected-plan summary, and 4-box matrix stat panel with color-key legend
+  - **Step 4** progression impact now follows the Batch Planner path (user-selected Top N or strict threshold) unless a Deep Dive policy is pinned; pin reset is **Follow Planner**
+- **New Batch SCS Planner**
+  - Models KuroMS's batch SCS generator using existing tier/reroll/take-out costs, expected PP, finish probability, delivered scrolls, and by-product waste
+  - Removed the old duplicate outcome card and confidence selector; recommendations are clickable options with Use/Selected badges and show expected PP only until selected
+  - Removed the `% increase` matrix view; kept Range increase and % of max (20/10)
+  - Farming-hours budget option removed; Weapon Attack Buffs stay in My Character only
+- **Deep Dive moved to a bottom collapsed toggle**
+  - Reorganized into Roll Checker, Outcome Explorer (Scroll Outcomes + Active Thresholds), Threshold Lab (Compare Two Thresholds + SCS Simulation), Value Threshold Options, and collapsed **Advanced Policy Explorer** (formerly Budget & Settle Advisor)
+  - Roll Checker now checks against the current Batch Planner or pinned policy; removed the redundant full 66-outcome link
+  - Outcome Explorer matrix made more compact so Active Thresholds has more room
+- **Navigation and guides**
+  - Added top-level **For Regulars** tab with the Regular Server Market Comparison
+  - Renamed **Rankings** to **Ironman Ranking**; fixed the class dropdown chevron sizing; moved the Group Ironman explanation into a `?` HelpHint beside the aligned Include Group Ironman button
+  - Header saved-locally badge replaced by the subtitle `Plan scrolls and review your character. Everything saved locally in this browser.`
+  - **Quick Start** is a direct header button; other articles live in a **Guides** nav hover dropdown (Ironman Guide, How the math works); footer Ironman Guide button removed
+- **Farming, Boss, and inputs**
+  - **Let me input my DPM** is now the default and first mode for Farming and Boss
+  - Manual DPM input is a highlighted callout with a live `k` / `m` / `b` / `t` shorthand hint and simplified `@dpm 1` / `@bossdpm 1` hints
+  - All numeric inputs now format thousands with comma separators while keeping raw values, supporting pasted comma values, decimals, and caret preservation
+- Updated README features table, guides, requirements, tests, and accessibility labels
 
 ## v2.13.8 — KuroDB icons for Farming mobs and ETC drops
 

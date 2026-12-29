@@ -36,7 +36,6 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
     policyCandidates,
     advisorRecommendations,
     impactPolicyConfig,
-    openOutcomesTable,
     viewAcceptedOnGrid,
     rollCheckAttribute,
     rollCheckAttack,
@@ -71,7 +70,6 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
         rangeGainPercent={rollCheckGain.rangeGainPercent}
         percentOfMax={rollCheckPercentOfMax}
         perfectRangeGain={maxRangeGain}
-        onOpenOutcomesTable={openOutcomesTable}
         onChange={(patch) => updateScs(patch)}
       />
 

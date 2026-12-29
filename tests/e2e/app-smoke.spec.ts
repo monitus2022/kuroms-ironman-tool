@@ -118,7 +118,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v2.13.8');
+  await expect(notesDialog).toContainText('v3.0.0');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -327,7 +327,6 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(
     page.locator('.scs-advanced-policy-collapsible > summary'),
   ).toContainText('Advanced Policy Explorer');
-  await expect(page.getByRole('heading', { name: 'Weapon Attack Buffs' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 

@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Num } from '../domain/types';
 import { formatShortNumber } from '../format';
 import { NumInput } from './NumInput';
@@ -9,6 +10,7 @@ export function ManualDpmField({
   value: Num;
   onValueChange: (value: Num) => void;
 }) {
+  const shorthandId = useId();
   const numericValue = typeof value === 'number' ? value : Number(value);
   const hasValue =
     value !== '' && Number.isFinite(numericValue) && numericValue > 0;
@@ -20,6 +22,7 @@ export function ManualDpmField({
       <span className="manual-dpm-input-row">
         <NumInput
           aria-label="Manual DPM (from game)"
+          aria-describedby={shorthandId}
           value={value}
           min={0}
           step="any"
@@ -27,6 +30,7 @@ export function ManualDpmField({
           onValueChange={onValueChange}
         />
         <span
+          id={shorthandId}
           className={`manual-dpm-shorthand${hasValue ? '' : ' is-placeholder'}`}
           aria-live="polite"
           title={

@@ -106,7 +106,7 @@ export function UserGuideDialog({
               <ul>
                 <li><strong>Step 3</strong>: matrix on the left, planner outcome on the right</li>
                 <li>Blue = kept Top N · green = strict · amber = by-product</li>
-                <li>Use the suggested Best Top N / Best strict filter</li>
+                <li>Choose Manual or a <strong>Recommended - based on PP budget</strong> option</li>
               </ul>
             </section>
 
@@ -115,7 +115,7 @@ export function UserGuideDialog({
               <h3>Impact &amp; Deep Dive</h3>
               <ul>
                 <li><strong>Step 4</strong>: progression impact</li>
-                <li>Deep Dive: Roll Checker, Advisor, compare &amp; simulation</li>
+                <li>Deep Dive: Roll Checker, Outcome Explorer, Threshold Lab &amp; Advanced Policy Explorer</li>
                 <li>Regular-server market comparison is in <strong>For Regulars</strong></li>
               </ul>
             </section>
