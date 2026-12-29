@@ -366,6 +366,12 @@ button {
   color: var(--text-on-accent);
 }
 
+.dpm-mode-manual-only {
+  display: inline-flex;
+  align-items: center;
+  cursor: default;
+}
+
 .boss-hp-fields {
   margin-top: 0.75rem;
 }

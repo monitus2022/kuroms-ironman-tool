@@ -5,7 +5,13 @@ import { ScsPathSelectorCard } from './ScsPathSelectorCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { ScsStep } from './ScsStep';
 
-export function ScsResultsView({ model }: { model: ScsTabModel }) {
+export function ScsResultsView({
+  model,
+  manualOnly = false,
+}: {
+  model: ScsTabModel;
+  manualOnly?: boolean;
+}) {
   const {
     state,
     scs,
@@ -65,6 +71,7 @@ export function ScsResultsView({ model }: { model: ScsTabModel }) {
           mainStatLabel={mainStatLabel}
           hasRangeStats={hasRangeStats}
           policy={impactPolicyConfig}
+          manualOnly={manualOnly}
           onClearPin={pinnedImpactSource ? clearPinnedImpactPolicy : undefined}
           onOpenDeepDive={openDeepDive}
         />

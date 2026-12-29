@@ -17,7 +17,7 @@ export const HYPER_PRICE_CACHE_STORAGE_KEY = 'kuroms-regular-hyper-prices-v1';
 export const FREE_MARKET_MAP_ID_BASE = 910_000_000;
 export const FREE_MARKET_ROOM_COUNT = 22;
 
-const HYPER_PRICE_CACHE_VERSION = 2;
+const HYPER_PRICE_CACHE_VERSION = 3;
 
 export interface HyperMarketListing {
   shopOwner: string;
@@ -35,8 +35,7 @@ export interface HyperPriceRow {
   itemId: number;
   medianPp: number | null;
   lowestPp: number | null;
-  p25Pp: number | null;
-  p75Pp: number | null;
+  highestPp: number | null;
   listingCount: number;
   shopCount: number;
   stock: number;
@@ -141,8 +140,7 @@ function buildPriceRow(
     itemId,
     medianPp: computeQuantile(prices, 0.5),
     lowestPp: prices[0] ?? null,
-    p25Pp: prices.length >= 3 ? computeQuantile(prices, 0.25) : null,
-    p75Pp: prices.length >= 3 ? computeQuantile(prices, 0.75) : null,
+    highestPp: prices[prices.length - 1] ?? null,
     listingCount: sortedListings.length,
     shopCount: shopKeys.size,
     stock: sortedListings.reduce((sum, listing) => sum + listing.stock, 0),
@@ -379,8 +377,7 @@ function isHyperPriceRow(value: unknown, tier: HyperTier): value is HyperPriceRo
     Number.isFinite(value.itemId) &&
     isNullableFiniteNumber(value.medianPp) &&
     isNullableFiniteNumber(value.lowestPp) &&
-    isNullableFiniteNumber(value.p25Pp) &&
-    isNullableFiniteNumber(value.p75Pp) &&
+    isNullableFiniteNumber(value.highestPp) &&
     typeof value.listingCount === 'number' &&
     Number.isFinite(value.listingCount) &&
     typeof value.shopCount === 'number' &&

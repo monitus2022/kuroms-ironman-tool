@@ -12,9 +12,10 @@ import type { Dispatch, SetStateAction } from 'react';
 interface ScsTabProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  manualOnly?: boolean;
 }
 
-export function ScsTab({ state, setState }: ScsTabProps) {
+export function ScsTab({ state, setState, manualOnly = false }: ScsTabProps) {
   const model = useScsTabModel({ state, setState });
   const { scsSubTab, setScsSubTab, mainStatLabel, watkStatReference } = model;
   const characterSetupComplete = state.character.setupComplete;
@@ -77,7 +78,7 @@ export function ScsTab({ state, setState }: ScsTabProps) {
         </div>
       </ScsStep>
 
-      <ScsResultsView model={model} />
+      <ScsResultsView model={model} manualOnly={manualOnly} />
 
       <div
         className="scs-deepdive-bottom-toggle"

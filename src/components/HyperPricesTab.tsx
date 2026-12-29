@@ -229,7 +229,7 @@ export function HyperPricesTab() {
         <div>
           <div className="card-title">
             <h2 id="hyper-prices-title">Hyper ETC Prices</h2>
-            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class in the fixed order Warrior, Magician, Bowman, Thief, Pirate; rows default to that category order, then job ID order. Typical price is the median across listings; Lowest is the cheapest active unit listing; P25–P75 is the middle half of listings and is shown when at least 3 exist. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. FM Room is derived from the KuroMS Market map ID (910000000 + room) and matches KuroMS Market's displayed FM1–FM22 labels. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
+            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class in the fixed order Warrior, Magician, Bowman, Thief, Pirate; rows default to that category order, then job ID order. Typical price is the median across listings; Lowest is the cheapest active unit listing; Range shows the lowest to highest active listing. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. FM Room is derived from the KuroMS Market map ID (910000000 + room) and matches KuroMS Market's displayed FM1–FM22 labels. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
           </div>
           <p className="hyper-prices-subtitle">
             Current Perfect Pitch listings for all 40 jobs · Hyper 1/2/3 ·
@@ -350,8 +350,8 @@ export function HyperPricesTab() {
 
           <p className="hyper-methodology">
             Typical price is the median of active PP listings; duplicate
-            same-shop rows at the same price are combined. Range (P25–P75)
-            appears with at least 3 listings. Category is the job&apos;s base
+            same-shop rows at the same price are combined. Range shows the
+            lowest to highest active listing. Category is the job&apos;s base
             class. Default order is Category (Warrior → Pirate), then job order.
           </p>
 
@@ -394,7 +394,7 @@ export function HyperPricesTab() {
                       {renderSortButton('lowest', 'Lowest PP')}
                     </th>
                     <th scope="col" className="num">
-                      Range (P25–P75)
+                      Range (min–max)
                     </th>
                     <th
                       scope="col"
@@ -448,7 +448,7 @@ export function HyperPricesTab() {
                             {formatHyperPp(row.lowestPp)}
                           </td>
                           <td className="num">
-                            {formatHyperRange(row.p25Pp, row.p75Pp)}
+                            {formatHyperRange(row.lowestPp, row.highestPp)}
                           </td>
                           <td className="num">
                             {isEmpty

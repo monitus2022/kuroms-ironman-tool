@@ -154,7 +154,7 @@ describe('HyperPricesTab', () => {
     expect(heroRow).not.toBeNull();
     expect(within(heroRow as HTMLElement).getByText('50 PP')).toBeTruthy();
     expect(within(heroRow as HTMLElement).getByText('30 PP')).toBeTruthy();
-    expect(within(heroRow as HTMLElement).getByText('40–75 PP')).toBeTruthy();
+    expect(within(heroRow as HTMLElement).getByText('30–100 PP')).toBeTruthy();
     expect(
       within(heroRow as HTMLElement).getByText('3 listings · 3 shops'),
     ).toBeTruthy();

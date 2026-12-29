@@ -84,7 +84,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   for (const name of [
     'SCS Optimizer',
     'Farming Calculator',
-    'Boss Calculator (Beta)',
+    'Boss Calculator',
     'Character Lookup',
     'Ironman Ranking',
     'Guides',
@@ -327,7 +327,7 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }).click();
+  await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
   await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
   await page.getByLabel('Boss HP', { exact: true }).fill('18000000000');
   await page.getByLabel('Manual DPM (from game)').fill('1000000000');

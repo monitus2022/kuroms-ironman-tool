@@ -86,6 +86,10 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
     page.getByRole('button', { name: 'Ironman Ranking', exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'For Regulars', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Boss Calculator', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }),
+  ).toHaveCount(0);
   const regularNavItems = page.locator('.app-nav .nav-item');
   await expect(regularNavItems.nth(0)).toHaveText('Hyper Prices');
   await expect(regularNavItems.nth(1)).toHaveText('SCS Market');
@@ -101,7 +105,7 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   });
   await expect(heroRow).toContainText('50 PP');
   await expect(heroRow).toContainText('30 PP');
-  await expect(heroRow).toContainText('40–75 PP');
+  await expect(heroRow).toContainText('30–100 PP');
   await expect(heroRow).toContainText('3 listings · 3 shops');
   await expect(heroRow).toContainText('Warrior');
   await expect(page.locator('.hyper-no-listings')).toHaveCount(39);
@@ -161,6 +165,28 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(quickStart.getByRole('button', { name: 'Open SCS Market' })).toBeVisible();
   await page.getByRole('button', { name: 'Close user guide' }).click();
 
+  await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
+  await expect(page.locator('.dpm-mode-manual-only')).toHaveText(
+    'Let me input my DPM',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Calculate DPM', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByLabel('Manual DPM (from game)')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
+  await expect(page.locator('.dpm-mode-manual-only')).toHaveText(
+    'Let me input my DPM',
+  );
+  await expect(
+    page.getByRole('button', { name: 'Calculate DPM', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator('.boss-formula-warning-card')).toHaveCount(0);
+  await expect(page.getByLabel('Manual DPM (from game)')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+
   await page.reload();
   await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
@@ -183,6 +209,19 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ironman Ranking', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Boss Calculator', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Calculate DPM', exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('.dpm-mode-manual-only')).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle('KuroMS Ironman Tool');
+  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  expect(market.requests).toBe(3);
 });
 
 test('Regular Hyper prices page has no page overflow on a narrow viewport', async ({

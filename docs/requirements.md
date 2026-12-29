@@ -13,7 +13,7 @@ The header right side has a top-right **Ironman | Regular** mode switch (Ironman
 
 1. **SCS Optimizer** (default)
 2. **Farming Calculator**
-3. **Boss Calculator** (Beta tag on tab button — single-target formula not yet extensively tested in-game)
+3. **Boss Calculator**
 4. **Character Lookup** (includes **Equipment Stats** and **Gear Progression** views)
 5. **Ironman Ranking**
 6. **My Character**
@@ -24,7 +24,7 @@ The header right side has a top-right **Ironman | Regular** mode switch (Ironman
 2. **SCS Market Comparison** (nav label `SCS Market`; regular-server SCS market comparison, available only in Regular mode)
 3. **SCS Optimizer**
 4. **Farming Calculator**
-5. **Boss Calculator** (Beta)
+5. **Boss Calculator**
 6. **Character Lookup**
 7. **My Character**
 
@@ -176,9 +176,11 @@ Normal Damage, Boss Damage, and Final Damage each start with one item at `0%`. U
 - In Calculate DPM mode, show a compact **Using saved character** summary (class, weapon, estimated range) with an **Edit character** button linking to My Character.
 
 ### Farming modes
-A farming mode selector appears at the top of the Farming tab with two modes:
+A farming mode selector appears at the top of the Farming tab. In **Ironman mode** it offers two modes:
 1. **Let me input my DPM** (default, first button): hides character inputs and Skills, and uses a manually entered total DPM from the game in a highlighted callout input.
 2. **Calculate DPM**: uses saved My Character stats/bonuses and the Skills input in the Farming tab.
+
+In **Regular mode**, Farming uses **Let me input my DPM only** (party skills vary between parties, so character-based DPM is not calculated). The mode bar shows only the active manual option, hides the Calculate DPM button and Skills, and HelpHint explains the restriction. Regular-mode effective DPM mode is forced to manual for Farming, Boss, SCS progression impact, SCS Market farming time, and related selectors without overwriting the saved Ironman DPM mode preference.
 
 The mode help hint must refer to the first/default mode in quotation marks: `"Let me input my DPM"`.
 
@@ -234,7 +236,7 @@ Numeric validation applies to all numeric inputs:
 - DPM values are shown as exact full numbers; the redundant Short DPM column is removed. `% of total` shows each skill/extra line contribution and `100%`/`—` for total.
 - Compact rounded numbers are used only in visual summaries such as the DPM contribution chart (`t`, `b`, `m`, `k`, with meaningful decimals like `3.64b`, `12.3k`, `1.25t`); values below 1000 remain unchanged. Compact labels never truncate `2.8b` to `2b`.
 - In Calculate DPM mode, show the per-skill DPM table, then a **Theoretical vs Overkill-adjusted** comparison table (columns: Metric, Theoretical, Overkill-adjusted) with row-by-row values for Total DPM, Kills/min (soft cap 999), Kills/hour, EXP/hour, PP/hour, and each ETC drop's drops/hour. Include an efficiency badge and help hint on the comparison panel. The old Farming Results disclaimer lines are removed because the adjusted estimate and its help hint explain overkill directly.
-- Boss Calculator shows a persistent warning at the top that the formula for calculating DPM from skills is still under construction, while **Let me input my DPM** still works normally.
+- Boss Calculator shows the persistent formula warning only in **Calculate DPM** mode (Ironman mode); **Let me input my DPM** still works normally and is the only Boss DPM mode in Regular mode.
 - Extra line and total rows span the first 4 label columns so DPM columns stay aligned.
 - **DPM contribution visual chart:** horizontal color-coded bars for each skill and the Hyper 3 extra line, with `% of total` and compact rounded DPM labels.
 - **Overkill efficiency meter:** visual bar in the overkill-adjusted panel showing efficiency alongside the percentage badge.
@@ -249,12 +251,12 @@ Numeric validation applies to all numeric inputs:
 - Simulation rolls each damage line uniformly between range min/max, rolls crits independently using crit rate/damage, uses Hyper 3 extra-line rate, and handles fractional casts/min probabilistically so the average matches expected DPM.
 - Shows formula expected DPM, average simulated DPM vs formula expected, median result (P50), middle 90% of runs (P5–P95), lowest/highest, variation (std. dev.), trial count, and SVG distribution curve. Labels explain that random damage/crit rolls cause sampled averages to differ slightly from formula expected; chart axis labels identify Min/Median/Max and the median label is aligned with its dashed line.
 
-## Boss Calculator (Beta)
+## Boss Calculator
 
-- The Boss Calculator tab button displays a **Beta** tag because the single-target formula has not been tested extensively in-game yet.
+- **Regular mode:** Boss uses **Let me input my DPM only** (party skills vary, so character-based DPM is not calculated). The mode bar shows only the active manual option, Calculate DPM and Skills are hidden, the saved-character summary and under-construction formula warning are hidden, and the manual DPM workflow below remains available.
 
-- In Calculate DPM mode, show the saved-character summary bar with **Edit character** link at top.
-- Boss mode selector at top: **"Let me input my DPM"** (default, first button) or **Calculate DPM**.
+- In Ironman **Calculate DPM** mode, show the saved-character summary bar with **Edit character** link at top.
+- In Ironman mode, the Boss mode selector at top offers **"Let me input my DPM"** (default, first button) or **Calculate DPM**.
 - **Calculate DPM:** page order **Skills** → **Boss input** (Boss name optional label, Boss HP) → **Boss Results**.
 - Boss preset dropdown lists released bosses with their 6/6 full-expedition HP (Gollux uses Head HP only, 300B); selecting a boss fills the optional boss name and scaled HP. Boss HP scaling dropdown selects `1/6` through `6/6`, with `1/6` default for Ironman solo; higher scaling drops more loot, while Ironman solo `1/6` gives the same loot as `6/6`. Scaling and preset are persisted as `bossHpScale` and `bossPresetId`; editing HP manually switches to Custom / manual HP. The preset help hint says the HP values are for a full 6-player expedition and never references repository files.
 - Boss HP has a help hint with magnitude example (`5000000000 = 5B HP`), placeholder `e.g. 5000000000`, and a formatted preview below the input showing either the total HP or the selected preset calculation (`6/6 HP × scale/6`); commas are added in the preview while the input accepts digits only. Boss name is labeled as an optional result label (it does not auto-fill HP except when choosing a boss preset); when custom HP is used, Boss Results labels the kill time with `(custom HP)` (or `Custom HP`) so it cannot imply preset HP is still active.
@@ -316,10 +318,11 @@ Numeric validation applies to all numeric inputs:
 - **Default and category sorting:** rows default to **Category ascending in the fixed order above, then job order (job ID order from `hyper-items.json`)**. The Category column is sortable; toggling it reverses only the category group order (Pirate → Warrior) while jobs within each category stay in job ID order. Sorting by Typical, Lowest, Listings / Shops, or Stock keeps job ID order as the tie-breaker and keeps no-listing rows last.
 - **Data loading:** on a cache miss or stale cache, the page fetches current listings with three parallel `POST https://playkuro.com/api/market/owl-search` requests for `Hyper 1`, `Hyper 2`, and `Hyper 3` (`itemId`, `minPrice`, `maxPrice` null; `sortBy: "relevance"`) and aggregates them client-side. There is no backend, no polling loop, and no stored price history. Concurrent loads share one in-flight request so React StrictMode or remounts do not duplicate the three searches.
 - **Price math:** unit price = `pricePerBundle ÷ quantityPerBundle`; stock = `bundles × quantityPerBundle`. Only valid positive PP rows matching a curated Hyper item ID for the queried tier count. Repeated rows from the same shop (`shopOwner` + `channel` + `mapId`) at the same unit price are combined into one listing with summed stock so one shop does not skew the median.
-- **Table:** tier controls **Hyper 1 / Hyper 2 / Hyper 3**; search by job and filter by base-class **Category**; sortable columns (default Category ascending, then job ID order). Each row shows Job, **Category**, **Typical (median PP)** as the headline, **Lowest PP**, **Range (P25–P75)** only when at least 3 listings exist, **Listings / Shops**, **Stock**, and an expandable **Listings** detail table (unit price, stock, shop, channel, FM room) sorted by unit price. Sorting is available on Category, Typical, Lowest, Listings / Shops, and Stock.
+- **Table:** tier controls **Hyper 1 / Hyper 2 / Hyper 3**; search by job and filter by base-class **Category**; sortable columns (default Category ascending, then job ID order). Each row shows Job, **Category**, **Typical (median PP)** as the headline, **Lowest PP**, **Range (min–max)** (lowest to highest active listing), **Listings / Shops**, **Stock**, and an expandable **Listings** detail table (unit price, stock, shop, channel, FM room) sorted by unit price. Sorting is available on Category, Typical, Lowest, Listings / Shops, and Stock.
 - **FM room label:** expanded listing detail shows **FM Room** derived from the KuroMS Market `mapId` (`room = mapId − 910000000`, valid for rooms 1–22). This was verified against KuroMS Market's displayed FM1–FM22 labels (for example `910000020` displays as `FM20` and `910000001` as `FM1`). Unknown map IDs fall back to `Map <mapId>`; the raw map ID remains in the cell tooltip.
-- **Summary:** active jobs out of 40, total listings, unique shops for the selected tier, updated time, and a methodology note explaining median, duplicate-row combining, the 3-listing P25–P75 threshold, and that Category is the job's base class. A HelpHint documents the same methodology and notes that price history is not stored.
-- **Cache and refresh:** the aggregated snapshot (including each row's base-class category) is cached for 15 minutes in memory and `localStorage` (`kuroms-regular-hyper-prices-v1`, versioned/validated shape; current cache version 2). A fresh snapshot renders without calling KuroMS; a stale cached snapshot renders immediately and refreshes in the background. **Refresh prices** bypasses the cache, is disabled while loading and during a 30-second cooldown after a successful fetch (button shows `Refresh in Ns`), and triggers exactly one three-request load. Failed refreshes keep the last cached prices visible with an alert and **Retry**; an initial failure shows a retryable alert. Requests time out after 20 seconds; network, HTTP, malformed-response, and `MARKET_SEARCH_TOO_BROAD` API errors have explicit messages.
+- **Summary:** active jobs out of 40, total listings, unique shops for the selected tier, updated time, and a methodology note explaining median, duplicate-row combining, min–max range, and that Category is the job's base class. A HelpHint documents the same methodology and notes that price history is not stored.
+- **Regular-mode DPM source:** Farming and Boss use manual DPM input only (no Calculate DPM option, Skills, or formula warning), because party skills vary between parties; this is consistent across Farming, Boss, SCS Progression Impact, and SCS Market farming time. Other saved Ironman calculator modes remain available when switching back to Ironman mode.
+- **Mode persistence:** the selected Ironman/Regular mode is saved in `localStorage` under `kuroms-tool-site-mode` and restored on the next visit so the user returns to the same mode; Ironman is the default when no preference exists. A fresh snapshot renders without calling KuroMS; a stale cached snapshot renders immediately and refreshes in the background. **Refresh prices** bypasses the cache, is disabled while loading and during a 30-second cooldown after a successful fetch (button shows `Refresh in Ns`), and triggers exactly one three-request load. Failed refreshes keep the last cached prices visible with an alert and **Retry**; an initial failure shows a retryable alert. Requests time out after 20 seconds; network, HTTP, malformed-response, and `MARKET_SEARCH_TOO_BROAD` API errors have explicit messages.
 - **Endpoint caveat:** the KuroMS Market endpoints are undocumented internal frontend APIs. Keep request volume conservative (15-minute cache + cooldown), avoid `active-stores` polling per visitor, and handle errors/rate limits gracefully.
 
 ## Footer

@@ -138,4 +138,34 @@ describe('ScsTab', () => {
       'above your 1,000,000 PP budget',
     );
   });
+
+  it('explains manual-only Regular DPM in SCS progression impact', () => {
+    const state = createDefaultState();
+    state.character.setupComplete = true;
+    state.character.classKey = 'thief';
+    state.character.weaponId = 'thief-dagger';
+    state.character.stats = { str: '', dex: 300, int: '', luk: 1000 };
+    state.character.weaponAttack = 100;
+    state.character.masteryPercent = 50;
+    state.farming.dpmMode = 'manual';
+    state.boss.dpmMode = 'manual';
+
+    render(<ScsTab state={state} setState={() => {}} manualOnly />);
+    expect(
+      screen.getAllByText(
+        /Regular mode uses manual DPM only; farming DPM impact cannot be estimated from scrolls/,
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText(
+        /Regular mode uses manual DPM only; boss DPM impact cannot be estimated from scrolls/,
+      ).length,
+    ).toBeGreaterThan(0);
+    expect(
+      screen.queryByText('Switch Farming Calculator to Calculate DPM mode.'),
+    ).toBeNull();
+    expect(
+      screen.queryByText('Switch Boss Calculator to Calculate DPM mode.'),
+    ).toBeNull();
+  });
 });

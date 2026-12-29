@@ -49,7 +49,7 @@ interface NavTabDef {
 const IRONMAN_TABS: NavTabDef[] = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
-  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss', tag: 'Beta' },
+  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
   { key: 'character', label: 'My Character' },
@@ -60,7 +60,7 @@ const REGULAR_TABS: NavTabDef[] = [
   { key: 'regulars', label: 'SCS Market Comparison', navLabel: 'SCS Market' },
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
-  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss', tag: 'Beta' },
+  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'character', label: 'My Character' },
 ];
@@ -92,8 +92,17 @@ export default function App() {
   const isRegular = mode === 'regular';
   const siteTitle = getSiteTitle(mode);
   const tabs = isRegular ? REGULAR_TABS : IRONMAN_TABS;
-  const farmingDpmMode = state.farming.dpmMode;
-  const bossDpmMode = state.boss.dpmMode;
+  // Regular mode uses manual DPM only for Farming and Boss; keep the user's
+  // Ironman DPM mode preference untouched in saved state.
+  const farmingDpmMode: DpmMode = isRegular ? 'manual' : state.farming.dpmMode;
+  const bossDpmMode: DpmMode = isRegular ? 'manual' : state.boss.dpmMode;
+  const effectiveState = isRegular
+    ? {
+        ...state,
+        farming: { ...state.farming, dpmMode: 'manual' as const },
+        boss: { ...state.boss, dpmMode: 'manual' as const },
+      }
+    : state;
   const needsCharacterSetup =
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
@@ -440,7 +449,12 @@ export default function App() {
             <DpmModeBar
               label="Farming mode"
               mode={farmingDpmMode}
-              helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
+              manualOnly={isRegular}
+              helpText={
+                isRegular
+                  ? 'Regular mode uses "Let me input my DPM" only. Party skills vary between parties, so DPM is entered manually from the game.'
+                  : '"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'
+              }
               onChange={setFarmingDpmMode}
             />
             {farmingDpmMode === 'calculate' && !showCharacterOnboarding && (
@@ -454,7 +468,12 @@ export default function App() {
             <DpmModeBar
               label="Boss mode"
               mode={bossDpmMode}
-              helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs and Skills. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
+              manualOnly={isRegular}
+              helpText={
+                isRegular
+                  ? 'Regular mode uses "Let me input my DPM" only. Party skills vary between parties, so DPM is entered manually from the game.'
+                  : '"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs and Skills. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'
+              }
               onChange={setBossDpmMode}
             />
             {bossDpmMode === 'calculate' && !showCharacterOnboarding && (
@@ -469,9 +488,19 @@ export default function App() {
 
         {tab !== 'character' && (
           <div className="panel-grid">
-            {tab === 'farming' && <FarmingTab state={state} setState={setState} />}
-            {tab === 'boss' && <BossTab state={state} setState={setState} />}
-            {tab === 'scs' && <ScsTab state={state} setState={setState} />}
+            {tab === 'farming' && (
+              <FarmingTab state={effectiveState} setState={setState} />
+            )}
+            {tab === 'boss' && (
+              <BossTab state={effectiveState} setState={setState} />
+            )}
+            {tab === 'scs' && (
+              <ScsTab
+                state={effectiveState}
+                setState={setState}
+                manualOnly={isRegular}
+              />
+            )}
             {tab === 'characterInfo' && (
               <CharacterInfoTab
                 state={state}
@@ -484,7 +513,7 @@ export default function App() {
               <RankingsTab onLookupCharacter={openCharacterLookup} />
             )}
             {tab === 'regulars' && isRegular && (
-              <ForRegularsTab state={state} setState={setState} />
+              <ForRegularsTab state={effectiveState} setState={setState} />
             )}
             {tab === 'hyperPrices' && isRegular && <HyperPricesTab />}
           </div>
