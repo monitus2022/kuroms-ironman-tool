@@ -259,8 +259,7 @@ export function BossTab({ state, setState }: BossTabProps) {
               onValueChange={(value) => updateBoss({ manualDpm: value })}
             />
             <p className="hint">
-              Use the total DPM shown in-game. Boss results and estimated kill time will use this
-              value.
+              You can use <code>@bossdpm 1</code> to find out the value.
             </p>
           </div>
         )}

@@ -415,8 +415,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
               onValueChange={(value) => updateFarming({ manualDpm: value })}
             />
             <p className="hint">
-              Use the total DPM shown in-game. You can use <code>@dpm 1</code> in a mobbing area
-              to find out the value. Farming results and target estimates will use this value.
+              You can use <code>@dpm 1</code> in a mobbing area to find out the value.
             </p>
           </div>
         )}

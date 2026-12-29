@@ -175,7 +175,7 @@ Page order:
 - **Calculate DPM:** Skills → Farming Location → Farming Results → Simulated Total DPM
 - **Let me input my DPM:** Farming Location → Farming Results (containing the manual DPM input)
 - In Let me input my DPM mode, hide the calculated skill breakdown table, simulation card, and JSON input button. Switching back preserves all previous inputs. The Manual DPM input shows a shorthand hint on the right using `k` / `m` / `b` / `t` units (e.g. `= 100b`, or `e.g. 100b` when empty).
-- Manual DPM hint text: user can use the `@dpm 1` command in a mobbing area to find the value; farming results and target estimates use that value.
+- Manual DPM hint text: `You can use @dpm 1 in a mobbing area to find out the value.` Boss Calculator uses `You can use @bossdpm 1 to find out the value.`
 
 ### Skills / rotation input
 Every job defaults to one MT/ST signature skill and one Hyper 3 FMA skill; extra active skills can be added and removed.
