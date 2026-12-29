@@ -17,6 +17,13 @@
       "sourceId": "gear-rng-notes"
     },
     {
+      "itemId": "1162025",
+      "timelineNodeId": "blackgate-gear",
+      "timingLabel": "Blackgate gear",
+      "obtainedBy": "Exchanging ETCs via NPC at Temple of Time",
+      "sourceId": "gear-rng-notes"
+    },
+    {
       "itemId": "1662064",
       "timelineNodeId": "chaos-horntail",
       "timingLabel": "Chaos Horntail",

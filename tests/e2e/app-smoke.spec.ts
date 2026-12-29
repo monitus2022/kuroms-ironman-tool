@@ -96,6 +96,20 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
 
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
+  await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toBeVisible();
+  await expect(page.getByText(/Optional — required only for Calculate DPM/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
+  const myCharacterOrder = await page
+    .locator('.range-quick-calculator-card, .my-character-optional-heading')
+    .evaluateAll((elements) =>
+      elements.map((element) =>
+        element.classList.contains('range-quick-calculator-card')
+          ? 'range'
+          : 'bonuses',
+      ),
+    );
+  expect(myCharacterOrder).toEqual(['range', 'bonuses']);
 
   await page.getByRole('button', { name: 'Quick Start', exact: true }).click();
   const quickStartDialog = page.getByRole('dialog', { name: 'Quick Start Guide' });
@@ -115,7 +129,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v3.1.0');
+  await expect(notesDialog).toContainText('v3.2.0');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 

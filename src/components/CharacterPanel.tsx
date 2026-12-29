@@ -132,7 +132,8 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
       <div className="card-header">
         <div className="card-title">
           <h2>Character</h2>
-          <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers." />
+          <span className="badge">Essential stats</span>
+          <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range, SCS tools, and Calculate DPM." />
         </div>
         <div className="result-header-actions">
           <button
@@ -357,7 +358,7 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
         <div className="power-exclusions">
           <div className="power-exclusions-title">
             <span className="field-label">
-              Power calculation: off-hand &amp; its set bonus exclusions (optional)
+              Power calculation: off-hand &amp; its set bonus exclusions (optional, Power display only)
               <HelpHint text="Off-hand Shields and Kataras are excluded from the Power display only, including the stat and weapon attack from that off-hand item's own set bonus. Do not include set bonuses from other equipment. Shown for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief). Enter the combined excluded stat values if your input stats include them. Enter excluded weapon attack as the raw/pre-buff off-hand value; active Watt buffs multiply it before subtracting it from your final panel Weapon attack. Only the stat pair used in your class's Power formula affects the result." />
             </span>
           </div>

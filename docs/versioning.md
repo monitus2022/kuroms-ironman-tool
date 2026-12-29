@@ -1,6 +1,21 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
+
+## v3.2.0 — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
+
+- **SCS Market tier selector**
+  - Added an **SCS 1–SCS 6** selector to the Regular-mode SCS Market comparison, synced with SCS Optimizer through shared `scs.tier` state
+  - Market comparison controls now use 4 columns on desktop and 2 columns on narrower screens
+- **My Character cleanup**
+  - Labeled the Character card **Essential stats** and marked **Damage bonuses** as **Optional — required only for Calculate DPM**
+  - Moved **Quick Range Calculator** directly above Damage bonuses and labeled it **Optional what-if** in both Ironman and Regular modes
+  - Regular mode removes the entire **Damage bonuses** panel while keeping the Character card and Quick Range Calculator; Reset confirmation copy is mode-aware
+  - Labeled Power exclusions as optional and Power-display-only
+- **Progression data**
+  - Added **Pink Holy Cup** (item `1162025`) as a Blackgate gear stage non-boss progression item, exchanged via NPC at Temple of Time
+  - Added its individual item reference and updated progression/RNG docs and timeline tests
+- Updated requirements, user guide, README, and tests
 
 ## v3.1.0 — Regular Tool mode, Hyper ETC prices, and SCS Quick Roll Calculator
 

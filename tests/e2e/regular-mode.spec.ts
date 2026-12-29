@@ -174,6 +174,12 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   ).toHaveCount(0);
   await expect(page.getByLabel('Manual DPM (from game)')).toBeVisible();
 
+  await page.getByRole('button', { name: 'My Character', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
+  await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
+
   await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
 
@@ -192,6 +198,26 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(
     page.getByRole('heading', { name: 'Regular Server Market Comparison' }),
   ).toBeVisible();
+  const marketTier = page.getByRole('combobox', {
+    name: 'SCS tier',
+    exact: true,
+  });
+  await expect(marketTier).toHaveValue('3');
+  await marketTier.selectOption('5');
+  await expect(marketTier).toHaveValue('5');
+  await page.getByRole('button', { name: 'SCS Optimizer', exact: true }).click();
+  const optimizerTier = page.getByRole('combobox', {
+    name: 'SCS tier',
+    exact: true,
+  });
+  await expect(optimizerTier).toHaveValue('5');
+  await optimizerTier.selectOption('2');
+  await page
+    .getByRole('button', { name: 'SCS Market Comparison', exact: true })
+    .click();
+  await expect(
+    page.getByRole('combobox', { name: 'SCS tier', exact: true }),
+  ).toHaveValue('2');
 
   await page.getByRole('button', { name: 'Ironman', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();

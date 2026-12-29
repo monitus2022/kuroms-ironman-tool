@@ -4869,6 +4869,40 @@
     },
     {
       "baseStats": {
+        "acc": 0,
+        "avoid": 0,
+        "dex": 5,
+        "hp": 50,
+        "int": 5,
+        "jump": 0,
+        "luk": 5,
+        "matk": 5,
+        "mdef": 0,
+        "mp": 50,
+        "speed": 0,
+        "str": 5,
+        "watk": 5,
+        "wdef": 0
+      },
+      "category": "Accessory",
+      "itemId": "1162025",
+      "name": "Pink Holy Cup",
+      "reqJob": null,
+      "reqLevel": 120,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 0,
+      "attributeRoll": null,
+      "attackRoll": null,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
         "acc": 50,
         "avoid": 50,
         "dex": 10,

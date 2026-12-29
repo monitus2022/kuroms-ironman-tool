@@ -175,29 +175,35 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 - Obtained by: exchanging ETCs in Lionheart Castle
 - Recommended timing: Blackgate gear
 
-### 3. Neinheartroid (M) (1662064), Neinheart Heart (1672007)
+### 3. Pink Holy Cup (1162025)
+- Obtained by: exchanging ETCs via NPC at Temple of Time
+- Recommended timing: Blackgate gear
+- Type: Pocket item
+- Stats: +5 STR/DEX/INT/LUK, +5 W.Att/M.Att, +50 MaxHP/MP
+
+### 4. Neinheartroid (M) (1662064), Neinheart Heart (1672007)
 - Obtained by: exchanging ETCs in Future Henesys
 - Recommended timing: Chaos Horntail
 
-### 4. Ereve Brilliance (1352973)
+### 5. Ereve Brilliance (1352973)
 - Obtained by: exchanging ETCs in Twilight Perion
 - Recommended timing: Von Leon
 
-### 5. Henesys Emblem (1190950)
+### 6. Henesys Emblem (1190950)
 - Obtained by: donating 1,000,000,000 mesos to Henesys
 - Recommended timing: Von Leon
 - Not superior
 - Base: +2 STR/DEX/INT/LUK and +2 W.Att/M.Att
 - Levels up 10 times, gaining +1 to +2 to each stat per level
 
-### 6. Kerning City Emblem (1190951)
+### 7. Kerning City Emblem (1190951)
 - Obtained by: becoming a Kerning City citizen and donating 10,000,000,000,000 mesos to Kerning City
 - Recommended timing: Magnus
 - Not superior
 - Base: +5 STR/DEX/INT/LUK and +5 W.Att/M.Att
 - Levels up 20 times, gaining +1 to +2 to each stat per level
 
-### 7. Do or Die (1142123)
+### 8. Do or Die (1142123)
 - Obtained by: reaching Lv 250 milestone
 - Recommended timing: Lv 250
 - Type: Medal
@@ -205,7 +211,7 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 - Cannot be leveled or scrolled
 - Stats: +25 STR/DEX/INT/LUK, +25 W.Att/M.Att, MaxHP/MP, W.Def/M.Def, Accuracy/Avoidability, Speed/Jump
 
-### 8. Go West (1162018)
+### 9. Go West (1162018)
 - Obtained by: reaching Lv 270 milestone
 - Recommended timing: Lv 270
 - Type: Pocket item
@@ -215,49 +221,49 @@ The "recommended" timing to obtain those upgrades (as Ironman players) is also l
 
 **Superior items below**
 
-### 9. Crusader's Zeal Ring (1112613)
+### 10. Crusader's Zeal Ring (1112613)
 - Obtained by: exchanging ETCs in Leafre in Flames
 - Recommended timing: Cygnus
 
-### 10. Eternal Time Emblem (1190900)
+### 11. Eternal Time Emblem (1190900)
 - Obtained by: exchanging ETCs in Distorted Temple of Time
 - Recommended timing: Cygnus
 
-### 11. Lireni's Wish (1202281)
+### 12. Lireni's Wish (1202281)
 - Obtained by: exchanging ETCs in Phantom Forest
 - Recommended timing: Arkarium
 - Need 3 totems in gearset
 
-### 12. Mark of Naricain (1122440) and Forest's Nightmare (1912101)
+### 13. Mark of Naricain (1122440) and Forest's Nightmare (1912101)
 - Obtained by: Crimson Wood Party Quest (CWKPQ)
 - Recommended timing: Arkarium
 
-### 13. Crystal Ventus Badge (1182087)
+### 14. Crystal Ventus Badge (1182087)
 - Obtained by: exchanging ETCs in Pantheon
 - Recommended timing: Gollux
 
-### 14. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
+### 15. Evolution Pendant (1122441) and Evolution Lab Master (1142513)
 - Obtained by: Evolution Lab
 - Recommended timing: Gollux
 - Note: can be obtained as early as Von Leon, but cannot be upgraded until Gollux is completed
 
-### 15. Royal Black Metal Shoulder (1152170)
+### 16. Royal Black Metal Shoulder (1152170)
 - Obtained by: exchanging ETCs in Heliseum
 - Recommended timing: Gollux
 
-### 16. Innis's Jewel (1190960)
+### 17. Innis's Jewel (1190960)
 - Obtained by: exchanging ETCs in Tyrant's Castle
 - Recommended timing: Magnus
 
-### 17. Root Abyss Master (1142999)
+### 18. Root Abyss Master (1142999)
 - Obtained by: exchanging ETCs in Chaos Root Abyss
 - Recommended timing: Chaos Root Abyss
 
-### 18. Total Control (1672200)
+### 19. Total Control (1672200)
 - Obtained by: exchanging ETCs in Scrapyard
 - Recommended timing: Lotus
 
-### 19. Annihilation Weapon Lotusroid (1662062)
+### 20. Annihilation Weapon Lotusroid (1662062)
 - Obtained by: exchanging ETCs in Black Heaven
 - Recommended timing: Lotus
 

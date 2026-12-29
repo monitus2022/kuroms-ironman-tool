@@ -36,7 +36,7 @@ import {
   type SiteMode,
 } from './siteMode';
 
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 const APP_UPDATED = '2026-12-29';
 
 interface NavTabDef {
@@ -214,7 +214,9 @@ export default function App() {
   const resetMyCharacter = () => {
     if (
       !window.confirm(
-        'Reset all My Character inputs (character, damage bonuses, and quick range what-if fields) to defaults?',
+        isRegular
+          ? 'Reset all My Character inputs (character and quick range what-if fields) to defaults?'
+          : 'Reset all My Character inputs (character, quick range what-if, and damage bonus fields) to defaults?',
       )
     ) {
       return;
@@ -438,8 +440,10 @@ export default function App() {
         {tab === 'character' && (
           <>
             <CharacterPanel state={state} setState={setState} onReset={resetMyCharacter} />
-            <DamageBonusesPanel state={state} setState={setState} />
             <RangeQuickCalculatorCard state={state} setState={setState} />
+            {!isRegular && (
+              <DamageBonusesPanel state={state} setState={setState} />
+            )}
           </>
         )}
 

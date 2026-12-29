@@ -168,6 +168,29 @@
   font-size: 0.74rem;
 }
 
+.my-character-optional-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border-left: 3px solid var(--border-accent);
+  border-radius: 0 10px 10px 0;
+  padding: 0.5rem 0.75rem;
+  background: var(--panel-alt);
+}
+
+.my-character-optional-heading .card-title h2 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 0.95rem;
+}
+
+.my-character-optional-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
 .character-columns {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
