@@ -1,8 +1,8 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.2.1`.
 
-## v3.2.0 — URL-based mode routing, SCS Market tier sync, My Character cleanup, and Pink Holy Cup
+## v3.2.1 — URL-based mode routing and Hyper price refinements
 
 - **Mode URLs and navigation**
   - Added URL-based mode routing: `/ironman/...` and `/regular/...` canonical tab paths, with `/ironman` / `/regular` redirecting to each mode's default page
@@ -13,6 +13,10 @@ Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
 - **Hyper Prices refinements**
   - Replaced **Range (min–max)** with a sortable **Maximum PP** column (highest active listing) alongside Typical (median) and Lowest
   - Removed duplicate **Shops** counts from the table, summary, and expanded listings; **Listings** now shows only the active listing count
+- Updated requirements, user guide, README, and tests
+
+## v3.2.0 — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
+
 - **SCS Market tier selector**
   - Added an **SCS 1–SCS 6** selector to the Regular-mode SCS Market comparison, synced with SCS Optimizer through shared `scs.tier` state
   - Market comparison controls now use 4 columns on desktop and 2 columns on narrower screens
