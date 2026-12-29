@@ -17,6 +17,7 @@ describe('bundled farming mob data', () => {
       for (const drop of mob.drops) {
         if (isHyperSkillEtc(drop.etcName)) {
           expect(drop.etcId, `${mob.location} — ${drop.etcName}`).toBe('');
+          expect(getEtcIconUrl(drop.etcId, drop.etcName)).toBe('/etc-icons/hyper.svg');
           continue;
         }
         etcCount += 1;
@@ -56,5 +57,6 @@ describe('bundled farming mob data', () => {
     });
     expect(getMobIconUrl('')).toBeNull();
     expect(getEtcIconUrl('')).toBeNull();
+    expect(getEtcIconUrl('', 'Hyper 2')).toBe('/etc-icons/hyper.svg');
   });
 });

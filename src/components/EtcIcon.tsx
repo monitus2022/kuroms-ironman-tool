@@ -12,7 +12,7 @@ export function EtcIcon({
   useEffect(() => {
     setFailed(false);
   }, [etcId]);
-  const src = getEtcIconUrl(etcId);
+  const src = getEtcIconUrl(etcId, name);
   if (!src || failed) return null;
   return (
     <img

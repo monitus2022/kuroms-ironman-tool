@@ -156,7 +156,9 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   const hyperDrop = page
     .locator('.farming-location-card .drop-row')
     .filter({ hasText: 'Hyper 1' });
-  await expect(hyperDrop.locator('.etc-item-icon')).toHaveCount(0);
+  const hyperIcon = hyperDrop.locator('.etc-item-icon');
+  await expect(hyperIcon).toHaveAttribute('src', '/etc-icons/hyper.svg');
+  expect(await hyperIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
   await page
     .locator('.farming-location-card select')
@@ -200,7 +202,10 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expect(targetIcon).toHaveAttribute('src', '/etc-icons/4038005.png');
   expect(await targetIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
   await targetSelect.locator('select').selectOption({ label: 'Hyper 2' });
-  await expect(targetSelect.locator('.etc-item-icon')).toHaveCount(0);
+  await expect(targetSelect.locator('.etc-item-icon')).toHaveAttribute(
+    'src',
+    '/etc-icons/hyper.svg',
+  );
 });
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {

@@ -23,7 +23,13 @@ export function getMobIconUrl(mobId: string | null | undefined): string | null {
   return `/mob-icons/${normalized}.png`;
 }
 
-export function getEtcIconUrl(etcId: string | null | undefined): string | null {
+export const HYPER_ETC_ICON_URL = '/etc-icons/hyper.svg';
+
+export function getEtcIconUrl(
+  etcId: string | null | undefined,
+  etcName?: string,
+): string | null {
+  if (etcName && isHyperSkillEtc(etcName)) return HYPER_ETC_ICON_URL;
   const normalized = (etcId ?? '').trim();
   if (!/^\d+$/.test(normalized)) return null;
   return `/etc-icons/${normalized}.png`;
