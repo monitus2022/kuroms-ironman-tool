@@ -12,6 +12,7 @@ import {
   formatNumber,
   formatPercent,
 } from '../format';
+import { EtcIcon } from './EtcIcon';
 import { HelpHint } from './HelpHint';
 
 export interface ScsImpactPolicyConfig {
@@ -388,7 +389,12 @@ export function ScsProgressionImpactCard({
                         const nextDrop = farming.next?.etcPerHour[index];
                         return (
                           <tr key={`${drop.etcName}-${index}`}>
-                            <td>{drop.etcName || 'ETC drop'} / hour</td>
+                            <td>
+                              <span className="etc-drop-name">
+                                <EtcIcon etcId={drop.etcId} name={drop.etcName} />
+                                {drop.etcName || 'ETC drop'} / hour
+                              </span>
+                            </td>
                             <td className="num">{formatNumber(drop.perHour, 2)}</td>
                             <td className="num">
                               {nextDrop ? formatNumber(nextDrop.perHour, 2) : '—'}

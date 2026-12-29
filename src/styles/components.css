@@ -742,6 +742,26 @@ th.num {
   image-rendering: auto;
 }
 
+.etc-drop-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.etc-item-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.etc-yield-box .drop-row .etc-item-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
 .mob-details {
   margin-top: 0.6rem;
 }

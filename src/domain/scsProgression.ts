@@ -16,7 +16,12 @@ export interface ScsFarmingSnapshot {
   killsPerHour: number;
   expPerHour: number;
   ppPerHour: number;
-  etcPerHour: Array<{ etcName: string; dropRate: number; perHour: number }>;
+  etcPerHour: Array<{
+    etcName: string;
+    etcId?: string;
+    dropRate: number;
+    perHour: number;
+  }>;
 }
 
 export interface ScsBossSnapshot {
@@ -93,6 +98,7 @@ function farmingSnapshot(
     ppPerHour: adjustedFarm.ppPerHour,
     etcPerHour: adjustedFarm.etcPerHour.map((drop) => ({
       etcName: drop.etcName,
+      etcId: drop.etcId,
       dropRate: drop.dropRate,
       perHour: drop.perHour,
     })),

@@ -147,10 +147,22 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expect(mobIcon).toHaveAttribute('src', '/mob-icons/8220016.png');
   expect(await mobIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
+  const fragmentDrop = page
+    .locator('.farming-location-card .drop-row')
+    .filter({ hasText: 'Fragment of Disgrace' });
+  const fragmentIcon = fragmentDrop.locator('.etc-item-icon');
+  await expect(fragmentIcon).toHaveAttribute('src', '/etc-icons/4038000.png');
+  expect(await fragmentIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  const hyperDrop = page
+    .locator('.farming-location-card .drop-row')
+    .filter({ hasText: 'Hyper 1' });
+  await expect(hyperDrop.locator('.etc-item-icon')).toHaveCount(0);
+
   await page
     .locator('.farming-location-card select')
     .selectOption({ label: 'Custom mob' });
   await expect(mobIcon).toHaveCount(0);
+  await expect(page.locator('.farming-location-card .etc-item-icon')).toHaveCount(0);
   await page
     .locator('.farming-location-card select')
     .selectOption({ label: 'Leafre in Flames — Corrupted Wyvern' });
@@ -173,6 +185,22 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expect
     .poll(async () => Math.round((await valueAt()) / oneJob))
     .toBe(30);
+
+  await page
+    .locator('.farming-location-card select')
+    .selectOption({ label: 'Phantom Forest — Corrupted Master' });
+  const coinDrop = page
+    .locator('.farming-location-card .drop-row')
+    .filter({ hasText: 'Raven Ninja Coin' });
+  await expect(coinDrop.locator('.etc-item-icon')).toHaveAttribute('src', '/etc-icons/4038005.png');
+  await page.locator('.target-panel select').first().selectOption('etc');
+  const targetSelect = page.locator('.etc-select-control');
+  await expect(targetSelect.locator('select')).toHaveValue('0');
+  const targetIcon = targetSelect.locator('.etc-item-icon');
+  await expect(targetIcon).toHaveAttribute('src', '/etc-icons/4038005.png');
+  expect(await targetIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await targetSelect.locator('select').selectOption({ label: 'Hyper 2' });
+  await expect(targetSelect.locator('.etc-item-icon')).toHaveCount(0);
 });
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseMobsCsv } from '../domain/mobs';
-import { getMobIconUrl } from '../domain/mobs';
+import { getEtcIconUrl, getMobIconUrl, isHyperSkillEtc, parseMobsCsv } from '../domain/mobs';
 import { MOBS } from './mobs';
 
 describe('bundled farming mob data', () => {
@@ -12,15 +11,50 @@ describe('bundled farming mob data', () => {
     }
   });
 
-  it('parses optional Mob_ID column while remaining compatible with legacy 5-column CSV', () => {
-    const withMobId = parseMobsCsv(
+  it('maps every non-Hyper ETC drop to a KuroDB item ID and local icon URL', () => {
+    let etcCount = 0;
+    for (const mob of MOBS) {
+      for (const drop of mob.drops) {
+        if (isHyperSkillEtc(drop.etcName)) {
+          expect(drop.etcId, `${mob.location} — ${drop.etcName}`).toBe('');
+          continue;
+        }
+        etcCount += 1;
+        expect(drop.etcId, `${mob.location} — ${drop.etcName}`).toMatch(/^\d+$/);
+        expect(getEtcIconUrl(drop.etcId)).toBe(`/etc-icons/${drop.etcId}.png`);
+      }
+    }
+    expect(etcCount).toBe(17);
+  });
+
+  it('parses optional Mob_ID and ETC_ID columns while remaining compatible with older CSV layouts', () => {
+    const withIds = parseMobsCsv(
+      'Location,Mob_Name,HP,Mob_ID,ETC_Name,ETC_ID,Drop_Rate\nMap,Mob,100,8220016,Drop A,4038005,0.4\n',
+    );
+    expect(withIds[0]).toMatchObject({
+      name: 'Mob',
+      mobId: '8220016',
+      drops: [{ etcName: 'Drop A', etcId: '4038005', dropRate: 0.4 }],
+    });
+
+    const withoutEtcId = parseMobsCsv(
       'Location,Mob_Name,HP,Mob_ID,ETC_Name,Drop_Rate\nMap,Mob,100,8220016,Drop A,0.4\n',
     );
-    expect(withMobId[0]).toMatchObject({ name: 'Mob', mobId: '8220016' });
+    expect(withoutEtcId[0]).toMatchObject({
+      name: 'Mob',
+      mobId: '8220016',
+      drops: [{ etcName: 'Drop A', etcId: '', dropRate: 0.4 }],
+    });
+
     const legacy = parseMobsCsv(
       'Location, Mob_Name, HP, ETC_Name, Drop_Rate\nMap, Mob, 100, Drop A, 0.4\n',
     );
-    expect(legacy[0]).toMatchObject({ name: 'Mob', mobId: '' });
+    expect(legacy[0]).toMatchObject({
+      name: 'Mob',
+      mobId: '',
+      drops: [{ etcName: 'Drop A', etcId: '', dropRate: 0.4 }],
+    });
     expect(getMobIconUrl('')).toBeNull();
+    expect(getEtcIconUrl('')).toBeNull();
   });
 });
