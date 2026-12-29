@@ -144,7 +144,13 @@ export function ScsBatchPlannerCard({
                               <span className="scs-batch-confidence-chance">
                                 {option.confidence}% chance
                               </span>
-                              {inUse && <span className="badge">Selected</span>}
+                              {inUse ? (
+                                <span className="badge">Selected</span>
+                              ) : (
+                                <span className="badge scs-batch-confidence-use">
+                                  Use
+                                </span>
+                              )}
                             </span>
                             <strong>Top {candidate.rank}</strong>
                             <small>
@@ -297,7 +303,13 @@ export function ScsBatchPlannerCard({
                         <span className="scs-batch-confidence-chance">
                           {option.confidence}% chance
                         </span>
-                        {inUse && <span className="badge">Selected</span>}
+                        {inUse ? (
+                          <span className="badge">Selected</span>
+                        ) : (
+                          <span className="badge scs-batch-confidence-use">
+                            Use
+                          </span>
+                        )}
                       </span>
                       <strong>
                         +{candidate.minAttribute}/+{candidate.minAttack}

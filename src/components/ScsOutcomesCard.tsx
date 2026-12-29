@@ -145,9 +145,6 @@ export function ScsOutcomesCard({
                     {batchAcceptedCount})
                   </span>
                 )}
-                <span className="badge">
-                  Generator floor +{batchFloorAttribute}/{batchFloorAttack}
-                </span>
               </div>
             ) : (
               <div

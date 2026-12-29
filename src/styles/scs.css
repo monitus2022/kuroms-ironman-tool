@@ -349,6 +349,12 @@
   font-size: 0.6rem;
 }
 
+.scs-batch-confidence-use {
+  border-color: var(--border-accent);
+  background: var(--surface-gold-soft);
+  color: var(--accent-dark);
+}
+
 .scs-batch-selection-line {
   display: flex;
   flex-wrap: wrap;
