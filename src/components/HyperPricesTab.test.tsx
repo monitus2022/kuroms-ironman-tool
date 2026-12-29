@@ -9,6 +9,10 @@ import {
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  HYPER_BASE_CLASSES,
+  HYPER_JOBS,
+} from '../data/hyperItems';
+import {
   HYPER_PRICE_CACHE_STORAGE_KEY,
   aggregateHyperMarket,
   clearHyperMarketCache,
@@ -73,8 +77,18 @@ describe('HyperPricesTab', () => {
     const hyper1Rows = [
       listingRow({ shopOwner: 'ShopA', bundles: 5, pricePerBundle: 100 }),
       listingRow({ shopOwner: 'ShopA', bundles: 2, pricePerBundle: 100 }),
-      listingRow({ shopOwner: 'ShopB', bundles: 4, pricePerBundle: 50 }),
-      listingRow({ shopOwner: 'ShopC', bundles: 2, pricePerBundle: 30 }),
+      listingRow({
+        shopOwner: 'ShopB',
+        bundles: 4,
+        pricePerBundle: 50,
+        mapId: 910000020,
+      }),
+      listingRow({
+        shopOwner: 'ShopC',
+        bundles: 2,
+        pricePerBundle: 30,
+        mapId: 910000002,
+      }),
       listingRow({
         shopOwner: 'MesoShop',
         currency: 'MESO',
@@ -100,6 +114,41 @@ describe('HyperPricesTab', () => {
     });
     expect(within(table).getAllByRole('row')).toHaveLength(41);
     expect(screen.getAllByText('No active listings')).toHaveLength(39);
+
+    const expectedAscendingJobOrder = HYPER_BASE_CLASSES.flatMap((baseClass) =>
+      HYPER_JOBS.filter((job) => job.baseClass === baseClass.id).map(
+        (job) => job.job,
+      ),
+    );
+    const rowJobLabels = () =>
+      within(
+        screen.getByRole('table', { name: 'Hyper ETC prices for Hyper 1' }),
+      )
+        .getAllByRole('rowheader')
+        .map((header) => header.textContent);
+    expect(rowJobLabels()).toEqual(expectedAscendingJobOrder);
+    expect(
+      screen
+        .getByRole('columnheader', { name: 'Category' })
+        .getAttribute('aria-sort'),
+    ).toBe('ascending');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Category' }));
+    const expectedDescendingJobOrder = [...HYPER_BASE_CLASSES]
+      .reverse()
+      .flatMap((baseClass) =>
+        HYPER_JOBS.filter((job) => job.baseClass === baseClass.id).map(
+          (job) => job.job,
+        ),
+      );
+    expect(rowJobLabels()).toEqual(expectedDescendingJobOrder);
+    expect(
+      screen
+        .getByRole('columnheader', { name: 'Category' })
+        .getAttribute('aria-sort'),
+    ).toBe('descending');
+    fireEvent.click(screen.getByRole('button', { name: 'Category' }));
+    expect(rowJobLabels()).toEqual(expectedAscendingJobOrder);
 
     const heroRow = screen.getByRole('rowheader', { name: 'Hero' }).closest('tr');
     expect(heroRow).not.toBeNull();
@@ -161,7 +210,13 @@ describe('HyperPricesTab', () => {
     expect(within(listingsTable).getByText('ShopA')).toBeTruthy();
     expect(within(listingsTable).getByText('ShopB')).toBeTruthy();
     expect(within(listingsTable).getByText('ShopC')).toBeTruthy();
+    expect(within(listingsTable).getByText('FM1')).toBeTruthy();
+    expect(within(listingsTable).getByText('FM20')).toBeTruthy();
+    expect(within(listingsTable).getByText('FM2')).toBeTruthy();
     expect(within(listingsTable).queryByText('MesoShop')).toBeNull();
+    expect(
+      within(listingsTable).getByRole('columnheader', { name: 'FM Room' }),
+    ).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Hyper 2' }));
     const hyper2Table = screen.getByRole('table', {

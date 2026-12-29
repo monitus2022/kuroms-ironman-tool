@@ -1,5 +1,11 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDefaultState } from '../state';
 import { ScsTab } from './ScsTab';
@@ -91,6 +97,15 @@ describe('ScsTab', () => {
     state.scs.budget = 1_000_000;
 
     const { container } = render(<ScsTab state={state} setState={() => {}} />);
+    const step1Grid = container.querySelector('.scs-step-1-grid');
+    expect(step1Grid).not.toBeNull();
+    const leftColumn = step1Grid?.children[0] as HTMLElement;
+    const rightColumn = step1Grid?.children[1] as HTMLElement;
+    expect(leftColumn.querySelector('.scs-setup-card')).not.toBeNull();
+    expect(within(leftColumn).getByRole('heading', { name: 'Watt-to-LUK Reference' })).toBeTruthy();
+    expect(
+      within(rightColumn).getByRole('heading', { name: 'Quick Roll Calculator' }),
+    ).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Quick Roll Calculator' }),
     ).toBeTruthy();

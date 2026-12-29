@@ -7,16 +7,18 @@ Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
 - **Ironman / Regular mode switch**
   - Added a top-right **Ironman | Regular** switch (Ironman default, persisted in `localStorage` under `kuroms-tool-site-mode`)
   - Regular mode brands the site **KuroMS Regular Tool**, updates the browser title/subtitle, opens on **Hyper Prices**, and keeps shared SCS, Farming, Boss, Character Lookup, and My Character tools
-  - Regular-only **SCS Market** (formerly available as For Regulars in Ironman mode) remains the regular-server SCS market comparison; Ironman navigation and Quick Start no longer include a For Regulars entry
+  - Regular-only **SCS Market** (formerly available as For Regulars in Ironman mode) is the second tab in Regular mode and remains the regular-server SCS market comparison; Ironman navigation and Quick Start no longer include a For Regulars entry
   - Regular mode hides **Ironman Ranking**, hides the Ironman Guide menu item and Quick Start callout, and swaps in Regular-aware Quick Start cards; switching modes lands on that mode's default tab
 - **SCS Quick Roll Calculator (Step 1)**
-  - Added a compact **Quick Roll Calculator** below the Watt-to-stat Reference in SCS Optimizer Step 1
+  - Added a **Quick Roll Calculator** on the right side of SCS Optimizer Step 1, with the **Watt-to-stat Reference** moved below the tier/slots/budget inputs on the left
   - Pick one **Main stat gain** (+10..+20) and one **Watt gain** (+5..+10) to see the exact range increase per scroll, projected range increase across the current scroll slots, and the expected self-generation PP for this roll or better
   - Shows accepted outcomes out of 66, PP per scroll, total expected PP for the current slots, and a within/above-budget line against Step 1's PP budget
 - **Hyper Prices page (Regular mode)**
   - Shows all 40 jobs for **Hyper 1**, **Hyper 2**, and **Hyper 3** using the curated Hyper item ID mapping; jobs with no active listings remain visible as **No active listings**
   - Added the job's base class as **Category** (**Warrior**, **Magician**, **Bowman**, **Thief**, **Pirate**) with a Category column and filter; Hero → Warrior, Angelic Buster → Pirate, Kain → Bowman, Khali → Thief, and Illium → Magician
+  - Category sorting uses the fixed order Warrior → Pirate (reversed for descending); the default table order is Category ascending, then job ID order
   - Headline **Typical (median PP)** with **Lowest PP**, **Range (P25–P75)** when at least 3 listings exist, **Listings / Shops**, **Stock**, search, category filter, sortable columns, and expandable per-shop listings sorted by unit price
+  - Expandable listings show **FM Room** derived from KuroMS Market map IDs (`910000000 + room`), verified against KuroMS Market's displayed FM1–FM22 labels (e.g. mapId `910000020` → `FM20`); unknown IDs fall back to the raw map ID
   - Perfect Pitch only; unit price = `pricePerBundle ÷ quantityPerBundle`; repeated same-shop rows at the same unit price are combined so one shop cannot skew the median
   - Fetches three parallel KuroMS Market `owl-search` queries on cache miss/staleness; no backend, polling loop, or price history
   - 15-minute cache in memory and `localStorage`, in-flight request dedupe, 30-second manual refresh cooldown, 20-second timeout, stale-cache fallback with Retry, and explicit network/HTTP/API error messages

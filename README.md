@@ -11,8 +11,8 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 
 | Area | Highlights |
 | :--- | :--- |
-| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, and adds Regular-only **SCS Market**; Ironman mode keeps Ironman Ranking and hides Regular-only pages. |
-| **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter, median, lowest, P25–P75 range, listings/shops, stock, and expandable shop listings; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
+| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, and puts Regular-only **SCS Market** second; Ironman mode keeps Ironman Ranking and hides Regular-only pages. |
+| **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter and fixed category sort (default Warrior → Pirate, then job ID order), median, lowest, P25–P75 range, listings/shops, stock, and expandable shop listings with FM room; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
 | **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
 | **Farming Calculator** | Manual DPM (default) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
 | **Boss Calculator (Beta)** | Manual or skill-based boss DPM, estimated kill time, and 20-minute time-limit comparison. |

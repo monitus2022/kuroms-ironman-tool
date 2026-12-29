@@ -11,6 +11,7 @@ import {
 import {
   HYPER_PRICE_CACHE_MS,
   HYPER_PRICE_MANUAL_COOLDOWN_MS,
+  getFreeMarketRoom,
   getHyperManualCooldownRemaining,
   isHyperMarketSnapshotFresh,
   loadHyperMarketSnapshot,
@@ -22,8 +23,14 @@ import { formatNumber } from '../format';
 import { HelpHint } from './HelpHint';
 
 const EMPTY_ROWS: HyperPriceRow[] = [];
+const CATEGORY_ORDER = new Map(
+  HYPER_BASE_CLASSES.map((baseClass, index) => [baseClass.id, index]),
+);
+const JOB_ORDER = new Map(
+  HYPER_JOBS.map((job, index) => [job.jobId, index]),
+);
 
-type SortKey = 'median' | 'lowest' | 'listings' | 'stock';
+type SortKey = 'category' | 'median' | 'lowest' | 'listings' | 'stock';
 type SortDirection = 'asc' | 'desc';
 
 function formatPriceMagnitude(value: number): string {
@@ -57,10 +64,15 @@ function formatUpdatedLabel(timestamp: number): string {
 }
 
 function getSortValue(row: HyperPriceRow, key: SortKey): number | null {
+  if (key === 'category') return CATEGORY_ORDER.get(row.baseClass) ?? null;
   if (key === 'median') return row.medianPp;
   if (key === 'lowest') return row.lowestPp;
   if (key === 'listings') return row.listingCount;
   return row.stock;
+}
+
+function getJobOrder(row: HyperPriceRow): number {
+  return JOB_ORDER.get(row.jobId) ?? Number.MAX_SAFE_INTEGER;
 }
 
 function getAriaSort(
@@ -87,7 +99,7 @@ export function HyperPricesTab() {
   const [categoryFilter, setCategoryFilter] = useState<
     HyperBaseClassId | 'all'
   >('all');
-  const [sortKey, setSortKey] = useState<SortKey>('median');
+  const [sortKey, setSortKey] = useState<SortKey>('category');
   const [sortDir, setSortDir] = useState<SortDirection>('asc');
   const [expandedItemId, setExpandedItemId] = useState<number | null>(null);
 
@@ -150,12 +162,13 @@ export function HyperPricesTab() {
     return [...filtered].sort((a, b) => {
       const aValue = getSortValue(a, sortKey);
       const bValue = getSortValue(b, sortKey);
-      if (aValue === null && bValue === null) return a.job.localeCompare(b.job);
+      if (aValue === null && bValue === null) {
+        return getJobOrder(a) - getJobOrder(b);
+      }
       if (aValue === null) return 1;
       if (bValue === null) return -1;
-      return aValue - bValue === 0
-        ? a.job.localeCompare(b.job)
-        : (aValue - bValue) * direction;
+      if (aValue !== bValue) return (aValue - bValue) * direction;
+      return getJobOrder(a) - getJobOrder(b);
     });
   }, [tierRows, search, categoryFilter, sortKey, sortDir]);
 
@@ -216,7 +229,7 @@ export function HyperPricesTab() {
         <div>
           <div className="card-title">
             <h2 id="hyper-prices-title">Hyper ETC Prices</h2>
-            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class (Warrior, Magician, Bowman, Thief, or Pirate). Typical price is the median across listings; Lowest is the cheapest active unit listing; P25–P75 is the middle half of listings and is shown when at least 3 exist. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
+            <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class in the fixed order Warrior, Magician, Bowman, Thief, Pirate; rows default to that category order, then job ID order. Typical price is the median across listings; Lowest is the cheapest active unit listing; P25–P75 is the middle half of listings and is shown when at least 3 exist. Unit price = bundle price ÷ bundle quantity. Duplicate rows from the same shop at the same unit price are combined so one shop does not skew the median. FM Room is derived from the KuroMS Market map ID (910000000 + room) and matches KuroMS Market's displayed FM1–FM22 labels. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
           </div>
           <p className="hyper-prices-subtitle">
             Current Perfect Pitch listings for all 40 jobs · Hyper 1/2/3 ·
@@ -339,7 +352,7 @@ export function HyperPricesTab() {
             Typical price is the median of active PP listings; duplicate
             same-shop rows at the same price are combined. Range (P25–P75)
             appears with at least 3 listings. Category is the job&apos;s base
-            class.
+            class. Default order is Category (Warrior → Pirate), then job order.
           </p>
 
           {visibleRows.length === 0 ? (
@@ -360,7 +373,12 @@ export function HyperPricesTab() {
                 <thead>
                   <tr>
                     <th scope="col">Job</th>
-                    <th scope="col">Category</th>
+                    <th
+                      scope="col"
+                      aria-sort={getAriaSort('category', sortKey, sortDir)}
+                    >
+                      {renderSortButton('category', 'Category')}
+                    </th>
                     <th
                       scope="col"
                       className="num"
@@ -506,35 +524,53 @@ export function HyperPricesTab() {
                                         <th scope="col" className="num">
                                           Channel
                                         </th>
-                                        <th scope="col" className="num">
-                                          Map ID
+                                        <th
+                                          scope="col"
+                                          className="num"
+                                          title="Derived from KuroMS Market map IDs 910000001–910000022, displayed as FM1–FM22 on KuroMS Market"
+                                        >
+                                          FM Room
                                         </th>
                                       </tr>
                                     </thead>
                                     <tbody>
-                                      {row.listings.map((listing) => (
-                                        <tr
-                                          key={`${listing.shopOwner}|${listing.channel ?? ''}|${listing.mapId ?? ''}|${listing.unitPrice}`}
-                                        >
-                                          <td className="num">
-                                            <strong>
-                                              {formatHyperPp(listing.unitPrice)}
-                                            </strong>
-                                          </td>
-                                          <td className="num">
-                                            {formatNumber(listing.stock, 0)}
-                                          </td>
-                                          <td>{listing.shopOwner}</td>
-                                          <td className="num">
-                                            {listing.channel ?? '—'}
-                                          </td>
-                                          <td className="num">
-                                            {listing.mapId !== null
-                                              ? formatNumber(listing.mapId, 0)
-                                              : '—'}
-                                          </td>
-                                        </tr>
-                                      ))}
+                                      {row.listings.map((listing) => {
+                                        const room = getFreeMarketRoom(
+                                          listing.mapId,
+                                        );
+                                        return (
+                                          <tr
+                                            key={`${listing.shopOwner}|${listing.channel ?? ''}|${listing.mapId ?? ''}|${listing.unitPrice}`}
+                                          >
+                                            <td className="num">
+                                              <strong>
+                                                {formatHyperPp(listing.unitPrice)}
+                                              </strong>
+                                            </td>
+                                            <td className="num">
+                                              {formatNumber(listing.stock, 0)}
+                                            </td>
+                                            <td>{listing.shopOwner}</td>
+                                            <td className="num">
+                                              {listing.channel ?? '—'}
+                                            </td>
+                                            <td
+                                              className="num"
+                                              title={
+                                                listing.mapId !== null
+                                                  ? `KuroMS map ID ${listing.mapId}`
+                                                  : undefined
+                                              }
+                                            >
+                                              {room !== null
+                                                ? `FM${room}`
+                                                : listing.mapId !== null
+                                                  ? `Map ${formatNumber(listing.mapId, 0)}`
+                                                  : '—'}
+                                            </td>
+                                          </tr>
+                                        );
+                                      })}
                                     </tbody>
                                   </table>
                                 </div>

@@ -5,10 +5,18 @@ export const HYPER_TIERS = [1, 2, 3] as const;
 export type HyperTier = (typeof HYPER_TIERS)[number];
 export type HyperBaseClassId = BaseClassId;
 
+const HYPER_BASE_CLASS_ORDER: HyperBaseClassId[] = [
+  'warrior',
+  'magician',
+  'bowman',
+  'thief',
+  'pirate',
+];
+
 export const HYPER_BASE_CLASSES: Array<{ id: HyperBaseClassId; label: string }> =
-  BASE_CLASSES.map((baseClass) => ({
-    id: baseClass.id,
-    label: baseClass.label,
+  HYPER_BASE_CLASS_ORDER.map((id) => ({
+    id,
+    label: BASE_CLASSES.find((baseClass) => baseClass.id === id)?.label ?? id,
   }));
 
 export interface HyperJobDef {

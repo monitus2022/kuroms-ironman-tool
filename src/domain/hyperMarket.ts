@@ -14,6 +14,8 @@ export const HYPER_PRICE_CACHE_MS = 15 * 60_000;
 export const HYPER_PRICE_MANUAL_COOLDOWN_MS = 30_000;
 export const HYPER_PRICE_TIMEOUT_MS = 20_000;
 export const HYPER_PRICE_CACHE_STORAGE_KEY = 'kuroms-regular-hyper-prices-v1';
+export const FREE_MARKET_MAP_ID_BASE = 910_000_000;
+export const FREE_MARKET_ROOM_COUNT = 22;
 
 const HYPER_PRICE_CACHE_VERSION = 2;
 
@@ -416,6 +418,16 @@ export function getHyperManualCooldownRemaining(
 ): number {
   if (!snapshot) return 0;
   return Math.max(0, snapshot.fetchedAt + HYPER_PRICE_MANUAL_COOLDOWN_MS - now);
+}
+
+/**
+ * KuroMS Market displays Free Market rooms as FM1–FM22 for mapIds
+ * 910000001–910000022 (verified against the live market UI).
+ */
+export function getFreeMarketRoom(mapId: number | null): number | null {
+  if (mapId === null || !Number.isInteger(mapId)) return null;
+  const room = mapId - FREE_MARKET_MAP_ID_BASE;
+  return room >= 1 && room <= FREE_MARKET_ROOM_COUNT ? room : null;
 }
 
 interface StoredHyperPriceCache {

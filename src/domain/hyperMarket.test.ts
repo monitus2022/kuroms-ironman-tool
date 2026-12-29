@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { HYPER_JOBS } from '../data/hyperItems';
+import { HYPER_BASE_CLASSES, HYPER_JOBS } from '../data/hyperItems';
 import {
   HYPER_MARKET_API_URL,
   HYPER_PRICE_CACHE_MS,
@@ -9,6 +9,7 @@ import {
   aggregateHyperMarket,
   clearHyperMarketCache,
   fetchHyperMarketSnapshot,
+  getFreeMarketRoom,
   getHyperManualCooldownRemaining,
   isHyperMarketSnapshotFresh,
   loadHyperMarketSnapshot,
@@ -75,6 +76,26 @@ afterEach(() => {
 });
 
 describe('aggregateHyperMarket', () => {
+  it('keeps the required fixed base-class category order', () => {
+    expect(HYPER_BASE_CLASSES).toEqual([
+      { id: 'warrior', label: 'Warrior' },
+      { id: 'magician', label: 'Magician' },
+      { id: 'bowman', label: 'Bowman' },
+      { id: 'thief', label: 'Thief' },
+      { id: 'pirate', label: 'Pirate' },
+    ]);
+  });
+
+  it('maps Free Market room IDs the same way as KuroMS Market', () => {
+    expect(getFreeMarketRoom(910000001)).toBe(1);
+    expect(getFreeMarketRoom(910000002)).toBe(2);
+    expect(getFreeMarketRoom(910000020)).toBe(20);
+    expect(getFreeMarketRoom(910000022)).toBe(22);
+    expect(getFreeMarketRoom(910000000)).toBeNull();
+    expect(getFreeMarketRoom(910000023)).toBeNull();
+    expect(getFreeMarketRoom(null)).toBeNull();
+  });
+
   it('keeps all jobs, computes median and quartiles, and combines duplicate shop rows', () => {
     const snapshot = aggregateHyperMarket(
       {

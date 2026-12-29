@@ -142,7 +142,7 @@ export function UserGuideDialog({
                 </div>
                 <ul>
                   <li>All 40 jobs for Hyper 1, Hyper 2, and Hyper 3</li>
-                  <li>Median, lowest PP, typical range, depth, and stock</li>
+                  <li>Base-class categories, median, lowest PP, typical range, depth, and stock</li>
                   <li>15-minute cache with manual refresh and expandable listings</li>
                 </ul>
                 <button
@@ -150,6 +150,26 @@ export function UserGuideDialog({
                   className="guide-card-hit"
                   aria-label="Open Hyper Prices"
                   onClick={() => onNavigate('hyperPrices')}
+                />
+              </section>
+            )}
+
+            {isRegular && (
+              <section className="guide-card guide-card-action">
+                <div className="guide-card-heading">
+                  <h3>SCS Market</h3>
+                  <span className="guide-card-open" aria-hidden="true">Open →</span>
+                </div>
+                <ul>
+                  <li>Regular-server SCS market comparison</li>
+                  <li>Compare market price against self-generation PP cost</li>
+                  <li>See break-even price, savings, and verdict</li>
+                </ul>
+                <button
+                  type="button"
+                  className="guide-card-hit"
+                  aria-label="Open SCS Market"
+                  onClick={() => onNavigate('regulars')}
                 />
               </section>
             )}
@@ -227,26 +247,6 @@ export function UserGuideDialog({
                   className="guide-card-hit"
                   aria-label="Open Ironman Ranking"
                   onClick={() => onNavigate('rankings')}
-                />
-              </section>
-            )}
-
-            {isRegular && (
-              <section className="guide-card guide-card-action">
-                <div className="guide-card-heading">
-                  <h3>SCS Market</h3>
-                  <span className="guide-card-open" aria-hidden="true">Open →</span>
-                </div>
-                <ul>
-                  <li>Regular-server SCS market comparison</li>
-                  <li>Compare market price against self-generation PP cost</li>
-                  <li>See break-even price, savings, and verdict</li>
-                </ul>
-                <button
-                  type="button"
-                  className="guide-card-hit"
-                  aria-label="Open SCS Market"
-                  onClick={() => onNavigate('regulars')}
                 />
               </section>
             )}

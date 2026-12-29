@@ -57,11 +57,11 @@ const IRONMAN_TABS: NavTabDef[] = [
 
 const REGULAR_TABS: NavTabDef[] = [
   { key: 'hyperPrices', label: 'Hyper Prices' },
+  { key: 'regulars', label: 'SCS Market Comparison', navLabel: 'SCS Market' },
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
   { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss', tag: 'Beta' },
   { key: 'characterInfo', label: 'Character Lookup' },
-  { key: 'regulars', label: 'SCS Market Comparison', navLabel: 'SCS Market' },
   { key: 'character', label: 'My Character' },
 ];
 

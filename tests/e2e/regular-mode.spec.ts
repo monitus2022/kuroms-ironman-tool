@@ -82,11 +82,20 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(
     page.getByRole('button', { name: 'SCS Market Comparison', exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Ironman Ranking', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('button', { name: 'Ironman Ranking', exact: true }),
+  ).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'For Regulars', exact: true })).toHaveCount(0);
+  const regularNavItems = page.locator('.app-nav .nav-item');
+  await expect(regularNavItems.nth(0)).toHaveText('Hyper Prices');
+  await expect(regularNavItems.nth(1)).toHaveText('SCS Market');
 
   const rows = page.locator('.hyper-price-row');
   await expect(rows).toHaveCount(40);
+  await expect(rows.first().locator('.hyper-job-cell')).toHaveText('Hero');
+  await expect(
+    page.getByRole('columnheader', { name: 'Category' }),
+  ).toHaveAttribute('aria-sort', 'ascending');
   const heroRow = rows.filter({
     has: page.locator('.hyper-job-cell', { hasText: /^Hero$/ }),
   });
@@ -121,7 +130,12 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(listingsTable).toContainText('ShopA');
   await expect(listingsTable).toContainText('ShopB');
   await expect(listingsTable).toContainText('ShopC');
+  await expect(listingsTable).toContainText('FM1');
   await expect(listingsTable).not.toContainText('MesoShop');
+  await expect(listingsTable).not.toContainText('Map ID');
+  await expect(
+    listingsTable.getByRole('columnheader', { name: 'FM Room' }),
+  ).toBeVisible();
 
   const search = page.getByLabel('Search job');
   await search.fill('hero');
