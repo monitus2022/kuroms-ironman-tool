@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ClipboardEvent, FocusEvent, InputHTMLAttributes, KeyboardEvent } from 'react';
 import type { Num } from '../domain/types';
 
@@ -12,6 +12,36 @@ function toBound(value: number | string | undefined): number | undefined {
   if (value === undefined || value === '') return undefined;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function formatGrouped(raw: string, integerOnly: boolean): string {
+  if (!raw) return '';
+  if (integerOnly) {
+    return raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  const [integerPart, decimalPart] = raw.split('.');
+  const groupedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return decimalPart === undefined ? groupedInteger : `${groupedInteger}.${decimalPart}`;
+}
+
+function countSignificantBefore(value: string, position: number): number {
+  let count = 0;
+  const end = Math.min(position, value.length);
+  for (let index = 0; index < end; index += 1) {
+    if (value[index] !== ',') count += 1;
+  }
+  return count;
+}
+
+function indexForSignificant(display: string, significantCount: number): number {
+  if (significantCount <= 0) return 0;
+  let seen = 0;
+  for (let index = 0; index < display.length; index += 1) {
+    if (display[index] === ',') continue;
+    seen += 1;
+    if (seen === significantCount) return index + 1;
+  }
+  return display.length;
 }
 
 export function NumInput({
@@ -31,21 +61,48 @@ export function NumInput({
   const maxValue = toBound(max);
   const integerOnly = step === 1 || step === '1';
   const allowedChars = integerOnly ? /^[0-9]$/ : /^[0-9.]$/;
-  const validRaw = integerOnly ? /^\d+$/ : /^\d*\.?\d+$/;
+  const acceptableRaw = (raw: string) =>
+    integerOnly
+      ? /^\d+$/.test(raw)
+      : /^\d*\.?\d*$/.test(raw) && /\d/.test(raw);
+  const parseableRaw = (raw: string) =>
+    integerOnly
+      ? /^\d+$/.test(raw)
+      : /^\d*\.?\d+$/.test(raw) || /^\d+\.$/.test(raw);
   const rangeText =
     maxValue !== undefined
       ? `${minValue}–${maxValue}`
       : `≥ ${minValue}`;
   const hintId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const pendingCaretRef = useRef<number | null>(null);
   const [draft, setDraft] = useState(() =>
     value === '' ? '' : String(value),
   );
   const [hint, setHint] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
+  const displayValue = formatGrouped(draft, integerOnly);
 
   useEffect(() => {
-    setDraft(value === '' ? '' : String(value));
+    setDraft((previous) => {
+      if (value === '') return previous === '' ? previous : '';
+      const next = String(value);
+      if (previous !== '' && Number(previous) === Number(next)) return previous;
+      return next;
+    });
   }, [value]);
+
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input || pendingCaretRef.current === null) return;
+    const position = Math.min(pendingCaretRef.current, displayValue.length);
+    pendingCaretRef.current = null;
+    try {
+      input.setSelectionRange(position, position);
+    } catch {
+      // Some input types/environments do not support selection APIs.
+    }
+  }, [displayValue, draft]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (
@@ -62,7 +119,8 @@ export function NumInput({
 
   const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
     const text = event.clipboardData.getData('text').trim();
-    if (text && !validRaw.test(text)) {
+    const sanitized = text.replace(/,/g, '');
+    if (text && !parseableRaw(sanitized)) {
       event.preventDefault();
     }
     onPaste?.(event);
@@ -72,15 +130,21 @@ export function NumInput({
     parsed < minValue || (maxValue !== undefined && parsed > maxValue);
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
-    if (draft !== '' && validRaw.test(draft)) {
-      const parsed = Number(draft);
-      if (Number.isFinite(parsed) && isOutOfRange(parsed)) {
-        const clamped =
-          maxValue !== undefined && parsed > maxValue ? maxValue : minValue;
-        setDraft(String(clamped));
-        setInvalid(false);
-        setHint(`Allowed ${rangeText} — adjusted to ${clamped}`);
-        onValueChange(clamped);
+    const normalizedDraft =
+      !integerOnly && draft.endsWith('.') ? draft.slice(0, -1) : draft;
+    if (normalizedDraft !== '' && parseableRaw(normalizedDraft)) {
+      const parsed = Number(normalizedDraft);
+      if (Number.isFinite(parsed)) {
+        if (isOutOfRange(parsed)) {
+          const clamped =
+            maxValue !== undefined && parsed > maxValue ? maxValue : minValue;
+          setDraft(String(clamped));
+          setInvalid(false);
+          setHint(`Allowed ${rangeText} — adjusted to ${clamped}`);
+          onValueChange(clamped);
+        } else if (normalizedDraft !== draft) {
+          setDraft(normalizedDraft);
+        }
       }
     }
     onBlur?.(event);
@@ -97,30 +161,54 @@ export function NumInput({
     >
       <input
         {...inputProps}
-        type="number"
-        inputMode="decimal"
-        min={minValue}
-        max={maxValue}
-        step={step}
-        value={draft}
+        ref={inputRef}
+        type="text"
+        inputMode={integerOnly ? 'numeric' : 'decimal'}
+        value={displayValue}
         aria-describedby={describedBy}
         aria-invalid={invalid || ariaInvalid ? true : undefined}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
         onBlur={handleBlur}
         onChange={(event) => {
-          const raw = event.target.value;
+          const input = event.currentTarget;
+          const rawDisplayed = input.value;
+          const caretPosition = input.selectionStart ?? rawDisplayed.length;
+          const raw = rawDisplayed.replace(/,/g, '');
           if (raw === '') {
+            pendingCaretRef.current = 0;
             setDraft('');
             setHint(null);
             setInvalid(false);
             onValueChange('');
             return;
           }
-          if (!validRaw.test(raw)) return;
+          if (!acceptableRaw(raw)) {
+            input.value = displayValue;
+            return;
+          }
+          const nextDisplay = formatGrouped(raw, integerOnly);
+          const significantBeforeCaret = countSignificantBefore(
+            rawDisplayed,
+            caretPosition,
+          );
+          const nextCaret = indexForSignificant(
+            nextDisplay,
+            significantBeforeCaret,
+          );
+          if (raw === draft) {
+            input.value = nextDisplay;
+            try {
+              input.setSelectionRange(nextCaret, nextCaret);
+            } catch {
+              // Ignore selection if unsupported.
+            }
+            return;
+          }
+          pendingCaretRef.current = nextCaret;
+          setDraft(raw);
           const parsed = Number(raw);
           if (!Number.isFinite(parsed)) return;
-          setDraft(raw);
           if (isOutOfRange(parsed)) {
             setInvalid(true);
             setHint(`Allowed ${rangeText}`);

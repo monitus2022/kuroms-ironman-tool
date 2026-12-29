@@ -195,6 +195,7 @@ Numeric validation applies to all numeric inputs:
 - Reject negative values and non-numeric characters (including scientific notation `e`).
 - Reject values outside defined bounds, e.g. mastery/crit rate `0–100`, ETC drop rate `0–1`, Hyper levels `0–max`.
 - Integer-only fields (e.g. Hyper levels) reject decimals.
+- Shared numeric inputs display integer parts with comma separators (e.g. `1,000,000`) while storing raw numeric values; decimal fields preserve decimal typing, pasted comma-formatted values are accepted, invalid paste text is rejected, and the caret is preserved while editing in the middle.
 - Text fields (skill names, source names, boss/mob names) remain text inputs.
 
 ### Skill damage calculations
