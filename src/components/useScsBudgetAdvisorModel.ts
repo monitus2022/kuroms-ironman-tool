@@ -95,9 +95,9 @@ export function useScsBudgetAdvisorModel({
   const minFillCost =
     Math.max(0, slots) * (configuration.generatePp + configuration.takeoutPp);
   const hasBudget = effectiveBudget > 0;
-  const hoursMode = scs.budgetMode === 'hours';
-  const hoursValue = toNum(scs.budgetHours);
-  const hoursUnavailable = hoursMode && hoursValue > 0 && farmingPpHour <= 0;
+  const hoursMode = false;
+  const hoursValue = 0;
+  const hoursUnavailable = false;
   const fixedMode = scs.advisorMode === 'fixed';
   const goalIsMinMax = scs.advisorGoal === 'minmax';
   const minmaxTopN = Math.min(
@@ -259,7 +259,7 @@ export function useScsBudgetAdvisorModel({
     budgetMessage =
       'Enter your character stats and Weapon attack in My Character first to rank thresholds and evaluate a fixed target.';
   } else if (slots <= 0) {
-    budgetMessage = 'Enter at least one scroll slot to enable the Advisor.';
+    budgetMessage = 'Enter at least one scroll slot to enable the Advanced Policy Explorer.';
   } else if (hoursUnavailable) {
     budgetMessage =
       'Saved Farming Calculator PP/hour is unavailable. Enter farming data in Farming Calculator or use PP budget mode.';
@@ -275,14 +275,11 @@ export function useScsBudgetAdvisorModel({
         'Fixed target accepts no outcomes. Adjust the target threshold.';
     } else if (!hasBudget) {
       budgetMessageIsHint = true;
-      budgetMessage = hoursMode
-        ? 'Enter available farming hours above to check completion chance within budget. Confidence PP costs below still apply.'
-        : 'Enter a PP budget in Inputs above to check completion chance within budget. Confidence PP costs below still apply.';
+      budgetMessage =
+        'Enter a PP budget in Inputs above to check completion chance within budget. Confidence PP costs below still apply.';
     }
   } else if (!hasBudget) {
-    budgetMessage = hoursMode
-      ? 'Enter available farming hours above, or switch to PP budget mode.'
-      : 'Enter a PP budget in Inputs above, or switch to Farming hours mode.';
+    budgetMessage = 'Enter a PP budget in Inputs above.';
   } else if (!selectedRecommendation) {
     budgetMessage =
       effectiveBudget < minFillCost

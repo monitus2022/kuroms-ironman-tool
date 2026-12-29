@@ -34,7 +34,8 @@
   gap: 0.5rem;
 }
 
-.rankings-card .rankings-header-actions > button {
+.rankings-card .rankings-header-actions > button,
+.rankings-card .rankings-header-actions .rankings-group-toggle-wrap > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -95,8 +96,10 @@
   flex: 0 0 auto;
 }
 
-.rankings-group-note {
-  margin-top: 0.65rem;
+.rankings-group-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .rankings-infographics {
@@ -340,6 +343,18 @@
 .rankings-class-button:focus-visible {
   outline: 2px solid var(--focus-ring-soft);
   border-color: var(--accent);
+}
+
+.rankings-class-chevron {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 120ms ease;
+}
+
+.rankings-class-button[aria-expanded='true'] .rankings-class-chevron {
+  transform: rotate(180deg);
 }
 
 .rankings-class-menu {

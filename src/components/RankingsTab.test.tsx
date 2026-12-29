@@ -109,7 +109,7 @@ describe('RankingsTab Group Ironman integration', () => {
     expect(await screen.findByText('SoloOne')).toBeTruthy();
     expect(screen.queryByText('GroupOne')).toBeNull();
     const toggle = screen.getByRole('button', {
-      name: /Include Group Ironman/,
+      name: /^Include Group Ironman/,
     });
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
     expect(fetchedUrls.some((url) => url.includes('group-ironman'))).toBe(false);

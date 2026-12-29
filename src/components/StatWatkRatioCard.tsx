@@ -15,21 +15,13 @@ export function StatWatkRatioCard({
     reference !== null && reference.mainStatPerScsWatk > 0
       ? 1 / reference.mainStatPerScsWatk
       : null;
-  const hasFarmingDpm =
-    reference !== null &&
-    reference.farmingDpmPerMainStat !== null &&
-    reference.farmingDpmPerScsWatk !== null;
-  const hasBossDpm =
-    reference !== null &&
-    reference.bossDpmPerMainStat !== null &&
-    reference.bossDpmPerScsWatk !== null;
 
   return (
     <section className="card scs-ratio-card">
       <div className="card-header">
         <div className="card-title">
           <h2>Watt-to-{mainStatLabel} Reference</h2>
-          <HelpHint text="Approximate tradeoff at your saved character's current stats. Uses the average damage-range formula including weapon multiplier, effective mastery, secondary stats, current Watt, and active Watt buff multiplier. 1 SCS Watt is pre-buff Watt from the scroll; your active Watt buff multiplier is applied before adding it to your final panel Weapon attack. If Farming or Boss Calculator has a saved rotation in Calculate DPM mode, the table also shows the approximate DPM gain from +1 main stat and +1 SCS Watt. Actual roll comparisons can differ slightly from rounding; use the Roll Checker or grid for exact values." />
+          <HelpHint text="Approximate tradeoff at your saved character's current stats. Uses the average damage-range formula including weapon multiplier, effective mastery, secondary stats, current Watt, and active Watt buff multiplier. 1 SCS Watt is pre-buff Watt from the scroll; your active Watt buff multiplier is applied before adding it to your final panel Weapon attack." />
         </div>
       </div>
 
@@ -70,28 +62,6 @@ export function StatWatkRatioCard({
                     +{formatNumber(reference.rangePerScsWatk, 2)}
                   </td>
                 </tr>
-                {hasFarmingDpm && (
-                  <tr>
-                    <td>Farming DPM</td>
-                    <td className="num">
-                      +{formatNumber(reference.farmingDpmPerMainStat!, 0)}
-                    </td>
-                    <td className="num">
-                      +{formatNumber(reference.farmingDpmPerScsWatk!, 0)}
-                    </td>
-                  </tr>
-                )}
-                {hasBossDpm && (
-                  <tr>
-                    <td>Boss DPM (Beta)</td>
-                    <td className="num">
-                      +{formatNumber(reference.bossDpmPerMainStat!, 0)}
-                    </td>
-                    <td className="num">
-                      +{formatNumber(reference.bossDpmPerScsWatk!, 0)}
-                    </td>
-                  </tr>
-                )}
               </tbody>
             </table>
           </div>
@@ -100,16 +70,8 @@ export function StatWatkRatioCard({
             +1 {mainStatLabel} ≈{' '}
             {reciprocal !== null
               ? `${formatNumber(reciprocal, 2)} Watt`
-              : '—'}{' '}
-            · Approximate reference at your current stats; exact roll results are in
-            the Roll Checker above.
+              : '—'}
           </p>
-          {(!hasFarmingDpm || !hasBossDpm) && (
-            <p className="sim-meta">
-              DPM rows appear when that calculator has a valid rotation in Calculate DPM
-              mode.
-            </p>
-          )}
         </>
       )}
     </section>

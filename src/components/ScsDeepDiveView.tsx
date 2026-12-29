@@ -1,4 +1,6 @@
 import type { ScsTabModel } from './useScsTabModel';
+import { RollCheckerCard } from './RollCheckerCard';
+import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
 import { ScsSimulationCard } from './ScsSimulationCard';
 import { ScsOutcomesCard } from './ScsOutcomesCard';
 import { ScsCompareThresholdsCard } from './ScsCompareThresholdsCard';
@@ -24,10 +26,53 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
     updateScs,
     rankAcceptedOutcomeIds,
     valueAcceptedOutcomeIds,
+    hasRangeStats,
+    maxRangeGain,
+    farmingPpHour,
+    farmingRateLabel,
+    rankedOutcomes,
+    mainStatLabel,
+    projectAverageRollRange,
+    policyCandidates,
+    advisorRecommendations,
+    impactPolicyConfig,
+    viewAcceptedOnGrid,
+    rollCheckAttribute,
+    rollCheckAttack,
+    rollCheckGain,
+    rollCheckRank,
+    rollCheckPolicyAccepts,
+    rollCheckPercentOfMax,
   } = model;
 
   return (
     <>
+      <div className="scs-deepdive-heading">
+        <h2>Deep Dive</h2>
+        <p>
+          Advanced threshold research. Most players should use the guided Steps
+          1–4 above; use <strong>View progression impact</strong> in the
+          threshold tools below to pin a custom policy to Step 4.
+        </p>
+      </div>
+
+      <RollCheckerCard
+        mainStatLabel={mainStatLabel}
+        checkedAttribute={rollCheckAttribute}
+        checkedAttack={rollCheckAttack}
+        hasRangeStats={hasRangeStats}
+        policyLabel={impactPolicyConfig.label}
+        policyTone={impactPolicyConfig.tone}
+        policyAvailable={impactPolicyConfig.available}
+        policyAccepts={rollCheckPolicyAccepts}
+        rank={rollCheckRank}
+        rangeGain={rollCheckGain.rangeGain}
+        rangeGainPercent={rollCheckGain.rangeGainPercent}
+        percentOfMax={rollCheckPercentOfMax}
+        perfectRangeGain={maxRangeGain}
+        onChange={(patch) => updateScs(patch)}
+      />
+
       {gridNotice && (
         <div className="scs-grid-notice" role="status">
           <span>
@@ -50,36 +95,85 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
           </button>
         </div>
       )}
-      <p className="scs-deepdive-context-note">
-        <strong>Active Thresholds</strong> only control the colored markers on Scroll
-        Outcomes. Compare Two Thresholds, SCS Simulation, and Progression Impact each use
-        their own selected policy.
-      </p>
-      <div className="scs-outcome-threshold-grid">
-      <ScsOutcomesCard model={model} />
-      <ScsCompareThresholdsCard model={model} />
-      <ScsActiveThresholdsCard model={model} />
 
-        <ScsSimulationCard
-          tier={scs.tier}
-          slots={slots}
-          budget={budget}
-          policy={scs.simPolicy}
-          onPolicyChange={(simPolicy) => updateScs({ simPolicy })}
-          rankCount={rankCount}
-          minAttribute={minAttribute}
-          minAttack={minAttack}
-          rankAcceptedOutcomeIds={rankAcceptedOutcomeIds}
-          valueAcceptedOutcomeIds={valueAcceptedOutcomeIds}
-          maxPercentThreshold={maxPercentThreshold}
-          maxPercentAcceptedOutcomeIds={maxPercentAcceptedOutcomeIds}
-          character={character}
-          classDef={classDef}
-          weapon={weapon}
-          baselineRange={baselineRange}
-        />
-      </div>
+      <section className="scs-deepdive-group" aria-label="Outcome Explorer">
+        <div className="scs-deepdive-group-heading">
+          <h3>Outcome Explorer</h3>
+          <p>
+            Explore all 66 outcomes and toggle rank, value, and % of max markers.
+            Active Thresholds only control the colored markers on Scroll Outcomes.
+          </p>
+        </div>
+        <div className="scs-outcome-explorer-grid">
+          <ScsOutcomesCard model={model} />
+          <ScsActiveThresholdsCard model={model} />
+        </div>
+      </section>
+
+      <section className="scs-deepdive-group" aria-label="Threshold Lab">
+        <div className="scs-deepdive-group-heading">
+          <h3>Threshold Lab</h3>
+          <p>
+            Compare two acceptance policies or simulate PP cost and completion
+            outcomes. Each tool uses its own selected policy; use View progression
+            impact to pin a policy to Step 4.
+          </p>
+        </div>
+        <div className="scs-threshold-lab-grid">
+          <ScsCompareThresholdsCard model={model} />
+          <ScsSimulationCard
+            tier={scs.tier}
+            slots={slots}
+            budget={budget}
+            policy={scs.simPolicy}
+            onPolicyChange={(simPolicy) => updateScs({ simPolicy })}
+            rankCount={rankCount}
+            minAttribute={minAttribute}
+            minAttack={minAttack}
+            rankAcceptedOutcomeIds={rankAcceptedOutcomeIds}
+            valueAcceptedOutcomeIds={valueAcceptedOutcomeIds}
+            maxPercentThreshold={maxPercentThreshold}
+            maxPercentAcceptedOutcomeIds={maxPercentAcceptedOutcomeIds}
+            character={character}
+            classDef={classDef}
+            weapon={weapon}
+            baselineRange={baselineRange}
+          />
+        </div>
+      </section>
+
       <ScsValueThresholdOptionsCard model={model} />
+
+      <details className="card collapsible scs-advanced-policy-collapsible">
+        <summary>
+          <span>
+            <strong>Advanced Policy Explorer</strong>
+            <small>
+              Optional: Min-Max chase, confidence budgets, and threshold
+              recommendations
+            </small>
+          </span>
+          <span className="badge">Optional</span>
+        </summary>
+        <div className="collapsible-body">
+          <ScsBudgetAdvisorCard
+            scs={scs}
+            tier={scs.tier}
+            slots={slots}
+            effectiveBudget={budget}
+            farmingPpHour={farmingPpHour}
+            farmingRateLabel={farmingRateLabel}
+            hasRangeStats={hasRangeStats}
+            mainStatLabel={mainStatLabel}
+            outcomes={rankedOutcomes}
+            candidates={policyCandidates}
+            recommendations={advisorRecommendations}
+            projectTotalRangeGain={projectAverageRollRange}
+            onUpdate={updateScs}
+            onViewAcceptedOnGrid={viewAcceptedOnGrid}
+          />
+        </div>
+      </details>
     </>
   );
 }

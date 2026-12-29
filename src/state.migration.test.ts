@@ -144,6 +144,21 @@ describe('state migrations', () => {
     expect(loadState().characterInfo.showGearProgressionTimeline).toBe(false);
   });
 
+  it('defaults batch SCS planner fields for older saved state', () => {
+    const defaults = createDefaultState();
+    const scs = { ...defaults.scs } as Partial<typeof defaults.scs>;
+    delete scs.batchMinAttribute;
+    delete scs.batchMinAttack;
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({ ...defaults, scs }),
+    });
+    const loaded = loadState();
+    expect(loaded.scs.batchMinAttribute).toBe(16);
+    expect(loaded.scs.batchMinAttack).toBe(9);
+    expect(loaded.scs.batchMode).toBe('rank');
+    expect(loaded.scs.batchTopN).toBe(10);
+  });
+
   it('defaults Character Lookup Ironman Watt buffs on per character', () => {
     const defaults = createDefaultState();
     const defaultLookup = createDefaultCharacterLookupSettings();
@@ -553,7 +568,7 @@ describe('state migrations', () => {
     expect('powerExSecondary' in state.character).toBe(false);
   });
 
-  it('loads v10 state with default calculate farming mode and empty manual DPM', () => {
+  it('loads v10 state with default manual farming mode and empty manual DPM', () => {
     const defaults = createDefaultState();
     fakeStorage({
       [V10_KEY]: JSON.stringify({
@@ -567,11 +582,11 @@ describe('state migrations', () => {
     });
 
     const state = loadState();
-    expect(state.farming.dpmMode).toBe('calculate');
+    expect(state.farming.dpmMode).toBe('manual');
     expect(state.farming.manualDpm).toBe('');
   });
 
-  it('loads v11 state with default calculate boss mode and empty manual DPM', () => {
+  it('loads v11 state with default manual boss mode and empty manual DPM', () => {
     const defaults = createDefaultState();
     fakeStorage({
       [V11_KEY]: JSON.stringify({
@@ -585,7 +600,7 @@ describe('state migrations', () => {
     });
 
     const state = loadState();
-    expect(state.boss.dpmMode).toBe('calculate');
+    expect(state.boss.dpmMode).toBe('manual');
     expect(state.boss.manualDpm).toBe('');
   });
 

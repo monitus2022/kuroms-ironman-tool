@@ -20,6 +20,7 @@ import {
 import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { HelpHint } from './HelpHint';
+import { ManualDpmField } from './ManualDpmField';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
@@ -253,19 +254,12 @@ export function BossTab({ state, setState }: BossTabProps) {
 
         {isManualDpm && (
           <div className="manual-dpm-panel">
-            <label className="field manual-dpm-field">
-              <span>Manual DPM (from game)</span>
-              <NumInput
-                value={boss.manualDpm}
-                min={0}
-                step="any"
-                placeholder="e.g. 202499258191"
-                onValueChange={(value) => updateBoss({ manualDpm: value })}
-              />
-            </label>
+            <ManualDpmField
+              value={boss.manualDpm}
+              onValueChange={(value) => updateBoss({ manualDpm: value })}
+            />
             <p className="hint">
-              Use the total DPM shown in-game. Boss results and estimated kill time will use this
-              value.
+              You can use <code>@bossdpm 1</code> to find out the value.
             </p>
           </div>
         )}

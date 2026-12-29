@@ -23,7 +23,6 @@ import {
 } from '../domain/scs';
 import {
   buildScsPolicyCandidates,
-  formatScsPolicyCandidate,
   getScsAdvisorRecommendations,
   getScsCompletionProbabilityByAcceptedCount,
 } from '../domain/scsAdvisor';
@@ -65,7 +64,7 @@ export type PinnedImpactSource =
 export function useScsTabModel({ state, setState }: ScsTabProps) {
   const { character, scs } = state;
   const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
-    'range' | 'percent' | 'maxPercent'
+    'range' | 'maxPercent'
   >('range');
   const [hoveredOutcome, setHoveredOutcome] = useState<{
     attribute: number;
@@ -139,11 +138,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     }),
   );
   const displayedGainById =
-    outcomeDisplayMode === 'range'
-      ? rangeGainById
-      : outcomeDisplayMode === 'percent'
-        ? gainById
-        : relativeMaxById;
+    outcomeDisplayMode === 'range' ? rangeGainById : relativeMaxById;
   const maxDisplayedGain = Math.max(...Array.from(displayedGainById.values()));
   const tierConfig = SCS_TIERS[scs.tier];
   const slots = Math.max(0, Math.floor(toNum(scs.slots)));
@@ -168,12 +163,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
   const savedFarmingRate = getSavedFarmingRate(state);
   const farmingPpHour = savedFarmingRate.ppPerHour;
   const farmingRateLabel = savedFarmingRate.label;
-  const budget =
-    scs.budgetMode === 'hours'
-      ? farmingPpHour > 0
-        ? toNum(scs.budgetHours) * farmingPpHour
-        : 0
-      : toNum(scs.budget);
+  const budget = toNum(scs.budget);
 
   const rankedOutcomes = outcomes
     .map((outcome) => ({
@@ -378,100 +368,42 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     policyCandidates,
     completionProbabilityByCount,
   );
-  const recommendedCandidate =
-    advisorRecommendations.find(
-      (recommendation) => recommendation.confidence === scs.advisorConfidence,
-    )?.candidate ?? null;
-  const recommendationAvailable = Boolean(
-    hasRangeStats && budget > 0 && slots > 0 && recommendedCandidate,
-  );
-  const minmaxTopN = Math.min(
-    6,
-    Math.max(1, Math.round(toNum(scs.minmaxTopN) || 4)),
-  );
-  const advisorImpactPolicyConfig = (() => {
-    if (scs.advisorGoal === 'minmax') {
+  const batchImpactPolicyConfig = (() => {
+    if (scs.batchMode === 'threshold') {
+      const batchAttribute = clampAttribute(scs.batchMinAttribute);
+      const batchAttack = clampAttack(scs.batchMinAttack);
       const outcomes = !hasRangeStats
         ? []
-        : rankedOutcomes.slice(0, minmaxTopN);
+        : rankedOutcomes.filter(
+            (outcome) =>
+              outcome.attribute >= batchAttribute &&
+              outcome.attack >= batchAttack,
+          );
       return {
-        source: 'advisor' as const,
-        sourceLabel: null,
-        label: `Advisor Min-Max chase (Top ${minmaxTopN} by range gain)`,
-        detail: `Accepts only the top ${minmaxTopN} outcome${minmaxTopN === 1 ? '' : 's'}.`,
+        source: 'planner' as const,
+        sourceLabel: 'Batch Planner',
+        label: `Strict threshold +${batchAttribute}/+${batchAttack} or better`,
+        detail: 'Strict path selected in Step 2',
         outcomes,
         available: outcomes.length > 0 && slots > 0,
-        tone: 'rank' as const,
+        tone: 'value' as const,
       };
     }
-    if (scs.advisorMode === 'fixed') {
-      const targetAttribute = clampAttribute(scs.advisorTargetMinAttribute);
-      const targetAttack = clampAttack(scs.advisorTargetMinAttack);
-      const targetRank = clampRank(scs.advisorTargetRank);
-      const targetPercent = Math.min(
-        100,
-        Math.max(0, toNum(scs.advisorTargetMaxPercent)),
-      );
-      const outcomes = !hasRangeStats
-        ? []
-        : scs.advisorTargetMode === 'value'
-          ? rankedOutcomes.filter(
-              (outcome) =>
-                outcome.attribute >= targetAttribute &&
-                outcome.attack >= targetAttack,
-            )
-          : scs.advisorTargetMode === 'rank'
-            ? rankedOutcomes.slice(0, targetRank)
-            : selectOutcomesByPercentOfMax(targetPercent);
-      const label =
-        scs.advisorTargetMode === 'value'
-          ? `+${targetAttribute}/+${targetAttack} or better`
-          : scs.advisorTargetMode === 'rank'
-            ? `Top ${targetRank} by range gain`
-            : `≥ ${formatNumber(targetPercent, 2)}% of max`;
-      return {
-        source: 'advisor' as const,
-        sourceLabel: null,
-        label: `Advisor fixed target (${label})`,
-        detail: null,
-        outcomes,
-        available: outcomes.length > 0 && slots > 0,
-        tone:
-          scs.advisorTargetMode === 'rank'
-            ? ('rank' as const)
-            : scs.advisorTargetMode === 'maxPercent'
-              ? ('percent' as const)
-              : ('value' as const),
-      };
-    }
-    const labelInfo =
-      recommendedCandidate && recommendationAvailable
-        ? formatScsPolicyCandidate(recommendedCandidate)
-        : null;
+    const batchTopN = Math.min(
+      SCS_TOTAL_OUTCOMES,
+      Math.max(1, Math.round(toNum(scs.batchTopN) || 10)),
+    );
+    const outcomes = !hasRangeStats
+      ? []
+      : rankedOutcomes.slice(0, batchTopN);
     return {
-      source: 'advisor' as const,
-      sourceLabel: null,
-      label:
-        recommendationAvailable && labelInfo
-          ? `Advisor recommendation (${labelInfo.primary})`
-          : 'Advisor recommendation',
-      detail:
-        recommendationAvailable && labelInfo
-          ? labelInfo.detail
-          : 'Enter a valid budget, slots, and character stats, or switch the Advisor to Fixed target above.',
-      outcomes:
-        recommendationAvailable && recommendedCandidate
-          ? recommendedCandidate.acceptedOutcomes
-          : [],
-      available: Boolean(
-        recommendationAvailable && recommendedCandidate && slots > 0,
-      ),
-      tone: recommendedCandidate?.valueThreshold
-        ? ('value' as const)
-        : recommendedCandidate?.rankThreshold !== null &&
-            recommendedCandidate?.rankThreshold !== undefined
-          ? ('rank' as const)
-          : ('percent' as const),
+      source: 'planner' as const,
+      sourceLabel: 'Batch Planner',
+      label: `Top ${batchTopN} by range gain`,
+      detail: 'Loose path selected in Step 2',
+      outcomes,
+      available: outcomes.length > 0 && slots > 0,
+      tone: 'rank' as const,
     };
   })();
 
@@ -534,22 +466,29 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
       })()
     : null;
   const impactPolicyConfig =
-    pinnedImpactPolicyConfig ?? advisorImpactPolicyConfig;
+    pinnedImpactPolicyConfig ?? batchImpactPolicyConfig;
   const pinImpactPolicy = (source: PinnedImpactSource) => {
     setPinnedImpactSource(source);
     setScsSubTab('results');
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector('.scs-impact-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
   const scrollToDeepDiveTop = () => {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document
-          .querySelector('.scs-subtabs')
+          .querySelector('#scs-deepdive-panel')
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
   };
-  const openOutcomesTable = () => {
+  const openDeepDive = () => {
     setScsSubTab('deepDive');
     scrollToDeepDiveTop();
   };
@@ -579,9 +518,9 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     ? rankById.get(rollCheckOutcomeId) ?? null
     : null;
   const rollCheckPolicyAcceptedIds = new Set(
-    advisorImpactPolicyConfig.outcomes.map((outcome) => outcome.id),
+    impactPolicyConfig.outcomes.map((outcome) => outcome.id),
   );
-  const rollCheckPolicyAccepts = advisorImpactPolicyConfig.available
+  const rollCheckPolicyAccepts = impactPolicyConfig.available
     ? rollCheckPolicyAcceptedIds.has(rollCheckOutcomeId)
     : null;
   const rollCheckPercentOfMax =
@@ -656,16 +595,12 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     policyCandidates,
     completionProbabilityByCount,
     advisorRecommendations,
-    recommendedCandidate,
-    recommendationAvailable,
-    minmaxTopN,
-    advisorImpactPolicyConfig,
     pinnedImpactPolicyConfig,
     impactPolicyConfig,
     pinImpactPolicy,
     clearPinnedImpactPolicy,
     scrollToDeepDiveTop,
-    openOutcomesTable,
+    openDeepDive,
     viewAcceptedOnGrid,
     rollCheckAttribute,
     rollCheckAttack,

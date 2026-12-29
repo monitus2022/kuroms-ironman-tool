@@ -1,3 +1,851 @@
+.scs-page-heading {
+  grid-column: 1 / -1;
+}
+
+.scs-page-heading h2 {
+  margin: 0;
+}
+
+.scs-page-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.scs-step {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.scs-step-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.scs-step-index {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font-size: 0.72rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.scs-step-heading {
+  min-width: 0;
+}
+
+.scs-step-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scs-step-title-row h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.scs-step-description {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 1050px;
+}
+
+.scs-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.scs-step-two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scs-step-3-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.scs-setup-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.scs-input-grid.scs-setup-inputs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+  align-items: start;
+}
+
+.scs-path-card {
+  padding: 0.75rem;
+}
+
+.scs-path-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.scs-path-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  background: var(--panel-alt);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.scs-path-option:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.scs-path-option.active {
+  border-color: var(--accent);
+  background: var(--gold-light);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.scs-path-option-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  color: var(--text-strong);
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.scs-path-option-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scs-watk-card .scs-watk-body {
+  margin-top: 0.7rem;
+}
+
+.for-regulars-tab > .card {
+  grid-column: 1 / -1;
+}
+
+.for-regulars-heading {
+  grid-column: 1 / -1;
+}
+
+.for-regulars-heading h2 {
+  margin: 0;
+}
+
+.for-regulars-heading p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@media (max-width: 980px) {
+  .scs-step-3-grid,
+  .scs-step-two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scs-step-3-grid .scs-outcome-table th,
+.scs-step-3-grid .scs-outcome-table td {
+  width: 74px;
+  padding: 0.3rem 0.28rem;
+  font-size: 0.72rem;
+}
+
+.scs-step-3-grid .scs-outcome-table th:first-child,
+.scs-step-3-grid .scs-outcome-table td:first-child {
+  width: 78px;
+}
+
+.scs-step-3-grid .scs-batch-controls {
+  grid-template-columns: 1fr;
+}
+
+.scs-step-3-grid .scs-batch-controls.scs-batch-controls-strict {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scs-batch-controls-strict > .field:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .scs-input-grid.scs-setup-inputs,
+  .scs-path-options {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scs-deepdive-bottom-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 1px dashed var(--border-accent);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  background: var(--panel-alt);
+}
+
+.scs-deepdive-bottom-toggle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.scs-deepdive-bottom-toggle strong {
+  color: var(--text-strong);
+  font-size: 0.9rem;
+}
+
+.scs-deepdive-bottom-toggle span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.scs-deepdive-toggle-button {
+  flex: 0 0 auto;
+}
+
+.scs-deepdive-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.scs-deepdive-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.scs-deepdive-heading h2 {
+  margin: 0;
+}
+
+.scs-deepdive-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scs-deepdive-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.scs-deepdive-group-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.scs-deepdive-group-heading p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 1000px;
+}
+
+.scs-outcome-explorer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.scs-outcome-explorer-grid > .card,
+.scs-threshold-lab-grid > .card {
+  min-width: 0;
+}
+.scs-outcome-explorer-grid .scs-outcome-table th,
+.scs-outcome-explorer-grid .scs-outcome-table td {
+  width: 70px;
+  padding: 0.3rem 0.24rem;
+  font-size: 0.72rem;
+}
+
+.scs-outcome-explorer-grid .scs-outcome-table th:first-child,
+.scs-outcome-explorer-grid .scs-outcome-table td:first-child {
+  width: 72px;
+}
+
+.scs-threshold-lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.scs-advanced-policy-collapsible > summary {
+  cursor: pointer;
+}
+
+.scs-advanced-policy-collapsible > summary > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.scs-advanced-policy-collapsible > summary strong {
+  font-size: 0.95rem;
+}
+
+.scs-advanced-policy-collapsible > summary small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1220px) {
+  .scs-outcome-explorer-grid,
+  .scs-threshold-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scs-batch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.scs-batch-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.scs-batch-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.scs-batch-stat-box {
+  min-height: 42px;
+  padding: 0.45rem 0.65rem;
+}
+.scs-batch-topn-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 0.36fr);
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.scs-batch-topn-option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.45rem 0.55rem;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.scs-batch-topn-recommended {
+  border-color: var(--scs-rank-border);
+  background: var(--scs-rank-bg);
+}
+
+.scs-batch-topn-option-label {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.scs-batch-topn-manual {
+  justify-content: flex-start;
+}
+
+.scs-batch-manual-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.scs-batch-manual-prefix {
+  color: var(--text-strong);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.scs-batch-manual-input-row .num-input-shell {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.scs-batch-manual-input-row input {
+  text-align: center;
+  font-weight: 800;
+}
+
+.scs-batch-confidence-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.scs-batch-confidence-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.4rem 0.5rem;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.scs-batch-confidence-option:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.scs-batch-confidence-option.active {
+  border-color: var(--accent);
+  background: var(--gold-light);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.scs-batch-confidence-option.disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.scs-batch-confidence-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: 100%;
+}
+
+.scs-batch-confidence-chance {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.scs-batch-confidence-option strong {
+  font-size: 0.9rem;
+}
+
+.scs-batch-confidence-option small {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.scs-batch-confidence-option em {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.scs-batch-confidence-option .badge {
+  padding: 0.02rem 0.3rem;
+  font-size: 0.6rem;
+}
+
+.scs-batch-confidence-use {
+  border-color: var(--border-accent);
+  background: var(--surface-gold-soft);
+  color: var(--accent-dark);
+}
+
+.scs-batch-selection-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scs-batch-selection-line strong {
+  color: var(--text-strong);
+}
+
+.scs-batch-topn-option small {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.scs-batch-topn-option .json-button {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.7rem;
+}
+
+.scs-batch-topn-empty {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scs-generator-filter-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.55rem 0.7rem;
+  background: linear-gradient(135deg, var(--gold-light), var(--surface-gold-soft));
+  box-shadow: 0 4px 12px var(--shadow-sm);
+}
+
+.scs-generator-filter-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.scs-generator-filter-kicker {
+  color: var(--accent-dark);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.scs-generator-filter-result strong {
+  color: var(--accent-dark);
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.scs-generator-filter-result small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .scs-batch-topn-options,
+  .scs-batch-confidence-options,
+  .scs-batch-matrix-summary,
+  .scs-step-3-grid .scs-batch-controls.scs-batch-controls-strict {
+    grid-template-columns: 1fr;
+  }
+
+  .scs-batch-controls-strict > .field:first-child {
+    grid-column: auto;
+  }
+}
+
+
+.scs-batch-stat-box strong {
+  font-size: 0.9rem;
+}
+
+.scs-batch-recos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.scs-batch-recos.single {
+  grid-template-columns: 1fr;
+}
+
+
+
+
+
+.scs-batch-reco {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.5rem 0.65rem;
+  background: var(--panel-alt);
+  font-size: 0.75rem;
+  min-width: 0;
+}
+
+.scs-batch-reco > span {
+  color: var(--muted);
+  font-weight: 700;
+  flex: 1 1 180px;
+}
+
+.scs-batch-reco strong {
+  font-size: 0.9rem;
+}
+
+.scs-batch-reco small {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  flex: 1 1 150px;
+}
+
+.scs-batch-reco em {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scs-batch-reco .json-button {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.72rem;
+}
+
+.scs-batch-hint {
+  margin: 0;
+}
+
+.scs-batch-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.scs-batch-paths.single {
+  grid-template-columns: 1fr;
+}
+
+
+.scs-batch-details {
+  border-top: 1px solid var(--border);
+  padding-top: 0.45rem;
+  font-size: 0.75rem;
+}
+
+.scs-batch-details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.scs-batch-details .scs-roll-chip-grid {
+  margin-top: 0.5rem;
+}
+
+
+.scs-batch-path-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.scs-batch-path-header h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.scs-batch-path-subtitle {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.scs-batch-filter-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.5rem;
+  margin: 0;
+  font-size: 0.78rem;
+}
+
+.scs-batch-filter-line span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.scs-batch-pick-rule {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.scs-batch-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.scs-batch-metric {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.45rem 0.55rem;
+  background: var(--panel);
+  min-width: 0;
+}
+
+.scs-batch-metric span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.scs-batch-metric strong {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.scs-batch-metric small {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.scs-batch-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.scs-batch-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.scs-batch-note strong {
+  color: var(--text-strong);
+}
+
+.scs-batch-note-warning {
+  color: var(--accent-dark);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .scs-batch-controls,
+  .scs-batch-recos,
+  .scs-batch-paths {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .scs-batch-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+
+.scs-batch-matrix-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.1rem 0 0.65rem;
+}
+
+.scs-batch-matrix-summary .stat-box {
+  gap: 0.1rem;
+  padding: 0.4rem 0.5rem;
+}
+
+.scs-batch-matrix-summary .stat-box span {
+  font-size: 0.66rem;
+  line-height: 1.25;
+}
+
+.scs-batch-matrix-summary .stat-box strong {
+  font-size: 0.86rem;
+}
+
+.scs-batch-byproduct-badge {
+  border-color: var(--border-warning);
+  background: var(--surface-note);
+  color: var(--text-warning-strong);
+}
+
+.scs-outcome-cell.batch-byproduct {
+  background: var(--surface-note);
+  outline: 1px dashed var(--border-warning);
+  outline-offset: -2px;
+}
+
+.scs-cell-dot-byproduct {
+  background: var(--chart-warning-strong);
+}
+
 .scs-character-reminder {
   margin-top: 0.7rem;
 }
@@ -27,61 +875,6 @@
 .scs-budget-value-field > span {
   color: var(--muted);
   font-size: 0.75rem;
-}
-
-.scs-subtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--panel-alt);
-  box-shadow: var(--shadow);
-}
-
-.scs-subtab {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.12rem;
-  min-width: 190px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 0.55rem 0.9rem;
-  background: transparent;
-  color: var(--text-label);
-  text-align: left;
-}
-
-.scs-subtab strong {
-  font-size: 0.88rem;
-  font-weight: 800;
-}
-
-.scs-subtab-subtitle {
-  color: var(--muted);
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.scs-subtab:hover {
-  border-color: var(--border-hover);
-  background: var(--surface-gold-wash);
-}
-
-.scs-subtab.active {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--text-on-accent);
-  box-shadow: 0 4px 12px var(--shadow-tab-active);
-}
-
-.scs-subtab.active .scs-subtab-subtitle {
-  color: var(--text-on-accent-muted);
 }
 
 .scs-watk-field {
@@ -117,37 +910,6 @@
 
 .scs-tier-costs .stat-box {
   padding: 0.55rem 0.7rem;
-}
-
-.scs-outcome-threshold-grid {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
-  grid-template-areas:
-    "outcomes thresholds"
-    "compare simulation";
-  gap: 1rem;
-  align-items: start;
-}
-
-.scs-outcome-threshold-grid > .card {
-  min-width: 0;
-}
-
-.scs-outcome-threshold-grid > .scs-outcomes-card {
-  grid-area: outcomes;
-}
-
-.scs-outcome-threshold-grid > .scs-compare-card {
-  grid-area: compare;
-}
-
-.scs-outcome-threshold-grid > .scs-active-thresholds-card {
-  grid-area: thresholds;
-}
-
-.scs-outcome-threshold-grid > .scs-simulation-card {
-  grid-area: simulation;
 }
 
 .scs-compare-scroll,
@@ -962,29 +1724,8 @@
   color: var(--text-alert);
 }
 
-.roll-checker-footer {
-  display: flex;
-  justify-content: flex-start;
-  margin-top: 0.7rem;
-  border-top: 1px solid var(--border);
-  padding-top: 0.55rem;
-}
 
-.roll-checker-table-link {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--accent-dark);
-  font-size: 0.76rem;
-  font-weight: 800;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
 
-.roll-checker-table-link:hover {
-  color: var(--accent);
-}
 
 .scs-ratio-hero {
   display: flex;
@@ -1016,15 +1757,7 @@
   font-size: 0.72rem;
 }
 
-.scs-ratio-stats {
-  grid-template-columns: 1fr;
-  gap: 0.45rem;
-  margin-top: 0.6rem;
-}
 
-.scs-ratio-stats .stat-box {
-  padding: 0.5rem 0.65rem;
-}
 
 .scs-ratio-gain-wrap {
   margin-top: 0.55rem;

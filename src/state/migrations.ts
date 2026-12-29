@@ -146,7 +146,7 @@ export function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppSta
     farming: {
       ...defaults.farming,
       ...farmingRest,
-      dpmMode: farmingRest.dpmMode === 'manual' ? 'manual' : 'calculate',
+      dpmMode: farmingRest.dpmMode === 'calculate' ? 'calculate' : 'manual',
       manualDpm:
         farmingRest.manualDpm === '' || typeof farmingRest.manualDpm === 'number'
           ? farmingRest.manualDpm
@@ -157,7 +157,7 @@ export function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppSta
     boss: {
       ...defaults.boss,
       ...bossRest,
-      dpmMode: bossRest.dpmMode === 'manual' ? 'manual' : 'calculate',
+      dpmMode: bossRest.dpmMode === 'calculate' ? 'calculate' : 'manual',
       manualDpm:
         bossRest.manualDpm === '' || typeof bossRest.manualDpm === 'number'
           ? bossRest.manualDpm

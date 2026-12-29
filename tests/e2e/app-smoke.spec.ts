@@ -85,16 +85,30 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
     'Farming Calculator',
     'Boss Calculator (Beta)',
     'Character Lookup',
-    'Ironman Rankings',
+    'Ironman Ranking',
+    'For Regulars',
+    'Guides',
     'My Character',
   ]) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   }
 
+  await page.getByRole('button', { name: 'For Regulars', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Regular Server Market Comparison' }),
+  ).toBeVisible();
+
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Guides', exact: true }).click();
+  await page.getByRole('button', { name: 'Quick Start', exact: true }).click();
+  const quickStartDialog = page.getByRole('dialog', { name: 'Quick Start Guide' });
+  await expect(quickStartDialog).toBeVisible();
+  await page.getByRole('button', { name: 'Close user guide' }).click();
+  await expect(quickStartDialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'Guides', exact: true }).hover();
+  await expect(page.getByRole('menu', { name: 'Guides' })).toBeVisible();
   await page.getByRole('menuitem', { name: /How the math works/ }).click();
   const mathDialog = page.getByRole('dialog', { name: 'How the calculations work' });
   await expect(mathDialog).toBeVisible();
@@ -104,7 +118,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v2.13.8');
+  await expect(notesDialog).toContainText('v3.0.0');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -112,6 +126,45 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Switch to light mode' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('SCS Step 0 onboarding saves once and disappears', async ({ page }) => {
+  await page.goto('/');
+  const step0 = page.locator('.scs-step').filter({ hasText: 'Step 0' });
+  await expect(step0).toBeVisible();
+  const card = page.locator('.character-onboarding-card');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'LUK (main, required)' })
+    .locator('input')
+    .fill('1000');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Weapon attack (final panel, required)' })
+    .locator('input')
+    .fill('100');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Mastery % (required)' })
+    .locator('input')
+    .fill('50');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Crit rate % (required)' })
+    .locator('input')
+    .fill('90');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Crit damage % (required)' })
+    .locator('input')
+    .fill('85');
+  await page.getByRole('button', { name: 'Save character & continue' }).click();
+  await expect(step0).toHaveCount(0);
+  await expect(
+    page.getByRole('region', { name: 'Saved character summary' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.locator('.scs-step').filter({ hasText: 'Step 0' })).toHaveCount(0);
 });
 
 test('Legion bonus input updates, displays, persists, and survives reload', async ({ page }) => {
@@ -231,8 +284,49 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('tab', { name: /Deep Dive/ }).click();
+  await expect(page.getByRole('heading', { name: 'Batch SCS Planner' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Scroll Outcome Matrix' })).toBeVisible();
+  await expect(page.locator('.scs-outcome-cell.accepted-rank')).toHaveCount(10);
+  await expect(page.locator('.scs-outcome-cell.batch-byproduct')).not.toHaveCount(0);
+  await expect(
+    page.locator('.scs-batch-topn-field'),
+  ).toContainText('Manual');
+  await expect(
+    page.locator('.scs-batch-topn-field'),
+  ).toContainText('Recommended');
+  await expect(
+    page.locator('.scs-generator-filter-result'),
+  ).toContainText('Final filter');
+  await expect(
+    page.locator('.scs-batch-topn-recommended'),
+  ).toContainText('Recommended - based on PP budget');
+  await expect(
+    page.locator('.scs-batch-matrix-summary .stat-box'),
+  ).toHaveCount(4);
+  const impactPolicyBox = page.locator('.scs-impact-policy-box');
+  await expect(impactPolicyBox).toContainText('Policy from Batch Planner');
+  await expect(impactPolicyBox).toContainText('Top 10 by range gain');
+  await page.getByLabel('PP budget available').fill('1000000');
+  const selectionLine = page.locator('.scs-batch-selection-line');
+  await expect(selectionLine).toContainText('Top 10');
+  await expect(selectionLine).toContainText('660,000 PP');
+  await expect(selectionLine).toContainText('94.92%');
+  await expect(page.getByRole('heading', { name: /Select path: Loose vs Strict/ })).toBeVisible();
+  await page.getByRole('button', { name: /^Strict · Threshold filter/ }).click();
+  await expect(page.locator('.scs-outcome-cell.batch-byproduct')).toHaveCount(0);
+  await expect(page.locator('.scs-outcome-cell.accepted-value')).toHaveCount(10);
+  await expect(selectionLine).toContainText('Strict +16/+9');
+  await expect(selectionLine).toContainText('660,000 PP');
+  await page.getByLabel('Minimum main stat', { exact: true }).selectOption('17');
+  await expect(selectionLine).toContainText('Strict +17/+9');
+  await expect(selectionLine).toContainText('825,000 PP');
+  await expect(impactPolicyBox).toContainText('Strict threshold +17/+9 or better');
+
+  await page.getByRole('button', { name: 'Show Deep Dive' }).click();
   await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();
+  await expect(
+    page.locator('.scs-advanced-policy-collapsible > summary'),
+  ).toContainText('Advanced Policy Explorer');
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 

@@ -20,7 +20,7 @@ export interface ScsImpactPolicyConfig {
   detail: string | null;
   outcomes: ScsOutcome[];
   available: boolean;
-  source: 'advisor' | 'deepDive';
+  source: 'planner' | 'deepDive';
   sourceLabel: string | null;
   tone: 'rank' | 'value' | 'percent';
 }
@@ -171,7 +171,7 @@ export function ScsProgressionImpactCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Progression Impact</h2>
-          <HelpHint text="Uses the policy currently set in Budget & Settle Advisor above, or a policy pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. This matches the Advisor's total range gain. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained." />
+          <HelpHint text="Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained." />
         </div>
         {policy.source === 'deepDive' && (
           <div className="result-header-actions">
@@ -183,9 +183,9 @@ export function ScsProgressionImpactCard({
                 type="button"
                 className="json-button"
                 onClick={onClearPin}
-                title="Clear the Deep Dive pin and follow Budget & Settle Advisor again"
+                title="Clear the Deep Dive pin and follow Batch Planner again"
               >
-                Follow Advisor
+                Follow Planner
               </button>
             )}
           </div>
@@ -197,19 +197,19 @@ export function ScsProgressionImpactCard({
           <span>
             {policy.source === 'deepDive'
               ? `Pinned policy from Deep Dive${policy.sourceLabel ? ` · ${policy.sourceLabel}` : ''}`
-              : 'Policy from Budget & Settle Advisor'}
+              : 'Policy from Batch Planner (Step 2/3)'}
           </span>
           <strong>{policy.label}</strong>
           <small className="stat-sub">
             {policy.detail ? `${policy.detail} · ` : ''}
             {stats
               ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} Watt · Average total ${formatPp(stats.expectedTotalPp)}`
-              : 'Change the target or budget in Budget & Settle Advisor above.'}
+              : 'Select a valid Top N or strict threshold in Batch Planner above.'}
           </small>
           <small className="stat-sub">
             {policy.source === 'deepDive'
-              ? 'Live from the Deep Dive threshold; change it there or click Follow Advisor to unpin.'
-              : 'Follows the Budget & Settle Advisor above; update the target or budget there to change this impact.'}
+              ? 'Live from the Deep Dive threshold; change it there or click Follow Planner to unpin.'
+              : 'Follows your selected Batch Planner path, Top N, or strict threshold; change them in Step 2/3 to update this impact.'}
           </small>
         </div>
       </div>
@@ -240,7 +240,7 @@ export function ScsProgressionImpactCard({
             ? policy.detail ??
               (policy.source === 'deepDive'
                 ? 'This pinned Deep Dive policy accepts no outcomes.'
-                : 'Configure a valid fixed target or recommendation in Budget & Settle Advisor above.')
+                : 'Select a valid Top N or strict threshold in Batch Planner above.')
             : 'Enter at least one scroll slot to calculate progression impact.'}
         </p>
       ) : (

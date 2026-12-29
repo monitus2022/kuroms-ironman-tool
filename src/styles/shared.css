@@ -76,27 +76,7 @@
   height: 0.95rem;
 }
 
-.app-footer-guide-link {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--footer-github);
-  font: inherit;
-  font-size: 0.74rem;
-  font-weight: 800;
-  cursor: pointer;
-}
 
-.app-footer-guide-link:hover {
-  color: var(--footer-github-hover);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.app-footer-guide-link:focus-visible {
-  outline: 2px solid var(--focus-ring-strong);
-  outline-offset: 2px;
-}
 
 .card-title {
   display: flex;

@@ -20,7 +20,6 @@ interface RollCheckerCardProps {
   rangeGainPercent: number;
   percentOfMax: number;
   perfectRangeGain: number;
-  onOpenOutcomesTable?: () => void;
   onChange: (patch: {
     rollCheckAttribute?: number;
     rollCheckAttack?: number;
@@ -41,7 +40,6 @@ export function RollCheckerCard({
   rangeGainPercent,
   percentOfMax,
   perfectRangeGain,
-  onOpenOutcomesTable,
   onChange,
 }: RollCheckerCardProps) {
   const isPerfect = checkedAttribute === 20 && checkedAttack === 10;
@@ -58,7 +56,7 @@ export function RollCheckerCard({
   const verdictDetail = !hasRangeStats
     ? 'Enter character stats and Weapon attack in My Character first.'
     : !policyAvailable || policyAccepts === null
-      ? 'Complete My Character and SCS Inputs to compare against the current Advisor policy.'
+      ? 'Complete My Character and Step 1 inputs to compare against the current policy.'
       : accepted
         ? `Meets ${policyLabel}`
         : `Not accepted by ${policyLabel}`;
@@ -95,7 +93,7 @@ export function RollCheckerCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Should I take this roll?</h2>
-          <HelpHint text="Pick the roll currently shown in the scroll window. Compares it with your current Finish gear or Min-Max chase policy, ranks it among all 66 outcomes for your saved character, and shows its range increase compared with the perfect +20/+10 roll. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
+          <HelpHint text="Pick the roll currently shown in the scroll window. Compares it with your current Batch Planner policy (selected Top N or strict threshold) or a pinned Deep Dive policy, ranks it among all 66 outcomes for your saved character, and shows its range increase compared with the perfect +20/+10 roll. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
         </div>
         <span className="badge">Roll checker</span>
       </div>
@@ -181,17 +179,6 @@ export function RollCheckerCard({
         </div>
       )}
 
-      {onOpenOutcomesTable && (
-        <div className="roll-checker-footer">
-          <button
-            type="button"
-            className="roll-checker-table-link"
-            onClick={onOpenOutcomesTable}
-          >
-            View full 66-outcome table in Deep Dive
-          </button>
-        </div>
-      )}
     </section>
   );
 }

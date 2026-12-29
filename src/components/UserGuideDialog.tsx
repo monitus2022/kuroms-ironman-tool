@@ -82,41 +82,41 @@ export function UserGuideDialog({
           <div className="guide-flow" aria-label="SCS Optimizer flow">
             <section className="guide-flow-card">
               <span className="guide-step-number">1</span>
-              <h3>Set character</h3>
+              <h3>Set character &amp; budget</h3>
               <ul>
-                <li>My Character → final panel stats, Watt, Mastery/Crit</li>
-                <li>Choose buffs + skill multipliers</li>
-                <li>Auto-saves in this browser</li>
+                <li><strong>Step 0</strong>: enter character info once; disappears after saving</li>
+                <li><strong>Step 1</strong>: SCS tier, slots to fill, PP budget</li>
+                <li>Watt-to-stat reference on the right</li>
               </ul>
             </section>
 
             <section className="guide-flow-card">
               <span className="guide-step-number">2</span>
-              <h3>Check roll</h3>
+              <h3>Choose path</h3>
               <ul>
-                <li>Results → <strong>Roll Checker</strong></li>
-                <li>Verdict, rank/66, gain vs <code>+20/+10</code></li>
-                <li>Watt-to-stat reference</li>
+                <li><strong>Loose</strong> (default): Top N by range gain; discard by-products</li>
+                <li><strong>Strict</strong>: rectangular threshold filter</li>
+                <li>Path selection is <strong>Step 2</strong></li>
               </ul>
             </section>
 
             <section className="guide-flow-card">
               <span className="guide-step-number">3</span>
-              <h3>Plan policy</h3>
+              <h3>Review matrix &amp; outcome</h3>
               <ul>
-                <li><strong>Finish gear</strong> (default) or <strong>Min-Max chase</strong></li>
-                <li>Set PP budget or Farming hours</li>
-                <li><strong>Apply &amp; view</strong> viable rolls</li>
+                <li><strong>Step 3</strong>: matrix on the left, planner outcome on the right</li>
+                <li>Blue = kept Top N · green = strict · amber = by-product</li>
+                <li>Choose Manual or a <strong>Recommended - based on PP budget</strong> option</li>
               </ul>
             </section>
 
             <section className="guide-flow-card">
               <span className="guide-step-number">4</span>
-              <h3>Inspect &amp; pin</h3>
+              <h3>Impact &amp; Deep Dive</h3>
               <ul>
-                <li>Deep Dive: <span className="guide-chip guide-chip-rank">Blue</span> rank · <span className="guide-chip guide-chip-value">Green</span> value · <span className="guide-chip guide-chip-percent">Purple</span> % max</li>
-                <li>Compare or simulate thresholds</li>
-                <li><strong>View progression impact</strong></li>
+                <li><strong>Step 4</strong>: progression impact</li>
+                <li>Deep Dive: Roll Checker, Outcome Explorer, Threshold Lab &amp; Advanced Policy Explorer</li>
+                <li>Regular-server market comparison is in <strong>For Regulars</strong></li>
               </ul>
             </section>
           </div>
@@ -180,7 +180,7 @@ export function UserGuideDialog({
 
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
-                <h3>Ironman Rankings</h3>
+                <h3>Ironman Ranking</h3>
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
@@ -192,8 +192,26 @@ export function UserGuideDialog({
               <button
                 type="button"
                 className="guide-card-hit"
-                aria-label="Open Ironman Rankings"
+                aria-label="Open Ironman Ranking"
                 onClick={() => onNavigate('rankings')}
+              />
+            </section>
+
+            <section className="guide-card guide-card-action">
+              <div className="guide-card-heading">
+                <h3>For Regulars</h3>
+                <span className="guide-card-open" aria-hidden="true">Open →</span>
+              </div>
+              <ul>
+                <li>Regular-server SCS market comparison</li>
+                <li>Compare market price against self-generation PP cost</li>
+                <li>See break-even price, savings, and verdict</li>
+              </ul>
+              <button
+                type="button"
+                className="guide-card-hit"
+                aria-label="Open For Regulars"
+                onClick={() => onNavigate('regulars')}
               />
             </section>
 

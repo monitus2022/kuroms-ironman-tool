@@ -437,14 +437,6 @@
 }
 
 @media (max-width: 1220px) {
-  .scs-outcome-threshold-grid {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "outcomes"
-      "compare"
-      "thresholds"
-      "simulation";
-  }
 
   .scs-advisor-tables {
     grid-template-columns: 1fr;
@@ -508,15 +500,7 @@
     grid-template-columns: 1fr;
   }
 
-  .scs-subtabs {
-    width: 100%;
-    flex-direction: column;
-  }
 
-  .scs-subtab {
-    width: 100%;
-    min-width: 0;
-  }
 }
 
 @media (max-width: 1000px) {

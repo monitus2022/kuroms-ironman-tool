@@ -21,6 +21,7 @@ import { DpmDistributionCard } from './DpmDistributionCard';
 import { EtcIcon } from './EtcIcon';
 import { HelpHint } from './HelpHint';
 import { LevelingEstimatorCard } from './LevelingEstimatorCard';
+import { ManualDpmField } from './ManualDpmField';
 import { MobIcon } from './MobIcon';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
@@ -409,19 +410,12 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
 
         {isQuickFarming && (
           <div className="manual-dpm-panel">
-            <label className="field manual-dpm-field">
-              <span>Manual DPM (from game)</span>
-              <NumInput
-                value={farming.manualDpm}
-                min={0}
-                step="any"
-                placeholder="e.g. 202499258191"
-                onValueChange={(value) => updateFarming({ manualDpm: value })}
-              />
-            </label>
+            <ManualDpmField
+              value={farming.manualDpm}
+              onValueChange={(value) => updateFarming({ manualDpm: value })}
+            />
             <p className="hint">
-              Use the total DPM shown in-game. You can use <code>@dpm 1</code> in a mobbing area
-              to find out the value. Farming results and target estimates will use this value.
+              You can use <code>@dpm 1</code> in a mobbing area to find out the value.
             </p>
           </div>
         )}
