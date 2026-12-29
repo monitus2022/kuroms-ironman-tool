@@ -174,7 +174,7 @@ The mode help hint must refer to the first/default mode in quotation marks: `"Le
 Page order:
 - **Calculate DPM:** Skills → Farming Location → Farming Results → Simulated Total DPM
 - **Let me input my DPM:** Farming Location → Farming Results (containing the manual DPM input)
-- In Let me input my DPM mode, hide the calculated skill breakdown table, simulation card, and JSON input button. Switching back preserves all previous inputs.
+- In Let me input my DPM mode, hide the calculated skill breakdown table, simulation card, and JSON input button. Switching back preserves all previous inputs. The Manual DPM input shows a shorthand hint on the right using `k` / `m` / `b` / `t` units (e.g. `= 100b`, or `e.g. 100b` when empty).
 - Manual DPM hint text: user can use the `@dpm 1` command in a mobbing area to find the value; farming results and target estimates use that value.
 
 ### Skills / rotation input
