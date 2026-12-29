@@ -187,11 +187,33 @@ export function ScsOutcomesCard({
           </div>
         </div>
         {isResults && (
-          <p className="scs-batch-matrix-note">
-            {batchMode === 'rank'
-              ? `Generator floor +${batchFloorAttribute}/+${batchFloorAttack} produces ${batchFloorCount}/66 outcomes; keep the Top ${batchTopN} and discard ${batchByproductCount} by-product${batchByproductCount === 1 ? '' : 's'} (amber outline) on average per ${batchTopN} kept scrolls.`
-              : `Strict threshold +${batchFloorAttribute}/+${batchFloorAttack} or better scrolls every highlighted outcome (${batchFloorCount}/66); no by-product filtering.`}
-          </p>
+          <div
+            className="scs-batch-matrix-summary"
+            aria-label="Scroll outcome matrix summary"
+          >
+            <div className="stat-box">
+              <span>Generator floor</span>
+              <strong>
+                +{batchFloorAttribute}/+{batchFloorAttack}
+              </strong>
+            </div>
+            <div className="stat-box">
+              <span>Outcomes generated</span>
+              <strong>{batchFloorCount} / 66</strong>
+            </div>
+            <div className="stat-box">
+              <span>
+                {batchMode === 'rank'
+                  ? `Top ${batchTopN} kept`
+                  : 'Threshold scrolled'}
+              </span>
+              <strong>{batchAcceptedCount} / 66</strong>
+            </div>
+            <div className="stat-box">
+              <span>By-products discarded</span>
+              <strong>{batchByproductCount} / 66</strong>
+            </div>
+          </div>
         )}
         <div className="table-wrap scs-outcome-wrap">
           <table className="scs-outcome-table">

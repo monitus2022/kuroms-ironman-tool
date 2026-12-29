@@ -202,26 +202,6 @@
   gap: 0.4rem;
 }
 
-.scs-batch-confidence {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 0.18rem 0.35rem 0.18rem 0.6rem;
-  background: var(--panel-alt);
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.scs-batch-confidence select {
-  border-radius: 999px;
-  padding: 0.16rem 0.4rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
 .scs-batch-controls {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -235,8 +215,9 @@
 }
 .scs-batch-topn-options {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(105px, 0.34fr) minmax(0, 1fr);
   gap: 0.55rem;
+  align-items: start;
 }
 
 .scs-batch-topn-option {
@@ -263,15 +244,96 @@
   letter-spacing: 0.03em;
 }
 
-.scs-batch-topn-rec-top {
+.scs-batch-confidence-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.scs-batch-confidence-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.4rem 0.5rem;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.scs-batch-confidence-option:hover:not(:disabled) {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.scs-batch-confidence-option.active {
+  border-color: var(--accent);
+  background: var(--gold-light);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.scs-batch-confidence-option.disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.scs-batch-confidence-option-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: 100%;
 }
 
-.scs-batch-topn-rec-top strong {
-  font-size: 0.95rem;
+.scs-batch-confidence-chance {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.scs-batch-confidence-option strong {
+  font-size: 0.9rem;
+}
+
+.scs-batch-confidence-option small {
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.scs-batch-confidence-option em {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.scs-batch-confidence-option .badge {
+  padding: 0.02rem 0.3rem;
+  font-size: 0.6rem;
+}
+
+.scs-batch-selection-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.scs-batch-selection-line strong {
+  color: var(--text-strong);
 }
 
 .scs-batch-topn-option small {
@@ -332,7 +394,9 @@
 }
 
 @media (max-width: 520px) {
-  .scs-batch-topn-options {
+  .scs-batch-topn-options,
+  .scs-batch-confidence-options,
+  .scs-batch-matrix-summary {
     grid-template-columns: 1fr;
   }
 }
@@ -575,12 +639,25 @@
   }
 }
 
-.scs-batch-matrix-note {
-  margin: 0 0 0.6rem;
-  color: var(--muted);
-  font-size: 0.76rem;
-  font-weight: 600;
-  line-height: 1.45;
+.scs-batch-matrix-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.1rem 0 0.65rem;
+}
+
+.scs-batch-matrix-summary .stat-box {
+  gap: 0.1rem;
+  padding: 0.4rem 0.5rem;
+}
+
+.scs-batch-matrix-summary .stat-box span {
+  font-size: 0.66rem;
+  line-height: 1.25;
+}
+
+.scs-batch-matrix-summary .stat-box strong {
+  font-size: 0.86rem;
 }
 
 .scs-batch-byproduct-badge {

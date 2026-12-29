@@ -289,24 +289,29 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(
     page.locator('.scs-generator-filter-result'),
   ).toContainText('Final filter');
-  await expect(page.locator('.scs-batch-confidence select')).toHaveValue('80');
+  await expect(
+    page.locator('.scs-batch-topn-recommended'),
+  ).toContainText('Recommended - based on PP budget');
+  await expect(
+    page.locator('.scs-batch-matrix-summary .stat-box'),
+  ).toHaveCount(4);
   const impactPolicyBox = page.locator('.scs-impact-policy-box');
   await expect(impactPolicyBox).toContainText('Policy from Batch Planner');
   await expect(impactPolicyBox).toContainText('Top 10 by range gain');
   await page.getByLabel('PP budget available').fill('1000000');
-  const batchCard = page.locator('.scs-batch-rank-card');
-  await expect(batchCard).toBeVisible();
-  await expect(batchCard).toContainText('Top 10 by range gain');
-  await expect(batchCard).toContainText('660,000 PP');
-  await expect(batchCard).toContainText('94.92%');
+  const selectionLine = page.locator('.scs-batch-selection-line');
+  await expect(selectionLine).toContainText('Top 10');
+  await expect(selectionLine).toContainText('660,000 PP');
+  await expect(selectionLine).toContainText('94.92%');
   await expect(page.getByRole('heading', { name: /Select path: Loose vs Strict/ })).toBeVisible();
   await page.getByRole('button', { name: /^Strict · Threshold filter/ }).click();
   await expect(page.locator('.scs-outcome-cell.batch-byproduct')).toHaveCount(0);
   await expect(page.locator('.scs-outcome-cell.accepted-value')).toHaveCount(10);
-  const strictCard = page.locator('.scs-batch-path-card');
-  await expect(strictCard).toContainText('660,000 PP');
+  await expect(selectionLine).toContainText('Strict +16/+9');
+  await expect(selectionLine).toContainText('660,000 PP');
   await page.getByLabel('Minimum main stat', { exact: true }).selectOption('17');
-  await expect(strictCard).toContainText('825,000 PP');
+  await expect(selectionLine).toContainText('Strict +17/+9');
+  await expect(selectionLine).toContainText('825,000 PP');
   await expect(impactPolicyBox).toContainText('Strict threshold +17/+9 or better');
 
   await page.getByRole('tab', { name: /Deep Dive/ }).click();
