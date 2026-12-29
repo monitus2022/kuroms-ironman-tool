@@ -360,7 +360,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
             type="button"
             className="scs-impact-pin-button"
             disabled={compareA.selectedCount === 0 || slots <= 0}
-            title="Open Threshold A impact on the Results tab"
+            title="Open Threshold A impact in Step 4 progression impact"
             onClick={() => pinImpactPolicy('thresholdA')}
           >
             Threshold A ({compareLabel(compareA)})
@@ -369,7 +369,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
             type="button"
             className="scs-impact-pin-button"
             disabled={compareB.selectedCount === 0 || slots <= 0}
-            title="Open Threshold B impact on the Results tab"
+            title="Open Threshold B impact in Step 4 progression impact"
             onClick={() => pinImpactPolicy('thresholdB')}
           >
             Threshold B ({compareLabel(compareB)})

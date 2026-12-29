@@ -190,6 +190,134 @@
   }
 }
 
+.scs-deepdive-bottom-toggle {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  border: 1px dashed var(--border-accent);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+  background: var(--panel-alt);
+}
+
+.scs-deepdive-bottom-toggle > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.scs-deepdive-bottom-toggle strong {
+  color: var(--text-strong);
+  font-size: 0.9rem;
+}
+
+.scs-deepdive-bottom-toggle span {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.scs-deepdive-toggle-button {
+  flex: 0 0 auto;
+}
+
+.scs-deepdive-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.scs-deepdive-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.scs-deepdive-heading h2 {
+  margin: 0;
+}
+
+.scs-deepdive-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scs-deepdive-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.scs-deepdive-group-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.scs-deepdive-group-heading p {
+  margin: 0.15rem 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 1000px;
+}
+
+.scs-outcome-explorer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.scs-outcome-explorer-grid > .card,
+.scs-threshold-lab-grid > .card {
+  min-width: 0;
+}
+
+.scs-threshold-lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.scs-advanced-policy-collapsible > summary {
+  cursor: pointer;
+}
+
+.scs-advanced-policy-collapsible > summary > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.scs-advanced-policy-collapsible > summary strong {
+  font-size: 0.95rem;
+}
+
+.scs-advanced-policy-collapsible > summary small {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+@media (max-width: 1220px) {
+  .scs-outcome-explorer-grid,
+  .scs-threshold-lab-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .scs-batch-card {
   display: flex;
   flex-direction: column;

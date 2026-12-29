@@ -568,16 +568,27 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
   const pinImpactPolicy = (source: PinnedImpactSource) => {
     setPinnedImpactSource(source);
     setScsSubTab('results');
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        document
+          .querySelector('.scs-impact-card')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   };
   const clearPinnedImpactPolicy = () => setPinnedImpactSource(null);
   const scrollToDeepDiveTop = () => {
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         document
-          .querySelector('.scs-subtabs')
+          .querySelector('#scs-deepdive-panel')
           ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
+  };
+  const openDeepDive = () => {
+    setScsSubTab('deepDive');
+    scrollToDeepDiveTop();
   };
   const openOutcomesTable = () => {
     setScsSubTab('deepDive');
@@ -609,9 +620,9 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     ? rankById.get(rollCheckOutcomeId) ?? null
     : null;
   const rollCheckPolicyAcceptedIds = new Set(
-    advisorImpactPolicyConfig.outcomes.map((outcome) => outcome.id),
+    impactPolicyConfig.outcomes.map((outcome) => outcome.id),
   );
-  const rollCheckPolicyAccepts = advisorImpactPolicyConfig.available
+  const rollCheckPolicyAccepts = impactPolicyConfig.available
     ? rollCheckPolicyAcceptedIds.has(rollCheckOutcomeId)
     : null;
   const rollCheckPercentOfMax =
@@ -695,6 +706,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     pinImpactPolicy,
     clearPinnedImpactPolicy,
     scrollToDeepDiveTop,
+    openDeepDive,
     openOutcomesTable,
     viewAcceptedOnGrid,
     rollCheckAttribute,

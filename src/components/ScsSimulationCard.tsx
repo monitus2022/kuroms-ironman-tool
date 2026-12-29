@@ -386,7 +386,7 @@ export function ScsSimulationCard({
                 Cost and range-gain stats include only the{' '}
                 {simulation.completedTrials} runs that finished within budget
                 {failedTrials > 0
-                  ? `. ${failedTrials} failed run${failedTrials === 1 ? '' : 's'} spent PP without finishing and are excluded, so these values can be lower than the uncapped average PP on Results.`
+                  ? `. ${failedTrials} failed run${failedTrials === 1 ? '' : 's'} spent PP without finishing and are excluded, so these values can be lower than the uncapped average PP in Step 3.`
                   : '.'}{' '}
                 P5–P95 is the middle 90% of finished runs.
               </p>

@@ -314,10 +314,12 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(selectionLine).toContainText('825,000 PP');
   await expect(impactPolicyBox).toContainText('Strict threshold +17/+9 or better');
 
-  await page.getByRole('tab', { name: /Deep Dive/ }).click();
+  await page.getByRole('button', { name: 'Show Deep Dive' }).click();
   await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Budget & Settle Advisor' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Weapon Attack Buffs' })).toBeVisible();
+  await expect(
+    page.locator('.scs-advanced-policy-collapsible > summary'),
+  ).toContainText('Advanced Policy Explorer');
+  await expect(page.getByRole('heading', { name: 'Weapon Attack Buffs' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 

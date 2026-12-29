@@ -125,7 +125,7 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
             type="button"
             className="scs-impact-pin-button"
             disabled={slots <= 0}
-            title="Open active rank threshold impact on the Results tab"
+            title="Open active rank threshold impact in Step 4 progression impact"
             onClick={() => pinImpactPolicy('activeRank')}
           >
             Rank (Top {rankCount})
@@ -134,7 +134,7 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
             type="button"
             className="scs-impact-pin-button"
             disabled={slots <= 0}
-            title="Open active value threshold impact on the Results tab"
+            title="Open active value threshold impact in Step 4 progression impact"
             onClick={() => pinImpactPolicy('activeValue')}
           >
             Value (+{minAttribute}/+{minAttack})
@@ -143,7 +143,7 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
             type="button"
             className="scs-impact-pin-button"
             disabled={slots <= 0 || maxPercentOutcomes.length === 0}
-            title="Open active % of max threshold impact on the Results tab"
+            title="Open active % of max threshold impact in Step 4 progression impact"
             onClick={() => pinImpactPolicy('activeMaxPercent')}
           >
             % of max (≥ {formatNumber(maxPercentThreshold, 2)}%)

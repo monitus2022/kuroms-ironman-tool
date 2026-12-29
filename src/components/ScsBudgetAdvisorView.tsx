@@ -128,7 +128,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
     >
       <div className="card-header">
         <div className="card-title">
-          <h2>Budget &amp; Settle Advisor</h2>
+          <h2>Advanced Policy Explorer</h2>
           <HelpHint text="Finish gear is the default: it accepts a broader set of rolls and optimizes your fixed cutoff or recommended threshold within budget. Min-Max chase only accepts the Top 1–6 outcomes by range gain and compares range increase and average PP cost for every Top k row. Top N means the N rolls with the largest estimated range gain for your saved character. Range increase is the estimated damage-range gain; actual DPM scales with range and skill multipliers. Total range gain applies the average accepted roll to every slot and recalculates final range, matching SCS Progression Impact. Average PP is typical long-run spend with no budget cap; budget planner values are minimum budgets needed for a chance to finish. Use target, Use recommendation, or Apply Top N applies the selected policy to Active Thresholds." />
         </div>
         <div className="result-header-actions">
@@ -138,10 +138,10 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
             disabled={!showAnyTarget}
             title={
               showMinmax && selectedMinmaxRow
-                ? `Apply Top ${selectedMinmaxRow.rank} by range gain to Deep Dive Active Thresholds (stays on Results)`
+                ? `Apply Top ${selectedMinmaxRow.rank} by range gain to Active Thresholds and highlight matching outcomes`
                 : fixedMode
-                  ? 'Apply the fixed target to Deep Dive Active Thresholds (stays on Results)'
-                  : 'Apply the recommended threshold to Deep Dive Active Thresholds (stays on Results)'
+                  ? 'Apply the fixed target to Active Thresholds and highlight matching outcomes'
+                  : 'Apply the recommended threshold to Active Thresholds and highlight matching outcomes'
             }
             onClick={handleApplyOnly}
           >
@@ -200,7 +200,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
               className="field-label"
               htmlFor="scs-advisor-confidence-target"
             >
-              Advisor confidence target
+              Policy confidence target
             </label>
             <select
               id="scs-advisor-confidence-target"
@@ -231,8 +231,8 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
 
       <div className="scs-advisor-goal-row">
         <div className="field">
-          <span className="field-label">Advisor goal</span>
-          <div className="dpm-mode-options" role="group" aria-label="Advisor goal">
+          <span className="field-label">Policy goal</span>
+          <div className="dpm-mode-options" role="group" aria-label="Policy goal">
             <button
               type="button"
               className={
@@ -293,7 +293,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
       <div className="scs-advisor-objective-row">
         <div className="field">
           <span className="field-label">Finish gear strategy</span>
-          <div className="dpm-mode-options" role="group" aria-label="Advisor goal">
+          <div className="dpm-mode-options" role="group" aria-label="Policy goal">
             <button
               type="button"
               className={
@@ -557,7 +557,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
               </strong>
               <small className="stat-sub">
                 {selectedMinmaxCompletionProbability === null
-                  ? 'Enter a PP budget in Inputs above to calculate chance.'
+                  ? 'Enter a PP budget in Step 1 above to calculate chance.'
                   : `${formatProbabilityPercent(selectedMinmaxRow.estimate.probability)} per roll · Top ${selectedMinmaxRow.rank} accepted`}
               </small>
               {selectedMinmaxCompletionProbability !== null && (

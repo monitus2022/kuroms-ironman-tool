@@ -37,31 +37,35 @@ describe('ScsTab', () => {
       screen.getByRole('heading', { name: 'Review progression impact' }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole('heading', { name: 'Budget & Settle Advisor' }),
+      screen.queryByRole('heading', { name: 'Advanced Policy Explorer' }),
     ).toBeNull();
-
-    fireEvent.click(screen.getByRole('tab', { name: /Deep Dive/ }));
-
     expect(
-      screen.getByRole('heading', { name: 'Budget & Settle Advisor' }),
+      screen.getByRole('button', { name: 'Show Deep Dive' }),
     ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Deep Dive' }));
+
     expect(
       screen.getByRole('heading', { name: 'Should I take this roll?' }),
     ).toBeTruthy();
     expect(
-      screen.getByRole('heading', { name: 'Weapon Attack Buffs' }),
-    ).toBeTruthy();
+      screen.queryByRole('heading', { name: 'Weapon Attack Buffs' }),
+    ).toBeNull();
     expect(
       screen.getByRole('heading', { name: 'Scroll Outcomes' }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole('heading', { name: 'Scroll Outcome Matrix' }),
-    ).toBeNull();
+      screen.getByRole('heading', { name: 'Scroll Outcome Matrix' }),
+    ).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Compare Two Thresholds' }),
     ).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Active Thresholds' }),
+    ).toBeTruthy();
+    expect(screen.getAllByText('Advanced Policy Explorer').length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole('button', { name: 'Hide Deep Dive' }),
     ).toBeTruthy();
   });
 

@@ -9,7 +9,7 @@ export function ScsResultsView({ model }: { model: ScsTabModel }) {
   const {
     state,
     scs,
-    setScsSubTab,
+    openDeepDive,
     pinnedImpactSource,
     hasRangeStats,
     slots,
@@ -66,7 +66,7 @@ export function ScsResultsView({ model }: { model: ScsTabModel }) {
           hasRangeStats={hasRangeStats}
           policy={impactPolicyConfig}
           onClearPin={pinnedImpactSource ? clearPinnedImpactPolicy : undefined}
-          onOpenDeepDive={() => setScsSubTab('deepDive')}
+          onOpenDeepDive={openDeepDive}
         />
       </ScsStep>
     </>

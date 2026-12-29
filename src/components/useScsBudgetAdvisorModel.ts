@@ -259,7 +259,7 @@ export function useScsBudgetAdvisorModel({
     budgetMessage =
       'Enter your character stats and Weapon attack in My Character first to rank thresholds and evaluate a fixed target.';
   } else if (slots <= 0) {
-    budgetMessage = 'Enter at least one scroll slot to enable the Advisor.';
+    budgetMessage = 'Enter at least one scroll slot to enable the Advanced Policy Explorer.';
   } else if (hoursUnavailable) {
     budgetMessage =
       'Saved Farming Calculator PP/hour is unavailable. Enter farming data in Farming Calculator or use PP budget mode.';
