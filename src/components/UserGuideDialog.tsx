@@ -259,9 +259,19 @@ export function UserGuideDialog({
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
-                <li>Choose active Watt buffs, skill multipliers, and Legion bonuses</li>
-                <li><strong>Quick Range Calculator</strong> is at the bottom</li>
-                <li><strong>Reset to default</strong> clears all My Character inputs</li>
+                {isRegular ? (
+                  <>
+                    <li>Enter the essential character stats for Range and SCS tools</li>
+                    <li>Power exclusions are optional and affect the Power display only</li>
+                    <li>Damage bonuses and Quick Range Calculator are hidden in Regular mode</li>
+                  </>
+                ) : (
+                  <>
+                    <li>Enter the essential stats for Range, SCS, and Calculate DPM</li>
+                    <li>Damage bonuses below are optional — required only for Calculate DPM</li>
+                    <li><strong>Quick Range Calculator</strong> and <strong>Reset to default</strong> are at the bottom</li>
+                  </>
+                )}
               </ul>
               <button
                 type="button"

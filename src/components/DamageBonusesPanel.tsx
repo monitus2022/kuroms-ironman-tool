@@ -37,8 +37,24 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
   };
 
   return (
-    <div className="bonus-columns">
-      <div className="bonus-column bonus-column-left">
+    <>
+      <section
+        className="my-character-optional-heading"
+        aria-label="Optional damage bonuses"
+      >
+        <div className="card-title">
+          <h2>Damage bonuses</h2>
+          <span className="badge">Optional</span>
+          <HelpHint text="These inputs are optional and required only for Calculate DPM (automatic DPM in Farming and Boss). Manual DPM input, SCS range estimates, and SCS Market do not use these damage bonuses." />
+        </div>
+        <p>
+          Optional — required only for Calculate DPM. Skip these when using
+          manual DPM input or SCS range tools.
+        </p>
+      </section>
+
+      <div className="bonus-columns">
+        <div className="bonus-column bonus-column-left">
         <section className="card">
           <div className="card-header">
             <div className="card-title">
@@ -336,7 +352,8 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
             </div>
           </div>
         </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

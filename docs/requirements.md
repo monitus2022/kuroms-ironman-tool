@@ -37,7 +37,7 @@ The Regular-only SCS Market Comparison page is hidden in Ironman mode; **Boss Ca
 - Setup readiness is also derived from the required fields being filled (main stat, Weapon attack, Mastery %, Crit rate %, Crit damage %); My Character sets `setupComplete = true` automatically when they are entered. On loading older saved state without `setupComplete`, filled essential fields infer `true`; fresh/empty state defaults to `false`. An explicit saved boolean is preserved in storage, and Reset to default returns to empty fields and the setup gate.
 
 ### Quick Range Calculator
-- Card at the bottom of **My Character** below Damage Bonuses: inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
+- **Ironman mode only.** Optional what-if card at the bottom of **My Character** below Damage Bonuses (badge `Optional what-if`); not required for DPM or SCS planning, and hidden in Regular mode. Inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Weapon, secondary stats, mastery, and active Watt buffs; prompts when essential base range inputs are missing.
 
@@ -110,9 +110,12 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 5. Range is calculated and displayed as **Range (estimated)** with a hint explaining rounding/truncation differences in the formula. If main stat, Weapon attack, or Mastery % is missing/zero, display `—` with a prompt instead of misleading `0 - 0` or partial-minimum values.
 6. Power is calculated based on the Power formula and displayed as **Power (estimated)** with the same rounding-difference hint. If primary stat or Weapon attack is missing/zero, display `—` with a prompt; clamp calculated Power at `0` so exclusions cannot display negative Power.
 
-- The Character card header includes a **Reset to default** button with a confirmation prompt. It resets all **My Character** inputs (character stats/buffs, damage bonuses, and Quick Range what-if fields) to defaults and leaves other tab data (Farming, Boss, SCS, Character Lookup) untouched.
+- The Character card header includes an **Essential stats** badge and a **Reset to default** button with a confirmation prompt. Essential stats are Base class, Weapon, STR/DEX/INT/LUK, Weapon attack, Weapon attack buffs, Mastery %, Crit rate %, and Crit damage %. The reset clears all **My Character** inputs to defaults and leaves other tab data (Farming, Boss, SCS, Character Lookup) untouched; Regular mode uses the shorter prompt `Reset all My Character inputs to defaults?`.
+- **Optional inputs:** everything below the essential stats is optional. **Damage bonuses** are required only for **Calculate DPM** (Farming/Boss automatic DPM); **Power exclusions** affect the Power display only; **Quick Range Calculator** is an optional what-if tool.
+- **Regular mode My Character:** only the Character card is shown (essential stats plus optional Power exclusions). The entire **Damage bonuses** panel and **Quick Range Calculator** are removed in Regular mode because Regular has manual-DPM-only Farming, no Boss Calculator, and no auto-DPM calculations.
 
 ### Power off-hand exclusions
+- Labeled `(optional, Power display only)`; these inputs do not affect DPM, Range, or SCS calculations.
 - Optional off-hand exclusion inputs appear only when:
   - Base class is Thief and weapon is Dagger (Thief), or
   - Base class is Warrior and weapon is a 1H weapon (Sword/Axe/Blunt) or Dagger (non-Thief).
@@ -123,7 +126,8 @@ Skills/rotations belong to the calculator tabs because farming and boss rotation
 - When the inputs are hidden, any previously saved exclusion values are ignored in the Power calculation.
 
 ### Damage bonuses
-Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
+- **Ironman mode only; optional — required only for Calculate DPM.** In Regular mode this entire section is removed. The section starts with a **Damage bonuses** heading with an `Optional` badge and copy stating it is required only for Calculate DPM and can be skipped for manual DPM/SCS range tools.
+- Damage bonus inputs are grouped in the order a player recognizes them, rather than by additive/multiplicative buckets:
 
 - Left column (continuous): **Hyper 1, Hyper 2, Hyper 3, Hyper Stat, Legion bonuses**
 - Right column: **Buffs & passives** (always-active **Kuro's Blessing** `+5%` Boss Damage, and default-on **Soul Splitter** toggle `+10%` Boss Damage for Ironman players or parties with a Shade), **Guild skill** (Final Damage, Normal Damage, Boss Damage), **Skill multipliers** (multiplicative class/custom skills and passives, each optionally Boss only), **Gear** (Normal Damage, Boss Damage, Final Damage)

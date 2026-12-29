@@ -214,7 +214,9 @@ export default function App() {
   const resetMyCharacter = () => {
     if (
       !window.confirm(
-        'Reset all My Character inputs (character, damage bonuses, and quick range what-if fields) to defaults?',
+        isRegular
+          ? 'Reset all My Character inputs to defaults?'
+          : 'Reset all My Character inputs (character, damage bonuses, and quick range what-if fields) to defaults?',
       )
     ) {
       return;
@@ -438,8 +440,12 @@ export default function App() {
         {tab === 'character' && (
           <>
             <CharacterPanel state={state} setState={setState} onReset={resetMyCharacter} />
-            <DamageBonusesPanel state={state} setState={setState} />
-            <RangeQuickCalculatorCard state={state} setState={setState} />
+            {!isRegular && (
+              <>
+                <DamageBonusesPanel state={state} setState={setState} />
+                <RangeQuickCalculatorCard state={state} setState={setState} />
+              </>
+            )}
           </>
         )}
 

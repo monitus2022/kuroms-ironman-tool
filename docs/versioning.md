@@ -10,6 +10,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
   - Regular mode uses **manual DPM input only** for Farming (party skills vary), removes the Farming mode selector row and hides Calculate DPM/Skills; Ironman DPM mode preferences stay untouched
   - **Boss Calculator is removed from Regular mode** (not in Regular navigation or Quick Start) because party DPM cannot be estimated directly in-game; SCS Progression Impact notes Boss Calculator is unavailable in Regular mode
   - Removed the **Beta** tag from the Boss Calculator tab; the under-construction formula warning now shows only in Calculate DPM mode
+  - **My Character** now labels the Character card **Essential stats** and marks Damage bonuses **Optional — required only for Calculate DPM**; Regular mode removes the entire Damage bonuses panel and Quick Range Calculator, leaving only the essential Character card (plus optional Power exclusions)
   - Regular-only **SCS Market** (formerly available as For Regulars in Ironman mode) is the second tab in Regular mode and remains the regular-server SCS market comparison, now with an **SCS tier** selector synced with SCS Optimizer; Ironman navigation and Quick Start no longer include a For Regulars entry
   - Regular mode hides **Ironman Ranking**, hides the Ironman Guide menu item and Quick Start callout, and swaps in Regular-aware Quick Start cards; switching modes lands on that mode's default tab
 - **SCS Quick Roll Calculator (Step 1)**
