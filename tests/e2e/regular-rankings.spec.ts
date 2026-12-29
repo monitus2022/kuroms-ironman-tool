@@ -137,3 +137,48 @@ test('Regular mode shows combined Regular, Hardcore, and Fallen player rankings 
   await expect(page.locator('.rankings-infographic-stats')).toContainText('Fallen');
   await expect(page.locator('.rankings-infographic-stats')).not.toContainText('Group Ironman');
 });
+
+test('Player Infographics groups guilds under 1% into Other', async ({ page }) => {
+  const players = [
+    ...Array.from({ length: 196 }, (_, index) =>
+      rawPlayer({ id: index + 1, name: `Big${index + 1}`, guildName: 'BigGuild' }),
+    ),
+    ...Array.from({ length: 2 }, (_, index) =>
+      rawPlayer({ id: 500 + index, name: `Exact${index + 1}`, guildName: 'ExactGuild' }),
+    ),
+    rawPlayer({ id: 601, name: 'TinyOne', guildName: 'TinyGuildA' }),
+    rawPlayer({ id: 602, name: 'TinyTwo', guildName: 'TinyGuildB' }),
+  ];
+  await page.route('https://playkuro.com/api/rankings**', async (route) => {
+    const url = new URL(route.request().url());
+    const mode = url.searchParams.get('mode');
+    await route.fulfill(
+      json({
+        players: mode === 'normal' ? players : [],
+        pagination: {
+          page: 1,
+          limit: mode === 'normal' ? 1000 : 250,
+          totalItems: mode === 'normal' ? players.length : 0,
+          totalPages: mode === 'normal' ? 1 : 0,
+        },
+      }),
+    );
+  });
+
+  await page.goto('/regular/rankings');
+  await expect(page.getByRole('heading', { name: 'Player Ranking', level: 2 })).toBeVisible();
+  await page.getByRole('button', { name: /View infographics/ }).click();
+  const guildCard = page
+    .locator('.rankings-chart-card')
+    .filter({ has: page.getByRole('heading', { name: 'Guild distribution' }) });
+  await expect(guildCard).toContainText('BigGuild');
+  await expect(guildCard).toContainText('ExactGuild');
+  await expect(guildCard).toContainText('guilds under 1% grouped as Other');
+  await expect(guildCard).not.toContainText('TinyGuildA');
+  await expect(guildCard).not.toContainText('TinyGuildB');
+  const otherRow = guildCard
+    .locator('.rankings-chart-row')
+    .filter({ has: page.locator('.rankings-chart-label', { hasText: /^Other$/ }) });
+  await expect(otherRow).toContainText('2');
+  await expect(otherRow).toContainText('1%');
+});

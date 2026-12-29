@@ -6,6 +6,7 @@ import {
 } from './jobCatalog';
 import {
   ENDGAME_MIN_LEVEL,
+  OTHER_GUILDS_KEY,
   RANKING_FETCH_LIMIT,
   REGULAR_RANKING_FETCH_LIMIT,
   RankingFetchError,
@@ -295,6 +296,46 @@ describe('ranking distributions', () => {
       ['Walao', 1],
     ]);
     expect(guilds.some((entry) => entry.label === 'Endgame Team')).toBe(false);
+    expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
+      100,
+      5,
+    );
+  });
+
+  it('groups guilds below 1% of solo players into Other while keeping No guild separate', () => {
+    const makePlayers = (
+      count: number,
+      guildName: string,
+      startId: number,
+    ) =>
+      Array.from({ length: count }, (_, index) =>
+        player({
+          id: startId + index,
+          name: `${guildName || 'NoGuild'}${startId + index}`,
+          guildName,
+        }),
+      );
+    const largePool = [
+      ...makePlayers(390, 'BigGuild', 10000),
+      ...makePlayers(4, 'ExactOne', 11000),
+      ...makePlayers(3, 'TinyA', 12000),
+      ...makePlayers(2, 'TinyB', 13000),
+      ...makePlayers(1, '', 14000),
+    ];
+
+    const guilds = buildRankingDistribution(largePool, 'guild');
+
+    expect(guilds.map((entry) => [entry.key, entry.label, entry.count])).toEqual([
+      ['guild:bigguild', 'BigGuild', 390],
+      ['guild:exactone', 'ExactOne', 4],
+      ['no-guild', 'No guild', 1],
+      [OTHER_GUILDS_KEY, 'Other', 5],
+    ]);
+    expect(
+      guilds.find((entry) => entry.key === OTHER_GUILDS_KEY)?.percentage,
+    ).toBeCloseTo(1.25, 5);
+    expect(guilds.some((entry) => entry.label === 'TinyA')).toBe(false);
+    expect(guilds.some((entry) => entry.label === 'TinyB')).toBe(false);
     expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
       100,
       5,

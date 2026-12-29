@@ -106,6 +106,8 @@ export interface RankingDistributionEntry {
   baseClassId: BaseClassId | null;
 }
 
+export const OTHER_GUILDS_KEY = 'other-guilds';
+
 export function buildRankingDistribution(
   players: IronmanRankingPlayer[],
   dimension: RankingDistributionDimension,
@@ -144,7 +146,7 @@ export function buildRankingDistribution(
       counts.set(key, { label, count: 1, baseClassId });
     }
   }
-  return [...counts.entries()]
+  const entries = [...counts.entries()]
     .map(([key, value]) => ({
       key,
       label: value.label,
@@ -153,6 +155,28 @@ export function buildRankingDistribution(
       baseClassId: value.baseClassId,
     }))
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  if (dimension !== 'guild') return entries;
+
+  const visibleEntries = entries.filter(
+    (entry) => entry.key === 'no-guild' || entry.count * 100 >= total,
+  );
+  const otherCount = entries.reduce(
+    (sum, entry) =>
+      entry.key !== 'no-guild' && entry.count * 100 < total
+        ? sum + entry.count
+        : sum,
+    0,
+  );
+  if (otherCount > 0) {
+    visibleEntries.push({
+      key: OTHER_GUILDS_KEY,
+      label: 'Other',
+      count: otherCount,
+      percentage: total > 0 ? (otherCount / total) * 100 : 0,
+      baseClassId: null,
+    });
+  }
+  return visibleEntries;
 }
 
 export function buildRankingLevelDistribution(

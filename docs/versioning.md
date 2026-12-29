@@ -10,6 +10,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.3.0`.
   - Status filter: **All / Regular / Hardcore / Fallen**; search by name, class/base-class/job filter, Lv 280+ / Lv 291+ toggle, sorting by level and EXP, and 20-row pagination
   - **Look up** opens Regular, Hardcore, and Fallen players in Character Lookup; the **Playtime** column is omitted in Regular mode because KuroMS does not provide playtime for regular players (the ranking API returns `ironman_playtime: 0` and regular character cards have no Ironman block)
   - **View infographics** shows Player Infographics with Regular/Hardcore/Fallen counts plus job, guild, and level distributions
+  - **Guild distribution grouping:** in Rankings infographics (Ironman and Regular), named guilds with under 1% of solo players are grouped into a single **Other** row at the end of the chart; **No guild** remains separate
   - **No Group Ironman logic on Regular mode**: no Include Group Ironman toggle, no Group Ironman filter, no group list/detail requests, and no group rows
   - Fetches Regular rankings with 1000-row pages until results drop below Lv 280, reuses the existing 250-row Hardcore/Fallen fetch, and caches separately for 60 seconds
 - **Navigation and docs**

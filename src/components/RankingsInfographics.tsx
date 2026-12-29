@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { formatNumber, formatPercent } from '../format';
 import {
   ENDGAME_MIN_LEVEL,
+  OTHER_GUILDS_KEY,
   buildRankingDistribution,
   buildRankingLevelDistribution,
   type IronmanRankingPlayer,
@@ -52,7 +53,9 @@ function RankingChartList({
           tone === 'guild'
             ? entry.key === 'no-guild'
               ? 'is-no-guild'
-              : 'is-guild'
+              : entry.key === OTHER_GUILDS_KEY
+                ? 'is-other'
+                : 'is-guild'
             : tone === 'level'
               ? 'is-level'
               : `is-${entry.baseClassId ?? 'other'}`;
@@ -125,6 +128,9 @@ export function RankingsInfographics({
   const highestLevelLabel = levelDistribution[0]?.label ?? `Lv ${minLevel}`;
   const noGuildCount =
     guildDistribution.find((entry) => entry.key === 'no-guild')?.count ?? 0;
+  const hasOtherGuilds = guildDistribution.some(
+    (entry) => entry.key === OTHER_GUILDS_KEY,
+  );
   const effectiveJobChartMode =
     classFilter.kind === 'all' ? jobChartMode : 'job';
   const visibleJobEntries =
@@ -263,6 +269,9 @@ export function RankingsInfographics({
                         Solo guild membership ·{' '}
                         {formatNumber(filteredCounts.total - filteredCounts.group, 0)}{' '}
                         {playerNoun}
+                        {hasOtherGuilds
+                          ? ' · guilds under 1% grouped as Other'
+                          : ''}
                       </p>
                     </div>
                   </div>
