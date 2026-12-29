@@ -662,7 +662,13 @@ export function RankingsTab({
                       <td className="num">{formatNumber(player.level, 0)}</td>
                       <td className="num">{formatPercent(player.expPercent, 2)}</td>
                       <td className="num">
-                        {formatCharacterPlaytime(player.playtimeMs)}
+                        {player.status === 'regular' ? (
+                          <span title="KuroMS does not provide playtime for regular players">
+                            —
+                          </span>
+                        ) : (
+                          formatCharacterPlaytime(player.playtimeMs)
+                        )}
                       </td>
                       <td>
                         {player.status === 'group' ? (

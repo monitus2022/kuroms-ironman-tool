@@ -57,7 +57,7 @@ test('Regular mode shows combined Regular, Hardcore, and Fallen player rankings 
       await route.fulfill(
         json({
           players: [
-            rawPlayer({ id: 10, name: 'HardOne', level: 288, exp: 250, ironman_mode: 2 }),
+            rawPlayer({ id: 10, name: 'HardOne', level: 288, exp: 250, ironman_mode: 2, ironman_playtime: 3600000 }),
             rawPlayer({ id: 11, name: 'HardLow', level: 279, exp: 100, ironman_mode: 2 }),
           ],
           pagination: { page: 1, limit: 250, totalItems: 2, totalPages: 1 },
@@ -92,9 +92,13 @@ test('Regular mode shows combined Regular, Hardcore, and Fallen player rankings 
 
   const regRow = rows.filter({ hasText: 'RegOne' });
   await expect(regRow).toContainText('Regular');
-  await expect(regRow.getByRole('button', { name: 'Look up RegOne in Character Lookup' })).toBeVisible();
+  await expect(regRow.locator('td').nth(6)).toHaveText('—');
+  await expect(
+    regRow.getByRole('button', { name: 'Look up RegOne in Character Lookup' }),
+  ).toBeVisible();
   const hardRow = rows.filter({ hasText: 'HardOne' });
   await expect(hardRow).toContainText('Hardcore');
+  await expect(hardRow.locator('td').nth(6)).toHaveText('1h 0m');
   const fallenRow = rows.filter({ hasText: 'FallenOne' });
   await expect(fallenRow).toContainText('Fallen');
 
