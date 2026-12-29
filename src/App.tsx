@@ -159,7 +159,7 @@ export default function App() {
       <header className="app-header">
         <div>
           <h1>KuroMS Ironman Tool</h1>
-          <p>Plan scrolls and review your character.</p>
+          <p>Plan scrolls and review your character. Everything saved locally in this browser.</p>
           <button
             type="button"
             className="app-version-link"
@@ -277,7 +277,6 @@ export default function App() {
               </svg>
             )}
           </button>
-          <span className="badge header-saved-badge">Saved locally in this browser</span>
         </div>
       </header>
 
