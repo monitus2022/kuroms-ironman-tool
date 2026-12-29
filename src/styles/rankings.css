@@ -95,8 +95,10 @@
   flex: 0 0 auto;
 }
 
-.rankings-group-note {
-  margin-top: 0.65rem;
+.rankings-group-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .rankings-infographics {

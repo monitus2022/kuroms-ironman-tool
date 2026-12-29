@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { BASE_CLASSES } from '../domain/jobCatalog';
 import { RankingsGroupButton } from './RankingsGroupButton';
+import { HelpHint } from './HelpHint';
 import { formatCharacterPlaytime } from '../domain/characterInfo';
 import { formatNumber, formatPercent } from '../format';
 import { RankingsInfographics } from './RankingsInfographics';
@@ -301,20 +302,23 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           </p>
         </div>
         <div className="rankings-header-actions">
-          <button
-            type="button"
-            className={`secondary-button rankings-group-toggle-button${
-              includeGroupIronman ? ' active' : ''
-            }`}
-            aria-pressed={includeGroupIronman}
-            title="Load Group Ironman teams and combine them with the leaderboard (off by default to keep loading fast)"
-            onClick={toggleGroupIronman}
-          >
-            Include Group Ironman
-            <span className="rankings-group-toggle-state">
-              {includeGroupIronman ? 'On' : 'Off'}
-            </span>
-          </button>
+          <div className="rankings-group-toggle-wrap">
+            <button
+              type="button"
+              className={`secondary-button rankings-group-toggle-button${
+                includeGroupIronman ? ' active' : ''
+              }`}
+              aria-pressed={includeGroupIronman}
+              title="Load Group Ironman teams and combine them with the leaderboard (off by default to keep loading fast)"
+              onClick={toggleGroupIronman}
+            >
+              Include Group Ironman
+              <span className="rankings-group-toggle-state">
+                {includeGroupIronman ? 'On' : 'Off'}
+              </span>
+            </button>
+            <HelpHint text="Group Ironman: Off by default so the leaderboard loads quickly. Toggle Include Group Ironman to fetch group details and combine them with the current view. KuroMS does not expose public guild or gear/equipment information for Group Ironman players; their italic Ironman group name is shown in the Guild / Ironman Group column and opens group details when clicked, the guild chart covers solo players only, and Look up is unavailable." />
+          </div>
           {rankingsView === 'infographics' ? (
             <button
               type="button"
@@ -504,16 +508,6 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
           </div>
         </div>
       </div>
-
-      <p className="character-info-group-note rankings-group-note" role="note">
-        <strong>Group Ironman:</strong> Off by default so the leaderboard loads
-        quickly. Toggle <strong>Include Group Ironman</strong> to fetch group
-        details and combine them with the current view. KuroMS does not expose
-        public guild or gear/equipment information for Group Ironman players;
-        their italic Ironman group name is shown in the Guild / Ironman Group
-        column and opens group details when clicked, the guild chart covers solo
-        players only, and Look up is unavailable.
-      </p>
 
       {includeGroupIronman && groupLoading && (
         <p className="rankings-loading rankings-group-loading" role="status">

@@ -110,7 +110,7 @@ test('Rankings keeps Group Ironman off by default, loads on toggle, and shows gr
   await expect(page.getByText('GroupOne')).toHaveCount(0);
   expect(groupRequests).toBe(0);
 
-  const toggle = page.getByRole('button', { name: /Include Group Ironman/ });
+  const toggle = page.getByRole('button', { name: /^Include Group Ironman/ });
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: 'Group Ironman', exact: true })).toHaveCount(0);
   await expect(page.locator('.rankings-table tbody tr')).toHaveCount(2);
