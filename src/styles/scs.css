@@ -215,9 +215,9 @@
 }
 .scs-batch-topn-options {
   display: grid;
-  grid-template-columns: minmax(105px, 0.34fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(112px, 0.36fr);
   gap: 0.55rem;
-  align-items: start;
+  align-items: stretch;
 }
 
 .scs-batch-topn-option {
@@ -242,6 +242,33 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+.scs-batch-topn-manual {
+  justify-content: flex-start;
+}
+
+.scs-batch-manual-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.scs-batch-manual-prefix {
+  color: var(--text-strong);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.scs-batch-manual-input-row .num-input-shell {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.scs-batch-manual-input-row input {
+  text-align: center;
+  font-weight: 800;
 }
 
 .scs-batch-confidence-options {

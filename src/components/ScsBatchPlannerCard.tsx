@@ -108,17 +108,6 @@ export function ScsBatchPlannerCard({
             <div className="field scs-batch-topn-field">
               <span>Top N scrolls to keep (1–66)</span>
               <div className="scs-batch-topn-options">
-                <label className="scs-batch-topn-option">
-                  <span className="scs-batch-topn-option-label">Manual</span>
-                  <NumInput
-                    aria-label="Top N scrolls to keep"
-                    value={scs.batchTopN}
-                    min={1}
-                    max={SCS_TOTAL_OUTCOMES}
-                    step={1}
-                    onValueChange={(value) => onUpdate({ batchTopN: value })}
-                  />
-                </label>
                 <div className="scs-batch-topn-option scs-batch-topn-recommended">
                   <span className="scs-batch-topn-option-label">
                     Recommended - based on PP budget
@@ -175,6 +164,21 @@ export function ScsBatchPlannerCard({
                     </em>
                   )}
                 </div>
+                <label className="scs-batch-topn-option scs-batch-topn-manual">
+                  <span className="scs-batch-topn-option-label">Manual</span>
+                  <span className="scs-batch-manual-input-row">
+                    <span className="scs-batch-manual-prefix">Top</span>
+                    <NumInput
+                      aria-label="Top N scrolls to keep"
+                      value={scs.batchTopN}
+                      min={1}
+                      max={SCS_TOTAL_OUTCOMES}
+                      step={1}
+                      onValueChange={(value) => onUpdate({ batchTopN: value })}
+                    />
+                  </span>
+                  <small>Type any Top N from 1 to 66.</small>
+                </label>
               </div>
             </div>
             <div className="field">
