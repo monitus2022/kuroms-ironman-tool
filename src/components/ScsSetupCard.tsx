@@ -7,7 +7,6 @@ export function ScsSetupCard({ model }: { model: ScsTabModel }) {
     scs,
     hasRangeStats,
     tierConfig,
-    budget,
     updateScs,
   } = model;
 
@@ -48,9 +47,6 @@ export function ScsSetupCard({ model }: { model: ScsTabModel }) {
             aria-label="PP budget available"
             onValueChange={(value) => updateScs({ budget: value })}
           />
-          <small className="field-note">
-            Budget available: {budget > 0 ? formatPp(budget) : '—'}
-          </small>
         </label>
       </div>
 
