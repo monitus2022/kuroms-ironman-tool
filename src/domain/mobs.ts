@@ -16,13 +16,10 @@ export interface Mob {
   drops: MobDrop[];
 }
 
-export const KURO_DB_MOB_ICON_BASE =
-  'https://playkuro.com/database/entity-icons/mob/';
-
 export function getMobIconUrl(mobId: string | null | undefined): string | null {
   const normalized = (mobId ?? '').trim();
   if (!/^\d+$/.test(normalized)) return null;
-  return `${KURO_DB_MOB_ICON_BASE}${normalized}.png`;
+  return `/mob-icons/${normalized}.png`;
 }
 
 export function parseMobsCsv(csv: string): Mob[] {

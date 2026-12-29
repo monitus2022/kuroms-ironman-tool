@@ -4,13 +4,11 @@ import { getMobIconUrl } from '../domain/mobs';
 import { MOBS } from './mobs';
 
 describe('bundled farming mob data', () => {
-  it('maps every bundled mob to a KuroDB mob ID and icon URL', () => {
+  it('maps every bundled mob to a KuroDB mob ID and local icon URL', () => {
     expect(MOBS.length).toBeGreaterThan(0);
     for (const mob of MOBS) {
       expect(mob.mobId, `${mob.location} — ${mob.name}`).toMatch(/^\d+$/);
-      expect(getMobIconUrl(mob.mobId)).toBe(
-        `https://playkuro.com/database/entity-icons/mob/${mob.mobId}.png`,
-      );
+      expect(getMobIconUrl(mob.mobId)).toBe(`/mob-icons/${mob.mobId}.png`);
     }
   });
 
