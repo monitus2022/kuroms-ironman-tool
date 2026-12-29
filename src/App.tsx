@@ -35,6 +35,12 @@ import {
   saveSiteMode,
   type SiteMode,
 } from './siteMode';
+import {
+  getDefaultRoute,
+  getRoutePath,
+  resolveAppLocation,
+  type AppRoute,
+} from './routing';
 
 const APP_VERSION = '3.2.0';
 const APP_UPDATED = '2026-12-29';
@@ -64,14 +70,24 @@ const REGULAR_TABS: NavTabDef[] = [
   { key: 'character', label: 'My Character' },
 ];
 
-function getDefaultTab(mode: SiteMode): TabKey {
-  return mode === 'regular' ? 'hyperPrices' : 'scs';
-}
-
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
-  const [mode, setMode] = useState<SiteMode>(() => readStoredSiteMode());
-  const [tab, setTab] = useState<TabKey>(() => getDefaultTab(mode));
+  const [route, setRoute] = useState<AppRoute>(() => {
+    const resolved = resolveAppLocation(
+      window.location.pathname,
+      readStoredSiteMode(),
+    );
+    if (resolved.needsReplace) {
+      window.history.replaceState(
+        window.history.state,
+        '',
+        resolved.canonicalPath,
+      );
+    }
+    return resolved.route;
+  });
+  const mode = route.mode;
+  const tab = route.tab;
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [ironmanGuideOpen, setIronmanGuideOpen] = useState(false);
@@ -132,16 +148,55 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
+    saveSiteMode(mode);
     document.title = siteTitle;
-  }, [siteTitle]);
+  }, [mode, siteTitle]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const resolved = resolveAppLocation(
+        window.location.pathname,
+        readStoredSiteMode(),
+      );
+      if (resolved.needsReplace) {
+        window.history.replaceState(
+          window.history.state,
+          '',
+          resolved.canonicalPath,
+        );
+      }
+      setRoute(resolved.route);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const applyRoute = (
+    nextRoute: AppRoute,
+    options?: { replace?: boolean; scroll?: boolean },
+  ) => {
+    const nextPath =
+      getRoutePath(nextRoute.mode, nextRoute.tab) ??
+      getRoutePath(nextRoute.mode, getDefaultRoute(nextRoute.mode).tab);
+    if (!nextPath) return;
+    if (options?.replace) {
+      window.history.replaceState(window.history.state, '', nextPath);
+    } else if (window.location.pathname !== nextPath) {
+      window.history.pushState(window.history.state, '', nextPath);
+    }
+    setRoute(nextRoute);
+    if (options?.scroll) window.scrollTo(0, 0);
+  };
+
+  const navigateToTab = (nextTab: TabKey) => {
+    if (!getRoutePath(mode, nextTab)) return;
+    applyRoute({ mode, tab: nextTab });
+  };
 
   const switchMode = (nextMode: SiteMode) => {
     if (nextMode === mode) return;
-    saveSiteMode(nextMode);
-    setMode(nextMode);
-    setTab(getDefaultTab(nextMode));
+    applyRoute(getDefaultRoute(nextMode), { scroll: true });
     setGuidesMenuOpen(false);
-    window.scrollTo(0, 0);
   };
 
   const openGuidesMenu = () => {
@@ -199,7 +254,7 @@ export default function App() {
       id: characterLookupRequestIdRef.current,
       ...(playerId !== undefined ? { playerId } : {}),
     });
-    setTab('characterInfo');
+    navigateToTab('characterInfo');
     window.scrollTo(0, 0);
   };
 
@@ -341,7 +396,7 @@ export default function App() {
                 .join(' ')}
               aria-current={tab === item.key ? 'page' : undefined}
               aria-label={item.tag ? `${item.label} (${item.tag})` : item.label}
-              onClick={() => setTab(item.key)}
+              onClick={() => navigateToTab(item.key)}
             >
               {item.navLabel ?? item.label}
               {item.tag && <span className="tab-tag">{item.tag}</span>}
@@ -462,7 +517,7 @@ export default function App() {
               !showCharacterOnboarding && (
                 <CharacterSummaryBar
                   state={state}
-                  onEdit={() => setTab('character')}
+                  onEdit={() => navigateToTab('character')}
                 />
               )}
           </>
@@ -477,13 +532,19 @@ export default function App() {
               onChange={setBossDpmMode}
             />
             {bossDpmMode === 'calculate' && !showCharacterOnboarding && (
-              <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+              <CharacterSummaryBar
+                state={state}
+                onEdit={() => navigateToTab('character')}
+              />
             )}
           </>
         )}
 
         {tab === 'scs' && state.character.setupComplete && (
-          <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+          <CharacterSummaryBar
+            state={state}
+            onEdit={() => navigateToTab('character')}
+          />
         )}
 
         {tab !== 'character' && (
@@ -525,7 +586,7 @@ export default function App() {
         mode={mode}
         onClose={() => setGuideOpen(false)}
         onNavigate={(nextTab) => {
-          setTab(nextTab);
+          navigateToTab(nextTab);
           setGuideOpen(false);
           window.scrollTo(0, 0);
         }}

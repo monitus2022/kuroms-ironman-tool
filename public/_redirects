@@ -1,0 +1,4 @@
+/ironman /index.html 200
+/ironman/* /index.html 200
+/regular /index.html 200
+/regular/* /index.html 200

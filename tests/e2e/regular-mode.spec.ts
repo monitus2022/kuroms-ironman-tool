@@ -238,7 +238,10 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await page.reload();
   await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle('KuroMS Ironman Tool');
-  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/ironman\/farming$/);
+  await expect(
+    page.getByRole('heading', { name: 'Farming Location', level: 2 }),
+  ).toBeVisible();
   expect(market.requests).toBe(3);
 });
 

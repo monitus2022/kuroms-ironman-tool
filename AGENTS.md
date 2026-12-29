@@ -20,7 +20,8 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 
 ## Architecture map
 
-- `src/App.tsx` — top-level tabs, header/guides dialogs, theme, and app-wide state wiring.
+- `src/App.tsx` — top-level route/mode wiring, header/guides dialogs, theme, and app-wide state.
+- `src/routing.ts` — URL mode/tab routes (`/ironman/...`, `/regular/...`), default paths, and invalid/root path resolution; `public/_redirects` provides the Cloudflare Pages SPA fallback.
 - `src/siteMode.ts` — Ironman/Regular site mode preference (`kuroms-tool-site-mode`, Ironman default) and mode-aware title helper.
 - `src/domain/` — pure calculations, parsing, selectors, and domain types. Put formula/logic changes here and cover them with Vitest.
   - `formula.ts`, `calculator.ts`, `simulation.ts` — range, damage, DPM, crit, buffs.

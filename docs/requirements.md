@@ -7,7 +7,16 @@ The app is an SCS-first static webapp for KuroMS Ironman and Regular players wit
 
 ## Navigation and pages
 
-The header right side has a top-right **Ironman | Regular** mode switch (Ironman default), a direct **Quick Start** button, and an icon-only theme toggle. The chosen mode persists in `localStorage` under `kuroms-tool-site-mode`; switching modes saves the choice, returns to that mode's default landing tab, closes the Guides menu, and scrolls to the top. The site title, browser document title, subtitle, navigation items, Guides menu, and Quick Start shortcuts follow the selected mode.
+The app uses **URL-based mode routing** with no separate home page:
+
+- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/boss`, `/ironman/character-lookup`, `/ironman/rankings`, `/ironman/character`
+- **Regular routes:** `/regular/hyper-prices`, `/regular/scs-market`, `/regular/scs`, `/regular/farming`, `/regular/character-lookup`, `/regular/character`
+- `/ironman` redirects to `/ironman/scs`; `/regular` redirects to `/regular/hyper-prices`.
+- `/` redirects to the last-used mode's default page from `localStorage` (`kuroms-tool-site-mode`, default Ironman) so returning visitors stay in the same mode.
+- Direct mode URLs override the stored preference and update it. Invalid or cross-mode nested routes (e.g. `/regular/rankings`) fall back to that mode's default page; unknown paths fall back to the last-used mode's default page.
+- Tab changes and the header mode switch update history via `pushState` (no full page reload) and keep the URL in sync; browser Back/Forward, refresh, and direct links restore the exact mode/tab. Existing tab navigation behavior is preserved, except reloads now stay on the current tab URL.
+
+The header right side has a top-right **Ironman | Regular** mode switch, a direct **Quick Start** button, and an icon-only theme toggle. Switching modes navigates to the other mode's default URL, closes the Guides menu, and scrolls to the top. The site title, browser document title, subtitle, navigation items, Guides menu, and Quick Start shortcuts follow the current route's mode.
 
 **Ironman mode — `KuroMS Ironman Tool`** (default). Subtitle: `Plan scrolls and review your character. Everything saved locally in this browser.` Top-level tabs:
 
@@ -341,7 +350,7 @@ Numeric validation applies to all numeric inputs:
 
 ## Persistence and visual style
 
-- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, and Character Lookup IGN. Gear Progression lookup settings (Maple Warrior / Monkey Warrior level, Watt buff toggles, and fused selections) are persisted per IGN, with legacy global lookup settings migrated to the saved IGN. Site mode persists in `kuroms-tool-site-mode` (default `ironman`), and the Hyper price snapshot caches separately for 15 minutes in `kuroms-regular-hyper-prices-v1`.
+- All user values auto-save in browser `localStorage`; migrations preserve saved state across schema versions, including gear lists, combined skill multiplier rows with Boss-only flags (merging old Job skills and custom skill multiplier lists), selected mob, cast mode, manual DPM/mode, character/off-hand values, and Character Lookup IGN. Gear Progression lookup settings (Maple Warrior / Monkey Warrior level, Watt buff toggles, and fused selections) are persisted per IGN, with legacy global lookup settings migrated to the saved IGN. Site mode persists in `kuroms-tool-site-mode` (default `ironman`) for `/` and unknown-path redirects; explicit `/ironman/...` and `/regular/...` URLs update that preference to the visited mode. Hyper price snapshots cache separately for 15 minutes in `kuroms-regular-hyper-prices-v1`.
 - Theme: light cream/red/gold palette is the default; do not reintroduce the rejected dark-red-background/reversed-gold theme. Component colors are defined as semantic CSS custom properties in `:root` (`src/styles.css`); new themes should override those tokens instead of adding hardcoded colors to rules.
 - Dark mode uses a neutral charcoal/warm-slate palette with warm cream text, muted borders, and adjusted red/gold/blue/green/purple accent, SCS, chart, and status tokens in `:root[data-theme='dark']` (with `color-scheme: dark`). The header has an icon-only theme toggle button with a sun/moon icon, accessible label/tooltip, and `aria-pressed`; Light is the default, preference persists in `localStorage` under `kuroms-ironman-tool-theme`, and an inline head script applies dark mode before first paint to avoid a light flash. Toggling updates `data-theme` on `document.documentElement` and `<meta name="theme-color">` (`#141311` dark / `#7f1111` light), so portals, modals, popovers, and sticky headers inherit the theme.
 - Layout is responsive: Character bonuses use paired columns that stack on narrow screens; calculator cards stack cleanly.

@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Use the top-right **Ironman / Regular** switch to change the tool mode (Ironman is the default and is remembered in this browser). Use the header sun/moon icon to switch themes. The header **Guides** menu contains **How the math works** and, in Ironman mode only, **Ironman Guide**; Quick Start is a direct header button. In Ironman mode Quick Start includes the **New to Ironman?** callout. Use the top navigation bar to switch tools. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
+Use the top-right **Ironman / Regular** switch to change the tool mode. Each mode has shareable URLs (`/ironman/...` and `/regular/...`); `/ironman` and `/regular` open their default pages, and `/` returns to the last-used mode. Use the header sun/moon icon to switch themes. The header **Guides** menu contains **How the math works** and, in Ironman mode only, **Ironman Guide**; Quick Start is a direct header button. In Ironman mode Quick Start includes the **New to Ironman?** callout. Use the top navigation bar to switch tools. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
 
 ## SCS flow
 

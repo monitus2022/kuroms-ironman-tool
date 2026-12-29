@@ -2,8 +2,14 @@
 
 Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
 
-## v3.2.0 — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
+## v3.2.0 — URL-based mode routing, SCS Market tier sync, My Character cleanup, and Pink Holy Cup
 
+- **Mode URLs and navigation**
+  - Added URL-based mode routing: `/ironman/...` and `/regular/...` canonical tab paths, with `/ironman` / `/regular` redirecting to each mode's default page
+  - `/` redirects to the last-used mode default (stored in `kuroms-tool-site-mode`), keeping returning visitors in the same mode without a separate home page
+  - Tab changes and the header mode switch update history without a full reload; browser Back/Forward, refresh, and direct links restore the exact mode/tab
+  - Invalid or cross-mode routes fall back to that mode's default page
+  - Added `public/_redirects` SPA fallback for Cloudflare Pages direct nested-route loads
 - **SCS Market tier selector**
   - Added an **SCS 1–SCS 6** selector to the Regular-mode SCS Market comparison, synced with SCS Optimizer through shared `scs.tier` state
   - Market comparison controls now use 4 columns on desktop and 2 columns on narrower screens

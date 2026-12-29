@@ -11,7 +11,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 
 | Area | Highlights |
 | :--- | :--- |
-| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally so returning visitors stay in the same mode). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, puts Regular-only **SCS Market** second, uses manual DPM only for Farming with no mode selector row, and hides Boss Calculator and Ironman Ranking. |
+| **Ironman / Regular mode** | Top-right mode switch with shareable `/ironman/...` and `/regular/...` URLs; `/` returns to the last-used mode. Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, puts Regular-only **SCS Market** second, uses manual DPM only for Farming with no mode selector row, and hides Boss Calculator and Ironman Ranking. |
 | **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter and fixed category sort (default Warrior → Pirate, then job ID order), median, lowest, min–max range, listings/shops, stock, and expandable shop listings with FM room; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
 | **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
 | **Farming Calculator** | Manual DPM (default; Regular mode manual only) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
@@ -59,6 +59,7 @@ The app is a static site suitable for Cloudflare Pages:
 - **Build command:** `npm run build`
 - **Build output directory:** `dist`
 - **Node version:** `20`
+- **SPA fallback:** `public/_redirects` rewrites `/ironman`, `/ironman/*`, `/regular`, and `/regular/*` to `/index.html` (status 200) so direct links and refreshes on nested mode routes work.
 
 ## Documentation
 
