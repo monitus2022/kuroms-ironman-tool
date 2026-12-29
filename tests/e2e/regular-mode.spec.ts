@@ -178,7 +178,7 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
   await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();

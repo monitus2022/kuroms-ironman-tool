@@ -100,6 +100,16 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toBeVisible();
   await expect(page.getByText(/Optional — required only for Calculate DPM/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
+  const myCharacterOrder = await page
+    .locator('.range-quick-calculator-card, .my-character-optional-heading')
+    .evaluateAll((elements) =>
+      elements.map((element) =>
+        element.classList.contains('range-quick-calculator-card')
+          ? 'range'
+          : 'bonuses',
+      ),
+    );
+  expect(myCharacterOrder).toEqual(['range', 'bonuses']);
 
   await page.getByRole('button', { name: 'Quick Start', exact: true }).click();
   const quickStartDialog = page.getByRole('dialog', { name: 'Quick Start Guide' });

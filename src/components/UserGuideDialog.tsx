@@ -263,13 +263,13 @@ export function UserGuideDialog({
                   <>
                     <li>Enter the essential character stats for Range and SCS tools</li>
                     <li>Power exclusions are optional and affect the Power display only</li>
-                    <li>Damage bonuses and Quick Range Calculator are hidden in Regular mode</li>
+                    <li><strong>Quick Range Calculator</strong> is an optional what-if; Damage bonuses are hidden in Regular mode</li>
                   </>
                 ) : (
                   <>
                     <li>Enter the essential stats for Range, SCS, and Calculate DPM</li>
-                    <li>Damage bonuses below are optional — required only for Calculate DPM</li>
-                    <li><strong>Quick Range Calculator</strong> and <strong>Reset to default</strong> are at the bottom</li>
+                    <li><strong>Quick Range Calculator</strong> is optional above; Damage bonuses below are optional — required only for Calculate DPM</li>
+                    <li><strong>Reset to default</strong> is at the bottom</li>
                   </>
                 )}
               </ul>
