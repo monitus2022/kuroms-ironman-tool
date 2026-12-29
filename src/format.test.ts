@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatHours,
+  formatPp,
   formatProbabilityPercent,
   formatSharePercent,
   formatShortNumber,
@@ -41,6 +42,15 @@ describe('formatShortNumber', () => {
     expect(formatHours(1)).toBe('1 hour');
     expect(formatHours(1.5)).toBe('1.5 hours');
     expect(formatHours(null)).toBe('—');
+  });
+
+  it('formats Perfect Pitch amounts with missing values as a dash', () => {
+    expect(formatPp(50)).toBe('50 PP');
+    expect(formatPp(0.864)).toBe('0.86 PP');
+    expect(formatPp(129000)).toBe('129,000 PP');
+    expect(formatPp(null)).toBe('—');
+    expect(formatPp(undefined)).toBe('—');
+    expect(formatPp(Number.NaN)).toBe('—');
   });
 
   it('keeps small values unchanged', () => {

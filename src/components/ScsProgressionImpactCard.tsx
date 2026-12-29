@@ -31,6 +31,7 @@ interface ScsProgressionImpactCardProps {
   mainStatLabel: string;
   hasRangeStats: boolean;
   policy: ScsImpactPolicyConfig;
+  manualOnly?: boolean;
   onClearPin?: () => void;
   onOpenDeepDive?: () => void;
 }
@@ -43,8 +44,14 @@ function formatPp(value: number | null | undefined): string {
 function unavailableMessage(
   reason: ScsProgressionUnavailableReason | null,
   area: 'farming' | 'boss',
+  manualOnly = false,
 ): string {
   if (reason === 'manual') {
+    if (manualOnly) {
+      return area === 'farming'
+        ? 'Regular mode uses manual DPM only; farming DPM impact cannot be estimated from scrolls.'
+        : 'Boss Calculator is not available in Regular mode.';
+    }
     return area === 'farming'
       ? 'Switch Farming Calculator to Calculate DPM mode.'
       : 'Switch Boss Calculator to Calculate DPM mode.';
@@ -76,6 +83,7 @@ export function ScsProgressionImpactCard({
   mainStatLabel,
   hasRangeStats,
   policy,
+  manualOnly = false,
   onClearPin,
   onOpenDeepDive,
 }: ScsProgressionImpactCardProps) {
@@ -160,10 +168,10 @@ export function ScsProgressionImpactCard({
   const hasProgression = metrics !== null && hasRangeStats && policy.available;
 
   const farmingHint = farming?.reason
-    ? unavailableMessage(farming.reason, 'farming')
+    ? unavailableMessage(farming.reason, 'farming', manualOnly)
     : 'Uses overkill-adjusted DPM from saved Farming Calculator inputs.';
   const bossHint = boss?.reason
-    ? unavailableMessage(boss.reason, 'boss')
+    ? unavailableMessage(boss.reason, 'boss', manualOnly)
     : 'Uses theoretical DPM from saved Boss Calculator skills and boss HP.';
 
   return (
@@ -171,7 +179,13 @@ export function ScsProgressionImpactCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Progression Impact</h2>
-          <HelpHint text="Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained." />
+          <HelpHint
+            text={
+              manualOnly
+                ? "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot and recalculates estimated character range. Regular mode uses manual DPM only for Farming and has no Boss Calculator, so DPM and kill-time impact cannot be estimated from scrolls. Actual results vary with each individual scroll roll."
+                : "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained."
+            }
+          />
         </div>
         {policy.source === 'deepDive' && (
           <div className="result-header-actions">
@@ -441,12 +455,13 @@ export function ScsProgressionImpactCard({
 
             {farming?.reason && (
               <p className="scs-impact-note">
-                Farming impact: {unavailableMessage(farming.reason, 'farming')}
+                Farming impact:{' '}
+                {unavailableMessage(farming.reason, 'farming', manualOnly)}
               </p>
             )}
             {boss?.reason && (
               <p className="scs-impact-note">
-                Boss impact: {unavailableMessage(boss.reason, 'boss')}
+                Boss impact: {unavailableMessage(boss.reason, 'boss', manualOnly)}
               </p>
             )}
           </>

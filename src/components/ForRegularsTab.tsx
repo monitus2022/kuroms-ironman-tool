@@ -14,10 +14,10 @@ export function ForRegularsTab({ state, setState }: ForRegularsTabProps) {
   return (
     <div className="tab-content for-regulars-tab">
       <div className="for-regulars-heading">
-        <h2>For Regulars</h2>
+        <h2>SCS Market Comparison</h2>
         <p>
-          For regular servers where Superior Chaos Scrolls are tradeable — compare
-          market prices with self-generation cost.
+          Compare regular-server Superior Chaos Scroll prices with
+          self-generation cost.
         </p>
       </div>
       <ScsMarketComparisonCard

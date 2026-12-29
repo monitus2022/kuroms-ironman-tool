@@ -8,6 +8,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { ForRegularsTab } from './components/ForRegularsTab';
+import { HyperPricesTab } from './components/HyperPricesTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
@@ -28,23 +29,49 @@ import {
   saveTheme,
   type ThemeMode,
 } from './theme';
+import {
+  getSiteTitle,
+  readStoredSiteMode,
+  saveSiteMode,
+  type SiteMode,
+} from './siteMode';
 
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const APP_UPDATED = '2026-12-29';
 
-const TABS: Array<{ key: TabKey; label: string; navLabel?: string; tag?: string }> = [
+interface NavTabDef {
+  key: TabKey;
+  label: string;
+  navLabel?: string;
+  tag?: string;
+}
+
+const IRONMAN_TABS: NavTabDef[] = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
-  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss', tag: 'Beta' },
+  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
-  { key: 'regulars', label: 'For Regulars' },
   { key: 'character', label: 'My Character' },
 ];
 
+const REGULAR_TABS: NavTabDef[] = [
+  { key: 'hyperPrices', label: 'Hyper Prices' },
+  { key: 'regulars', label: 'SCS Market Comparison', navLabel: 'SCS Market' },
+  { key: 'scs', label: 'SCS Optimizer' },
+  { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
+  { key: 'characterInfo', label: 'Character Lookup' },
+  { key: 'character', label: 'My Character' },
+];
+
+function getDefaultTab(mode: SiteMode): TabKey {
+  return mode === 'regular' ? 'hyperPrices' : 'scs';
+}
+
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
-  const [tab, setTab] = useState<TabKey>('scs');
+  const [mode, setMode] = useState<SiteMode>(() => readStoredSiteMode());
+  const [tab, setTab] = useState<TabKey>(() => getDefaultTab(mode));
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [ironmanGuideOpen, setIronmanGuideOpen] = useState(false);
@@ -61,8 +88,20 @@ export default function App() {
   const guidesMenuRef = useRef<HTMLDivElement>(null);
   const guidesButtonRef = useRef<HTMLButtonElement>(null);
 
-  const farmingDpmMode = state.farming.dpmMode;
-  const bossDpmMode = state.boss.dpmMode;
+  const isRegular = mode === 'regular';
+  const siteTitle = getSiteTitle(mode);
+  const tabs = isRegular ? REGULAR_TABS : IRONMAN_TABS;
+  // Regular mode uses manual DPM only for Farming and has no Boss tab; keep the
+  // user's Ironman DPM mode preference untouched in saved state.
+  const farmingDpmMode: DpmMode = isRegular ? 'manual' : state.farming.dpmMode;
+  const bossDpmMode: DpmMode = isRegular ? 'manual' : state.boss.dpmMode;
+  const effectiveState = isRegular
+    ? {
+        ...state,
+        farming: { ...state.farming, dpmMode: 'manual' as const },
+        boss: { ...state.boss, dpmMode: 'manual' as const },
+      }
+    : state;
   const needsCharacterSetup =
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
@@ -91,6 +130,19 @@ export default function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.title = siteTitle;
+  }, [siteTitle]);
+
+  const switchMode = (nextMode: SiteMode) => {
+    if (nextMode === mode) return;
+    saveSiteMode(nextMode);
+    setMode(nextMode);
+    setTab(getDefaultTab(nextMode));
+    setGuidesMenuOpen(false);
+    window.scrollTo(0, 0);
+  };
 
   const openGuidesMenu = () => {
     const rect = guidesButtonRef.current?.getBoundingClientRect();
@@ -179,8 +231,12 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div>
-          <h1>KuroMS Ironman Tool</h1>
-          <p>Plan scrolls and review your character. Everything saved locally in this browser.</p>
+          <h1>{siteTitle}</h1>
+          <p>
+            {isRegular
+              ? 'Track Hyper ETC prices and plan scrolls. Everything saved locally in this browser.'
+              : 'Plan scrolls and review your character. Everything saved locally in this browser.'}
+          </p>
           <button
             type="button"
             className="app-version-link"
@@ -196,6 +252,30 @@ export default function App() {
           </button>
         </div>
         <div className="header-actions">
+          <div
+            className="site-mode-switch"
+            role="group"
+            aria-label="Tool mode"
+          >
+            <button
+              type="button"
+              className={`site-mode-switch-button${!isRegular ? ' active' : ''}`}
+              aria-pressed={!isRegular}
+              title="Switch to KuroMS Ironman Tool"
+              onClick={() => switchMode('ironman')}
+            >
+              Ironman
+            </button>
+            <button
+              type="button"
+              className={`site-mode-switch-button${isRegular ? ' active' : ''}`}
+              aria-pressed={isRegular}
+              title="Switch to KuroMS Regular Tool"
+              onClick={() => switchMode('regular')}
+            >
+              Regular
+            </button>
+          </div>
           <button
             type="button"
             className="docs-button"
@@ -245,7 +325,7 @@ export default function App() {
       </header>
 
       <nav className="app-nav" aria-label="Main sections">
-        {TABS.map((item) => {
+        {tabs.map((item) => {
           const tabButton = (
             <button
               key={item.key}
@@ -311,18 +391,20 @@ export default function App() {
                       left: guidesMenuPosition.left,
                     }}
                   >
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="nav-guides-menu-item"
-                      onClick={() => {
-                        setGuidesMenuOpen(false);
-                        setIronmanGuideOpen(true);
-                      }}
-                    >
-                      <strong>Ironman Guide</strong>
-                      <span>Should you play Ironman?</span>
-                    </button>
+                    {!isRegular && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="nav-guides-menu-item"
+                        onClick={() => {
+                          setGuidesMenuOpen(false);
+                          setIronmanGuideOpen(true);
+                        }}
+                      >
+                        <strong>Ironman Guide</strong>
+                        <span>Should you play Ironman?</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       role="menuitem"
@@ -363,19 +445,26 @@ export default function App() {
 
         {tab === 'farming' && (
           <>
-            <DpmModeBar
-              label="Farming mode"
-              mode={farmingDpmMode}
-              helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
-              onChange={setFarmingDpmMode}
-            />
-            {farmingDpmMode === 'calculate' && !showCharacterOnboarding && (
-              <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+            {!isRegular && (
+              <DpmModeBar
+                label="Farming mode"
+                mode={farmingDpmMode}
+                helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
+                onChange={setFarmingDpmMode}
+              />
             )}
+            {!isRegular &&
+              farmingDpmMode === 'calculate' &&
+              !showCharacterOnboarding && (
+                <CharacterSummaryBar
+                  state={state}
+                  onEdit={() => setTab('character')}
+                />
+              )}
           </>
         )}
 
-        {tab === 'boss' && (
+        {tab === 'boss' && !isRegular && (
           <>
             <DpmModeBar
               label="Boss mode"
@@ -395,9 +484,19 @@ export default function App() {
 
         {tab !== 'character' && (
           <div className="panel-grid">
-            {tab === 'farming' && <FarmingTab state={state} setState={setState} />}
-            {tab === 'boss' && <BossTab state={state} setState={setState} />}
-            {tab === 'scs' && <ScsTab state={state} setState={setState} />}
+            {tab === 'farming' && (
+              <FarmingTab state={effectiveState} setState={setState} />
+            )}
+            {tab === 'boss' && !isRegular && (
+              <BossTab state={effectiveState} setState={setState} />
+            )}
+            {tab === 'scs' && (
+              <ScsTab
+                state={effectiveState}
+                setState={setState}
+                manualOnly={isRegular}
+              />
+            )}
             {tab === 'characterInfo' && (
               <CharacterInfoTab
                 state={state}
@@ -406,18 +505,20 @@ export default function App() {
                 onLookupRequestConsumed={() => setCharacterLookupRequest(null)}
               />
             )}
-            {tab === 'rankings' && (
+            {tab === 'rankings' && !isRegular && (
               <RankingsTab onLookupCharacter={openCharacterLookup} />
             )}
-            {tab === 'regulars' && (
-              <ForRegularsTab state={state} setState={setState} />
+            {tab === 'regulars' && isRegular && (
+              <ForRegularsTab state={effectiveState} setState={setState} />
             )}
+            {tab === 'hyperPrices' && isRegular && <HyperPricesTab />}
           </div>
         )}
       </main>
 
       <UserGuideDialog
         open={guideOpen}
+        mode={mode}
         onClose={() => setGuideOpen(false)}
         onNavigate={(nextTab) => {
           setTab(nextTab);
@@ -480,7 +581,7 @@ export default function App() {
             href="https://github.com/monitus2022/kuroms-ironman-tool"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View KuroMS Ironman Tool source on GitHub"
+            aria-label={`View ${siteTitle} source on GitHub`}
             title="View source on GitHub"
           >
             <svg

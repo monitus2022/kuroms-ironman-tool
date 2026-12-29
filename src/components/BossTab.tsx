@@ -131,13 +131,16 @@ export function BossTab({ state, setState }: BossTabProps) {
 
   return (
     <div className="tab-content">
-      <section className="card boss-formula-warning-card" role="note">
-        <p>
-          <strong>Under construction:</strong> the formula for calculating DPM
-          from skills is still under construction and may not match in-game
-          results. <strong>Let me input my DPM</strong> still works normally.
-        </p>
-      </section>
+      {!isManualDpm && (
+        <section className="card boss-formula-warning-card" role="note">
+          <p>
+            <strong>Under construction:</strong> the formula for calculating
+            DPM from skills is still under construction and may not match
+            in-game results. <strong>Let me input my DPM</strong> still works
+            normally.
+          </p>
+        </section>
+      )}
 
       {!isManualDpm && (
         <SkillEditor

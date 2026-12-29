@@ -2,7 +2,7 @@
 
 This folder holds curated datasets and the existing flat CSV datasets used by the app.
 
-- `curated/` — manually maintained KuroMS-specific knowledge from credited sources: RNG rules, superior eligibility, fusing, boss progression, source credits, and individual item references.
+- `curated/` — manually maintained KuroMS-specific knowledge from credited sources: RNG rules, superior eligibility, fusing, boss progression, Hyper job/item IDs, source credits, and individual item references.
 - `*.csv` — existing flat datasets: `experience.csv` and `kuroms_mobs.csv` are used directly by the app; `kuroms_mobs.csv` includes the individual KuroDB `Mob_ID` and `ETC_ID` used for bundled monster and ETC icons in `public/mob-icons/{id}.png` and `public/etc-icons/{id}.png` (copied from KuroDB entity icons/item atlas tiles); `Hyper 1/2/3` drop rows intentionally leave `ETC_ID` blank because they represent job-specific variants and share a generic bundled `H` icon at `public/etc-icons/hyper.svg`; `gear_leveling.csv` and `gear_absorption.csv` are legacy reference tables only (runtime uses `curated/gear-rng.json`).
 
 ## KuroDB usage policy
@@ -255,9 +255,32 @@ Manual non-boss gear progression from `docs/player_progression.md`, attached to 
 
 `timelineNodeId` is the stage node where the item is listed, or `null` for level-milestone items (Lv 250 / Lv 270) that have no boss stage. Item IDs must exist in `curated/item-references.json`; display names come from there. Non-boss items are matched by item ID against the entered IGN's equipped gear and never advance stage detection.
 
+### `curated/hyper-items.json`
+
+Manually maintained all-jobs universe for the regular-server Hyper ETC price page. It maps every current KuroMS job to its Hyper 1/2/3 ETC item IDs and MapleStory base-class category (`baseClass`) so the page can keep all jobs visible even when a job has no active market listings and group/filter them by category. KuroMS Market search only returns jobs with active listings, so market results must never be used to discover the job list.
+
+```json
+{
+  "version": 1,
+  "sourceId": "kurodb-item-pages",
+  "baseClassSourceId": "maple-job-branches",
+  "snapshotDate": "2026-12-23",
+  "fetchedAt": "2026-12-29",
+  "jobs": [
+    { "jobId": "hero", "job": "Hero", "hyper1": "4037000", "hyper2": "4037030", "hyper3": "4037060", "baseClass": "warrior" }
+  ]
+}
+```
+
+- `jobId` is the stable lookup key and `job` is the display label. `hyper1`, `hyper2`, `hyper3` are numeric item IDs stored as strings and must be unique across all jobs (currently 40 jobs / 120 IDs).
+- `baseClass` is the job's base class and the price page's category: `warrior`, `magician`, `bowman`, `thief`, or `pirate` (for example Hero → warrior, Angelic Buster → pirate, Kain → bowman, Khali → thief, Illium → magician). Every base class must stay represented; the page shows the capitalized label from the shared job catalog.
+- Market listings join by numeric `itemId`, not by name: KuroDB mixes Roman and Arabic tier suffixes, while KuroMS Market returns Arabic tier names for every job.
+- **Maintenance is required after KuroMS server updates.** Whenever KuroMS adds, removes, or renames a job, or adds, removes, or changes a Hyper tier/ETC item (including newly detected in-game Hyper items), update this dataset before shipping the corresponding app change. Check the current KuroDB item index for the affected `Hyper 1/2/3` entries, add only the individual job labels and item IDs needed here (never bulk-import the index), assign the new job's MapleStory base class from public job-branch references, update `snapshotDate`/`fetchedAt`/`notes`, and update the count/ID/category expectations in `src/data/curatedData.test.ts` if the job or tier count changed. If a job's base class ever changes, update `baseClass` here too.
+- Do not drop zero-listing jobs from this file. Having all jobs visible with empty listing rows is intended behavior; a missing row here silently hides the job from the price page even when listings exist.
+
 ## Responsibility split
 
-**Manual/curated:** item IDs and minimal info for individual referenced items, boss/mob IDs, progression order and key items, RNG pools/ranges/max rolls, per-item overrides, superior eligibility, fusing transitions/mappings, SCS inclusion basis, credits and notes.
+**Manual/curated:** item IDs and minimal info for individual referenced items, boss/mob IDs, progression order and key items, RNG pools/ranges/max rolls, per-item overrides, superior eligibility, fusing transitions/mappings, SCS inclusion basis, the all-jobs Hyper item mapping, credits and notes.
 
 **No full-database snapshot:** official data is not mirrored in this repository. When new gear or bosses are added to progression, look up only the individual items/bosses needed and add those records to the curated files.
 

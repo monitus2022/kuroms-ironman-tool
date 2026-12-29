@@ -6,6 +6,7 @@ import gearRngJson from '../../data/curated/gear-rng.json';
 import superiorItemsJson from '../../data/curated/superior-items.json';
 import bossProgressionJson from '../../data/curated/boss-progression.json';
 import nonBossProgressionJson from '../../data/curated/non-boss-progression.json';
+import hyperItemsJson from '../../data/curated/hyper-items.json';
 import sourcesJson from '../../data/curated/sources.json';
 
 interface ItemReference {
@@ -42,6 +43,17 @@ interface NonBossProgressionData {
   items: Array<{ itemId: string; timelineNodeId: string | null }>;
 }
 
+interface HyperItemsData {
+  jobs: Array<{
+    jobId: string;
+    job: string;
+    hyper1: string;
+    hyper2: string;
+    hyper3: string;
+    baseClass: string;
+  }>;
+}
+
 const itemReferences = (itemReferencesJson as { items: ItemReference[] }).items;
 const itemIds = new Set(itemReferences.map((item) => item.itemId));
 const sources = (sourcesJson as { sources: Array<{ id: string }> }).sources;
@@ -61,14 +73,19 @@ const bosses = bossProgressionJson as BossProgressionData;
 const nonBossItems = (
   nonBossProgressionJson as NonBossProgressionData
 ).items;
+const hyperJobs = (hyperItemsJson as HyperItemsData).jobs;
 
 function collectSourceIds(value: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(value)) {
     for (const entry of value) collectSourceIds(entry, found);
   } else if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
-    if (typeof record.sourceId === 'string') found.add(record.sourceId);
-    for (const entry of Object.values(record)) collectSourceIds(entry, found);
+    for (const [key, entry] of Object.entries(record)) {
+      if (key.toLowerCase().endsWith('sourceid') && typeof entry === 'string') {
+        found.add(entry);
+      }
+      collectSourceIds(entry, found);
+    }
   }
   return found;
 }
@@ -87,6 +104,7 @@ describe('curated data integrity', () => {
       superiorItemsJson,
       bossProgressionJson,
       nonBossProgressionJson,
+      hyperItemsJson,
     ]) {
       for (const sourceId of collectSourceIds(dataset)) {
         expect(sourceIds.has(sourceId), `unknown sourceId ${sourceId}`).toBe(true);
@@ -117,6 +135,55 @@ describe('curated data integrity', () => {
         ).toBeTruthy();
       }
     }
+  });
+
+  it('keeps the all-jobs Hyper item ID mapping complete and unique', () => {
+    expect(hyperJobs).toHaveLength(40);
+    expect(new Set(hyperJobs.map((entry) => entry.jobId)).size).toBe(40);
+    expect(new Set(hyperJobs.map((entry) => entry.job)).size).toBe(40);
+    const hyperIds = hyperJobs.flatMap((entry) => [
+      entry.hyper1,
+      entry.hyper2,
+      entry.hyper3,
+    ]);
+    expect(hyperIds).toHaveLength(120);
+    expect(new Set(hyperIds).size).toBe(120);
+    for (const itemId of hyperIds) {
+      expect(itemId).toMatch(/^4037\d{3}$/);
+    }
+    const baseClasses = new Set(['warrior', 'magician', 'bowman', 'thief', 'pirate']);
+    expect(new Set(hyperJobs.map((entry) => entry.baseClass))).toEqual(baseClasses);
+    for (const entry of hyperJobs) {
+      expect(baseClasses.has(entry.baseClass), `${entry.jobId} baseClass`).toBe(true);
+    }
+    expect(hyperJobs.find((entry) => entry.jobId === 'hero')).toMatchObject({
+      hyper1: '4037000',
+      hyper2: '4037030',
+      hyper3: '4037060',
+      baseClass: 'warrior',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'angelic-buster')).toMatchObject({
+      baseClass: 'pirate',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'kain')).toMatchObject({
+      baseClass: 'bowman',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'khali')).toMatchObject({
+      baseClass: 'thief',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'illium')).toMatchObject({
+      baseClass: 'magician',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'xenon')).toMatchObject({
+      hyper1: '4037102',
+      hyper2: '4037132',
+      hyper3: '4037162',
+    });
+    expect(hyperJobs.find((entry) => entry.jobId === 'iel')).toMatchObject({
+      hyper1: '4037114',
+      hyper2: '4037144',
+      hyper3: '4037174',
+    });
   });
 
   it('keeps curated progression, superior, and crafting references resolvable', () => {

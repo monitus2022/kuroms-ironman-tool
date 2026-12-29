@@ -1,9 +1,9 @@
 # KuroMS Ironman Tool
 
-A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, and support damage range, Power, farming yield, and boss kill-time calculations.
+A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, support damage range, Power, farming yield, and boss kill-time calculations, and (in Regular mode) track Hyper ETC prices in Perfect Pitch.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v3.0.0`**
+**Current version: `v3.1.0`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 
@@ -11,13 +11,15 @@ A fan-made SCS-first webapp for KuroMS Ironman players: plan Superior Chaos Scro
 
 | Area | Highlights |
 | :--- | :--- |
-| **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
-| **Farming Calculator** | Manual DPM (default) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
-| **Boss Calculator (Beta)** | Manual or skill-based boss DPM, estimated kill time, and 20-minute time-limit comparison. |
+| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally so returning visitors stay in the same mode). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, puts Regular-only **SCS Market** second, uses manual DPM only for Farming with no mode selector row, and hides Boss Calculator and Ironman Ranking. |
+| **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter and fixed category sort (default Warrior → Pirate, then job ID order), median, lowest, min–max range, listings/shops, stock, and expandable shop listings with FM room; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
+| **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
+| **Farming Calculator** | Manual DPM (default; Regular mode manual only) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
+| **Boss Calculator (Ironman only)** | Manual or skill-based boss DPM, estimated kill time, and 20-minute time-limit comparison; hidden in Regular mode. |
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake suggestions and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **My Character** | Saved stats, class/weapon, buffs, Hyper stats, Legion bonuses, skill multipliers, gear bonuses, and Quick Range Calculator. |
-| **For Regulars** | Regular-server SCS market price comparison against self-generation cost. |
+| **SCS Market (Regular)** | Regular-server SCS market price comparison against self-generation cost; shown only in Regular mode. |
 | **Guides** | Hover the Guides nav button to open Ironman Guide or How the math works; Quick Start opens from the header. |
 | **Convenience** | Local auto-save with schema migration, JSON export, responsive light/dark UI, and inline help hints. |
 
@@ -71,7 +73,7 @@ The app is a static site suitable for Cloudflare Pages:
 - [Experience table](data/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
 - [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](data/kuroms_mobs.csv) — bundled farming location data
-- [Data directory](data/README.md) — curated gear RNG/fusing/progression datasets and individual item references (no full-database snapshots)
+- [Data directory](data/README.md) — curated gear RNG/fusing/progression datasets, Hyper job/item mapping, and individual item references (no full-database snapshots)
 
 ## Disclaimer
 

@@ -80,23 +80,19 @@ const minimalCharacterCard = {
 test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quick Roll Calculator' })).toBeVisible();
   for (const name of [
     'SCS Optimizer',
     'Farming Calculator',
-    'Boss Calculator (Beta)',
+    'Boss Calculator',
     'Character Lookup',
     'Ironman Ranking',
-    'For Regulars',
     'Guides',
     'My Character',
   ]) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
   }
-
-  await page.getByRole('button', { name: 'For Regulars', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Regular Server Market Comparison' }),
-  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'For Regulars', exact: true })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
@@ -104,6 +100,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: 'Quick Start', exact: true }).click();
   const quickStartDialog = page.getByRole('dialog', { name: 'Quick Start Guide' });
   await expect(quickStartDialog).toBeVisible();
+  await expect(quickStartDialog).not.toContainText('For Regulars');
   await page.getByRole('button', { name: 'Close user guide' }).click();
   await expect(quickStartDialog).toBeHidden();
 
@@ -118,7 +115,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v3.0.0');
+  await expect(notesDialog).toContainText('v3.1.0');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -330,7 +327,7 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }).click();
+  await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
   await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
   await page.getByLabel('Boss HP', { exact: true }).fill('18000000000');
   await page.getByLabel('Manual DPM (from game)').fill('1000000000');
