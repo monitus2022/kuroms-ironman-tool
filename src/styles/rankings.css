@@ -34,7 +34,8 @@
   gap: 0.5rem;
 }
 
-.rankings-card .rankings-header-actions > button {
+.rankings-card .rankings-header-actions > button,
+.rankings-card .rankings-header-actions .rankings-group-toggle-wrap > button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
