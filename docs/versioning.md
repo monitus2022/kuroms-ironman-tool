@@ -4,12 +4,13 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.0`.
 
 ## v3.4.0 — Job selector, automatic weapon attack buffs, and AbsoLab glove scroll
 
-- **Job selector and automatic weapon attack buffs**
+- **Job selector and weapon attack buffs**
   - Added **Job** as an essential Character stat in My Character and Step 0 onboarding, filtered by Base class (pirate jobs split by Melee/Ranged class); changing Base class resets Job and Weapon to class defaults
-  - Removed My Character attack-buff checkboxes and Echo of Hero; Weapon attack buffs are now a read-only list with the active buffs, percent Watt values, source, and combined multiplier
-  - **Ironman mode:** Call of the Wild (+10%) and Empress's Prayer (+4%) are always on for every job → ×1.144; Regular-only job buffs are not included in Ironman
-  - **Regular mode:** automatic job attack buffs using max-level values confirmed by kurobot — Bowmaster Marksmanship (+25%), Corsair Jolly Roger (+20%), Buccaneer Crossbones (+15%), Wild Hunter Call of the Wild (+10%), Dawn Warrior Empress's Prayer (+4%); other jobs show no job attack buffs (×1)
-  - The automatic multiplier flows through Quick Range Calculator, Power off-hand exclusions, SCS Optimizer/Quick Roll Calculator/Market Comparison/Simulation/Progression Impact; legacy saved buff flags are ignored and a Job is derived from saved class/weapon
+  - My Character shows a read-only active buff list with percent Watt values, source, and combined multiplier; individual job attack buffs are automated while Regular party buffs keep checkboxes
+  - **Ironman mode:** Call of the Wild (+10%) and Empress's Prayer (+4%) are always on for every job → ×1.144; Echo of Hero is overwritten by Call of the Wild and individual job buffs are not included in Ironman
+  - **Regular mode individual job buffs (max-level values from kurobot, auto-selected from Job):** Bowmaster Marksmanship (+25%), Corsair Jolly Roger (+20%), Buccaneer Crossbones (+15%); other jobs have no individual job buff
+  - **Regular mode personal/party buffs:** Echo of Hero (+4%) is a personal buff active automatically when Call of the Wild is unchecked; Call of the Wild (+10%) is a party checkbox that overrides Echo of Hero; Empress's Prayer (+4%) is a separate party checkbox; party checkboxes default checked
+  - The combined multiplier flows through Quick Range Calculator, Power off-hand exclusions, SCS Optimizer/Quick Roll Calculator/Market Comparison/Simulation/Progression Impact; legacy saves keep Call/Empress flags, derive a Job from saved class/weapon, and drop legacy Echo flags
 - **Gear progression scroll fix**
   - **AbsoLab gloves** now use **AbsoLab's Glove Scroll (2049560)** for prime scrolling and breakdown labels instead of Tyrant's Glove Scroll; Tyrant gloves keep Tyrant's Glove Scroll (2049542)
 - Updated Math docs, Quick Start, user guide, requirements, README, and tests

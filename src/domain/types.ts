@@ -67,6 +67,8 @@ export interface CharacterState {
   powerExDex: Num;
   powerExLuk: Num;
   powerExAttack: Num;
+  hasCallOfTheWild: boolean;
+  hasEmpressPrayer: boolean;
 }
 
 export interface DamageBonuses {

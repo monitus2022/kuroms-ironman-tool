@@ -263,6 +263,8 @@ export function ScsSimulationCard({
     character.stats.int,
     character.stats.luk,
     character.jobId,
+    character.hasCallOfTheWild,
+    character.hasEmpressPrayer,
     mode,
     baselineRange.avg,
   ]);

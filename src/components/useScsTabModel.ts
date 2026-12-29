@@ -92,7 +92,7 @@ export function useScsTabModel({
   );
   const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
     mode,
-    character.jobId,
+    character,
   );
   const hasRangeStats =
     toNum(character.weaponAttack) > 0 &&

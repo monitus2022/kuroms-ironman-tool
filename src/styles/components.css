@@ -255,6 +255,10 @@
   color: var(--muted);
 }
 
+.watk-buff-note {
+  margin: 0;
+}
+
 .checkbox-label {
   display: flex;
   align-items: flex-start;

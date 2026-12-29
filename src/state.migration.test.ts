@@ -624,8 +624,8 @@ describe('state migrations', () => {
 
     const state = loadState();
     expect(state.character.jobId).toBe('shadower');
-    expect('hasCallOfTheWild' in state.character).toBe(false);
-    expect('hasEmpressPrayer' in state.character).toBe(false);
+    expect(state.character.hasCallOfTheWild).toBe(true);
+    expect(state.character.hasEmpressPrayer).toBe(true);
     expect('hasEchoOfHero' in state.character).toBe(false);
   });
 
@@ -649,8 +649,8 @@ describe('state migrations', () => {
 
     const state = loadState();
     expect(state.character.jobId).toBe('marksman');
-    expect('hasCallOfTheWild' in state.character).toBe(false);
-    expect('hasEmpressPrayer' in state.character).toBe(false);
+    expect(state.character.hasCallOfTheWild).toBe(true);
+    expect(state.character.hasEmpressPrayer).toBe(true);
     expect('hasEchoOfHero' in state.character).toBe(false);
   });
 

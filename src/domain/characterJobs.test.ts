@@ -55,69 +55,105 @@ describe('character jobs and automatic attack buffs', () => {
 
   it('applies Ironman Call of the Wild and Empress Prayer to every job without job buffs', () => {
     for (const jobId of ['shadower', 'bowmaster', 'corsair', 'buccaneer']) {
-      expect(getCharacterAttackBuffs('ironman', jobId).map((buff) => buff.label)).toEqual([
-        'Call of the Wild',
-        "Empress's Prayer",
-      ]);
       expect(
-        calculateCharacterWeaponAttackMultiplier('ironman', jobId),
+        getCharacterAttackBuffs('ironman', {
+          jobId,
+          hasCallOfTheWild: false,
+          hasEmpressPrayer: false,
+        }).map((buff) => buff.label),
+      ).toEqual(['Call of the Wild', "Empress's Prayer"]);
+      expect(
+        calculateCharacterWeaponAttackMultiplier('ironman', { jobId }),
       ).toBeCloseTo(1.144, 6);
     }
   });
 
-  it('applies Regular job attack buffs only to matching jobs', () => {
+  it('applies Regular individual job buffs and personal Echo of Hero, with Call overriding Echo', () => {
     expect(
-      getCharacterAttackBuffs('regular', 'bowmaster').map((buff) => [
-        buff.label,
-        buff.percent,
-      ]),
-    ).toEqual([['Marksmanship', 25]]);
+      getCharacterAttackBuffs('regular', {
+        jobId: 'bowmaster',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Marksmanship', 25],
+      ['Echo of Hero', 4],
+    ]);
     expect(
-      calculateCharacterWeaponAttackMultiplier('regular', 'bowmaster'),
-    ).toBeCloseTo(1.25, 6);
+      calculateCharacterWeaponAttackMultiplier('regular', {
+        jobId: 'bowmaster',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }),
+    ).toBeCloseTo(1.25 * 1.04, 6);
 
     expect(
-      getCharacterAttackBuffs('regular', 'corsair').map((buff) => [
-        buff.label,
-        buff.percent,
-      ]),
-    ).toEqual([['Jolly Roger', 20]]);
+      getCharacterAttackBuffs('regular', {
+        jobId: 'bowmaster',
+        hasCallOfTheWild: true,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Marksmanship', 25],
+      ['Call of the Wild', 10],
+    ]);
     expect(
-      calculateCharacterWeaponAttackMultiplier('regular', 'corsair'),
-    ).toBeCloseTo(1.2, 6);
+      calculateCharacterWeaponAttackMultiplier('regular', {
+        jobId: 'bowmaster',
+        hasCallOfTheWild: true,
+        hasEmpressPrayer: true,
+      }),
+    ).toBeCloseTo(1.25 * 1.1 * 1.04, 6);
 
     expect(
-      getCharacterAttackBuffs('regular', 'buccaneer').map((buff) => [
-        buff.label,
-        buff.percent,
-      ]),
-    ).toEqual([['Crossbones', 15]]);
+      getCharacterAttackBuffs('regular', {
+        jobId: 'corsair',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Jolly Roger', 20],
+      ['Echo of Hero', 4],
+    ]);
     expect(
-      calculateCharacterWeaponAttackMultiplier('regular', 'buccaneer'),
-    ).toBeCloseTo(1.15, 6);
+      getCharacterAttackBuffs('regular', {
+        jobId: 'buccaneer',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Crossbones', 15],
+      ['Echo of Hero', 4],
+    ]);
 
-    expect(getCharacterAttackBuffs('regular', 'shadower')).toEqual([]);
     expect(
-      calculateCharacterWeaponAttackMultiplier('regular', 'shadower'),
-    ).toBe(1);
-
+      getCharacterAttackBuffs('regular', {
+        jobId: 'shadower',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([['Echo of Hero', 4]]);
     expect(
-      getCharacterAttackBuffs('regular', 'wild-hunter').map((buff) => [
-        buff.label,
-        buff.percent,
-      ]),
-    ).toEqual([['Call of the Wild', 10]]);
-    expect(
-      calculateCharacterWeaponAttackMultiplier('regular', 'wild-hunter'),
-    ).toBeCloseTo(1.1, 6);
-    expect(
-      getCharacterAttackBuffs('regular', 'dawn-warrior').map((buff) => [
-        buff.label,
-        buff.percent,
-      ]),
-    ).toEqual([["Empress's Prayer", 4]]);
-    expect(
-      calculateCharacterWeaponAttackMultiplier('regular', 'dawn-warrior'),
+      calculateCharacterWeaponAttackMultiplier('regular', {
+        jobId: 'shadower',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }),
     ).toBeCloseTo(1.04, 6);
+    expect(
+      getCharacterAttackBuffs('regular', {
+        jobId: 'shadower',
+        hasCallOfTheWild: true,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([['Call of the Wild', 10]]);
+
+    expect(
+      getCharacterAttackBuffs('regular', {
+        jobId: 'wild-hunter',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => buff.label),
+    ).toEqual(['Echo of Hero']);
   });
 });

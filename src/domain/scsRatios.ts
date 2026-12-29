@@ -72,7 +72,7 @@ export function calculateWatkStatReference(
     ? calculateWeaponAttackMultiplier(options.buffFlags)
     : calculateCharacterWeaponAttackMultiplier(
         options.mode ?? 'ironman',
-        character.jobId,
+        character,
       );
   const rangePerScsWatk = rangePerPanelWatk * watkMultiplier;
   const mainStatPerScsWatk = rangePerScsWatk / rangePerMainStat;

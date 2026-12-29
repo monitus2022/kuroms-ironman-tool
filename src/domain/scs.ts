@@ -301,10 +301,7 @@ export function calculateScsOutcomeRangeGain(
   baselineRange: RangeResult,
   mode: SiteMode = 'ironman',
 ): { newRange: RangeResult; rangeGainPercent: number } {
-  const multiplier = calculateCharacterWeaponAttackMultiplier(
-    mode,
-    character.jobId,
-  );
+  const multiplier = calculateCharacterWeaponAttackMultiplier(mode, character);
   const nextStats = {
     ...character.stats,
     [classDef.mainStat]:
@@ -349,7 +346,7 @@ export function calculateProjectedScsRange(
   const safeSlots = Math.max(0, slots);
   const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
     mode,
-    character.jobId,
+    character,
   );
   const addedMainStat = Math.max(0, averageAttribute) * safeSlots;
   const addedWeaponAttack =

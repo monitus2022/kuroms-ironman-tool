@@ -69,12 +69,18 @@ describe('Watt to main-stat reference', () => {
     expect(reference!.rangePerScsWatk).toBeCloseTo(29.1, 6);
   });
 
-  it('uses regular job attack buffs when mode is regular', () => {
+  it('uses regular job attack buffs with party/personal buff flags when mode is regular', () => {
     const state = setup();
     state.character.jobId = 'bowmaster';
+    state.character.hasCallOfTheWild = false;
+    state.character.hasEmpressPrayer = false;
     const regular = calculateWatkStatReference(state, { mode: 'regular' });
     expect(regular).not.toBeNull();
-    expect(regular!.watkMultiplier).toBeCloseTo(1.25, 6);
+    expect(regular!.watkMultiplier).toBeCloseTo(1.25 * 1.04, 6);
+    state.character.hasCallOfTheWild = true;
+    const withCall = calculateWatkStatReference(state, { mode: 'regular' });
+    expect(withCall).not.toBeNull();
+    expect(withCall!.watkMultiplier).toBeCloseTo(1.25 * 1.1, 6);
     const ironman = calculateWatkStatReference(state, { mode: 'ironman' });
     expect(ironman).not.toBeNull();
     expect(ironman!.watkMultiplier).toBeCloseTo(1.144, 6);

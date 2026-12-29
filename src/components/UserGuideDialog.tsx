@@ -289,7 +289,7 @@ export function UserGuideDialog({
               <ul>
                 {isRegular ? (
                   <>
-                    <li>Enter the essential stats, including Job; attack buffs follow job and mode automatically</li>
+                    <li>Enter the essential stats, including Job; individual job buffs are automatic, while Regular party buffs stay as checkboxes</li>
                     <li>Power exclusions are optional and affect the Power display only</li>
                     <li><strong>Quick Range Calculator</strong> sits below Character as an optional what-if</li>
                   </>

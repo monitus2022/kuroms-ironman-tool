@@ -36,10 +36,16 @@ export function hydrateCharacter(
   void legacyAttackMultiplier;
   void legacyWeaponAttackMultiplier;
   void legacyEchoOfHero;
-  void legacyCallOfTheWild;
-  void legacyEmpressPrayer;
   const classKey = characterRest.classKey ?? defaults.classKey;
   const weaponId = characterRest.weaponId ?? defaults.weaponId;
+  const hasCallOfTheWild =
+    typeof legacyCallOfTheWild === 'boolean'
+      ? legacyCallOfTheWild
+      : defaults.hasCallOfTheWild;
+  const hasEmpressPrayer =
+    typeof legacyEmpressPrayer === 'boolean'
+      ? legacyEmpressPrayer
+      : defaults.hasEmpressPrayer;
   const classDef = getClassDef(classKey);
   const legacyExclusionFor = (stat: 'str' | 'dex' | 'luk'): Num => {
     if (classDef.powerPrimary === stat) return legacyPrimary ?? '';
@@ -98,6 +104,8 @@ export function hydrateCharacter(
     powerExDex: pickExclusion(characterRest.powerExDex, legacyExclusionFor('dex')),
     powerExLuk: pickExclusion(characterRest.powerExLuk, legacyExclusionFor('luk')),
     powerExAttack: characterRest.powerExAttack ?? defaults.powerExAttack,
+    hasCallOfTheWild,
+    hasEmpressPrayer,
   };
 }
 

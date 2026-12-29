@@ -29,55 +29,80 @@ export const IRONMAN_CHARACTER_ATTACK_BUFFS: CharacterAttackBuff[] = [
   },
 ];
 
-// Regular-only job attack buffs (not included in Ironman mode). Values use the
-// max skill level bonuses confirmed from kurobot.
+export interface CharacterAttackBuffInput {
+  jobId: string;
+  hasCallOfTheWild?: boolean;
+  hasEmpressPrayer?: boolean;
+}
+
+// Regular-only individual job attack buffs (not included in Ironman mode).
+// Values use the max skill level bonuses confirmed from kurobot.
 export const REGULAR_JOB_ATTACK_BUFFS: Record<string, CharacterAttackBuff> = {
-  'wild-hunter': {
-    id: 'call-of-the-wild',
-    label: 'Call of the Wild',
-    percent: 10,
-    source: 'Wild Hunter job buff',
-  },
-  'dawn-warrior': {
-    id: 'empress-prayer',
-    label: "Empress's Prayer",
-    percent: 4,
-    source: 'Dawn Warrior job buff',
-  },
   bowmaster: {
     id: 'marksmanship',
     label: 'Marksmanship',
     percent: 25,
-    source: 'Bowmaster 3rd job passive · max level',
+    source: 'Individual job passive · Bowmaster 3rd job · max level',
   },
   corsair: {
     id: 'jolly-roger',
     label: 'Jolly Roger',
     percent: 20,
-    source: 'Corsair 4th job buff · max level',
+    source: 'Individual job buff · Corsair 4th job · max level',
   },
   buccaneer: {
     id: 'crossbones',
     label: 'Crossbones',
     percent: 15,
-    source: 'Buccaneer 4th job passive · max level',
+    source: 'Individual job passive · Buccaneer 4th job · max level',
   },
+};
+
+const PARTY_CALL_OF_THE_WILD: CharacterAttackBuff = {
+  id: 'call-of-the-wild',
+  label: 'Call of the Wild',
+  percent: 10,
+  source: 'Party checkbox · overrides Echo of Hero',
+};
+
+const PERSONAL_ECHO_OF_HERO: CharacterAttackBuff = {
+  id: 'echo-of-hero',
+  label: 'Echo of Hero',
+  percent: 4,
+  source: 'Personal buff · overridden by Call of the Wild',
+};
+
+const PARTY_EMPRESS_PRAYER: CharacterAttackBuff = {
+  id: 'empress-prayer',
+  label: "Empress's Prayer",
+  percent: 4,
+  source: 'Party checkbox · stacks with Echo of Hero / Call of the Wild',
 };
 
 export function getCharacterAttackBuffs(
   mode: SiteMode,
-  jobId: string,
+  character: CharacterAttackBuffInput,
 ): CharacterAttackBuff[] {
   if (mode === 'ironman') return IRONMAN_CHARACTER_ATTACK_BUFFS;
-  const jobBuff = REGULAR_JOB_ATTACK_BUFFS[jobId];
-  return jobBuff ? [jobBuff] : [];
+  const buffs: CharacterAttackBuff[] = [];
+  const jobBuff = REGULAR_JOB_ATTACK_BUFFS[character.jobId];
+  if (jobBuff) buffs.push(jobBuff);
+  buffs.push(
+    character.hasCallOfTheWild ?? true
+      ? PARTY_CALL_OF_THE_WILD
+      : PERSONAL_ECHO_OF_HERO,
+  );
+  if (character.hasEmpressPrayer ?? true) {
+    buffs.push(PARTY_EMPRESS_PRAYER);
+  }
+  return buffs;
 }
 
 export function calculateCharacterWeaponAttackMultiplier(
   mode: SiteMode,
-  jobId: string,
+  character: CharacterAttackBuffInput,
 ): number {
-  return getCharacterAttackBuffs(mode, jobId).reduce(
+  return getCharacterAttackBuffs(mode, character).reduce(
     (multiplier, buff) => multiplier * (1 + buff.percent / 100),
     1,
   );

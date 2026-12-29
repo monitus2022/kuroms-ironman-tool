@@ -42,24 +42,43 @@ describe('CharacterPanel weapon attack buffs', () => {
     );
   });
 
-  it('auto-selects Regular job attack buffs when the job changes', () => {
+  it('auto-selects Regular job buffs while keeping party buff checkboxes and Echo fallback', () => {
     const initial = createDefaultState();
     initial.character.classKey = 'bowman';
     initial.character.weaponId = 'bowman-bow';
     initial.character.jobId = 'bowmaster';
+    initial.character.hasCallOfTheWild = false;
+    initial.character.hasEmpressPrayer = false;
     render(<Harness mode="regular" initial={initial} />);
 
     expect(screen.getByText('Marksmanship')).toBeTruthy();
     expect(screen.getByText('+25% Watt')).toBeTruthy();
-    expect(screen.getByText(/automatic multiplier ×1\.25\b/)).toBeTruthy();
+    expect(screen.getByText('Echo of Hero')).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.3\b/)).toBeTruthy();
     expect(screen.queryByText('Call of the Wild')).toBeNull();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Call of the Wild/ }),
+    );
+    expect(screen.getByText('Call of the Wild')).toBeTruthy();
+    expect(screen.queryByText('Echo of Hero')).toBeNull();
+    expect(
+      screen.getByText('Echo of Hero (+4%) is overridden by Call of the Wild.'),
+    ).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.375\b/)).toBeTruthy();
+
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Empress's Prayer/ }),
+    );
+    expect(screen.getByText("Empress's Prayer")).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.43\b/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Job'), {
       target: { value: 'marksman' },
     });
     expect(screen.queryByText('Marksmanship')).toBeNull();
-    expect(screen.getByText('No job attack buffs for Marksman')).toBeTruthy();
-    expect(screen.getByText(/automatic multiplier ×1\b/)).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.144\b/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Base class'), {
       target: { value: 'pirateRanged' },
@@ -69,7 +88,7 @@ describe('CharacterPanel weapon attack buffs', () => {
     );
     expect(screen.getByText('Jolly Roger')).toBeTruthy();
     expect(screen.getByText('+20% Watt')).toBeTruthy();
-    expect(screen.getByText(/automatic multiplier ×1\.2\b/)).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.373\b/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Base class'), {
       target: { value: 'pirateMelee' },
@@ -79,6 +98,6 @@ describe('CharacterPanel weapon attack buffs', () => {
     );
     expect(screen.getByText('Crossbones')).toBeTruthy();
     expect(screen.getByText('+15% Watt')).toBeTruthy();
-    expect(screen.getByText(/automatic multiplier ×1\.15\b/)).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.316\b/)).toBeTruthy();
   });
 });

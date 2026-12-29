@@ -167,13 +167,14 @@ main_stat_per_scs_watt =
                 STR + DEX for Thief).
               </li>
               <li>
-                The active Watt buff multiplier is automatic from mode and job. Ironman
-                mode always applies Call of the Wild (+10%) and Empress&apos;s Prayer (+4%),
-                combined ×1.144. Regular mode applies the selected job&apos;s attack buff
-                when it has one — Wild Hunter Call of the Wild (+10%), Dawn Warrior
-                Empress&apos;s Prayer (+4%), Bowmaster Marksmanship (+25%), Corsair Jolly
-                Roger (+20%), or Buccaneer Crossbones (+15%) using max-level values — and
-                ×1 for other jobs.
+                The Watt buff multiplier combines the automatic job buff with mode/personal
+                buffs. Ironman mode always applies Call of the Wild (+10%) and
+                Empress&apos;s Prayer (+4%), combined ×1.144. Regular mode applies an
+                individual job buff when the selected job has one — Bowmaster Marksmanship
+                (+25%), Corsair Jolly Roger (+20%), or Buccaneer Crossbones (+15%) using
+                max-level values — times Echo of Hero (+4%, personal buff active by
+                default) or Call of the Wild (+10%, party checkbox that overrides Echo of
+                Hero), plus optional Empress&apos;s Prayer (+4%, party checkbox).
               </li>
               <li>
                 If Farming or Boss has a saved rotation in Calculate DPM mode, DPM scales

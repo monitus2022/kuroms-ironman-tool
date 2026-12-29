@@ -33,7 +33,7 @@ export function RangeQuickCalculatorCard({
     mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
   const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
     mode,
-    character.jobId,
+    character,
   );
 
   const addAttribute = toNum(character.quickAddAttribute);

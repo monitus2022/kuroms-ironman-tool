@@ -179,20 +179,30 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
   await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Job', { exact: true })).toHaveValue('shadower');
-  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
-    'No job attack buffs for Shadower',
-  );
-  await expect(page.locator('.watk-buff-field input[type="checkbox"]')).toHaveCount(0);
+  const buffList = page.getByLabel('Active weapon attack buffs');
+  const buffNames = buffList.locator('.watk-buff-item-name');
+  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
+  await expect(
+    page.getByText('Echo of Hero (+4%) is overridden by Call of the Wild.'),
+  ).toBeVisible();
+  const callCheckbox = page.getByRole('checkbox', {
+    name: /Call of the Wild/,
+  });
+  await expect(callCheckbox).toBeChecked();
+  await callCheckbox.uncheck();
+  await expect(buffNames).toHaveText(['Echo of Hero', "Empress's Prayer"]);
+  await callCheckbox.check();
+  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
   await page.getByLabel('Base class', { exact: true }).selectOption('bowman');
   await expect(page.getByLabel('Job', { exact: true })).toHaveValue('bowmaster');
-  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
+  await expect(buffNames).toHaveText([
     'Marksmanship',
-  );
-  await expect(page.getByText(/automatic multiplier ×1\.25/)).toBeVisible();
+    'Call of the Wild',
+    "Empress's Prayer",
+  ]);
+  await expect(page.getByText(/automatic multiplier ×1\.43\b/)).toBeVisible();
   await page.getByLabel('Job', { exact: true }).selectOption('marksman');
-  await expect(page.getByLabel('Active weapon attack buffs')).toContainText(
-    'No job attack buffs for Marksman',
-  );
+  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
 

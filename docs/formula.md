@@ -88,7 +88,7 @@ main_stat_per_SCS_Watt =
 ```
 
 - `secondary_stats` is the class's secondary attribute sum (for example, STR + DEX for Thief).
-- `watt_buff_multiplier` is the automatic weapon attack buff multiplier for the saved character: Ironman mode always applies Call of the Wild × Empress's Prayer (`×1.144`); Regular mode applies the selected job's attack buff (see Job attack buffs below) or `×1` when the job has none.
+- `watt_buff_multiplier` is the weapon attack buff multiplier for the saved character: Ironman mode always applies Call of the Wild × Empress's Prayer (`×1.144`); Regular mode multiplies the auto-selected individual job buff (when any) by Call of the Wild (`+10%`) or Echo of Hero (`+4%`) when Call is unchecked, plus Empress's Prayer (`+4%`) when its party checkbox is checked (see Weapon attack buffs below).
 - Because DPM is linear in average range, a saved rotation's marginal DPM gain for either +1 main stat or +1 SCS Watt is:
   `rotation_DPM * marginal_range_gain / current_average_range`.
 - The ratio is an approximate marginal reference; Roll Checker, Advisor, and Scroll Outcomes calculate exact discrete average-range gains for each of the 66 outcomes.
@@ -155,15 +155,18 @@ The batch SCS generator auto-rerolls with the same generate/reroll/take-out cost
 Some buffs do not add flat stats/attack; they scale existing stats or weapon attack. The order matters when calculating total stats and weapon attack for the damage formula.
 
 - **Maple Warrior and Monkey Warrior:** scale only base AP stats in principle. For Monkey Warrior (+25% all stat at Lv.50), due to server implementation, certain non-equipment stat bonuses are folded into the base-stat field and are also scaled in the stat window: gear set bonuses, Hyper Stats/passives, Legion blocks, Link Skills, Guild Skills, Citizenship, Princess No Effect, Couple buffs, and weekday Badge bonus. Regular worn gear, class passives, and active stat buffs (e.g. Maple Magic) are excluded.
-Weapon attack buffs are selected automatically from mode and job (no My Character checkboxes):
-- **Ironman mode:** Call of the Wild (+10% Watt) and Empress's Prayer (+4% Watt) are always on for every job; combined `1.04 * 1.10 = 1.144` (×1.144). Regular-only job attack buffs below are not included in Ironman mode. Echo of Hero is not offered in My Character.
-- **Regular mode job attack buffs (max-level values confirmed from kurobot):**
-  - **Wild Hunter:** Call of the Wild (+10% Watt)
-  - **Dawn Warrior:** Empress's Prayer (+4% Watt)
+Weapon attack buffs are selected automatically from mode and job, plus optional Regular party buff checkboxes on My Character:
+- **Ironman mode:** Call of the Wild (+10% Watt) and Empress's Prayer (+4% Watt) are always on for every job; combined `1.04 * 1.10 = 1.144` (×1.144). Individual job attack buffs below are not included in Ironman mode, and Echo of Hero is overwritten by Call of the Wild (no checkbox offered).
+- **Regular mode individual job attack buffs (max-level values confirmed from kurobot; auto-selected from Job):**
   - **Bowmaster:** Marksmanship (3rd job passive, +25% Weapon ATT)
   - **Corsair:** Jolly Roger (4th job buff, +20% Weapon ATT)
   - **Buccaneer:** Crossbones (4th job passive, +15% Weapon ATT)
-  - Other jobs have no automatic job attack buff (`×1`).
+  - Other jobs have no individual job attack buff.
+- **Regular mode personal and party buffs:**
+  - **Echo of Hero (+4% Watt)** is a personal buff everyone has and applies automatically when Call of the Wild is not checked.
+  - **Call of the Wild (+10% Watt)** is a party buff checkbox; when checked it has higher priority and overwrites Echo of Hero.
+  - **Empress's Prayer (+4% Watt)** is a party buff checkbox that stacks separately with Echo of Hero or Call of the Wild.
+  - Party checkboxes default checked; uncheck ones your party does not provide. Regular with Call unchecked gets Echo of Hero +4% (not ×1), with Call checked gets Call of the Wild +10% instead.
 - Character Lookup keeps its separate, independent Watt buff toggles (Echo of Hero / Call of the Wild / Empress's Prayer) for looked-up public cards; those do not read My Character's automatic buffs.
 - Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment Watt and receives these same Watt multipliers, following the scaling order above (with the same Blessing/projectile exceptions).
 
@@ -322,7 +325,7 @@ For Thieves, Power uses LUK and DEX only, while the damage range formula uses LU
 
 Use the value after accounting for all active buffs and potions.
 
-Note: either weapon attack or magic attack works as the `attack` value. Off-hand Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. The excluded weapon attack is multiplied by the automatic Watt buff multiplier before subtracting it from the buffed Weapon attack input: `×1.144` in Ironman mode (Call of the Wild + Empress's Prayer) and the selected job's buff multiplier (or `×1`) in Regular mode. The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
+Note: either weapon attack or magic attack works as the `attack` value. Off-hand Shields and Kataras are excluded from the calculation. These excluded values include the stat and weapon attack given by that off-hand item's own set bonus, not set bonuses from other equipment. The excluded weapon attack is multiplied by the automatic/party Watt buff multiplier before subtracting it from the buffed Weapon attack input: `×1.144` in Ironman mode (Call of the Wild + Empress's Prayer) and the job/personal/party multiplier in Regular mode. The app exposes these exclusion inputs only for Thief with Dagger (Thief), and Warrior with a 1H weapon or Dagger (non-Thief).
 
 ## Extra info: hyper skills and hyper stats
 

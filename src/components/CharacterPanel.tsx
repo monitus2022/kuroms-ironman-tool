@@ -47,9 +47,9 @@ export function CharacterPanel({
   );
   const weaponAttackMultiplier = calculateCharacterWeaponAttackMultiplier(
     mode,
-    character.jobId,
+    character,
   );
-  const attackBuffs = getCharacterAttackBuffs(mode, character.jobId);
+  const attackBuffs = getCharacterAttackBuffs(mode, character);
   const jobOptions = getCharacterJobOptions(character.classKey);
   const selectedJobLabel =
     jobOptions.find((option) => option.id === character.jobId)?.label ?? 'this job';
@@ -253,11 +253,41 @@ export function CharacterPanel({
               <HelpHint
                 text={
                   isRegular
-                    ? 'Weapon attack buffs are set automatically from the selected job. Regular job buffs: Wild Hunter — Call of the Wild (+10%), Dawn Warrior — Empress\'s Prayer (+4%), Bowmaster — Marksmanship (+25% passive), Corsair — Jolly Roger (+20% buff), Buccaneer — Crossbones (+15% passive); job-buff values use max-level bonuses confirmed by kurobot. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Other jobs have no automatic job attack buff.'
-                    : 'Weapon attack buffs are set automatically in Ironman mode: Call of the Wild (+10%) and Empress\'s Prayer (+4%) are always on, for a combined ×1.144 multiplier. Regular-only job attack buffs are not included in Ironman mode. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                    ? 'Weapon attack buffs in Regular mode combine automatic individual job buffs with optional party buffs. Individual job buffs: Bowmaster Marksmanship (+25% Weapon ATT passive), Corsair Jolly Roger (+20% Weapon ATT buff), Buccaneer Crossbones (+15% Weapon ATT passive); other jobs have none (max-level values confirmed by kurobot). Echo of Hero (+4%) is a personal buff everyone has and applies automatically unless Call of the Wild is checked. Call of the Wild (+10% party buff) has higher priority and overrides Echo of Hero; Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                    : 'Weapon attack buffs are set automatically in Ironman mode: Call of the Wild (+10%) and Empress\'s Prayer (+4%) are always on, for a combined ×1.144 multiplier. Echo of Hero is overwritten by Call of the Wild, and Regular-only individual job attack buffs are not included in Ironman mode. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
                 }
               />
             </span>
+            {isRegular && (
+              <div className="watk-buff-options">
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasCallOfTheWild}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasCallOfTheWild: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>
+                    Call of the Wild (+10%, party buff — overrides Echo of Hero)
+                  </span>
+                </label>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasEmpressPrayer}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasEmpressPrayer: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>Empress&apos;s Prayer (+4%, party buff)</span>
+                </label>
+              </div>
+            )}
             <ul className="watk-buff-list" aria-label="Active weapon attack buffs">
               {attackBuffs.length > 0 ? (
                 attackBuffs.map((buff) => (
@@ -269,10 +299,15 @@ export function CharacterPanel({
                 ))
               ) : (
                 <li className="watk-buff-item is-empty">
-                  <span>No job attack buffs for {selectedJobLabel}</span>
+                  <span>No job or personal attack buffs for {selectedJobLabel}</span>
                 </li>
               )}
             </ul>
+            {isRegular && character.hasCallOfTheWild && (
+              <p className="hint watk-buff-note">
+                Echo of Hero (+4%) is overridden by Call of the Wild.
+              </p>
+            )}
             <small className="field-note">
               Final panel Watt already includes buffs · automatic multiplier ×
               {formatNumber(weaponAttackMultiplier, 3)} · used for raw off-hand

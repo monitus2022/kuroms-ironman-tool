@@ -152,7 +152,7 @@ export function simulateScs(
   const config = SCS_TIERS[input.tier];
   const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
     input.mode ?? 'ironman',
-    input.character.jobId,
+    input.character,
   );
   const binCount = options.binCount ?? DEFAULT_BIN_COUNT;
   const costs: number[] = [];

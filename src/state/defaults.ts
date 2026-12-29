@@ -98,6 +98,8 @@ export function createDefaultState(): AppState {
       powerExDex: '',
       powerExLuk: '',
       powerExAttack: '',
+      hasCallOfTheWild: true,
+      hasEmpressPrayer: true,
     },
     bonuses: {
       hyper1MtReinforceLevel: 10,
