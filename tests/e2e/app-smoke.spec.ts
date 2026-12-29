@@ -87,6 +87,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
     'Character Lookup',
     'Ironman Ranking',
     'For Regulars',
+    'Guides',
     'My Character',
   ]) {
     await expect(page.getByRole('button', { name, exact: true })).toBeVisible();
@@ -100,8 +101,16 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
 
+  await page.getByRole('button', { name: 'Quick Start', exact: true }).click();
+  const quickStartDialog = page.getByRole('dialog', { name: 'Quick Start Guide' });
+  await expect(quickStartDialog).toBeVisible();
+  await page.getByRole('button', { name: 'Close user guide' }).click();
+  await expect(quickStartDialog).toBeHidden();
+
   await page.getByRole('button', { name: 'Guides', exact: true }).click();
-  await page.getByRole('menuitem', { name: /How the math works/ }).click();
+  await expect(page.getByRole('heading', { name: 'Guides', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ironman Guide' })).toBeVisible();
+  await page.getByRole('button', { name: /How the math works/ }).click();
   const mathDialog = page.getByRole('dialog', { name: 'How the calculations work' });
   await expect(mathDialog).toBeVisible();
   await page.getByRole('button', { name: 'Close calculation details' }).click();

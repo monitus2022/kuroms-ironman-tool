@@ -7,6 +7,7 @@ import { CharacterSummaryBar } from './components/CharacterSummaryBar';
 import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
+import { GuidesTab } from './components/GuidesTab';
 import { ForRegularsTab } from './components/ForRegularsTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
@@ -39,6 +40,7 @@ const TABS: Array<{ key: TabKey; label: string; navLabel?: string; tag?: string 
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
   { key: 'regulars', label: 'For Regulars' },
+  { key: 'guides', label: 'Guides' },
   { key: 'character', label: 'My Character' },
 ];
 
@@ -49,13 +51,10 @@ export default function App() {
   const [guideOpen, setGuideOpen] = useState(false);
   const [ironmanGuideOpen, setIronmanGuideOpen] = useState(false);
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
-  const [guidesMenuOpen, setGuidesMenuOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>(() => readStoredTheme());
   const [characterLookupRequest, setCharacterLookupRequest] =
     useState<CharacterInfoLookupRequest | null>(null);
   const characterLookupRequestIdRef = useRef(0);
-  const guidesMenuRef = useRef<HTMLDivElement>(null);
-  const guidesButtonRef = useRef<HTMLButtonElement>(null);
 
   const farmingDpmMode = state.farming.dpmMode;
   const bossDpmMode = state.boss.dpmMode;
@@ -88,30 +87,6 @@ export default function App() {
     applyTheme(theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (!guidesMenuOpen) return;
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        event.target instanceof Node &&
-        !guidesMenuRef.current?.contains(event.target)
-      ) {
-        setGuidesMenuOpen(false);
-      }
-    };
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setGuidesMenuOpen(false);
-        guidesButtonRef.current?.focus();
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [guidesMenuOpen]);
-
   const openCharacterLookup = (ign: string, playerId?: number) => {
     characterLookupRequestIdRef.current += 1;
     setCharacterLookupRequest({
@@ -121,13 +96,6 @@ export default function App() {
     });
     setTab('characterInfo');
     window.scrollTo(0, 0);
-  };
-
-  const openGuideFromMenu = (guide: 'quick-start' | 'ironman' | 'math') => {
-    setGuidesMenuOpen(false);
-    if (guide === 'quick-start') setGuideOpen(true);
-    if (guide === 'ironman') setIronmanGuideOpen(true);
-    if (guide === 'math') setDocsOpen(true);
   };
 
   const toggleTheme = () => {
@@ -175,70 +143,13 @@ export default function App() {
           </button>
         </div>
         <div className="header-actions">
-          <div className="guides-menu" ref={guidesMenuRef}>
-            <button
-              ref={guidesButtonRef}
-              type="button"
-              className="docs-button guides-menu-button"
-              aria-haspopup="menu"
-              aria-expanded={guidesMenuOpen}
-              aria-controls="guides-menu"
-              onClick={() => setGuidesMenuOpen((open) => !open)}
-            >
-              Guides
-              <svg
-                className="guides-menu-chevron"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable="false"
-              >
-                <path
-                  d="m6 9 6 6 6-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            {guidesMenuOpen && (
-              <div
-                className="guides-menu-panel"
-                id="guides-menu"
-                role="menu"
-                aria-label="Guides"
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="guides-menu-item"
-                  onClick={() => openGuideFromMenu('quick-start')}
-                >
-                  <strong>Quick Start</strong>
-                  <span>SCS workflow and tool shortcuts</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="guides-menu-item"
-                  onClick={() => openGuideFromMenu('ironman')}
-                >
-                  <strong>Ironman Guide</strong>
-                  <span>Should you play Ironman?</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  className="guides-menu-item"
-                  onClick={() => openGuideFromMenu('math')}
-                >
-                  <strong>How the math works</strong>
-                  <span>Formulas and calculation details</span>
-                </button>
-              </div>
-            )}
-          </div>
+          <button
+            type="button"
+            className="docs-button"
+            onClick={() => setGuideOpen(true)}
+          >
+            Quick Start
+          </button>
           <button
             type="button"
             className="docs-button theme-toggle-button"
@@ -369,6 +280,12 @@ export default function App() {
             )}
             {tab === 'regulars' && (
               <ForRegularsTab state={state} setState={setState} />
+            )}
+            {tab === 'guides' && (
+              <GuidesTab
+                onOpenIronmanGuide={() => setIronmanGuideOpen(true)}
+                onOpenMathDocs={() => setDocsOpen(true)}
+              />
             )}
           </div>
         )}
