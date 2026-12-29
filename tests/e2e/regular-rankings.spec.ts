@@ -90,15 +90,17 @@ test('Regular mode shows combined Regular, Hardcore, and Fallen player rankings 
   await expect(rows.filter({ hasText: 'RegLow' })).toHaveCount(0);
   await expect(rows.filter({ hasText: 'HardLow' })).toHaveCount(0);
 
+  await expect(
+    page.getByRole('columnheader', { name: 'Playtime' }),
+  ).toHaveCount(0);
+
   const regRow = rows.filter({ hasText: 'RegOne' });
   await expect(regRow).toContainText('Regular');
-  await expect(regRow.locator('td').nth(6)).toHaveText('—');
   await expect(
     regRow.getByRole('button', { name: 'Look up RegOne in Character Lookup' }),
   ).toBeVisible();
   const hardRow = rows.filter({ hasText: 'HardOne' });
   await expect(hardRow).toContainText('Hardcore');
-  await expect(hardRow.locator('td').nth(6)).toHaveText('1h 0m');
   const fallenRow = rows.filter({ hasText: 'FallenOne' });
   await expect(fallenRow).toContainText('Fallen');
 

@@ -620,9 +620,11 @@ export function RankingsTab({
                     <th scope="col" className="num">
                       EXP
                     </th>
-                    <th scope="col" className="num">
-                      Playtime
-                    </th>
+                    {!isRegular && (
+                      <th scope="col" className="num">
+                        Playtime
+                      </th>
+                    )}
                     <th scope="col">
                       {isRegular ? 'Guild' : 'Guild / Ironman Group'}
                     </th>
@@ -661,15 +663,11 @@ export function RankingsTab({
                       <td>{player.currentJobLabel}</td>
                       <td className="num">{formatNumber(player.level, 0)}</td>
                       <td className="num">{formatPercent(player.expPercent, 2)}</td>
-                      <td className="num">
-                        {player.status === 'regular' ? (
-                          <span title="KuroMS does not provide playtime for regular players">
-                            —
-                          </span>
-                        ) : (
-                          formatCharacterPlaytime(player.playtimeMs)
-                        )}
-                      </td>
+                      {!isRegular && (
+                        <td className="num">
+                          {formatCharacterPlaytime(player.playtimeMs)}
+                        </td>
+                      )}
                       <td>
                         {player.status === 'group' ? (
                           player.groupInfo ? (
