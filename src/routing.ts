@@ -27,6 +27,7 @@ const REGULAR_ROUTE_TABS: Record<string, TabKey> = {
   scs: 'scs',
   farming: 'farming',
   'character-lookup': 'characterInfo',
+  rankings: 'rankings',
   character: 'character',
 };
 

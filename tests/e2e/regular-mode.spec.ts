@@ -197,7 +197,12 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
     page.getByRole('heading', { name: 'SCS Market Comparison', level: 2 }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Regular Server Market Comparison' }),
+    page.getByRole('heading', { name: 'Market vs Self-Generation' }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(
+      'Farming time is unavailable until Farming Calculator has a positive PP/hour.',
+    ),
   ).toBeVisible();
   const marketTier = page.getByRole('combobox', {
     name: 'SCS tier',

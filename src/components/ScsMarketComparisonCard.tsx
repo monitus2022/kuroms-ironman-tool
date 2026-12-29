@@ -131,10 +131,10 @@ export function ScsMarketComparisonCard({
     <section className="card scs-market-card">
       <div className="card-header">
         <div className="card-title">
-          <h2>Regular Server Market Comparison</h2>
-          <HelpHint text="For regular (non-Ironman) servers where Superior Chaos Scrolls can be traded. Choose the SCS tier (synced with the SCS Optimizer), the minimum scroll attribute and attack, and enter a market price per scroll in PP. Compares the market price with the average self-generation PP cost of rolling for this scroll or better (outcomes meeting at least the selected attribute and attack). The break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator overkill-adjusted PP/hour when available (or manual/theoretical fallback shown below)." />
+          <h2>Market vs Self-Generation</h2>
+          <HelpHint text="Compare tradable Superior Chaos Scroll market prices in PP with the average self-generation cost of rolling for this scroll or better. Choose the SCS tier (synced with the SCS Optimizer), the minimum scroll attribute and attack, and enter a market price per scroll in PP. Outcomes meeting at least the selected attribute and attack count as this roll or better; the break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator PP/hour (manual DPM in Regular mode)." />
         </div>
-        <span className="badge">Regular server</span>
+        <span className="badge">PP market</span>
       </div>
 
       <div className="scs-market-controls">
@@ -266,12 +266,16 @@ export function ScsMarketComparisonCard({
       )}
 
       <p className="scs-market-meta">
-        Farming time at saved {farmingRateLabel} PP/hour (
-        {farmingPpHour > 0
-          ? `${formatNumber(farmingPpHour, 2)} PP/hour`
-          : 'unavailable'}
-        ): buying {marketPrice !== null ? farmingTime(marketTotal) : '—'} · this roll or
-        better {farmingTime(selfGenTotal)}.
+        {farmingPpHour > 0 ? (
+          <>
+            Farming time at saved {farmingRateLabel} PP/hour (
+            {formatNumber(farmingPpHour, 2)} PP/hour): buying{' '}
+            {marketPrice !== null ? farmingTime(marketTotal) : '—'} · this roll or
+            better {farmingTime(selfGenTotal)}.
+          </>
+        ) : (
+          'Farming time is unavailable until Farming Calculator has a positive PP/hour.'
+        )}
       </p>
     </section>
   );

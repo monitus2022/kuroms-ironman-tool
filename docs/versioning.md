@@ -1,6 +1,27 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.2.1`.
+Release history for KuroMS Ironman Tool. Current version: `v3.3.0`.
+
+## v3.3.0 — Regular-mode Player Ranking
+
+- **Player Ranking in Regular mode (`/regular/rankings`)**
+  - Added a Regular-mode **Player Ranking** tab copied from the Ironman Ranking leaderboard, filters, and infographics
+  - Combines public KuroMS **Regular** (`mode=normal`), **Hardcore** (`mode=hardcore`), and **Fallen** (`mode=hardcore-fallen`) rankings for Lv 280+ players
+  - Status filter: **All / Regular / Hardcore / Fallen**; search by name, class/base-class/job filter, Lv 280+ / Lv 291+ toggle, sorting by level and EXP, and 20-row pagination
+  - **Look up** opens Regular, Hardcore, and Fallen players in Character Lookup; the **Playtime** column is omitted in Regular mode because KuroMS does not provide playtime for regular players (the ranking API returns `ironman_playtime: 0` and regular character cards have no Ironman block)
+  - **View infographics** shows Player Infographics with Regular/Hardcore/Fallen counts plus job, guild, and level distributions
+  - **Guild distribution grouping:** in Rankings infographics (Ironman and Regular), named guilds with under 1% of solo players are grouped into a single **Other** row at the end of the chart; **No guild** remains separate
+- **UI copy pass for mode split and panel moves**
+  - Updated Regular-mode header subtitle, Quick Start cards (Step 1 Watt-to-stat/Quick Roll layout, Hyper Prices maximum/listings wording, mode-aware Farming card, Ironman Ranking job/guild/level infographics, Regular My Character Quick Range wording), and Character Lookup copy
+  - Regular Character Lookup cards omit Ironman-only stat boxes (Ironman bosses killed and Playtime); Ironman cards keep them
+  - Renamed the Regular SCS Market card to **Market vs Self-Generation** with a `PP market` badge to remove repeated "regular server" wording; fixed zero-rate farming-time copy to state it is unavailable until Farming Calculator has positive PP/hour
+  - Regular SCS Step 4 description now states farming and boss impact are unavailable (manual-only Farming, no Boss Calculator), and duplicate farming/boss impact notes were removed; Loose/Strict path descriptions now match their actual filter behavior
+  - Character card help hints are mode-aware: Regular essentials are Range and SCS only, and the Watt buff hint explains the default selection and party-buff adjustment instead of only Ironman @buffme; Rankings infographics subtitle covers job, guild, and level distributions, and the refresh button shows `Loading…` on first load and `Refreshing…` only on reload
+  - **No Group Ironman logic on Regular mode**: no Include Group Ironman toggle, no Group Ironman filter, no group list/detail requests, and no group rows
+  - Fetches Regular rankings with 1000-row pages until results drop below Lv 280, reuses the existing 250-row Hardcore/Fallen fetch, and caches separately for 60 seconds
+- **Navigation and docs**
+  - Added `/regular/rankings` routing, Quick Start card, Regular-mode guide entry, and updated requirements, user guide, README, and tests
+  - Ironman Ranking, Group Ironman behavior, and all other Ironman-mode features are unchanged
 
 ## v3.2.1 — URL-based mode routing and Hyper price refinements
 

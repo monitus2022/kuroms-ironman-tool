@@ -453,17 +453,6 @@ export function ScsProgressionImpactCard({
               </table>
             </div>
 
-            {farming?.reason && (
-              <p className="scs-impact-note">
-                Farming impact:{' '}
-                {unavailableMessage(farming.reason, 'farming', manualOnly)}
-              </p>
-            )}
-            {boss?.reason && (
-              <p className="scs-impact-note">
-                Boss impact: {unavailableMessage(boss.reason, 'boss', manualOnly)}
-              </p>
-            )}
           </>
         )
       )}

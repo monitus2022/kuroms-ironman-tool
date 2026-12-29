@@ -571,6 +571,12 @@
   white-space: nowrap;
 }
 
+.rankings-status-badge.is-regular {
+  border-color: var(--border-accent);
+  background: var(--surface-gold-soft);
+  color: var(--text-muted-brown);
+}
+
 .rankings-status-badge.is-hardcore {
   border-color: var(--border-danger-soft);
   background: var(--surface-danger-soft);

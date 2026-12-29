@@ -25,7 +25,7 @@ export function ScsPathSelectorCard({
             <span className="badge">Default</span>
           </span>
           <span className="scs-path-option-desc">
-            Set a wider range for threshold, you discard the worse SCS manually.
+            Keep the best rolls for your character; discard by-products manually.
           </span>
         </button>
         <button
@@ -38,7 +38,7 @@ export function ScsPathSelectorCard({
             Strict · Threshold filter
           </span>
           <span className="scs-path-option-desc">
-            Set a strict range for threshold, you can scroll everything you get.
+            Set a rectangular stat/Watt threshold; scroll every roll that passes.
           </span>
         </button>
       </div>

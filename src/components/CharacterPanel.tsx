@@ -15,16 +15,24 @@ import {
 } from '../domain/formula';
 import { formatNumber } from '../format';
 import { isCharacterSetupReady } from '../state';
+import type { SiteMode } from '../siteMode';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 
 interface CharacterPanelProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  mode?: SiteMode;
   onReset: () => void;
 }
 
-export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps) {
+export function CharacterPanel({
+  state,
+  setState,
+  mode = 'ironman',
+  onReset,
+}: CharacterPanelProps) {
+  const isRegular = mode === 'regular';
   const { character } = state;
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
@@ -133,7 +141,13 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
         <div className="card-title">
           <h2>Character</h2>
           <span className="badge">Essential stats</span>
-          <HelpHint text="Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range, SCS tools, and Calculate DPM." />
+          <HelpHint
+            text={
+              isRegular
+                ? 'Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range and SCS tools.'
+                : 'Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range, SCS tools, and Calculate DPM.'
+            }
+          />
         </div>
         <div className="result-header-actions">
           <button
@@ -214,7 +228,13 @@ export function CharacterPanel({ state, setState, onReset }: CharacterPanelProps
           <div className="field watk-buff-field">
             <span className="field-label">
               Weapon attack buffs
-              <HelpHint text="Select active multiplicative Watt buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress's Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress's Prayer stacks multiplicatively with the active slot buff. Ironman default: Call of the Wild × Empress's Prayer = 1.144." />
+              <HelpHint
+                text={
+                  isRegular
+                    ? 'Select active multiplicative Watt buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter), and Empress\'s Prayer (+4%, Dawn Warrior). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress\'s Prayer stacks multiplicatively with the active slot buff. Default selection: Call of the Wild × Empress\'s Prayer = 1.144; uncheck buffs your party does not provide.'
+                    : 'Select active multiplicative Watt buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress\'s Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress\'s Prayer stacks multiplicatively with the active slot buff. Ironman default: Call of the Wild × Empress\'s Prayer = 1.144.'
+                }
+              />
             </span>
             <div className="watk-buff-options">
               <label className="checkbox-label">

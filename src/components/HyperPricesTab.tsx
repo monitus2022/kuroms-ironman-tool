@@ -219,8 +219,7 @@ export function HyperPricesTab() {
             <HelpHint text="Current active Perfect Pitch listings from KuroMS Market for every job's Hyper 1, 2, and 3 ETC. Category is the job's base class in the fixed order Warrior, Magician, Bowman, Thief, Pirate; rows default to that category order, then job ID order. Typical price is the median across listings; Lowest is the cheapest active unit listing; Maximum is the highest active unit listing. Listings counts active listings after duplicate same-shop rows at the same unit price are combined. Unit price = bundle price ÷ bundle quantity. FM Room is derived from the KuroMS Market map ID (910000000 + room) and matches KuroMS Market's displayed FM1–FM22 labels. All 40 jobs stay listed even when they have no active listings. Only current active listings are shown; price history is not stored." />
           </div>
           <p className="hyper-prices-subtitle">
-            Current Perfect Pitch listings for all 40 jobs · Hyper 1/2/3 ·
-            regular server
+            Current Perfect Pitch listings for all 40 jobs · Hyper 1/2/3
           </p>
         </div>
         <div className="hyper-header-actions">

@@ -28,9 +28,9 @@ describe('app routing', () => {
     expect(getRoutePath('regular', 'characterInfo')).toBe(
       '/regular/character-lookup',
     );
+    expect(getRoutePath('regular', 'rankings')).toBe('/regular/rankings');
     expect(getRoutePath('regular', 'character')).toBe('/regular/character');
     expect(getRoutePath('regular', 'boss')).toBeNull();
-    expect(getRoutePath('regular', 'rankings')).toBeNull();
   });
 
   it('resolves valid mode paths without rewriting the URL', () => {
@@ -86,7 +86,7 @@ describe('app routing', () => {
   });
 
   it('falls back to the mode default for invalid paths and unknown routes', () => {
-    expect(resolveAppLocation('/regular/rankings', 'ironman')).toEqual({
+    expect(resolveAppLocation('/regular/boss', 'ironman')).toEqual({
       route: { mode: 'regular', tab: 'hyperPrices' },
       canonicalPath: '/regular/hyper-prices',
       needsReplace: true,

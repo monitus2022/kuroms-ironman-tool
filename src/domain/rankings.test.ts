@@ -6,12 +6,15 @@ import {
 } from './jobCatalog';
 import {
   ENDGAME_MIN_LEVEL,
+  OTHER_GUILDS_KEY,
   RANKING_FETCH_LIMIT,
+  REGULAR_RANKING_FETCH_LIMIT,
   RankingFetchError,
   buildRankingDistribution,
   buildRankingLevelDistribution,
   fetchEndgameRankings,
   fetchGroupIronmanRankings,
+  fetchRegularRankings,
   filterRankingPlayers,
   normalizeGroupRankingPlayer,
   normalizeRankingPlayer,
@@ -299,6 +302,46 @@ describe('ranking distributions', () => {
     );
   });
 
+  it('groups guilds below 1% of solo players into Other while keeping No guild separate', () => {
+    const makePlayers = (
+      count: number,
+      guildName: string,
+      startId: number,
+    ) =>
+      Array.from({ length: count }, (_, index) =>
+        player({
+          id: startId + index,
+          name: `${guildName || 'NoGuild'}${startId + index}`,
+          guildName,
+        }),
+      );
+    const largePool = [
+      ...makePlayers(390, 'BigGuild', 10000),
+      ...makePlayers(4, 'ExactOne', 11000),
+      ...makePlayers(3, 'TinyA', 12000),
+      ...makePlayers(2, 'TinyB', 13000),
+      ...makePlayers(1, '', 14000),
+    ];
+
+    const guilds = buildRankingDistribution(largePool, 'guild');
+
+    expect(guilds.map((entry) => [entry.key, entry.label, entry.count])).toEqual([
+      ['guild:bigguild', 'BigGuild', 390],
+      ['guild:exactone', 'ExactOne', 4],
+      ['no-guild', 'No guild', 1],
+      [OTHER_GUILDS_KEY, 'Other', 5],
+    ]);
+    expect(
+      guilds.find((entry) => entry.key === OTHER_GUILDS_KEY)?.percentage,
+    ).toBeCloseTo(1.25, 5);
+    expect(guilds.some((entry) => entry.label === 'TinyA')).toBe(false);
+    expect(guilds.some((entry) => entry.label === 'TinyB')).toBe(false);
+    expect(guilds.reduce((sum, entry) => sum + entry.percentage, 0)).toBeCloseTo(
+      100,
+      5,
+    );
+  });
+
   it('returns an empty distribution for an empty player list', () => {
     expect(buildRankingDistribution([], 'base-class')).toEqual([]);
     expect(buildRankingDistribution([], 'job')).toEqual([]);
@@ -411,6 +454,7 @@ describe('fetching endgame rankings', () => {
     const dataset = await fetchEndgameRankings(fetcher);
     expect(fetcher).toHaveBeenCalledTimes(3);
     expect(dataset.fetchedByMode).toEqual({
+      regular: 0,
       hardcore: 300,
       fallen: 250,
       group: 0,
@@ -420,6 +464,136 @@ describe('fetching endgame rankings', () => {
       true,
     );
     expect(dataset.players.some((entry) => entry.status === 'fallen')).toBe(true);
+  });
+
+  it('fetches regular players with 1000-row pages plus Hardcore and Fallen without group requests', async () => {
+    const requests: Array<{
+      mode: string | null;
+      page: number;
+      limit: string | null;
+    }> = [];
+    const response = (
+      players: RankingApiPlayer[],
+      totalPages: number,
+      limit: number,
+    ) =>
+      new Response(
+        JSON.stringify({
+          players,
+          pagination: {
+            page: 1,
+            limit,
+            totalItems: players.length,
+            totalPages,
+          },
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      expect(url.pathname).not.toContain('group');
+      const mode = url.searchParams.get('mode');
+      const page = Number(url.searchParams.get('page'));
+      const limit = url.searchParams.get('limit');
+      requests.push({ mode, page, limit });
+      if (mode === 'normal') {
+        expect(limit).toBe(String(REGULAR_RANKING_FETCH_LIMIT));
+        if (page === 1) {
+          return response(
+            [
+              rawPlayer({ id: 1, name: 'RegOne', level: 290, ironman_mode: 0 }),
+              rawPlayer({ id: 2, name: 'RegTwo', level: 285, ironman_mode: 0 }),
+            ],
+            3,
+            REGULAR_RANKING_FETCH_LIMIT,
+          );
+        }
+        if (page === 2) {
+          return response(
+            [
+              rawPlayer({ id: 3, name: 'RegThree', level: 282, ironman_mode: 0 }),
+              rawPlayer({ id: 4, name: 'RegFour', level: 280, ironman_mode: 0 }),
+            ],
+            3,
+            REGULAR_RANKING_FETCH_LIMIT,
+          );
+        }
+        return response(
+          [rawPlayer({ id: 5, name: 'RegLow', level: 279, ironman_mode: 0 })],
+          3,
+          REGULAR_RANKING_FETCH_LIMIT,
+        );
+      }
+      expect(limit).toBe(String(RANKING_FETCH_LIMIT));
+      if (mode === 'hardcore') {
+        return response(
+          [
+            rawPlayer({ id: 10, name: 'HardOne', level: 286, ironman_mode: 2 }),
+            rawPlayer({ id: 11, name: 'HardLow', level: 279, ironman_mode: 2 }),
+          ],
+          1,
+          RANKING_FETCH_LIMIT,
+        );
+      }
+      return response(
+        [
+          rawPlayer({ id: 20, name: 'FallenOne', level: 284, ironman_mode: 1 }),
+          rawPlayer({ id: 21, name: 'FallenTwo', level: 280, ironman_mode: 1 }),
+        ],
+        1,
+        RANKING_FETCH_LIMIT,
+      );
+    }) as unknown as typeof fetch;
+
+    const dataset = await fetchRegularRankings(fetcher);
+
+    expect(requests).toEqual([
+      { mode: 'normal', page: 1, limit: '1000' },
+      { mode: 'hardcore', page: 1, limit: '250' },
+      { mode: 'hardcore-fallen', page: 1, limit: '250' },
+      { mode: 'normal', page: 2, limit: '1000' },
+      { mode: 'normal', page: 3, limit: '1000' },
+    ]);
+    expect(dataset.fetchedByMode).toEqual({
+      regular: 5,
+      hardcore: 2,
+      fallen: 2,
+      group: 0,
+    });
+    expect(dataset.players).toHaveLength(7);
+    expect(
+      dataset.players.filter((entry) => entry.status === 'regular'),
+    ).toHaveLength(4);
+    expect(
+      dataset.players.filter((entry) => entry.status === 'hardcore'),
+    ).toHaveLength(1);
+    expect(
+      dataset.players.filter((entry) => entry.status === 'fallen'),
+    ).toHaveLength(2);
+    expect(
+      dataset.players.some((entry) => entry.status === 'group'),
+    ).toBe(false);
+    expect(
+      dataset.players.every((entry) => entry.level >= ENDGAME_MIN_LEVEL),
+    ).toBe(true);
+  });
+
+  it('filters Regular players separately from Hardcore and Fallen', () => {
+    const players = [
+      player({ id: 1, name: 'RegularOne', ironman_mode: 0 }, 'regular'),
+      player({ id: 2, name: 'HardOne', ironman_mode: 2 }, 'hardcore'),
+      player({ id: 3, name: 'FallenOne', ironman_mode: 1 }, 'fallen'),
+    ];
+    expect(
+      filterRankingPlayers(players, { status: 'regular' }).map(
+        (entry) => entry.name,
+      ),
+    ).toEqual(['RegularOne']);
+    expect(
+      filterRankingPlayers(players, { status: 'all' }).map(
+        (entry) => entry.name,
+      ),
+    ).toEqual(['RegularOne', 'HardOne', 'FallenOne']);
   });
 
   it('fetches Group Ironman members separately and skips groups that cannot contain Lv 280+', async () => {
@@ -525,6 +699,7 @@ describe('fetching endgame rankings', () => {
       false,
     );
     expect(dataset.fetchedByMode).toEqual({
+      regular: 0,
       hardcore: 0,
       fallen: 0,
       group: 3,

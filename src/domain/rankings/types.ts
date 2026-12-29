@@ -1,6 +1,6 @@
 import type { BaseClassId } from '../jobCatalog';
 
-export type RankingStatus = 'hardcore' | 'fallen' | 'group';
+export type RankingStatus = 'regular' | 'hardcore' | 'fallen' | 'group';
 export type RankingStatusFilter = 'all' | RankingStatus;
 export type RankingSortKey =
   | 'level'

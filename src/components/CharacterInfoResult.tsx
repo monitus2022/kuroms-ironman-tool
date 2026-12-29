@@ -114,6 +114,7 @@ export function CharacterInfoResult({
     }));
   };
   const jobLabel = getCharacterJobLabel(card.job);
+  const showIronmanStats = card.ironman.mode !== null && card.ironman.mode !== 0;
   const expPercent =
     card.expPercent !== null && Number.isFinite(card.expPercent)
       ? Math.min(100, Math.max(0, card.expPercent))
@@ -235,22 +236,26 @@ export function CharacterInfoResult({
                 : `Rank #${formatNumber(card.rank, 0)}`}
             </small>
           </div>
-          <div className="stat-box">
-            <span>Ironman bosses killed</span>
-            <strong>{formatNullableNumber(card.ironman.bossesKilled)}</strong>
-            <small className="stat-sub">
-              {card.ironman.deaths === null
-                ? 'Deaths —'
-                : `Deaths: ${formatNumber(card.ironman.deaths, 0)}`}
-            </small>
-          </div>
-          <div className="stat-box">
-            <span>Playtime</span>
-            <strong>{formatCharacterPlaytime(card.ironman.playtimeMs)}</strong>
-            <small className="stat-sub">
-              Started {card.ironman.startDate || '—'}
-            </small>
-          </div>
+          {showIronmanStats && (
+            <>
+              <div className="stat-box">
+                <span>Ironman bosses killed</span>
+                <strong>{formatNullableNumber(card.ironman.bossesKilled)}</strong>
+                <small className="stat-sub">
+                  {card.ironman.deaths === null
+                    ? 'Deaths —'
+                    : `Deaths: ${formatNumber(card.ironman.deaths, 0)}`}
+                </small>
+              </div>
+              <div className="stat-box">
+                <span>Playtime</span>
+                <strong>{formatCharacterPlaytime(card.ironman.playtimeMs)}</strong>
+                <small className="stat-sub">
+                  Started {card.ironman.startDate || '—'}
+                </small>
+              </div>
+            </>
+          )}
           <div className="stat-box">
             <span>Average EXP / day</span>
             <strong>

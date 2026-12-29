@@ -1,0 +1,87 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { CharacterInfoCard } from '../domain/characterInfo';
+import { createDefaultState } from '../state';
+import { CharacterInfoResult } from './CharacterInfoResult';
+
+afterEach(cleanup);
+
+function card(overrides: Partial<CharacterInfoCard> = {}): CharacterInfoCard {
+  return {
+    id: 1,
+    name: 'TestPlayer',
+    level: 285,
+    exp: 1000,
+    expToNext: 2000,
+    expRemaining: 1000,
+    expPercent: 50,
+    maxLevel: 300,
+    job: 422,
+    fame: 10,
+    rank: 100,
+    guildName: 'GuildA',
+    mapName: 'Free Market Entrance',
+    created: '2026-12-15',
+    generatedAt: '2026-12-26T07:58:49.006Z',
+    stats: {
+      str: 4,
+      dex: 4,
+      int: 4,
+      luk: 1478,
+      maxHp: 76534,
+      maxMp: 99000,
+    },
+    ironman: {
+      mode: null,
+      deaths: null,
+      bossesKilled: null,
+      playtimeMs: null,
+      startDate: '',
+    },
+    grinding: {
+      avgPerDay: null,
+      etaDays: null,
+      lastFullWeekExp: null,
+    },
+    equipment: { gear: [], cosmetic: [], pet: [] },
+    ...overrides,
+  };
+}
+
+describe('CharacterInfoResult', () => {
+  it('omits Ironman-only stat boxes for regular character cards', () => {
+    const state = createDefaultState();
+    state.characterInfo.showGearProgressionTimeline = false;
+    render(
+      <CharacterInfoResult card={card()} state={state} setState={() => {}} />,
+    );
+
+    expect(screen.getByText('Average EXP / day')).toBeTruthy();
+    expect(screen.queryByText('Ironman bosses killed')).toBeNull();
+    expect(screen.queryByText('Playtime')).toBeNull();
+  });
+
+  it('shows Ironman stat boxes for Ironman character cards', () => {
+    const state = createDefaultState();
+    state.characterInfo.showGearProgressionTimeline = false;
+    render(
+      <CharacterInfoResult
+        card={card({
+          ironman: {
+            mode: 2,
+            deaths: 0,
+            bossesKilled: 10,
+            playtimeMs: 3_600_000,
+            startDate: '2026-12-15',
+          },
+        })}
+        state={state}
+        setState={() => {}}
+      />,
+    );
+
+    expect(screen.getByText('Ironman bosses killed')).toBeTruthy();
+    expect(screen.getByText('Playtime')).toBeTruthy();
+  });
+});

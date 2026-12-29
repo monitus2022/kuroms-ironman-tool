@@ -7,6 +7,9 @@ import {
   RANKING_CACHE_MS,
   RANKING_FETCH_LIMIT,
   RANKING_MAX_PAGES_PER_MODE,
+  REGULAR_RANKING_API_MODE,
+  REGULAR_RANKING_FETCH_LIMIT,
+  REGULAR_RANKING_PREFETCH_PAGES,
 } from './constants';
 import { normalizeGroupRankingPlayer, normalizeRankingPlayer } from './normalize';
 import {
@@ -23,10 +26,14 @@ import {
   type RankingStatus,
 } from './types';
 
-function rankingUrl(apiMode: string, page: number): string {
+function rankingUrl(
+  apiMode: string,
+  page: number,
+  limit: number = RANKING_FETCH_LIMIT,
+): string {
   const params = new URLSearchParams({
     page: String(page),
-    limit: String(RANKING_FETCH_LIMIT),
+    limit: String(limit),
     job: 'all',
     mode: apiMode,
     sort: 'level',
@@ -167,6 +174,79 @@ async function fetchRankingMode(
   return collected;
 }
 
+async function fetchRankingModePaged(
+  apiMode: string,
+  status: RankingStatus,
+  minLevel: number,
+  pageLimit: number,
+  fetcher: typeof fetch,
+  signal?: AbortSignal,
+): Promise<IronmanRankingPlayer[]> {
+  const collected: IronmanRankingPlayer[] = [];
+  const fetchPage = async (page: number): Promise<RankingApiResponse> => {
+    const payload = await fetchRankingJson<Partial<RankingApiResponse>>(
+      rankingUrl(apiMode, page, pageLimit),
+      fetcher,
+      signal,
+    );
+    if (!payload || !Array.isArray(payload.players)) {
+      throw new RankingFetchError(
+        'The KuroMS ranking service returned an unexpected response.',
+      );
+    }
+    return payload as RankingApiResponse;
+  };
+
+  const first = await fetchPage(1);
+  if (first.players.length === 0) return collected;
+  collected.push(
+    ...first.players.map((row) => normalizeRankingPlayer(row, status)),
+  );
+  const firstRows = first.players;
+  const firstLastLevel = Number(firstRows[firstRows.length - 1].level) || 0;
+  const totalPages =
+    typeof first.pagination?.totalPages === 'number'
+      ? first.pagination.totalPages
+      : 1;
+  if (firstLastLevel < minLevel || totalPages <= 1) return collected;
+
+  let nextPage = 2;
+  while (nextPage <= totalPages) {
+    const batchPages = Array.from(
+      { length: REGULAR_RANKING_PREFETCH_PAGES },
+      (_, index) => nextPage + index,
+    ).filter((page) => page <= totalPages);
+    const payloads = await Promise.all(batchPages.map((page) => fetchPage(page)));
+    let stop = false;
+    for (let index = 0; index < payloads.length; index += 1) {
+      const payload = payloads[index];
+      const rows = payload.players;
+      if (rows.length === 0) {
+        stop = true;
+        break;
+      }
+      collected.push(
+        ...rows.map((row) => normalizeRankingPlayer(row, status)),
+      );
+      const lastLevel = Number(rows[rows.length - 1].level) || 0;
+      const payloadTotalPages =
+        typeof payload.pagination?.totalPages === 'number'
+          ? payload.pagination.totalPages
+          : totalPages;
+      if (
+        lastLevel < minLevel ||
+        batchPages[index] >= payloadTotalPages
+      ) {
+        stop = true;
+        break;
+      }
+    }
+    if (stop) break;
+    nextPage += batchPages.length;
+  }
+  return collected;
+}
+
 function groupMayContainEndgamePlayer(group: GroupIronmanListApiGroup): boolean {
   const memberCount = Math.max(1, Number(group.member_count) || 1);
   const totalLevel = Number(group.total_level);
@@ -276,6 +356,40 @@ export async function fetchEndgameRankings(
     players: [...byId.values()],
     fetchedAt: Date.now(),
     fetchedByMode: {
+      regular: 0,
+      hardcore: hardcore.length,
+      fallen: fallen.length,
+      group: 0,
+    },
+  };
+}
+
+export async function fetchRegularRankings(
+  fetcher: typeof fetch = fetch,
+  signal?: AbortSignal,
+): Promise<RankingDataset> {
+  const [regular, hardcore, fallen] = await Promise.all([
+    fetchRankingModePaged(
+      REGULAR_RANKING_API_MODE,
+      'regular',
+      ENDGAME_MIN_LEVEL,
+      REGULAR_RANKING_FETCH_LIMIT,
+      fetcher,
+      signal,
+    ),
+    fetchRankingMode('hardcore', 'hardcore', fetcher, signal),
+    fetchRankingMode('hardcore-fallen', 'fallen', fetcher, signal),
+  ]);
+  const byId = new Map<string, IronmanRankingPlayer>();
+  for (const player of [...regular, ...hardcore, ...fallen]) {
+    if (player.level < ENDGAME_MIN_LEVEL) continue;
+    byId.set(`${player.status}:${player.id}`, player);
+  }
+  return {
+    players: [...byId.values()],
+    fetchedAt: Date.now(),
+    fetchedByMode: {
+      regular: regular.length,
       hardcore: hardcore.length,
       fallen: fallen.length,
       group: 0,
@@ -292,6 +406,7 @@ export async function fetchGroupIronmanRankings(
     players: group.players,
     fetchedAt: Date.now(),
     fetchedByMode: {
+      regular: 0,
       hardcore: 0,
       fallen: 0,
       group: group.fetchedMembers,
@@ -300,10 +415,12 @@ export async function fetchGroupIronmanRankings(
 }
 
 let rankingCache: RankingDataset | null = null;
+let regularRankingCache: RankingDataset | null = null;
 let groupRankingCache: RankingDataset | null = null;
 
 export function clearRankingsCache(): void {
   rankingCache = null;
+  regularRankingCache = null;
   groupRankingCache = null;
 }
 
@@ -324,6 +441,26 @@ export async function loadEndgameRankings(options?: {
     options?.signal,
   );
   rankingCache = dataset;
+  return dataset;
+}
+
+export async function loadRegularRankings(options?: {
+  forceRefresh?: boolean;
+  signal?: AbortSignal;
+  fetcher?: typeof fetch;
+}): Promise<RankingDataset> {
+  if (
+    !options?.forceRefresh &&
+    regularRankingCache &&
+    Date.now() - regularRankingCache.fetchedAt < RANKING_CACHE_MS
+  ) {
+    return regularRankingCache;
+  }
+  const dataset = await fetchRegularRankings(
+    options?.fetcher ?? fetch,
+    options?.signal,
+  );
+  regularRankingCache = dataset;
   return dataset;
 }
 

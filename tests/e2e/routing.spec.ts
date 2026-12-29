@@ -112,7 +112,7 @@ test('invalid or cross-mode nested routes fall back to that mode default page', 
 }) => {
   await mockEmptyMarket(page);
 
-  await page.goto('/regular/rankings');
+  await page.goto('/regular/boss');
   await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
   await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
 
