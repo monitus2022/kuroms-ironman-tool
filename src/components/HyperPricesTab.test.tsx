@@ -154,15 +154,21 @@ describe('HyperPricesTab', () => {
     expect(heroRow).not.toBeNull();
     expect(within(heroRow as HTMLElement).getByText('50 PP')).toBeTruthy();
     expect(within(heroRow as HTMLElement).getByText('30 PP')).toBeTruthy();
-    expect(within(heroRow as HTMLElement).getByText('30–100 PP')).toBeTruthy();
+    expect(within(heroRow as HTMLElement).getByText('100 PP')).toBeTruthy();
     expect(
-      within(heroRow as HTMLElement).getByText('3 listings · 3 shops'),
+      within(heroRow as HTMLElement).getByText('3 listings'),
     ).toBeTruthy();
     expect(within(heroRow as HTMLElement).getByText('Warrior')).toBeTruthy();
     expect(within(heroRow as HTMLElement).getByText('13')).toBeTruthy();
     expect(
       document.querySelector('.hyper-summary')?.textContent?.replace(/\s+/g, ' '),
-    ).toContain('1 of 40 jobs listed · 3 listings · 3 shops');
+    ).toContain('1 of 40 jobs listed · 3 listings');
+    expect(
+      within(table).getByRole('columnheader', { name: 'Maximum PP' }),
+    ).toBeTruthy();
+    expect(
+      within(table).queryByRole('columnheader', { name: 'Listings / Shops' }),
+    ).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(3);
 
     const search = screen.getByLabelText('Search job');

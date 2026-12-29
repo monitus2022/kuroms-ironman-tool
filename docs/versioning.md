@@ -10,6 +10,9 @@ Release history for KuroMS Ironman Tool. Current version: `v3.2.0`.
   - Tab changes and the header mode switch update history without a full reload; browser Back/Forward, refresh, and direct links restore the exact mode/tab
   - Invalid or cross-mode routes fall back to that mode's default page
   - Added `public/_redirects` SPA fallback for Cloudflare Pages direct nested-route loads
+- **Hyper Prices refinements**
+  - Replaced **Range (min–max)** with a sortable **Maximum PP** column (highest active listing) alongside Typical (median) and Lowest
+  - Removed duplicate **Shops** counts from the table, summary, and expanded listings; **Listings** now shows only the active listing count
 - **SCS Market tier selector**
   - Added an **SCS 1–SCS 6** selector to the Regular-mode SCS Market comparison, synced with SCS Optimizer through shared `scs.tier` state
   - Market comparison controls now use 4 columns on desktop and 2 columns on narrower screens

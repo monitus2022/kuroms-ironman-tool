@@ -105,8 +105,9 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   });
   await expect(heroRow).toContainText('50 PP');
   await expect(heroRow).toContainText('30 PP');
-  await expect(heroRow).toContainText('30–100 PP');
-  await expect(heroRow).toContainText('3 listings · 3 shops');
+  await expect(heroRow).toContainText('100 PP');
+  await expect(heroRow).toContainText('3 listings');
+  await expect(heroRow).not.toContainText('shops');
   await expect(heroRow).toContainText('Warrior');
   await expect(page.locator('.hyper-no-listings')).toHaveCount(39);
   expect(market.requests).toBe(3);
