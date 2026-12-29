@@ -13,6 +13,9 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.0`.
   - The combined multiplier flows through Quick Range Calculator, Power off-hand exclusions, SCS Optimizer/Quick Roll Calculator/Market Comparison/Simulation/Progression Impact; legacy saves keep Call/Empress flags, derive a Job from saved class/weapon, and drop legacy Echo flags
 - **Gear progression scroll fix**
   - **AbsoLab gloves** now use **AbsoLab's Glove Scroll (2049560)** for prime scrolling and breakdown labels instead of Tyrant's Glove Scroll; Tyrant gloves keep Tyrant's Glove Scroll (2049542)
+- **Regular landing page**
+  - Regular mode now opens on **SCS Optimizer** instead of Hyper Prices, matching Ironman mode; Regular tab order is **SCS Optimizer → SCS Market → Hyper Prices**
+  - `/regular` and `/` with Regular as the last-used mode redirect to `/regular/scs`, so normal visits no longer trigger KuroMS Market API calls until Hyper Prices is opened
 - Updated Math docs, Quick Start, user guide, requirements, README, and tests
 
 ## v3.3.0 — Regular-mode Player Ranking

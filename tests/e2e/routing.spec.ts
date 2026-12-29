@@ -26,8 +26,10 @@ test('direct mode URLs, roots, and root redirects resolve to canonical pages', a
   ).toBe('regular');
 
   await page.goto('/regular');
-  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
-  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
 
   await page.goto('/ironman');
   await expect(page).toHaveURL(/\/ironman\/scs$/);
@@ -45,7 +47,10 @@ test('direct mode URLs, roots, and root redirects resolve to canonical pages', a
   ).toBeVisible();
 
   await page.goto('/');
-  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
   await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
 });
 
@@ -68,8 +73,10 @@ test('mode switch, tabs, reload, and browser history keep URLs in sync', async (
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
 
   await page.getByRole('button', { name: 'Regular', exact: true }).click();
-  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
-  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
 
   await page
     .getByRole('button', { name: 'SCS Market Comparison', exact: true })
@@ -90,8 +97,10 @@ test('mode switch, tabs, reload, and browser history keep URLs in sync', async (
   ).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
-  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
 
   await page.goForward();
   await expect(page).toHaveURL(/\/regular\/scs-market$/);
@@ -113,8 +122,10 @@ test('invalid or cross-mode nested routes fall back to that mode default page', 
   await mockEmptyMarket(page);
 
   await page.goto('/regular/boss');
-  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
-  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
 
   await page.goto('/ironman/hyper-prices');
   await expect(page).toHaveURL(/\/ironman\/scs$/);

@@ -75,9 +75,13 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
   await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle('KuroMS Regular Tool');
-  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
+  expect(market.requests).toBe(0);
   await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'SCS Market Comparison', exact: true }),
@@ -91,8 +95,13 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
     page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }),
   ).toHaveCount(0);
   const regularNavItems = page.locator('.app-nav .nav-item');
-  await expect(regularNavItems.nth(0)).toHaveText('Hyper Prices');
+  await expect(regularNavItems.nth(0)).toHaveText('SCS Optimizer');
   await expect(regularNavItems.nth(1)).toHaveText('SCS Market');
+  await expect(regularNavItems.nth(2)).toHaveText('Hyper Prices');
+
+  await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
+  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
 
   const rows = page.locator('.hyper-price-row');
   await expect(rows).toHaveCount(40);
@@ -283,6 +292,9 @@ test('Regular Hyper prices page has no page overflow on a narrow viewport', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
   await expect(page.locator('.hyper-price-row')).toHaveCount(40);
   await page
     .getByRole('button', { name: 'Show active listings for Hero Hyper 1' })

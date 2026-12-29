@@ -53,10 +53,10 @@ describe('app routing', () => {
     });
     expect(getDefaultRoute('regular')).toEqual({
       mode: 'regular',
-      tab: 'hyperPrices',
+      tab: 'scs',
     });
     expect(getDefaultPath('ironman')).toBe('/ironman/scs');
-    expect(getDefaultPath('regular')).toBe('/regular/hyper-prices');
+    expect(getDefaultPath('regular')).toBe('/regular/scs');
 
     expect(resolveAppLocation('/ironman', 'regular')).toEqual({
       route: { mode: 'ironman', tab: 'scs' },
@@ -64,8 +64,8 @@ describe('app routing', () => {
       needsReplace: true,
     });
     expect(resolveAppLocation('/regular', 'ironman')).toEqual({
-      route: { mode: 'regular', tab: 'hyperPrices' },
-      canonicalPath: '/regular/hyper-prices',
+      route: { mode: 'regular', tab: 'scs' },
+      canonicalPath: '/regular/scs',
       needsReplace: true,
     });
     expect(resolveAppLocation('/', 'ironman')).toEqual({
@@ -74,8 +74,8 @@ describe('app routing', () => {
       needsReplace: true,
     });
     expect(resolveAppLocation('/', 'regular')).toEqual({
-      route: { mode: 'regular', tab: 'hyperPrices' },
-      canonicalPath: '/regular/hyper-prices',
+      route: { mode: 'regular', tab: 'scs' },
+      canonicalPath: '/regular/scs',
       needsReplace: true,
     });
     expect(resolveAppLocation('/regular/farming/', 'ironman')).toEqual({
@@ -87,8 +87,8 @@ describe('app routing', () => {
 
   it('falls back to the mode default for invalid paths and unknown routes', () => {
     expect(resolveAppLocation('/regular/boss', 'ironman')).toEqual({
-      route: { mode: 'regular', tab: 'hyperPrices' },
-      canonicalPath: '/regular/hyper-prices',
+      route: { mode: 'regular', tab: 'scs' },
+      canonicalPath: '/regular/scs',
       needsReplace: true,
     });
     expect(resolveAppLocation('/ironman/hyper-prices', 'regular')).toEqual({
@@ -102,8 +102,8 @@ describe('app routing', () => {
       needsReplace: true,
     });
     expect(resolveAppLocation('/unknown/path', 'regular')).toEqual({
-      route: { mode: 'regular', tab: 'hyperPrices' },
-      canonicalPath: '/regular/hyper-prices',
+      route: { mode: 'regular', tab: 'scs' },
+      canonicalPath: '/regular/scs',
       needsReplace: true,
     });
   });
