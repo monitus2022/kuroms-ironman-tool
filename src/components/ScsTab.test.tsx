@@ -157,9 +157,7 @@ describe('ScsTab', () => {
       ).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(
-        /Regular mode uses manual DPM only; boss DPM impact cannot be estimated from scrolls/,
-      ).length,
+      screen.getAllByText(/Boss Calculator is not available in Regular mode/).length,
     ).toBeGreaterThan(0);
     expect(
       screen.queryByText('Switch Farming Calculator to Calculate DPM mode.'),

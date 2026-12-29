@@ -60,7 +60,6 @@ const REGULAR_TABS: NavTabDef[] = [
   { key: 'regulars', label: 'SCS Market Comparison', navLabel: 'SCS Market' },
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
-  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'character', label: 'My Character' },
 ];
@@ -92,8 +91,8 @@ export default function App() {
   const isRegular = mode === 'regular';
   const siteTitle = getSiteTitle(mode);
   const tabs = isRegular ? REGULAR_TABS : IRONMAN_TABS;
-  // Regular mode uses manual DPM only for Farming and Boss; keep the user's
-  // Ironman DPM mode preference untouched in saved state.
+  // Regular mode uses manual DPM only for Farming and has no Boss tab; keep the
+  // user's Ironman DPM mode preference untouched in saved state.
   const farmingDpmMode: DpmMode = isRegular ? 'manual' : state.farming.dpmMode;
   const bossDpmMode: DpmMode = isRegular ? 'manual' : state.boss.dpmMode;
   const effectiveState = isRegular
@@ -446,34 +445,31 @@ export default function App() {
 
         {tab === 'farming' && (
           <>
-            <DpmModeBar
-              label="Farming mode"
-              mode={farmingDpmMode}
-              manualOnly={isRegular}
-              helpText={
-                isRegular
-                  ? 'Regular mode uses "Let me input my DPM" only. Party skills vary between parties, so DPM is entered manually from the game.'
-                  : '"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'
-              }
-              onChange={setFarmingDpmMode}
-            />
-            {farmingDpmMode === 'calculate' && !showCharacterOnboarding && (
-              <CharacterSummaryBar state={state} onEdit={() => setTab('character')} />
+            {!isRegular && (
+              <DpmModeBar
+                label="Farming mode"
+                mode={farmingDpmMode}
+                helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
+                onChange={setFarmingDpmMode}
+              />
             )}
+            {!isRegular &&
+              farmingDpmMode === 'calculate' &&
+              !showCharacterOnboarding && (
+                <CharacterSummaryBar
+                  state={state}
+                  onEdit={() => setTab('character')}
+                />
+              )}
           </>
         )}
 
-        {tab === 'boss' && (
+        {tab === 'boss' && !isRegular && (
           <>
             <DpmModeBar
               label="Boss mode"
               mode={bossDpmMode}
-              manualOnly={isRegular}
-              helpText={
-                isRegular
-                  ? 'Regular mode uses "Let me input my DPM" only. Party skills vary between parties, so DPM is entered manually from the game.'
-                  : '"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs and Skills. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'
-              }
+              helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs and Skills. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
               onChange={setBossDpmMode}
             />
             {bossDpmMode === 'calculate' && !showCharacterOnboarding && (
@@ -491,7 +487,7 @@ export default function App() {
             {tab === 'farming' && (
               <FarmingTab state={effectiveState} setState={setState} />
             )}
-            {tab === 'boss' && (
+            {tab === 'boss' && !isRegular && (
               <BossTab state={effectiveState} setState={setState} />
             )}
             {tab === 'scs' && (

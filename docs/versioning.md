@@ -6,9 +6,10 @@ Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
 
 - **Ironman / Regular mode switch**
   - Added a top-right **Ironman | Regular** switch (Ironman default, persisted in `localStorage` under `kuroms-tool-site-mode` and restored on return visits)
-  - Regular mode brands the site **KuroMS Regular Tool**, updates the browser title/subtitle, opens on **Hyper Prices**, and keeps shared SCS, Farming, Boss, Character Lookup, and My Character tools
-  - Regular mode uses **manual DPM input only** for Farming and Boss (party skills vary), hiding Calculate DPM, Skills, the saved-character DPM summary, and the under-construction formula warning; Ironman DPM mode preferences stay untouched
-  - Removed the **Beta** tag from the Boss Calculator tab in both modes; the under-construction formula warning now shows only in Ironman Calculate DPM mode
+  - Regular mode brands the site **KuroMS Regular Tool**, updates the browser title/subtitle, opens on **Hyper Prices**, and keeps shared SCS, Farming, Character Lookup, and My Character tools
+  - Regular mode uses **manual DPM input only** for Farming (party skills vary), removes the Farming mode selector row and hides Calculate DPM/Skills; Ironman DPM mode preferences stay untouched
+  - **Boss Calculator is removed from Regular mode** (not in Regular navigation or Quick Start) because party DPM cannot be estimated directly in-game; SCS Progression Impact notes Boss Calculator is unavailable in Regular mode
+  - Removed the **Beta** tag from the Boss Calculator tab; the under-construction formula warning now shows only in Calculate DPM mode
   - Regular-only **SCS Market** (formerly available as For Regulars in Ironman mode) is the second tab in Regular mode and remains the regular-server SCS market comparison; Ironman navigation and Quick Start no longer include a For Regulars entry
   - Regular mode hides **Ironman Ranking**, hides the Ironman Guide menu item and Quick Start callout, and swaps in Regular-aware Quick Start cards; switching modes lands on that mode's default tab
 - **SCS Quick Roll Calculator (Step 1)**

@@ -50,7 +50,7 @@ function unavailableMessage(
     if (manualOnly) {
       return area === 'farming'
         ? 'Regular mode uses manual DPM only; farming DPM impact cannot be estimated from scrolls.'
-        : 'Regular mode uses manual DPM only; boss DPM impact cannot be estimated from scrolls.';
+        : 'Boss Calculator is not available in Regular mode.';
     }
     return area === 'farming'
       ? 'Switch Farming Calculator to Calculate DPM mode.'
@@ -182,7 +182,7 @@ export function ScsProgressionImpactCard({
           <HelpHint
             text={
               manualOnly
-                ? "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot and recalculates estimated character range. Regular mode uses manual DPM only for Farming and Boss, so their DPM and kill-time impact cannot be estimated from scrolls. Actual results vary with each individual scroll roll."
+                ? "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot and recalculates estimated character range. Regular mode uses manual DPM only for Farming and has no Boss Calculator, so DPM and kill-time impact cannot be estimated from scrolls. Actual results vary with each individual scroll roll."
                 : "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained."
             }
           />

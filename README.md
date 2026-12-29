@@ -11,11 +11,11 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 
 | Area | Highlights |
 | :--- | :--- |
-| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally so returning visitors stay in the same mode). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, puts Regular-only **SCS Market** second, and uses manual DPM only for Farming/Boss; Ironman mode keeps Ironman Ranking and hides Regular-only pages. |
+| **Ironman / Regular mode** | Top-right mode switch (Ironman default, remembered locally so returning visitors stay in the same mode). Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, puts Regular-only **SCS Market** second, uses manual DPM only for Farming with no mode selector row, and hides Boss Calculator and Ironman Ranking. |
 | **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter and fixed category sort (default Warrior → Pirate, then job ID order), median, lowest, min–max range, listings/shops, stock, and expandable shop listings with FM room; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
 | **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
 | **Farming Calculator** | Manual DPM (default; Regular mode manual only) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
-| **Boss Calculator** | Manual or skill-based boss DPM (Regular mode manual only), estimated kill time, and 20-minute time-limit comparison. |
+| **Boss Calculator (Ironman only)** | Manual or skill-based boss DPM, estimated kill time, and 20-minute time-limit comparison; hidden in Regular mode. |
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake suggestions and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **My Character** | Saved stats, class/weapon, buffs, Hyper stats, Legion bonuses, skill multipliers, gear bonuses, and Quick Range Calculator. |

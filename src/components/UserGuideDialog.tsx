@@ -174,24 +174,26 @@ export function UserGuideDialog({
               </section>
             )}
 
-            <section className="guide-card guide-card-action">
-              <div className="guide-card-heading">
-                <h3>Boss Calculator</h3>
-                <span className="guide-card-open" aria-hidden="true">Open →</span>
-              </div>
-              <ul>
-                <li>Pick a <strong>Boss preset</strong> → choose HP scaling (<code>1/6</code>–<code>6/6</code>)</li>
-                <li>Ironman solo <code>1/6</code> gives the same loot as <code>6/6</code></li>
-                <li>Set boss time limit (default 20m)</li>
-                <li>Manual DPM works; skill DPM formula is under construction</li>
-              </ul>
-              <button
-                type="button"
-                className="guide-card-hit"
-                aria-label="Open Boss Calculator"
-                onClick={() => onNavigate('boss')}
-              />
-            </section>
+            {!isRegular && (
+              <section className="guide-card guide-card-action">
+                <div className="guide-card-heading">
+                  <h3>Boss Calculator</h3>
+                  <span className="guide-card-open" aria-hidden="true">Open →</span>
+                </div>
+                <ul>
+                  <li>Pick a <strong>Boss preset</strong> → choose HP scaling (<code>1/6</code>–<code>6/6</code>)</li>
+                  <li>Ironman solo <code>1/6</code> gives the same loot as <code>6/6</code></li>
+                  <li>Set boss time limit (default 20m)</li>
+                  <li>Manual DPM works; skill DPM formula is under construction</li>
+                </ul>
+                <button
+                  type="button"
+                  className="guide-card-hit"
+                  aria-label="Open Boss Calculator"
+                  onClick={() => onNavigate('boss')}
+                />
+              </section>
+            )}
 
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
