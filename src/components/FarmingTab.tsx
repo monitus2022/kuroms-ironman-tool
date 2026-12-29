@@ -374,7 +374,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                 min={1}
                 step={1}
                 placeholder="e.g. 30"
-                title="Number of distinct job-specific Hyper 1/2/3 ETCs you see in your inventory. Each job ETC rolls independently, so expected drops = base rate × this count."
+                title="Number of distinct job-specific Hyper 1/2/3 ETCs you see in your inventory or storage. Each job ETC rolls independently, so expected drops = base rate × this count."
                 onValueChange={(value) =>
                   updateFarming({ hyperEtcJobCount: value })
                 }
@@ -382,7 +382,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
             </label>
             <p className="field-note">
               Applies to Hyper 1/2/3 ETC drops. Enter how many job variants you
-              see in your inventory; expected drops = base rate × variants.
+              see in your inventory or storage; expected drops = base rate × variants.
             </p>
           </div>
         </div>
