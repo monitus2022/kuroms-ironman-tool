@@ -21,18 +21,20 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 ## Architecture map
 
 - `src/App.tsx` — top-level tabs, header/guides dialogs, theme, and app-wide state wiring.
+- `src/siteMode.ts` — Ironman/Regular site mode preference (`kuroms-tool-site-mode`, Ironman default) and mode-aware title helper.
 - `src/domain/` — pure calculations, parsing, selectors, and domain types. Put formula/logic changes here and cover them with Vitest.
   - `formula.ts`, `calculator.ts`, `simulation.ts` — range, damage, DPM, crit, buffs.
   - `farming.ts`, `farmingRate.ts`, `mobs.ts`, `experience.ts` — farming rates and leveling.
   - `scs.ts`, `scsAdvisor.ts`, `scsRatios.ts`, `scsSimulation.ts`, `scsProgression.ts` — SCS math/simulation/advisor.
   - `characterInfo.ts`, `gearProgression/` (data, stats, rules, gems, prime, stage, audit), `gearComparison.ts`, `gearRangeBasis.ts` — public character cards, gear audit/prime/stage/timeline, comparisons.
   - `rankings/` (constants, types, normalize, api, selectors), `jobCatalog.ts` — Hardcore/Fallen/Group Ironman rankings, filters, distributions.
+  - `hyperMarket.ts` — Regular-mode KuroMS Market Hyper 1/2/3 aggregation, PP percentile stats, 15-minute cache/in-flight dedupe, timeout and error handling.
 - `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`, the SCS `useScsTabModel`/`useScsBudgetAdvisorModel` + setup/results/deep-dive cards and Budget Advisor view); keep API fetching in domain/data helpers where practical.
 - `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).
-- `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, sources). Treat as source of truth with `data/README.md`.
+- `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, Hyper job/item IDs, sources). Treat as source of truth with `data/README.md`.
 - `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
 - `src/state/` — persisted `AppState` split into `defaults.ts`, `hydrate.ts`, `hydrateScs.ts`, `lookup.ts`, `migrations.ts`, `storage.ts`, `keys.ts`, `buckets.ts`, `types.ts`; storage key: `kuroms-ironman-tool-state-v18` (see `keys.ts`).
-- `src/styles.css` — entry point importing feature CSS files from `src/styles/` (tokens, base, rankings, shared, components, dialogs, scs, character-lookup, number-input, progression-timeline, patch-notes, character-compare).
+- `src/styles.css` — entry point importing feature CSS files from `src/styles/` (tokens, base, rankings, shared, components, dialogs, scs, character-lookup, number-input, progression-timeline, patch-notes, character-compare, regular).
 - `docs/` — requirements, formula reference, Kurobot Q&A, player progression, gear RNG notes, user guide, versioning/patch notes, UX reports.
 - `docs/versioning.md` — release history; the in-app Patch Notes dialog parses this file.
 
@@ -40,6 +42,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 
 - Never fabricate metrics, dates, item stats, drop rates, or range values. Trace numbers to docs, curated data, or public character/KuroDB data.
 - Do not commit bulk KuroDB/KuroMS database extracts. Add only minimal individual item IDs/info/icons needed by curated rules.
+- `data/curated/hyper-items.json` is the manually maintained all-jobs universe for the Regular Hyper price page. After any KuroMS server update that adds, removes, or renames a job or adds, removes, or changes a Hyper ETC item/tier (including newly detected in-game Hyper items), check KuroDB's item index and update the mapping, its `snapshotDate`/`fetchedAt`/`notes`, and `src/data/curatedData.test.ts` before shipping. Never discover jobs from market search results: jobs with no active listings must remain visible.
 - Keep public site/README/docs free of private, NDA, caregiving/medical, or personal details. Do not use betting/gambling terminology.
 - Do not invent passives, set bonuses, or hidden formulas; mark unknown prime/data as unknown rather than guessing.
 - If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/formula.md` for math, `docs/gear_rng.md` or `data/README.md` for gear data, `docs/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.
@@ -60,11 +63,18 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 3. Run `npm run verify`.
 4. Check related consumers (SCS progression, farming rate, simulations, gear audit, rankings) rather than only the immediate screen.
 
+### KuroMS server update (jobs / Hyper ETC items)
+1. Check KuroDB's current item index for added, removed, or renamed jobs and for changed `Hyper 1/2/3` items or item IDs.
+2. Update `data/curated/hyper-items.json` with only the minimal job labels and Hyper 1/2/3 item IDs, and refresh `snapshotDate`/`fetchedAt`/`notes`.
+3. Update `src/data/curatedData.test.ts` expectations (count/unique IDs/sample mappings) and any display label mappings when the job universe changes.
+4. Run `npm run verify`.
+
 ### API fields / external KuroMS data
 - Public APIs used by the app are under `https://playkuro.com/api/...`. Keep requests cancellable/error-handled; cache public ranking loads for 60s.
 - Group Ironman members do not have public character cards/portraits or guild/gear data; show the group name/details instead and keep Guild distribution solo-only.
 - Rankings default to Hardcore + Fallen only. Group Ironman loading is opt-in via the **Include Group Ironman** toggle (default Off, not persisted); keep solo/group fetches and caches separate so the initial leaderboard loads fast.
 - Do not add bulk character-card fetching or heavy uncached polling.
+- Regular-mode **Hyper Prices** uses three parallel `POST https://playkuro.com/api/market/owl-search` requests (`Hyper 1/2/3`, Perfect Pitch only), caches the aggregated snapshot for 15 minutes in memory + `localStorage`, dedupes in-flight loads, and enforces a 30-second manual refresh cooldown. Keep the table seeded from `data/curated/hyper-items.json`, keep fetch/aggregation logic in `src/domain/hyperMarket.ts`, and avoid adding polling, `active-stores` crawls, or price history without an explicit backend decision.
 
 ## Verification and UI checks
 

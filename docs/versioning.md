@@ -1,6 +1,23 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.0.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.1.0`.
+
+## v3.1.0 — Regular Tool mode and Hyper ETC price page
+
+- **Ironman / Regular mode switch**
+  - Added a top-right **Ironman | Regular** switch (Ironman default, persisted in `localStorage` under `kuroms-tool-site-mode`)
+  - Regular mode brands the site **KuroMS Regular Tool**, updates the browser title/subtitle, opens on **Hyper Prices**, and keeps shared SCS, Farming, Boss, Character Lookup, and My Character tools
+  - Regular mode hides **Ironman Ranking**, relabels **For Regulars** to **SCS Market**, hides the Ironman Guide menu item and Quick Start callout, and swaps in Regular-aware Quick Start cards; switching modes lands on that mode's default tab
+- **Hyper Prices page (Regular mode)**
+  - Shows all 40 jobs for **Hyper 1**, **Hyper 2**, and **Hyper 3** using the curated Hyper item ID mapping; jobs with no active listings remain visible as **No active listings**
+  - Headline **Typical (median PP)** with **Lowest PP**, **Range (P25–P75)** when at least 3 listings exist, **Listings / Shops**, **Stock**, search, sortable columns, and expandable per-shop listings sorted by unit price
+  - Perfect Pitch only; unit price = `pricePerBundle ÷ quantityPerBundle`; repeated same-shop rows at the same unit price are combined so one shop cannot skew the median
+  - Fetches three parallel KuroMS Market `owl-search` queries on cache miss/staleness; no backend, polling loop, or price history
+  - 15-minute cache in memory and `localStorage`, in-flight request dedupe, 30-second manual refresh cooldown, 20-second timeout, stale-cache fallback with Retry, and explicit network/HTTP/API error messages
+- **Curated Hyper job mapping**
+  - Added `data/curated/hyper-items.json` (40 jobs × Hyper 1/2/3 item IDs from KuroDB) and integrity tests
+  - Documented the server-update maintenance requirement in `data/README.md`, `AGENTS.md`, and `docs/requirements.md`
+- Updated Quick Start, Guides, README, requirements, user guide, and tests
 
 ## v3.0.0 — Guided SCS workflow, Batch SCS Planner, and UI revamp
 

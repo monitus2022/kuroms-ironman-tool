@@ -1,8 +1,10 @@
 import { useEffect, useRef } from 'react';
 import type { TabKey } from '../domain/types';
+import type { SiteMode } from '../siteMode';
 
 interface UserGuideDialogProps {
   open: boolean;
+  mode: SiteMode;
   onClose: () => void;
   onNavigate: (tab: TabKey) => void;
   onOpenMathDocs: () => void;
@@ -11,12 +13,14 @@ interface UserGuideDialogProps {
 
 export function UserGuideDialog({
   open,
+  mode,
   onClose,
   onNavigate,
   onOpenMathDocs,
   onOpenIronmanGuide,
 }: UserGuideDialogProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isRegular = mode === 'regular';
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +56,11 @@ export function UserGuideDialog({
         <div className="docs-header">
           <div>
             <h2 id="user-guide-title">Quick Start Guide</h2>
-            <p>SCS in four steps · click a tool card to jump there.</p>
+            <p>
+              {isRegular
+                ? 'Hyper prices and SCS in a few steps · click a tool card to jump there.'
+                : 'SCS in four steps · click a tool card to jump there.'}
+            </p>
           </div>
           <button
             ref={closeButtonRef}
@@ -66,18 +74,20 @@ export function UserGuideDialog({
         </div>
 
         <div className="docs-body guide-body">
-          <section className="guide-callout" aria-label="Ironman guide">
-            <div>
-              <h3>New to Ironman?</h3>
-              <p>
-                Compare Ironman and regular play, pros and cons, and job choices before you
-                start.
-              </p>
-            </div>
-            <button type="button" className="secondary-button" onClick={onOpenIronmanGuide}>
-              Read the Ironman Guide
-            </button>
-          </section>
+          {!isRegular && (
+            <section className="guide-callout" aria-label="Ironman guide">
+              <div>
+                <h3>New to Ironman?</h3>
+                <p>
+                  Compare Ironman and regular play, pros and cons, and job choices before you
+                  start.
+                </p>
+              </div>
+              <button type="button" className="secondary-button" onClick={onOpenIronmanGuide}>
+                Read the Ironman Guide
+              </button>
+            </section>
+          )}
 
           <div className="guide-flow" aria-label="SCS Optimizer flow">
             <section className="guide-flow-card">
@@ -116,12 +126,36 @@ export function UserGuideDialog({
               <ul>
                 <li><strong>Step 4</strong>: progression impact</li>
                 <li>Deep Dive: Roll Checker, Outcome Explorer, Threshold Lab &amp; Advanced Policy Explorer</li>
-                <li>Regular-server market comparison is in <strong>For Regulars</strong></li>
+                <li>
+                  {isRegular
+                    ? 'Hyper prices live in Hyper Prices; SCS market comparison is in SCS Market'
+                    : 'Regular-server market comparison is in For Regulars'}
+                </li>
               </ul>
             </section>
           </div>
 
           <div className="guide-grid">
+            {isRegular && (
+              <section className="guide-card guide-card-action">
+                <div className="guide-card-heading">
+                  <h3>Hyper Prices</h3>
+                  <span className="guide-card-open" aria-hidden="true">Open →</span>
+                </div>
+                <ul>
+                  <li>All 40 jobs for Hyper 1, Hyper 2, and Hyper 3</li>
+                  <li>Median, lowest PP, typical range, depth, and stock</li>
+                  <li>15-minute cache with manual refresh and expandable listings</li>
+                </ul>
+                <button
+                  type="button"
+                  className="guide-card-hit"
+                  aria-label="Open Hyper Prices"
+                  onClick={() => onNavigate('hyperPrices')}
+                />
+              </section>
+            )}
+
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
                 <h3>Boss Calculator</h3>
@@ -178,28 +212,30 @@ export function UserGuideDialog({
               />
             </section>
 
-            <section className="guide-card guide-card-action">
-              <div className="guide-card-heading">
-                <h3>Ironman Ranking</h3>
-                <span className="guide-card-open" aria-hidden="true">Open →</span>
-              </div>
-              <ul>
-                <li>Combined Hardcore + Fallen + Group Ironman leaderboard for Lv 280+ endgame Ironmen</li>
-                <li>Filter by base class (All Thieves) or one job (Shadower)</li>
-                <li>Search by name; ranked by level and EXP; Group Ironman rows have no Look up button</li>
-                <li>Open <strong>View infographics</strong> for job and guild distributions</li>
-              </ul>
-              <button
-                type="button"
-                className="guide-card-hit"
-                aria-label="Open Ironman Ranking"
-                onClick={() => onNavigate('rankings')}
-              />
-            </section>
+            {!isRegular && (
+              <section className="guide-card guide-card-action">
+                <div className="guide-card-heading">
+                  <h3>Ironman Ranking</h3>
+                  <span className="guide-card-open" aria-hidden="true">Open →</span>
+                </div>
+                <ul>
+                  <li>Combined Hardcore + Fallen + Group Ironman leaderboard for Lv 280+ endgame Ironmen</li>
+                  <li>Filter by base class (All Thieves) or one job (Shadower)</li>
+                  <li>Search by name; ranked by level and EXP; Group Ironman rows have no Look up button</li>
+                  <li>Open <strong>View infographics</strong> for job and guild distributions</li>
+                </ul>
+                <button
+                  type="button"
+                  className="guide-card-hit"
+                  aria-label="Open Ironman Ranking"
+                  onClick={() => onNavigate('rankings')}
+                />
+              </section>
+            )}
 
             <section className="guide-card guide-card-action">
               <div className="guide-card-heading">
-                <h3>For Regulars</h3>
+                <h3>{isRegular ? 'SCS Market' : 'For Regulars'}</h3>
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
@@ -210,7 +246,7 @@ export function UserGuideDialog({
               <button
                 type="button"
                 className="guide-card-hit"
-                aria-label="Open For Regulars"
+                aria-label={isRegular ? 'Open SCS Market' : 'Open For Regulars'}
                 onClick={() => onNavigate('regulars')}
               />
             </section>

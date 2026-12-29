@@ -1,0 +1,365 @@
+.site-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.18rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-alt);
+}
+
+.site-mode-switch-button {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0.38rem 0.72rem;
+  background: transparent;
+  color: var(--text-label);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.site-mode-switch-button:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+  color: var(--text-strong);
+}
+
+.site-mode-switch-button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  box-shadow: 0 2px 8px var(--shadow-button);
+}
+
+.site-mode-switch-button:focus-visible {
+  outline: 2px solid var(--focus-ring-soft);
+  outline-offset: 1px;
+}
+
+.hyper-prices-card {
+  min-width: 0;
+}
+
+.hyper-prices-header {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.hyper-prices-subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.hyper-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.hyper-prices-card .hyper-refresh-button,
+.hyper-prices-card .hyper-retry-button {
+  margin-top: 0;
+  padding: 0.42rem 0.72rem;
+  font-size: 0.8rem;
+}
+
+.hyper-refresh-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.hyper-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  border: 1px solid var(--border-danger-strong);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  background: var(--surface-danger-soft);
+  color: var(--text-alert);
+  font-size: 0.82rem;
+}
+
+.hyper-error p {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.hyper-loading {
+  margin: 0.9rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.hyper-controls {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto;
+  gap: 0.65rem;
+  align-items: end;
+  margin-top: 0.75rem;
+}
+
+.hyper-search-field {
+  max-width: 420px;
+}
+
+.hyper-tier-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.2rem;
+  background: var(--panel-alt);
+}
+
+.hyper-tier-button {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0.4rem 0.72rem;
+  background: transparent;
+  color: var(--text-label);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hyper-tier-button:hover {
+  border-color: var(--border-hover);
+  background: var(--surface-gold-wash);
+}
+
+.hyper-tier-button.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.hyper-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.85rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.7rem;
+}
+
+.hyper-summary p {
+  margin: 0;
+  color: var(--text-body);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.hyper-summary strong {
+  color: var(--text-strong);
+}
+
+.hyper-meta {
+  color: var(--muted) !important;
+  font-size: 0.74rem !important;
+}
+
+.hyper-methodology {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
+.hyper-table-wrap {
+  margin-top: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-alt);
+}
+
+.hyper-price-table {
+  min-width: 900px;
+  font-size: 0.79rem;
+}
+
+.hyper-price-table thead th {
+  background: var(--surface-gold-wash);
+  color: var(--text-label);
+}
+
+.hyper-price-table th,
+.hyper-price-table td {
+  padding: 0.5rem 0.45rem;
+}
+
+.hyper-price-table tbody .hyper-price-row:hover td,
+.hyper-price-table tbody .hyper-price-row:hover .hyper-job-cell {
+  background: var(--surface-row-hover);
+}
+
+.hyper-job-cell {
+  background: transparent;
+  color: var(--text-strong);
+  font-size: 0.79rem;
+  font-weight: 800;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.hyper-median-cell strong {
+  color: var(--accent-dark);
+  font-weight: 800;
+}
+
+.hyper-no-listings {
+  color: var(--muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hyper-price-row.is-empty td,
+.hyper-price-row.is-empty .hyper-job-cell {
+  color: var(--muted);
+}
+
+.hyper-sort-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.hyper-sort-button:hover,
+.hyper-sort-button.active {
+  color: var(--accent-dark);
+}
+
+.hyper-sort-button:focus-visible {
+  outline: 2px solid var(--focus-ring-soft);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.hyper-sort-arrow {
+  font-size: 0.62rem;
+  opacity: 0.75;
+}
+
+.hyper-details-heading,
+.hyper-details-cell {
+  text-align: center;
+}
+
+.hyper-prices-card .hyper-expand-button {
+  margin-top: 0;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.hyper-listings-row > td {
+  border-bottom: 1px solid var(--border);
+  background: var(--panel-alt);
+  padding: 0.65rem 0.75rem;
+}
+
+.hyper-listings-panel {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.7rem;
+  background: var(--panel);
+}
+
+.hyper-listings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.45rem;
+}
+
+.hyper-listings-head strong {
+  color: var(--text-strong);
+  font-size: 0.82rem;
+}
+
+.hyper-listings-head span {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.hyper-listings-wrap {
+  margin-top: 0;
+}
+
+.hyper-listings-table {
+  min-width: 520px;
+  font-size: 0.74rem;
+}
+
+.hyper-listings-table thead th {
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.hyper-listings-table th,
+.hyper-listings-table td {
+  padding: 0.32rem 0.35rem;
+}
+
+.hyper-listings-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.hyper-empty {
+  margin: 0.75rem 0 0;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  .hyper-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .hyper-search-field {
+    max-width: none;
+  }
+}
+
+@media (max-width: 620px) {
+  .hyper-header-actions {
+    justify-content: flex-start;
+  }
+
+  .hyper-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

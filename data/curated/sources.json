@@ -6,7 +6,7 @@
       "id": "kurodb-item-pages",
       "name": "KuroDB item database",
       "url": "https://playkuro.com/database/",
-      "notes": "Individual item info and base stats; midpoint values. KuroDB snapshot 2026-12-23, fetched 2026-12-26."
+      "notes": "Individual item info, base stats, and all-jobs Hyper 1/2/3 item IDs. KuroDB snapshot 2026-12-23; item info fetched 2026-12-26, Hyper mapping fetched 2026-12-29. Re-check the KuroDB item index after KuroMS server updates that add/rename jobs or add/change Hyper ETC items."
     },
     {
       "id": "gear-rng-notes",

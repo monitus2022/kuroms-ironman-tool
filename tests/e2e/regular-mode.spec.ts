@@ -1,0 +1,181 @@
+import { expect, test } from '@playwright/test';
+
+const json = (body: unknown) => ({
+  status: 200,
+  contentType: 'application/json',
+  body: JSON.stringify(body),
+});
+
+function listingRow(overrides: Record<string, unknown> = {}) {
+  return {
+    itemId: 4037000,
+    itemName: "Hero's Hyper 1",
+    bundles: 5,
+    price: 100,
+    pricePerBundle: 100,
+    currency: 'PERFECT_PITCH',
+    quantityPerBundle: 1,
+    shopOwner: 'ShopA',
+    shopType: 'hired',
+    mapId: 910000001,
+    channel: 1,
+    ...overrides,
+  };
+}
+
+async function mockHyperMarket(page: import('@playwright/test').Page) {
+  let requests = 0;
+  await page.route('https://playkuro.com/api/market/owl-search', async (route) => {
+    requests += 1;
+    const body = route.request().postDataJSON() as { itemName?: string };
+    const data =
+      body.itemName === 'Hyper 1'
+        ? [
+            listingRow({ shopOwner: 'ShopA', bundles: 5, pricePerBundle: 100 }),
+            listingRow({ shopOwner: 'ShopA', bundles: 2, pricePerBundle: 100 }),
+            listingRow({ shopOwner: 'ShopB', bundles: 4, pricePerBundle: 50, price: 50 }),
+            listingRow({ shopOwner: 'ShopC', bundles: 2, pricePerBundle: 30, price: 30 }),
+            listingRow({
+              shopOwner: 'MesoShop',
+              currency: 'MESO',
+              pricePerBundle: 1,
+              price: 1,
+            }),
+          ]
+        : body.itemName === 'Hyper 3'
+          ? [
+              listingRow({
+                itemId: 4037065,
+                itemName: "FP Mage's Hyper 3",
+                shopOwner: 'BulkShop',
+                bundles: 1,
+                pricePerBundle: 18000,
+                price: 18000,
+                quantityPerBundle: 10000,
+              }),
+            ]
+          : [];
+    await route.fulfill(
+      json({ success: true, source: 'game_server', total: data.length, data }),
+    );
+  });
+  return {
+    get requests() {
+      return requests;
+    },
+  };
+}
+
+test('Regular mode shows Hyper prices for all jobs and persists across reloads', async ({
+  page,
+}) => {
+  const market = await mockHyperMarket(page);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle('KuroMS Regular Tool');
+  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'SCS Market Comparison', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ironman Ranking', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'For Regulars', exact: true })).toHaveCount(0);
+
+  const rows = page.locator('.hyper-price-row');
+  await expect(rows).toHaveCount(40);
+  const heroRow = rows.filter({
+    has: page.locator('.hyper-job-cell', { hasText: /^Hero$/ }),
+  });
+  await expect(heroRow).toContainText('50 PP');
+  await expect(heroRow).toContainText('30 PP');
+  await expect(heroRow).toContainText('40–75 PP');
+  await expect(heroRow).toContainText('3 listings · 3 shops');
+  await expect(page.locator('.hyper-no-listings')).toHaveCount(39);
+  expect(market.requests).toBe(3);
+
+  await page
+    .getByRole('button', { name: 'Show active listings for Hero Hyper 1' })
+    .click();
+  const listingsTable = page.getByRole('table', {
+    name: 'Hero Hyper 1 active listings',
+  });
+  await expect(listingsTable).toContainText('ShopA');
+  await expect(listingsTable).toContainText('ShopB');
+  await expect(listingsTable).toContainText('ShopC');
+  await expect(listingsTable).not.toContainText('MesoShop');
+
+  const search = page.getByLabel('Search job');
+  await search.fill('hero');
+  await expect(rows).toHaveCount(1);
+  await search.fill('');
+  await expect(rows).toHaveCount(40);
+
+  await page.getByRole('button', { name: 'Hyper 3', exact: true }).click();
+  await expect(
+    page.getByRole('table', { name: 'Hyper ETC prices for Hyper 3' }),
+  ).toBeVisible();
+  const fpRow = page.locator('.hyper-price-row').filter({
+    has: page.locator('.hyper-job-cell', { hasText: /^F\/P Arch Mage$/ }),
+  });
+  await expect(fpRow).toContainText('1.8 PP');
+  await expect(page.locator('.hyper-no-listings')).toHaveCount(39);
+
+  await page.getByRole('button', { name: 'Quick Start', exact: true }).click();
+  const quickStart = page.getByRole('dialog', { name: 'Quick Start Guide' });
+  await expect(quickStart).toBeVisible();
+  await expect(quickStart).not.toContainText('New to Ironman?');
+  await expect(quickStart.getByRole('heading', { name: 'Hyper Prices' })).toBeVisible();
+  await expect(quickStart.getByRole('button', { name: 'Open SCS Market' })).toBeVisible();
+  await page.getByRole('button', { name: 'Close user guide' }).click();
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(rows).toHaveCount(40);
+  expect(market.requests).toBe(3);
+
+  await page
+    .getByRole('button', { name: 'SCS Market Comparison', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'SCS Market Comparison', level: 2 }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Regular Server Market Comparison' }),
+  ).toBeVisible();
+
+  await page.getByRole('button', { name: 'Ironman', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
+  await expect(page).toHaveTitle('KuroMS Ironman Tool');
+  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ironman Ranking', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toHaveCount(0);
+});
+
+test('Regular Hyper prices page has no page overflow on a narrow viewport', async ({
+  page,
+}) => {
+  await mockHyperMarket(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page.locator('.hyper-price-row')).toHaveCount(40);
+  await page
+    .getByRole('button', { name: 'Show active listings for Hero Hyper 1' })
+    .click();
+  await expect(
+    page.getByRole('table', { name: 'Hero Hyper 1 active listings' }),
+  ).toBeVisible();
+
+  const dimensions = await page.evaluate(() => ({
+    documentWidth: document.documentElement.scrollWidth,
+    bodyWidth: document.body.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+  expect(dimensions.documentWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+  expect(dimensions.bodyWidth).toBeLessThanOrEqual(dimensions.viewportWidth);
+});

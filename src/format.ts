@@ -3,6 +3,14 @@ export function formatNumber(value: number, maximumFractionDigits = 2): string {
   return value.toLocaleString('en-US', { maximumFractionDigits });
 }
 
+export function formatPp(
+  value: number | null | undefined,
+  maximumFractionDigits = 2,
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return '—';
+  return `${formatNumber(value, maximumFractionDigits)} PP`;
+}
+
 const SHORT_NUMBER_UNITS = [
   { value: 1e12, suffix: 't' },
   { value: 1e9, suffix: 'b' },
