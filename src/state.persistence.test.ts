@@ -415,12 +415,12 @@ describe('state persistence and defaults', () => {
     expect(state.scs.advisorTargetMaxPercent).toBe(100);
     expect(state.scs.rollCheckAttribute).toBe(20);
     expect(state.scs.rollCheckAttack).toBe(9);
-    expect(state.farming.dpmMode).toBe('calculate');
+    expect(state.farming.dpmMode).toBe('manual');
     expect(state.farming.manualDpm).toBe('');
     expect(state.farming.levelingCurrentLevel).toBe('');
     expect(state.farming.levelingExpPercent).toBe(0);
     expect(state.farming.levelingHours).toBe(1);
-    expect(state.boss.dpmMode).toBe('calculate');
+    expect(state.boss.dpmMode).toBe('manual');
     expect(state.boss.manualDpm).toBe('');
     expect(state.farming.skills.signatureCastMode).toBe('meter');
     expect(state.farming.skills.meterSignatureCasts).toBe('');

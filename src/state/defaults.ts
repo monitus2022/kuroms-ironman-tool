@@ -127,7 +127,7 @@ export function createDefaultState(): AppState {
       ],
     },
     farming: {
-      dpmMode: 'calculate',
+      dpmMode: 'manual',
       manualDpm: '',
       skills: defaultFarmingSkills(),
       mobId: MOBS[1]?.id ?? MOBS[0]?.id ?? 'custom',
@@ -147,7 +147,7 @@ export function createDefaultState(): AppState {
       levelingHours: 1,
     },
     boss: {
-      dpmMode: 'calculate',
+      dpmMode: 'manual',
       manualDpm: '',
       skills: defaultBossSkills(),
       bossName: '',

@@ -93,7 +93,11 @@ export function ScsBatchPlannerCard({
         <span className="badge">Auto-generate</span>
       </div>
 
-      <div className="scs-batch-controls">
+      <div
+        className={`scs-batch-controls${
+          mode === 'threshold' ? ' scs-batch-controls-strict' : ''
+        }`}
+      >
         <div className="field">
           <span>SCS stat wanted</span>
           <div className="stat-box scs-readonly-box scs-batch-stat-box">
@@ -155,8 +159,7 @@ export function ScsBatchPlannerCard({
                             <strong>Top {candidate.rank}</strong>
                             <small>
                               {formatPp(candidate.result.estimate.expectedTotalPp)}{' '}
-                              expected · floor +{candidate.result.minAttribute}/
-                              {candidate.result.minAttack}
+                              expected
                             </small>
                           </button>
                         );

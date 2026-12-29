@@ -183,6 +183,14 @@
   grid-template-columns: 1fr;
 }
 
+.scs-step-3-grid .scs-batch-controls.scs-batch-controls-strict {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.scs-batch-controls-strict > .field:first-child {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 760px) {
   .scs-input-grid.scs-setup-inputs,
   .scs-path-options {
@@ -557,8 +565,13 @@
 @media (max-width: 520px) {
   .scs-batch-topn-options,
   .scs-batch-confidence-options,
-  .scs-batch-matrix-summary {
+  .scs-batch-matrix-summary,
+  .scs-step-3-grid .scs-batch-controls.scs-batch-controls-strict {
     grid-template-columns: 1fr;
+  }
+
+  .scs-batch-controls-strict > .field:first-child {
+    grid-column: auto;
   }
 }
 

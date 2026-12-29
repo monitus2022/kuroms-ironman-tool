@@ -381,17 +381,37 @@ button {
 }
 
 .manual-dpm-field {
-  max-width: 360px;
+  max-width: 460px;
 }
 
 .manual-dpm-panel {
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--border);
+  margin: 0 0 1rem;
+  padding: 0.8rem 0.9rem;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold-light), var(--surface-gold-soft));
+  box-shadow: 0 4px 12px var(--shadow-sm);
+}
+
+.manual-dpm-panel .manual-dpm-field > span {
+  color: var(--accent-dark);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.manual-dpm-panel .manual-dpm-field input {
+  padding: 0.55rem 0.65rem;
+  border-color: var(--accent);
+  background: var(--panel);
+  color: var(--text-strong);
+  font-size: 1.25rem;
+  font-weight: 800;
 }
 
 .manual-dpm-panel .hint {
-  margin-top: 0.4rem;
+  margin-top: 0.5rem;
+  color: var(--text-body);
+  font-weight: 600;
 }
 
 .farming-columns.quick-farming-columns {

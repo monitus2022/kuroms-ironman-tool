@@ -325,7 +325,7 @@ export default function App() {
             <DpmModeBar
               label="Farming mode"
               mode={farmingDpmMode}
-              helpText={'Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input my DPM" hides character inputs and uses the DPM you enter manually from the game.'}
+              helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
               onChange={setFarmingDpmMode}
             />
             {farmingDpmMode === 'calculate' && !showCharacterOnboarding && (
@@ -339,7 +339,7 @@ export default function App() {
             <DpmModeBar
               label="Boss mode"
               mode={bossDpmMode}
-              helpText={'Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input my DPM" hides character inputs and Skills and uses the DPM you enter manually from the game.'}
+              helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs and Skills. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
               onChange={setBossDpmMode}
             />
             {bossDpmMode === 'calculate' && !showCharacterOnboarding && (

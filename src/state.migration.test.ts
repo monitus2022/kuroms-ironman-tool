@@ -568,7 +568,7 @@ describe('state migrations', () => {
     expect('powerExSecondary' in state.character).toBe(false);
   });
 
-  it('loads v10 state with default calculate farming mode and empty manual DPM', () => {
+  it('loads v10 state with default manual farming mode and empty manual DPM', () => {
     const defaults = createDefaultState();
     fakeStorage({
       [V10_KEY]: JSON.stringify({
@@ -582,11 +582,11 @@ describe('state migrations', () => {
     });
 
     const state = loadState();
-    expect(state.farming.dpmMode).toBe('calculate');
+    expect(state.farming.dpmMode).toBe('manual');
     expect(state.farming.manualDpm).toBe('');
   });
 
-  it('loads v11 state with default calculate boss mode and empty manual DPM', () => {
+  it('loads v11 state with default manual boss mode and empty manual DPM', () => {
     const defaults = createDefaultState();
     fakeStorage({
       [V11_KEY]: JSON.stringify({
@@ -600,7 +600,7 @@ describe('state migrations', () => {
     });
 
     const state = loadState();
-    expect(state.boss.dpmMode).toBe('calculate');
+    expect(state.boss.dpmMode).toBe('manual');
     expect(state.boss.manualDpm).toBe('');
   });
 

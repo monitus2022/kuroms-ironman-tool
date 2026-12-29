@@ -188,7 +188,7 @@ export function hydrateCurrentState(parsed: StoredPartialState): AppState {
     farming: {
       ...defaults.farming,
       ...(parsed.farming ?? {}),
-      dpmMode: parsed.farming?.dpmMode === 'manual' ? 'manual' : 'calculate',
+      dpmMode: parsed.farming?.dpmMode === 'calculate' ? 'calculate' : 'manual',
       manualDpm:
         parsed.farming?.manualDpm === '' || typeof parsed.farming?.manualDpm === 'number'
           ? parsed.farming.manualDpm
@@ -205,7 +205,7 @@ export function hydrateCurrentState(parsed: StoredPartialState): AppState {
     boss: {
       ...defaults.boss,
       ...(parsed.boss ?? {}),
-      dpmMode: parsed.boss?.dpmMode === 'manual' ? 'manual' : 'calculate',
+      dpmMode: parsed.boss?.dpmMode === 'calculate' ? 'calculate' : 'manual',
       manualDpm:
         parsed.boss?.manualDpm === '' || typeof parsed.boss?.manualDpm === 'number'
           ? parsed.boss.manualDpm
