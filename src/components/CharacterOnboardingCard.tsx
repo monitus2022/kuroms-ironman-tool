@@ -7,6 +7,10 @@ import {
 } from '../data/classes';
 import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
 import { isCharacterSetupReady } from '../state';
+import {
+  getCharacterJobOptions,
+  getDefaultCharacterJobId,
+} from '../domain/characterJobs';
 import { NumInput } from './NumInput';
 
 interface CharacterOnboardingCardProps {
@@ -41,11 +45,14 @@ export function CharacterOnboardingCard({
 
   const handleClassChange = (classKey: ClassKey) => {
     const nextClass = getClassDef(classKey);
+    const weaponId = nextClass.weapons[0].id;
     updateCharacter({
       classKey,
-      weaponId: nextClass.weapons[0].id,
+      weaponId,
+      jobId: getDefaultCharacterJobId(classKey, weaponId),
     });
   };
+  const jobOptions = getCharacterJobOptions(character.classKey);
 
   const statOrder: StatKey[] = ['str', 'dex', 'int', 'luk'];
   const usedStats = new Set<StatKey>([classDef.mainStat, ...classDef.secondaryStats]);
@@ -87,6 +94,7 @@ export function CharacterOnboardingCard({
           <label className="field">
             <span>Base class</span>
             <select
+              aria-label="Base class"
               value={character.classKey}
               onChange={(event) =>
                 handleClassChange(event.target.value as ClassKey)
@@ -101,8 +109,24 @@ export function CharacterOnboardingCard({
           </label>
 
           <label className="field">
+            <span>Job</span>
+            <select
+              aria-label="Job"
+              value={character.jobId}
+              onChange={(event) => updateCharacter({ jobId: event.target.value })}
+            >
+              {jobOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="field">
             <span>Weapon</span>
             <select
+              aria-label="Weapon"
               value={weapon.id}
               onChange={(event) =>
                 updateCharacter({ weaponId: event.target.value })
@@ -197,8 +221,8 @@ export function CharacterOnboardingCard({
             }
           >
             {isReady
-              ? 'Ready to save. Bonuses, Watt buffs, and Power exclusions can be edited later in My Character.'
-              : 'Enter main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % to continue. Bonuses, Watt buffs, and Power exclusions are in My Character.'}
+              ? 'Ready to save. Weapon attack buffs follow your job and mode automatically; other values and Power exclusions can be edited later in My Character.'
+              : 'Enter main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % to continue. Weapon attack buffs follow your job and mode automatically, and Power exclusions are in My Character.'}
           </p>
           <button
             type="submit"

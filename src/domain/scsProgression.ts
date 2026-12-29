@@ -8,6 +8,7 @@ import {
 import { calculateFarming, estimateKillTimeSeconds } from './farming';
 import { calculateDamageRange, toNum, type RangeResult } from './formula';
 import { calculateProjectedScsRange } from './scs';
+import type { SiteMode } from '../siteMode';
 import type { AppState } from './types';
 
 export interface ScsFarmingSnapshot {
@@ -130,6 +131,7 @@ export function calculateScsProgressionMetrics(
   averageAttribute: number,
   averageAttack: number,
   slots: number,
+  mode: SiteMode = 'ironman',
 ): ScsProgressionMetrics {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
@@ -149,6 +151,7 @@ export function calculateScsProgressionMetrics(
     averageAttribute,
     averageAttack,
     slots,
+    mode,
   );
   const { nextRange, addedMainStat, addedWeaponAttack } = projection;
 

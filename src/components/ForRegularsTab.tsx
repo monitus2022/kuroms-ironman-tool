@@ -1,15 +1,21 @@
 import type { Dispatch, SetStateAction } from 'react';
 import type { AppState } from '../domain/types';
+import type { SiteMode } from '../siteMode';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { useScsTabModel } from './useScsTabModel';
 
 interface ForRegularsTabProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  mode?: SiteMode;
 }
 
-export function ForRegularsTab({ state, setState }: ForRegularsTabProps) {
-  const model = useScsTabModel({ state, setState });
+export function ForRegularsTab({
+  state,
+  setState,
+  mode = 'regular',
+}: ForRegularsTabProps) {
+  const model = useScsTabModel({ state, setState, mode });
 
   return (
     <div className="tab-content for-regulars-tab">

@@ -181,7 +181,8 @@ describe('state persistence and defaults', () => {
     });
 
     const state = loadState();
-    expect(state.character.hasEchoOfHero).toBe(true);
+    expect(state.character.jobId).toBe('shadower');
+    expect('hasEchoOfHero' in state.character).toBe(false);
     expect(state.character.hasCallOfTheWild).toBe(false);
     expect(state.character.hasEmpressPrayer).toBe(true);
     expect(state.scs.tier).toBe(5);
@@ -384,7 +385,8 @@ describe('state persistence and defaults', () => {
     expect(state.character.powerExDex).toBe('');
     expect(state.character.powerExLuk).toBe('');
     expect(state.character.powerExAttack).toBe('');
-    expect(state.character.hasEchoOfHero).toBe(false);
+    expect(state.character.jobId).toBe('shadower');
+    expect('hasEchoOfHero' in state.character).toBe(false);
     expect(state.character.hasCallOfTheWild).toBe(true);
     expect(state.character.hasEmpressPrayer).toBe(true);
     expect(state.character.setupComplete).toBe(false);

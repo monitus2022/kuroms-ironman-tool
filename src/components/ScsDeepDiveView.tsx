@@ -138,6 +138,7 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
             classDef={classDef}
             weapon={weapon}
             baselineRange={baselineRange}
+            mode={model.mode}
           />
         </div>
       </section>

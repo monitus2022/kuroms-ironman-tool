@@ -6,11 +6,16 @@ import {
   getClassDef,
   getWeaponWithMultiplier,
 } from '../data/classes';
+import {
+  getCharacterJobOptions,
+  getDefaultCharacterJobId,
+} from '../domain/characterJobs';
 import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
 import {
+  calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
   calculatePower,
-  calculateWeaponAttackMultiplier,
+  getCharacterAttackBuffs,
   toNum,
 } from '../domain/formula';
 import { formatNumber } from '../format';
@@ -40,16 +45,14 @@ export function CharacterPanel({
     character.classKey,
     weapon.id,
   );
-  const weaponAttackMultiplier = calculateWeaponAttackMultiplier(character);
-  const activeBuffNames = [
-    character.hasCallOfTheWild
-      ? 'Call of the Wild'
-      : character.hasEchoOfHero
-        ? 'Echo of Hero'
-        : null,
-    character.hasEmpressPrayer ? "Empress's Prayer" : null,
-  ].filter((label): label is string => label !== null);
-  const echoInactive = character.hasEchoOfHero && character.hasCallOfTheWild;
+  const weaponAttackMultiplier = calculateCharacterWeaponAttackMultiplier(
+    mode,
+    character,
+  );
+  const attackBuffs = getCharacterAttackBuffs(mode, character);
+  const jobOptions = getCharacterJobOptions(character.classKey);
+  const selectedJobLabel =
+    jobOptions.find((option) => option.id === character.jobId)?.label ?? 'this job';
   const weaponAttackValue = toNum(character.weaponAttack);
   const masteryValue = toNum(character.masteryPercent);
   const mainStatValue = toNum(character.stats[classDef.mainStat]);
@@ -111,9 +114,11 @@ export function CharacterPanel({
 
   const handleClassChange = (classKey: ClassKey) => {
     const nextClass = getClassDef(classKey);
+    const weaponId = nextClass.weapons[0].id;
     updateCharacter({
       classKey,
-      weaponId: nextClass.weapons[0].id,
+      weaponId,
+      jobId: getDefaultCharacterJobId(classKey, weaponId),
     });
   };
 
@@ -160,10 +165,11 @@ export function CharacterPanel({
         </div>
       </div>
 
-      <div className="form-grid two-columns">
+      <div className="form-grid three-columns">
         <label className="field">
           <span>Base class</span>
           <select
+            aria-label="Base class"
             value={character.classKey}
             onChange={(event) => handleClassChange(event.target.value as ClassKey)}
           >
@@ -176,8 +182,24 @@ export function CharacterPanel({
         </label>
 
         <label className="field">
+          <span>Job</span>
+          <select
+            aria-label="Job"
+            value={character.jobId}
+            onChange={(event) => updateCharacter({ jobId: event.target.value })}
+          >
+            {jobOptions.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="field">
           <span>Weapon</span>
           <select
+            aria-label="Weapon"
             value={weapon.id}
             onChange={(event) => updateCharacter({ weaponId: event.target.value })}
           >
@@ -231,53 +253,65 @@ export function CharacterPanel({
               <HelpHint
                 text={
                   isRegular
-                    ? 'Select active multiplicative Watt buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter), and Empress\'s Prayer (+4%, Dawn Warrior). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress\'s Prayer stacks multiplicatively with the active slot buff. Default selection: Call of the Wild × Empress\'s Prayer = 1.144; uncheck buffs your party does not provide.'
-                    : 'Select active multiplicative Watt buffs. Your Weapon attack input above should already be the final in-game panel value after buffs, so these checkboxes do not change Range directly. They set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains. Echo of Hero (+4%, all jobs), Call of the Wild (+10%, Wild Hunter and Ironman), and Empress\'s Prayer (+4%, Dawn Warrior and Ironman). Echo of Hero and Call of the Wild share one slot, so if both are selected only Call of the Wild applies. Empress\'s Prayer stacks multiplicatively with the active slot buff. Ironman default: Call of the Wild × Empress\'s Prayer = 1.144.'
+                    ? 'Weapon attack buffs in Regular mode combine automatic individual job buffs with optional party buffs. Individual job buffs: Bowmaster Marksmanship (+25% Weapon ATT passive), Corsair Jolly Roger (+20% Weapon ATT buff), Buccaneer Crossbones (+15% Weapon ATT passive); other jobs have none (max-level values confirmed by kurobot). Echo of Hero (+4%) is a personal buff everyone has and applies automatically unless Call of the Wild is checked. Call of the Wild (+10% party buff) has higher priority and overrides Echo of Hero; Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                    : 'Weapon attack buffs are set automatically in Ironman mode: Call of the Wild (+10%) and Empress\'s Prayer (+4%) are always on, for a combined ×1.144 multiplier. Echo of Hero is overwritten by Call of the Wild, and Regular-only individual job attack buffs are not included in Ironman mode. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
                 }
               />
             </span>
-            <div className="watk-buff-options">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={character.hasEchoOfHero}
-                  onChange={(event) =>
-                    updateCharacter({ hasEchoOfHero: event.target.checked })
-                  }
-                />
-                <span>Echo of Hero (+4%, all jobs)</span>
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={character.hasCallOfTheWild}
-                  onChange={(event) =>
-                    updateCharacter({ hasCallOfTheWild: event.target.checked })
-                  }
-                />
-                <span>Call of the Wild (+10%, Wild Hunter &amp; Ironman)</span>
-              </label>
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={character.hasEmpressPrayer}
-                  onChange={(event) =>
-                    updateCharacter({ hasEmpressPrayer: event.target.checked })
-                  }
-                />
-                <span>Empress&apos;s Prayer (+4%, Dawn Warrior &amp; Ironman)</span>
-              </label>
-            </div>
+            {isRegular && (
+              <div className="watk-buff-options">
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasCallOfTheWild}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasCallOfTheWild: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>
+                    Call of the Wild (+10%, party buff — overrides Echo of Hero)
+                  </span>
+                </label>
+                <label className="checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={character.hasEmpressPrayer}
+                    onChange={(event) =>
+                      updateCharacter({
+                        hasEmpressPrayer: event.target.checked,
+                      })
+                    }
+                  />
+                  <span>Empress&apos;s Prayer (+4%, party buff)</span>
+                </label>
+              </div>
+            )}
+            <ul className="watk-buff-list" aria-label="Active weapon attack buffs">
+              {attackBuffs.length > 0 ? (
+                attackBuffs.map((buff) => (
+                  <li className="watk-buff-item" key={buff.id}>
+                    <span className="watk-buff-item-name">{buff.label}</span>
+                    <strong>+{formatNumber(buff.percent, 0)}% Watt</strong>
+                    <small>{buff.source}</small>
+                  </li>
+                ))
+              ) : (
+                <li className="watk-buff-item is-empty">
+                  <span>No job or personal attack buffs for {selectedJobLabel}</span>
+                </li>
+              )}
+            </ul>
+            {isRegular && character.hasCallOfTheWild && (
+              <p className="hint watk-buff-note">
+                Echo of Hero (+4%) is overridden by Call of the Wild.
+              </p>
+            )}
             <small className="field-note">
-              Final panel Watt already includes buffs · multiplier ×
-              {formatNumber(weaponAttackMultiplier, 3)}
-              {activeBuffNames.length > 0
-                ? ` (${activeBuffNames.join(' + ')})`
-                : ' (no buffs selected)'}{' '}
-              is used for raw off-hand Watt exclusions and SCS gains.
-              {echoInactive
-                ? ' Echo of Hero shares a slot with Call of the Wild and is inactive while both are checked.'
-                : ''}
+              Final panel Watt already includes buffs · automatic multiplier ×
+              {formatNumber(weaponAttackMultiplier, 3)} · used for raw off-hand
+              Watt exclusions and SCS gains.
             </small>
           </div>
 

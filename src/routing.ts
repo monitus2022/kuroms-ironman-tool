@@ -43,9 +43,7 @@ export function getRoutePath(mode: SiteMode, tab: TabKey): string | null {
 }
 
 export function getDefaultRoute(mode: SiteMode): AppRoute {
-  return mode === 'regular'
-    ? { mode: 'regular', tab: 'hyperPrices' }
-    : { mode: 'ironman', tab: 'scs' };
+  return { mode, tab: 'scs' };
 }
 
 export function getDefaultPath(mode: SiteMode): string {

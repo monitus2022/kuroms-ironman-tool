@@ -1,3 +1,4 @@
+import type { SiteMode } from '../siteMode';
 import type { ClassDef, Num, Stats } from './types';
 
 export const ECHO_OF_HERO_WATT_MULTIPLIER = 1.04;
@@ -6,6 +7,108 @@ export const EMPRESS_PRAYER_WATT_MULTIPLIER = 1.04;
 export const DEFAULT_WEAPON_ATTACK_MULTIPLIER =
   CALL_OF_THE_WILD_WATT_MULTIPLIER * EMPRESS_PRAYER_WATT_MULTIPLIER;
 
+export interface CharacterAttackBuff {
+  id: string;
+  label: string;
+  percent: number;
+  source: string;
+}
+
+export const IRONMAN_CHARACTER_ATTACK_BUFFS: CharacterAttackBuff[] = [
+  {
+    id: 'call-of-the-wild',
+    label: 'Call of the Wild',
+    percent: 10,
+    source: 'Ironman mode · always on',
+  },
+  {
+    id: 'empress-prayer',
+    label: "Empress's Prayer",
+    percent: 4,
+    source: 'Ironman mode · always on',
+  },
+];
+
+export interface CharacterAttackBuffInput {
+  jobId: string;
+  hasCallOfTheWild?: boolean;
+  hasEmpressPrayer?: boolean;
+}
+
+// Regular-only individual job attack buffs (not included in Ironman mode).
+// Values use the max skill level bonuses confirmed from kurobot.
+export const REGULAR_JOB_ATTACK_BUFFS: Record<string, CharacterAttackBuff> = {
+  bowmaster: {
+    id: 'marksmanship',
+    label: 'Marksmanship',
+    percent: 25,
+    source: 'Individual job passive · Bowmaster 3rd job · max level',
+  },
+  corsair: {
+    id: 'jolly-roger',
+    label: 'Jolly Roger',
+    percent: 20,
+    source: 'Individual job buff · Corsair 4th job · max level',
+  },
+  buccaneer: {
+    id: 'crossbones',
+    label: 'Crossbones',
+    percent: 15,
+    source: 'Individual job passive · Buccaneer 4th job · max level',
+  },
+};
+
+const PARTY_CALL_OF_THE_WILD: CharacterAttackBuff = {
+  id: 'call-of-the-wild',
+  label: 'Call of the Wild',
+  percent: 10,
+  source: 'Party checkbox · overrides Echo of Hero',
+};
+
+const PERSONAL_ECHO_OF_HERO: CharacterAttackBuff = {
+  id: 'echo-of-hero',
+  label: 'Echo of Hero',
+  percent: 4,
+  source: 'Personal buff · overridden by Call of the Wild',
+};
+
+const PARTY_EMPRESS_PRAYER: CharacterAttackBuff = {
+  id: 'empress-prayer',
+  label: "Empress's Prayer",
+  percent: 4,
+  source: 'Party checkbox · stacks with Echo of Hero / Call of the Wild',
+};
+
+export function getCharacterAttackBuffs(
+  mode: SiteMode,
+  character: CharacterAttackBuffInput,
+): CharacterAttackBuff[] {
+  if (mode === 'ironman') return IRONMAN_CHARACTER_ATTACK_BUFFS;
+  const buffs: CharacterAttackBuff[] = [];
+  const jobBuff = REGULAR_JOB_ATTACK_BUFFS[character.jobId];
+  if (jobBuff) buffs.push(jobBuff);
+  buffs.push(
+    character.hasCallOfTheWild ?? true
+      ? PARTY_CALL_OF_THE_WILD
+      : PERSONAL_ECHO_OF_HERO,
+  );
+  if (character.hasEmpressPrayer ?? true) {
+    buffs.push(PARTY_EMPRESS_PRAYER);
+  }
+  return buffs;
+}
+
+export function calculateCharacterWeaponAttackMultiplier(
+  mode: SiteMode,
+  character: CharacterAttackBuffInput,
+): number {
+  return getCharacterAttackBuffs(mode, character).reduce(
+    (multiplier, buff) => multiplier * (1 + buff.percent / 100),
+    1,
+  );
+}
+
+/** Character Lookup's independent Watt buff flags (still user-toggled there). */
 export interface WeaponAttackBuffFlags {
   hasEchoOfHero: boolean;
   hasCallOfTheWild: boolean;

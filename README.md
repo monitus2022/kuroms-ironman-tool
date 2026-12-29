@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, support damage range, Power, farming yield, and boss kill-time calculations, and (in Regular mode) track Hyper ETC prices in Perfect Pitch.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v3.3.0`**
+**Current version: `v3.4.0`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 
@@ -11,7 +11,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 
 | Area | Highlights |
 | :--- | :--- |
-| **Ironman / Regular mode** | Top-right mode switch with shareable `/ironman/...` and `/regular/...` URLs; `/` returns to the last-used mode. Regular mode brands the app **KuroMS Regular Tool**, opens on **Hyper Prices**, puts Regular-only **SCS Market** second, includes **Player Ranking**, uses manual DPM only for Farming with no mode selector row, and hides Boss Calculator and Ironman Ranking. |
+| **Ironman / Regular mode** | Top-right mode switch with shareable `/ironman/...` and `/regular/...` URLs; `/` returns to the last-used mode. Regular mode brands the app **KuroMS Regular Tool**, opens on **SCS Optimizer** (same default landing as Ironman, avoiding a market API call on every visit), puts Regular-only **SCS Market** second and **Hyper Prices** third, includes **Player Ranking**, uses manual DPM only for Farming with no mode selector row, and hides Boss Calculator and Ironman Ranking. |
 | **Hyper Prices (Regular)** | All 40 jobs × Hyper 1/2/3 always listed with base-class **Category** filter and fixed category sort (default Warrior → Pirate, then job ID order), median, lowest, maximum, listing count, stock, and expandable shop listings with FM room; PP only, 15-minute cache, manual refresh with cooldown, stale-cache fallback. |
 | **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
 | **Farming Calculator** | Manual DPM (default; Regular mode manual only) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
@@ -19,7 +19,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake suggestions and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **Player Ranking (Regular)** | Lv 280+ combined Regular/Hardcore/Fallen leaderboard with status/level/class filters, infographics, and character lookup links; no Group Ironman logic. |
-| **My Character** | **Essential stats** for Range/SCS, plus Calculate DPM in Ironman mode, optional **Quick Range Calculator** in both modes (above Damage bonuses), optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. |
+| **My Character** | **Essential stats** including Job (Ironman automatic Call of the Wild + Empress's Prayer; Regular individual job buffs plus party checkboxes for Call of the Wild / Empress's Prayer and automatic Echo of Hero fallback), optional **Quick Range Calculator** in both modes (above Damage bonuses), optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. |
 | **SCS Market (Regular)** | **Market vs Self-Generation** price comparison against self-generation cost with an SCS tier selector synced with SCS Optimizer; shown only in Regular mode. |
 | **Guides** | Hover the Guides nav button to open Ironman Guide or How the math works; Quick Start opens from the header. |
 | **Convenience** | Local auto-save with schema migration, JSON export, responsive light/dark UI, and inline help hints. |

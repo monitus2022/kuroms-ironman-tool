@@ -75,9 +75,13 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
   await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
   await expect(page).toHaveTitle('KuroMS Regular Tool');
-  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
+  ).toBeVisible();
+  expect(market.requests).toBe(0);
   await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'SCS Market Comparison', exact: true }),
@@ -91,8 +95,13 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
     page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }),
   ).toHaveCount(0);
   const regularNavItems = page.locator('.app-nav .nav-item');
-  await expect(regularNavItems.nth(0)).toHaveText('Hyper Prices');
+  await expect(regularNavItems.nth(0)).toHaveText('SCS Optimizer');
   await expect(regularNavItems.nth(1)).toHaveText('SCS Market');
+  await expect(regularNavItems.nth(2)).toHaveText('Hyper Prices');
+
+  await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
+  await expect(page.getByRole('heading', { name: 'Hyper ETC Prices' })).toBeVisible();
 
   const rows = page.locator('.hyper-price-row');
   await expect(rows).toHaveCount(40);
@@ -178,6 +187,31 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();
   await expect(page.getByText('Essential stats', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Job', { exact: true })).toHaveValue('shadower');
+  const buffList = page.getByLabel('Active weapon attack buffs');
+  const buffNames = buffList.locator('.watk-buff-item-name');
+  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
+  await expect(
+    page.getByText('Echo of Hero (+4%) is overridden by Call of the Wild.'),
+  ).toBeVisible();
+  const callCheckbox = page.getByRole('checkbox', {
+    name: /Call of the Wild/,
+  });
+  await expect(callCheckbox).toBeChecked();
+  await callCheckbox.uncheck();
+  await expect(buffNames).toHaveText(['Echo of Hero', "Empress's Prayer"]);
+  await callCheckbox.check();
+  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
+  await page.getByLabel('Base class', { exact: true }).selectOption('bowman');
+  await expect(page.getByLabel('Job', { exact: true })).toHaveValue('bowmaster');
+  await expect(buffNames).toHaveText([
+    'Marksmanship',
+    'Call of the Wild',
+    "Empress's Prayer",
+  ]);
+  await expect(page.getByText(/automatic multiplier ×1\.43\b/)).toBeVisible();
+  await page.getByLabel('Job', { exact: true }).selectOption('marksman');
+  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
 
@@ -258,6 +292,9 @@ test('Regular Hyper prices page has no page overflow on a narrow viewport', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await page.getByRole('button', { name: 'Hyper Prices', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/hyper-prices$/);
   await expect(page.locator('.hyper-price-row')).toHaveCount(40);
   await page
     .getByRole('button', { name: 'Show active listings for Hero Hyper 1' })

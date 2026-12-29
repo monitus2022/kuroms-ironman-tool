@@ -1,4 +1,9 @@
-import { calculateDamageRange, calculateWeaponAttackMultiplier, toNum } from './formula';
+import {
+  calculateCharacterWeaponAttackMultiplier,
+  calculateDamageRange,
+  toNum,
+} from './formula';
+import type { SiteMode } from '../siteMode';
 import { SCS_TIERS } from './scs';
 import type {
   CharacterState,
@@ -41,6 +46,7 @@ export interface ScsSimulationInput {
   classDef: ClassDef;
   weapon: WeaponDef;
   baselineRange: { min: number; max: number; avg: number };
+  mode?: SiteMode;
 }
 
 export interface ScsSimulationOptions {
@@ -144,7 +150,10 @@ export function simulateScs(
   );
   const rng = createRng(options.seed ?? DEFAULT_SEED);
   const config = SCS_TIERS[input.tier];
-  const watkMultiplier = calculateWeaponAttackMultiplier(input.character);
+  const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
+    input.mode ?? 'ironman',
+    input.character,
+  );
   const binCount = options.binCount ?? DEFAULT_BIN_COUNT;
   const costs: number[] = [];
   const rangeGains: number[] = [];

@@ -8,6 +8,7 @@ import type {
   WeaponDef,
 } from '../domain/types';
 import { formatNumber, formatProbabilityPercent } from '../format';
+import type { SiteMode } from '../siteMode';
 import { HelpHint } from './HelpHint';
 
 interface ScsSimulationCardProps {
@@ -27,6 +28,7 @@ interface ScsSimulationCardProps {
   classDef: ClassDef;
   weapon: WeaponDef;
   baselineRange: { min: number; max: number; avg: number };
+  mode?: SiteMode;
 }
 
 function formatPp(value: number): string {
@@ -228,6 +230,7 @@ export function ScsSimulationCard({
   classDef,
   weapon,
   baselineRange,
+  mode = 'ironman',
 }: ScsSimulationCardProps) {
   const [simulation, setSimulation] = useState<ScsSimulationResult | null>(null);
   const acceptedIds =
@@ -259,9 +262,10 @@ export function ScsSimulationCard({
     character.stats.dex,
     character.stats.int,
     character.stats.luk,
-    character.hasEchoOfHero,
+    character.jobId,
     character.hasCallOfTheWild,
     character.hasEmpressPrayer,
+    mode,
     baselineRange.avg,
   ]);
 
@@ -277,6 +281,7 @@ export function ScsSimulationCard({
         classDef,
         weapon,
         baselineRange,
+        mode,
       }),
     );
   };

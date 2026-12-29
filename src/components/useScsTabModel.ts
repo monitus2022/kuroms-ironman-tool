@@ -3,8 +3,8 @@ import type { Dispatch, SetStateAction } from 'react';
 import { getClassDef, getWeaponWithMultiplier, STAT_LABELS } from '../data/classes';
 import { getSavedFarmingRate } from '../domain/farmingRate';
 import {
+  calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
-  calculateWeaponAttackMultiplier,
   toNum,
 } from '../domain/formula';
 import {
@@ -34,6 +34,7 @@ import type {
 } from '../domain/types';
 import { calculateWatkStatReference } from '../domain/scsRatios';
 import { formatNumber } from '../format';
+import type { SiteMode } from '../siteMode';
 import type { ScsPolicyTone } from './ScsBudgetAdvisorCard';
 
 export function formatPp(value: number | null | undefined): string {
@@ -44,11 +45,7 @@ export function formatPp(value: number | null | undefined): string {
 interface ScsTabProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
-}
-
-interface ScsTabProps {
-  state: AppState;
-  setState: Dispatch<SetStateAction<AppState>>;
+  mode?: SiteMode;
 }
 
 export const MAX_PERCENT_HELP =
@@ -61,7 +58,11 @@ export type PinnedImpactSource =
   | 'activeValue'
   | 'activeMaxPercent';
 
-export function useScsTabModel({ state, setState }: ScsTabProps) {
+export function useScsTabModel({
+  state,
+  setState,
+  mode = 'ironman',
+}: ScsTabProps) {
   const { character, scs } = state;
   const [outcomeDisplayMode, setOutcomeDisplayMode] = useState<
     'range' | 'maxPercent'
@@ -89,7 +90,10 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     toNum(character.weaponAttack),
     toNum(character.masteryPercent),
   );
-  const watkMultiplier = calculateWeaponAttackMultiplier(character);
+  const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
+    mode,
+    character,
+  );
   const hasRangeStats =
     toNum(character.weaponAttack) > 0 &&
     toNum(character.stats[classDef.mainStat]) > 0;
@@ -103,6 +107,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
         weapon,
         outcome,
         baselineRange,
+        mode,
       );
       return [
         outcome.id,
@@ -347,6 +352,7 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
       averageAttribute,
       averageAttack,
       slots,
+      mode,
     );
     return {
       totalGainValue: projection.rangeGainValue,
@@ -525,10 +531,11 @@ export function useScsTabModel({ state, setState }: ScsTabProps) {
     : null;
   const rollCheckPercentOfMax =
     maxRangeGain > 0 ? (rollCheckGain.rangeGain / maxRangeGain) * 100 : 0;
-  const watkStatReference = calculateWatkStatReference(state);
+  const watkStatReference = calculateWatkStatReference(state, { mode });
 
   return {
     state,
+    mode,
     character,
     scs,
     outcomeDisplayMode,

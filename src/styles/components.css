@@ -212,6 +212,53 @@
   gap: 0.3rem;
 }
 
+.watk-buff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watk-buff-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.45rem 0.55rem;
+  background: var(--panel-alt);
+  color: var(--text-body);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.watk-buff-item-name {
+  font-weight: 800;
+  color: var(--text-strong);
+}
+
+.watk-buff-item strong {
+  color: var(--accent-dark);
+  font-size: 0.76rem;
+}
+
+.watk-buff-item small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.watk-buff-item.is-empty {
+  color: var(--muted);
+}
+
+.watk-buff-note {
+  margin: 0;
+}
+
 .checkbox-label {
   display: flex;
   align-items: flex-start;
