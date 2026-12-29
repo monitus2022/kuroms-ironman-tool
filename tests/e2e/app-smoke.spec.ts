@@ -232,6 +232,9 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Batch SCS Planner' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Scroll Outcome Matrix' })).toBeVisible();
+  await expect(page.locator('.scs-outcome-cell.accepted-rank')).toHaveCount(10);
+  await expect(page.locator('.scs-outcome-cell.batch-byproduct')).not.toHaveCount(0);
   await page.getByLabel('PP budget available').fill('1000000');
   const batchCard = page.locator('.scs-batch-rank-card');
   await expect(batchCard).toBeVisible();
@@ -239,6 +242,8 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(batchCard).toContainText('660,000 PP');
   await expect(batchCard).toContainText('94.92%');
   await page.getByRole('button', { name: 'Strict threshold', exact: true }).click();
+  await expect(page.locator('.scs-outcome-cell.batch-byproduct')).toHaveCount(0);
+  await expect(page.locator('.scs-outcome-cell.accepted-value')).toHaveCount(10);
   const strictCard = page.locator('.scs-batch-path-card');
   await expect(strictCard).toContainText('660,000 PP');
   await page.getByLabel('Minimum main stat', { exact: true }).selectOption('17');

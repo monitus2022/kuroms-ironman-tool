@@ -2,6 +2,7 @@ import type { ScsTabModel } from './useScsTabModel';
 import { RollCheckerCard } from './RollCheckerCard';
 import { ScsBatchPlannerCard } from './ScsBatchPlannerCard';
 import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
+import { ScsOutcomesCard } from './ScsOutcomesCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
 import { StatWatkRatioCard } from './StatWatkRatioCard';
@@ -51,6 +52,8 @@ export function ScsResultsView({ model }: { model: ScsTabModel }) {
         projectTotalRangeGain={projectAverageRollRange}
         onUpdate={updateScs}
       />
+
+      <ScsOutcomesCard model={model} variant="results" />
 
       <div className="scs-quick-tools-grid">
         <RollCheckerCard

@@ -265,6 +265,30 @@
   }
 }
 
+.scs-batch-matrix-note {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.scs-batch-byproduct-badge {
+  border-color: var(--border-warning);
+  background: var(--surface-note);
+  color: var(--text-warning-strong);
+}
+
+.scs-outcome-cell.batch-byproduct {
+  background: var(--surface-note);
+  outline: 1px dashed var(--border-warning);
+  outline-offset: -2px;
+}
+
+.scs-cell-dot-byproduct {
+  background: var(--chart-warning-strong);
+}
+
 .scs-character-reminder {
   margin-top: 0.7rem;
 }

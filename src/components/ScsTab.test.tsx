@@ -9,12 +9,21 @@ afterEach(cleanup);
 describe('ScsTab', () => {
   it('renders Results and switches to Deep Dive sections', () => {
     const state = createDefaultState();
-    render(<ScsTab state={state} setState={() => {}} />);
+    const { container } = render(<ScsTab state={state} setState={() => {}} />);
 
     expect(screen.getByRole('heading', { name: 'SCS Optimizer' })).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: 'Batch SCS Planner' }),
     ).toBeTruthy();
+    expect(
+      screen.getByRole('heading', { name: 'Scroll Outcome Matrix' }),
+    ).toBeTruthy();
+    expect(
+      container.querySelectorAll('.scs-outcome-cell.accepted-rank').length,
+    ).toBe(10);
+    expect(
+      container.querySelectorAll('.scs-outcome-cell.batch-byproduct').length,
+    ).toBeGreaterThan(0);
     expect(
       screen.getByRole('heading', { name: 'Budget & Settle Advisor' }),
     ).toBeTruthy();
@@ -24,6 +33,9 @@ describe('ScsTab', () => {
     expect(
       screen.getByRole('heading', { name: 'Scroll Outcomes' }),
     ).toBeTruthy();
+    expect(
+      screen.queryByRole('heading', { name: 'Scroll Outcome Matrix' }),
+    ).toBeNull();
     expect(
       screen.getByRole('heading', { name: 'Compare Two Thresholds' }),
     ).toBeTruthy();
