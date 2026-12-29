@@ -211,7 +211,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
 
         <label className="field">
           <span>Mob</span>
-          <div className="mob-select-control">
+          <div className="mob-select-control mob-select-above">
             {!isCustom && selectedMob && (
               <MobIcon mobId={selectedMob.mobId} name={selectedMob.name} />
             )}
@@ -334,18 +334,20 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                         className="drop-row"
                         key={`${selectedMob.id}-${drop.etcName}-${index}`}
                       >
-                        <span className="etc-drop-name">
-                          <EtcIcon etcId={drop.etcId} name={drop.etcName} />
-                          {drop.etcName}
-                        </span>
-                        <span className="badge">
-                          {formatPercent(drop.dropRate * 100)} base drop
-                        </span>
-                        {isHyperSkillEtc(drop.etcName) && (
-                          <span className="badge">
-                            {formatJobVariants(hyperEtcJobCount)}
+                        <EtcIcon etcId={drop.etcId} name={drop.etcName} />
+                        <div className="etc-drop-info">
+                          <span className="etc-drop-title">{drop.etcName}</span>
+                          <span className="etc-drop-badges">
+                            <span className="badge">
+                              {formatPercent(drop.dropRate * 100)} base drop
+                            </span>
+                            {isHyperSkillEtc(drop.etcName) && (
+                              <span className="badge">
+                                {formatJobVariants(hyperEtcJobCount)}
+                              </span>
+                            )}
                           </span>
-                        )}
+                        </div>
                       </div>
                     ))}
                   </div>

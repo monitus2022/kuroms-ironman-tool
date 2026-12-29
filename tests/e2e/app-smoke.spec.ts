@@ -160,6 +160,27 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expect(hyperIcon).toHaveAttribute('src', '/etc-icons/hyper.svg');
   expect(await hyperIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
+  const mobIconBox = await mobIcon.boundingBox();
+  const mobSelectBox = await page.locator('.farming-location-card select').first().boundingBox();
+  expect(mobIconBox).not.toBeNull();
+  expect(mobSelectBox).not.toBeNull();
+  expect(mobIconBox!.y + mobIconBox!.height).toBeLessThanOrEqual(mobSelectBox!.y);
+  expect(
+    Math.abs(
+      mobIconBox!.x + mobIconBox!.width / 2 - (mobSelectBox!.x + mobSelectBox!.width / 2),
+    ),
+  ).toBeLessThan(2);
+  expect(mobIconBox!.width).toBeGreaterThanOrEqual(60);
+
+  const fragmentBox = await fragmentDrop.boundingBox();
+  const hyperBox = await hyperDrop.boundingBox();
+  expect(fragmentBox).not.toBeNull();
+  expect(hyperBox).not.toBeNull();
+  expect(Math.abs(fragmentBox!.y - hyperBox!.y)).toBeLessThan(2);
+  expect(fragmentBox!.width).toBeGreaterThan(180);
+  expect(hyperBox!.width).toBeGreaterThan(180);
+  expect(await fragmentIcon.evaluate((img: HTMLImageElement) => img.getBoundingClientRect().width)).toBeGreaterThanOrEqual(32);
+
   await page
     .locator('.farming-location-card select')
     .selectOption({ label: 'Custom mob' });
