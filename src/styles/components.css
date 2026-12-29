@@ -722,6 +722,26 @@ th.num {
   padding: 0;
 }
 
+.mob-select-control {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.mob-select-control select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mob-select-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
 .mob-details {
   margin-top: 0.6rem;
 }

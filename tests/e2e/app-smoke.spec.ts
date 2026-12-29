@@ -135,10 +135,34 @@ test('Legion bonus input updates, displays, persists, and survives reload', asyn
 });
 
 test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async ({ page }) => {
+  await page.route('https://playkuro.com/database/entity-icons/mob/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
+  });
   await page.goto('/');
   await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
   await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
   await page.getByLabel('Manual DPM (from game)').fill('5000000000');
+  await page
+    .locator('.farming-location-card select')
+    .selectOption({ label: 'Leafre in Flames — Corrupted Wyvern' });
+  const mobIcon = page.locator('.farming-location-card .mob-select-icon');
+  await expect(mobIcon).toBeVisible();
+  await expect(mobIcon).toHaveAttribute(
+    'src',
+    'https://playkuro.com/database/entity-icons/mob/8220016.png',
+  );
+
+  await page
+    .locator('.farming-location-card select')
+    .selectOption({ label: 'Custom mob' });
+  await expect(mobIcon).toHaveCount(0);
   await page
     .locator('.farming-location-card select')
     .selectOption({ label: 'Leafre in Flames — Corrupted Wyvern' });

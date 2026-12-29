@@ -20,6 +20,7 @@ import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { HelpHint } from './HelpHint';
 import { LevelingEstimatorCard } from './LevelingEstimatorCard';
+import { MobIcon } from './MobIcon';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
@@ -204,20 +205,25 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
 
         <label className="field">
           <span>Mob</span>
-          <select
-            value={isCustom ? 'custom' : farming.mobId}
-            onChange={(event) => {
-              const value = event.target.value;
-              updateFarming({ mobId: value, targetDropIndex: 0 });
-            }}
-          >
-            {MOBS.map((mob) => (
-              <option key={mob.id} value={mob.id}>
-                {mob.location} — {mob.name}
-              </option>
-            ))}
-            <option value="custom">Custom mob</option>
-          </select>
+          <div className="mob-select-control">
+            {!isCustom && selectedMob && (
+              <MobIcon mobId={selectedMob.mobId} name={selectedMob.name} />
+            )}
+            <select
+              value={isCustom ? 'custom' : farming.mobId}
+              onChange={(event) => {
+                const value = event.target.value;
+                updateFarming({ mobId: value, targetDropIndex: 0 });
+              }}
+            >
+              {MOBS.map((mob) => (
+                <option key={mob.id} value={mob.id}>
+                  {mob.location} — {mob.name}
+                </option>
+              ))}
+              <option value="custom">Custom mob</option>
+            </select>
+          </div>
         </label>
 
         {isCustom ? (
