@@ -141,14 +141,14 @@ Note: all values in this section are subject to change with patches, but the con
 
 ## Batch SCS generator planning
 
-The batch SCS generator auto-rerolls with the same generate/reroll/take-out costs as 1-by-1 generation until the requested number of scrolls is delivered or PP runs out. Let a generation filter accept outcomes with `attribute ≥ minAttribute` and `attack ≥ minAttack`, with probability `p_floor = floorCount / 66`.
+The batch SCS generator auto-rerolls with the same generate/reroll/take-out costs as 1-by-1 generation until the requested number of scrolls is delivered or PP runs out.
 
-- **Strict path:** accepted set `S = floor`; every delivered scroll is scrolled. `p = p_floor`.
-- **Loose path:** accepted set `S = floor \ {(minAttribute, minAttack)}`; the exact floor roll is skipped and anything better is kept. `p = (floorCount - 1) / 66` (0 if the floor has only one outcome).
-- Expected PP per accepted scroll is unchanged from the threshold estimate: `generatePp + (1 / p - 1) × rerollPp + takeoutPp` (SCS 1 includes 300 PP take-out; SCS 2–6 do not). Expected PP to fill `N` slots is `N × expectedPerScrollPp`.
-- Completion probability within budget uses the negative-binomial model on `p`. Restarting a loose batch for the remaining gap does not change the roll stream: stopping and retrying until `N` accepted outcomes are obtained is equivalent to drawing rolls until `N` outcomes in `S` appear.
-- In the loose path, expected delivered floor scrolls to fill `N` slots is `N × p_floor / p`; expected wasted scrolls is `N × (p_floor / p - 1)` (the skipped floor rolls remain in inventory).
-- Suggested filters iterate the 11 × 6 generator filter rectangles and pick the candidate with the largest projected total range gain among those whose completion probability meets the Advisor confidence target within the entered budget.
+- **Top N rank mode (default):** let `S` be the Top N outcomes sorted by the saved character's range gain (`p = N / 66`). The generator filter is the rectangular bounding floor of `S`: `floorAttribute = min(attribute in S)`, `floorAttack = min(attack in S)`, with `p_floor = floorCount / 66` outcomes passing the filter. Outcomes in the floor but outside `S` are generated as by-products and discarded manually; re-running the remaining gap does not change the roll stream, so stopping and retrying until `N` accepted outcomes are obtained is equivalent to drawing rolls until `N` outcomes in `S` appear.
+- **Strict threshold mode:** accepted set `S = {attribute ≥ minAttribute, attack ≥ minAttack}`; every delivered scroll is scrolled, `p = p_floor = |S| / 66`, and there is no by-product waste.
+- Expected PP per accepted scroll is `generatePp + (1 / p - 1) × rerollPp + takeoutPp` (SCS 1 includes 300 PP take-out; SCS 2–6 do not). Expected PP to fill `N` slots is `N × expectedPerScrollPp`.
+- Completion probability within budget uses the negative-binomial model on `p`.
+- Expected scrolls delivered to fill `N` slots is `N × floorCount / acceptedCount`; expected discarded by-products is that quantity minus `N` (zero for strict threshold).
+- Suggested Best Top N and Best strict filter iterate Top N = 1..66 and the 11 × 6 threshold rectangles, respectively, and pick the candidate with the largest projected total range gain among those whose completion probability meets the Advisor confidence target within the entered budget.
 
 ## Stat and Weapon Attack buff scaling
 

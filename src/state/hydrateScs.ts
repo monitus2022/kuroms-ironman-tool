@@ -3,6 +3,7 @@ import type {
   Num,
   ScsAdvisorGoal,
   ScsAdvisorMode,
+  ScsBatchMode,
   ScsBudgetMode,
   ScsConfidenceTarget,
   ScsState,
@@ -60,6 +61,8 @@ export function normalizeScsState(
     value === 50 || value === 80 || value === 90 || value === 95 ? value : 80;
   const parseAdvisorMode = (value: unknown): ScsAdvisorMode =>
     value === 'recommend' ? 'recommend' : 'fixed';
+  const parseBatchMode = (value: unknown): ScsBatchMode =>
+    value === 'threshold' ? 'threshold' : 'rank';
   const parseAdvisorGoal = (
     value: unknown,
     fallback: ScsAdvisorGoal,
@@ -187,6 +190,14 @@ export function normalizeScsState(
       parsed?.batchMinAttack,
       defaults.batchMinAttack,
     ),
+    batchMode: parseBatchMode(parsed?.batchMode),
+    batchTopN: (() => {
+      const value = parsed?.batchTopN;
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        return defaults.batchTopN;
+      }
+      return Math.min(66, Math.max(1, Math.round(value)));
+    })(),
   };
 }
 

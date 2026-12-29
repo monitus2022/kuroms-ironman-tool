@@ -233,15 +233,16 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Batch SCS Planner' })).toBeVisible();
   await page.getByLabel('PP budget available').fill('1000000');
-  const batchPaths = page.locator('.scs-batch-path-card');
-  await expect(batchPaths).toHaveCount(2);
-  await expect(batchPaths.nth(0)).toContainText('660,000 PP');
-  await expect(batchPaths.nth(0)).toContainText('94.92%');
-  await expect(batchPaths.nth(1)).toContainText('733,333 PP');
-  await expect(batchPaths.nth(1)).toContainText('88.99%');
-  await expect(batchPaths.nth(1)).toContainText('wasted: 1.11');
+  const batchCard = page.locator('.scs-batch-rank-card');
+  await expect(batchCard).toBeVisible();
+  await expect(batchCard).toContainText('Top 10 by range gain');
+  await expect(batchCard).toContainText('660,000 PP');
+  await expect(batchCard).toContainText('94.92%');
+  await page.getByRole('button', { name: 'Strict threshold', exact: true }).click();
+  const strictCard = page.locator('.scs-batch-path-card');
+  await expect(strictCard).toContainText('660,000 PP');
   await page.getByLabel('Minimum main stat', { exact: true }).selectOption('17');
-  await expect(batchPaths.nth(0)).toContainText('825,000 PP');
+  await expect(strictCard).toContainText('825,000 PP');
 
   await page.getByRole('tab', { name: /Deep Dive/ }).click();
   await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();

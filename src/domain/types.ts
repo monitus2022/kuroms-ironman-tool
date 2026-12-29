@@ -137,6 +137,7 @@ export type ScsBudgetMode = 'pp' | 'hours';
 export type ScsConfidenceTarget = 50 | 80 | 90 | 95;
 export type ScsAdvisorMode = 'recommend' | 'fixed';
 export type ScsAdvisorGoal = 'finish' | 'minmax';
+export type ScsBatchMode = 'rank' | 'threshold';
 
 export interface ScsState {
   tier: ScsTier;
@@ -175,6 +176,8 @@ export interface ScsState {
   marketPrice: Num;
   batchMinAttribute: number;
   batchMinAttack: number;
+  batchMode: ScsBatchMode;
+  batchTopN: Num;
 }
 
 export interface CharacterLookupSettings {

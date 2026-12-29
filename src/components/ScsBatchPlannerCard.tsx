@@ -1,12 +1,15 @@
 import {
   SCS_ATTACK_VALUES,
   SCS_ATTRIBUTE_VALUES,
+  SCS_TOTAL_OUTCOMES,
 } from '../domain/scs';
 import {
-  estimateScsBatchPath,
+  estimateScsBatchThreshold,
+  estimateScsBatchTopN,
   getScsBatchRecommendations,
-  type ScsBatchCandidate,
-  type ScsBatchPathEstimate,
+  type ScsBatchEstimate,
+  type ScsBatchRankCandidate,
+  type ScsBatchThresholdCandidate,
 } from '../domain/scsBatch';
 import type {
   ScsOutcomeWithRange,
@@ -19,6 +22,7 @@ import {
   formatProbabilityPercent,
 } from '../format';
 import { HelpHint } from './HelpHint';
+import { NumInput } from './NumInput';
 
 function formatPp(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return '—';
@@ -37,38 +41,45 @@ interface ScsBatchPlannerCardProps {
   onUpdate: (patch: Partial<ScsState>) => void;
 }
 
-function BatchPathCard({
+function BatchResultCard({
   title,
   subtitle,
   badge,
   result,
+  rank,
   slots,
   budget,
   confidence,
   hasRangeStats,
+  pickRule,
 }: {
   title: string;
   subtitle: string;
   badge: string;
-  result: ScsBatchPathEstimate;
+  result: ScsBatchEstimate;
+  rank?: number;
   slots: number;
   budget: number;
   confidence: number;
   hasRangeStats: boolean;
+  pickRule: string;
 }) {
   const hasAccepted = result.acceptedCount > 0;
+  const isRank = typeof rank === 'number';
   const averageRoll = hasAccepted
     ? `+${formatNumber(result.estimate.averageAttribute, 2)} / +${formatNumber(
         result.estimate.averageAttack,
         2,
       )}`
     : '—';
-  const rangeGain = hasRangeStats && hasAccepted
-    ? `+${formatNumber(result.totalRangeGainValue, 0)}`
-    : '—';
-  const rangeGainPercent = hasRangeStats && hasAccepted
-    ? formatPercent(result.totalRangeGainPercent, 2)
-    : '—';
+  const rangeGain =
+    hasRangeStats && hasAccepted
+      ? `+${formatNumber(result.totalRangeGainValue, 0)}`
+      : '—';
+  const rangeGainPercent =
+    hasRangeStats && hasAccepted
+      ? formatPercent(result.totalRangeGainPercent, 2)
+      : '—';
   const budgetNeedsIncrease =
     budget > 0 &&
     result.requiredBudget !== null &&
@@ -77,7 +88,9 @@ function BatchPathCard({
   const wasted = result.expectedWastedScrolls;
 
   return (
-    <article className="scs-batch-path-card">
+    <article
+      className={`scs-batch-path-card${isRank ? ' scs-batch-rank-card' : ''}`}
+    >
       <div className="scs-batch-path-header">
         <div>
           <h3>{title}</h3>
@@ -88,18 +101,18 @@ function BatchPathCard({
 
       <p className="scs-batch-filter-line">
         <strong>
-          +{result.minAttribute}/+{result.minAttack} or better
+          {isRank
+            ? `Generator floor: +${result.minAttribute}/+${result.minAttack} or better`
+            : `+${result.minAttribute}/+${result.minAttack} or better`}
         </strong>
         <span>
-          {result.floorCount}/66 outcomes generated · {result.acceptedCount}/66
-          worth scrolling
+          {result.floorCount}/{SCS_TOTAL_OUTCOMES} generated ·{' '}
+          {isRank
+            ? `Top ${result.acceptedCount}/${SCS_TOTAL_OUTCOMES} scrolled`
+            : `${result.acceptedCount}/${SCS_TOTAL_OUTCOMES} scrolled`}
         </span>
       </p>
-      <p className="scs-batch-pick-rule">
-        {result.path === 'strict'
-          ? 'Scroll every generated scroll.'
-          : `Skip the exact +${result.minAttribute}/+${result.minAttack} floor roll and keep anything better.`}
-      </p>
+      <p className="scs-batch-pick-rule">{pickRule}</p>
 
       <div className="scs-batch-metrics">
         <div className="scs-batch-metric">
@@ -162,11 +175,70 @@ function BatchPathCard({
           </p>
         )}
       </div>
+
+      {isRank && result.acceptedOutcomes.length > 0 && (
+        <details className="scs-batch-details">
+          <summary>View Top {rank} scroll outcomes</summary>
+          <div className="scs-roll-chip-grid">
+            {result.acceptedOutcomes.map((outcome) => (
+              <span
+                key={outcome.id}
+                className="scs-roll-chip scs-roll-chip-rank"
+              >
+                +{outcome.attribute}/+{outcome.attack}
+              </span>
+            ))}
+          </div>
+        </details>
+      )}
     </article>
   );
 }
 
-function RecommendationChip({
+function RankRecommendationChip({
+  label,
+  candidate,
+  activeTopN,
+  onUse,
+}: {
+  label: string;
+  candidate: ScsBatchRankCandidate | null;
+  activeTopN: number;
+  onUse: (rank: number) => void;
+}) {
+  if (!candidate) {
+    return (
+      <div className="scs-batch-reco">
+        <span>{label}</span>
+        <em>No Top N reaches the target chance within this budget.</em>
+      </div>
+    );
+  }
+  const inUse = candidate.rank === activeTopN;
+  return (
+    <div className="scs-batch-reco">
+      <span>{label}</span>
+      <strong>Top {candidate.rank}</strong>
+      <small>
+        Generator floor +{candidate.result.minAttribute}/
+        {candidate.result.minAttack} · avg roll +
+        {formatNumber(candidate.result.estimate.averageAttribute, 2)}/+
+        {formatNumber(candidate.result.estimate.averageAttack, 2)} ·{' '}
+        {formatPp(candidate.result.estimate.expectedTotalPp)}
+      </small>
+      <button
+        type="button"
+        className="json-button"
+        disabled={inUse}
+        onClick={() => onUse(candidate.rank)}
+      >
+        {inUse ? 'In use' : 'Use'}
+      </button>
+    </div>
+  );
+}
+
+function ThresholdRecommendationChip({
   label,
   candidate,
   floorAttribute,
@@ -174,7 +246,7 @@ function RecommendationChip({
   onUse,
 }: {
   label: string;
-  candidate: ScsBatchCandidate | null;
+  candidate: ScsBatchThresholdCandidate | null;
   floorAttribute: number;
   floorAttack: number;
   onUse: (minAttribute: number, minAttack: number) => void;
@@ -225,6 +297,7 @@ export function ScsBatchPlannerCard({
   onUpdate,
 }: ScsBatchPlannerCardProps) {
   const confidence = scs.advisorConfidence;
+  const mode = scs.batchMode === 'threshold' ? 'threshold' : 'rank';
   const floorAttribute = Math.min(
     SCS_ATTRIBUTE_VALUES[SCS_ATTRIBUTE_VALUES.length - 1],
     Math.max(SCS_ATTRIBUTE_VALUES[0], Math.round(scs.batchMinAttribute)),
@@ -233,6 +306,11 @@ export function ScsBatchPlannerCard({
     SCS_ATTACK_VALUES[SCS_ATTACK_VALUES.length - 1],
     Math.max(SCS_ATTACK_VALUES[0], Math.round(scs.batchMinAttack)),
   );
+  const rawTopN =
+    typeof scs.batchTopN === 'number' && Number.isFinite(scs.batchTopN)
+      ? scs.batchTopN
+      : 10;
+  const topN = Math.min(SCS_TOTAL_OUTCOMES, Math.max(1, Math.round(rawTopN)));
   const baseInput = {
     tier,
     slots,
@@ -241,14 +319,8 @@ export function ScsBatchPlannerCard({
     outcomes,
     projectTotalGain: projectTotalRangeGain,
   };
-  const strictResult = estimateScsBatchPath(
-    'strict',
-    floorAttribute,
-    floorAttack,
-    baseInput,
-  );
-  const looseResult = estimateScsBatchPath(
-    'loose',
+  const topNResult = estimateScsBatchTopN(topN, baseInput);
+  const thresholdResult = estimateScsBatchThreshold(
     floorAttribute,
     floorAttack,
     baseInput,
@@ -261,7 +333,7 @@ export function ScsBatchPlannerCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Batch SCS Planner</h2>
-          <HelpHint text="Models the new batch SCS generator. You choose the stat wanted (taken from your saved class main stat) and a minimum main stat / Watt filter; the generator auto-rerolls until the requested scrolls are delivered or PP runs out, using the same generate, reroll, and take-out costs as 1-by-1 generation. Strict scrolls every generated scroll. Loose generates with the same filter but skips the exact minimum floor roll and keeps anything better, so you get extra rejected floor scrolls in inventory; you re-run the remaining gap until all slots are filled. Chance within budget uses the exact negative-binomial completion probability. Range gain is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
+          <HelpHint text="Models the new batch SCS generator. You choose the stat wanted (taken from your saved class main stat) and a minimum main stat / Watt filter; the generator auto-rerolls until the requested scrolls are delivered or PP runs out, using the same generate, reroll, and take-out costs as 1-by-1 generation. Top N mode is the default: it keeps the Top N outcomes by range gain for your saved character, uses the lowest main stat and Watt inside those Top N as the generator filter, discards generated by-products outside Top N, and re-runs the remaining gap until all slots are filled. Strict threshold mode uses a rectangular filter like +16/+10 and scrolls every generated scroll; such filters can exclude comparable off-corner rolls like +20/+9. Chance within budget uses the exact negative-binomial completion probability. Range gain is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
         </div>
         <span className="badge">Auto-generate</span>
       </div>
@@ -279,6 +351,45 @@ export function ScsBatchPlannerCard({
         </span>
       </div>
 
+      <div className="scs-batch-mode-row">
+        <div className="field scs-batch-mode-field">
+          <span className="field-label">Planning mode</span>
+          <div
+            className="dpm-mode-options"
+            role="group"
+            aria-label="Batch SCS planning mode"
+          >
+            <button
+              type="button"
+              className={
+                mode === 'rank' ? 'dpm-mode-button active' : 'dpm-mode-button'
+              }
+              aria-pressed={mode === 'rank'}
+              onClick={() => onUpdate({ batchMode: 'rank' })}
+            >
+              Top N by range gain
+            </button>
+            <button
+              type="button"
+              className={
+                mode === 'threshold'
+                  ? 'dpm-mode-button active'
+                  : 'dpm-mode-button'
+              }
+              aria-pressed={mode === 'threshold'}
+              onClick={() => onUpdate({ batchMode: 'threshold' })}
+            >
+              Strict threshold
+            </button>
+          </div>
+          <small className="field-note">
+            {mode === 'rank'
+              ? 'Default: pick the best Top N outcomes for your stats; the generator filter is derived from their lowest main stat and Watt.'
+              : 'Rectangular filter: scroll every generated scroll. Can miss comparable off-corner rolls such as +20/9 under a +16/+10 filter.'}
+          </small>
+        </div>
+      </div>
+
       <div className="scs-batch-controls">
         <div className="field">
           <span>SCS stat wanted</span>
@@ -289,38 +400,69 @@ export function ScsBatchPlannerCard({
             </small>
           </div>
         </div>
-        <label className="field">
-          <span>Minimum main stat</span>
-          <select
-            aria-label="Minimum main stat"
-            value={floorAttribute}
-            onChange={(event) =>
-              onUpdate({ batchMinAttribute: Number(event.target.value) })
-            }
-          >
-            {SCS_ATTRIBUTE_VALUES.map((value) => (
-              <option key={value} value={value}>
-                +{value}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>Minimum Watt</span>
-          <select
-            aria-label="Minimum Watt"
-            value={floorAttack}
-            onChange={(event) =>
-              onUpdate({ batchMinAttack: Number(event.target.value) })
-            }
-          >
-            {SCS_ATTACK_VALUES.map((value) => (
-              <option key={value} value={value}>
-                +{value}
-              </option>
-            ))}
-          </select>
-        </label>
+        {mode === 'rank' ? (
+          <>
+            <label className="field">
+              <span>Top N scrolls to keep (1–66)</span>
+              <NumInput
+                aria-label="Top N scrolls to keep"
+                value={scs.batchTopN}
+                min={1}
+                max={SCS_TOTAL_OUTCOMES}
+                step={1}
+                onValueChange={(value) => onUpdate({ batchTopN: value })}
+              />
+            </label>
+            <div className="field">
+              <span>Generator filter (auto)</span>
+              <div className="stat-box scs-readonly-box scs-batch-stat-box">
+                <strong>
+                  {topNResult
+                    ? `+${topNResult.minAttribute}/+${topNResult.minAttack}`
+                    : '—'}
+                </strong>
+                <small className="stat-sub">
+                  Lowest stat / Watt inside Top {topN}
+                </small>
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <label className="field">
+              <span>Minimum main stat</span>
+              <select
+                aria-label="Minimum main stat"
+                value={floorAttribute}
+                onChange={(event) =>
+                  onUpdate({ batchMinAttribute: Number(event.target.value) })
+                }
+              >
+                {SCS_ATTRIBUTE_VALUES.map((value) => (
+                  <option key={value} value={value}>
+                    +{value}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Minimum Watt</span>
+              <select
+                aria-label="Minimum Watt"
+                value={floorAttack}
+                onChange={(event) =>
+                  onUpdate({ batchMinAttack: Number(event.target.value) })
+                }
+              >
+                {SCS_ATTACK_VALUES.map((value) => (
+                  <option key={value} value={value}>
+                    +{value}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
       </div>
 
       {slots <= 0 ? (
@@ -330,31 +472,28 @@ export function ScsBatchPlannerCard({
       ) : (
         <>
           {canRecommend ? (
-            <div className="scs-batch-recos">
-              <RecommendationChip
-                label={`Best strict filter for ${confidence}% chance`}
-                candidate={recommendations.strict}
-                floorAttribute={floorAttribute}
-                floorAttack={floorAttack}
-                onUse={(minAttribute, minAttack) =>
-                  onUpdate({
-                    batchMinAttribute: minAttribute,
-                    batchMinAttack: minAttack,
-                  })
-                }
-              />
-              <RecommendationChip
-                label={`Best loose filter for ${confidence}% chance`}
-                candidate={recommendations.loose}
-                floorAttribute={floorAttribute}
-                floorAttack={floorAttack}
-                onUse={(minAttribute, minAttack) =>
-                  onUpdate({
-                    batchMinAttribute: minAttribute,
-                    batchMinAttack: minAttack,
-                  })
-                }
-              />
+            <div className="scs-batch-recos single">
+              {mode === 'rank' ? (
+                <RankRecommendationChip
+                  label={`Best Top N for ${confidence}% chance`}
+                  candidate={recommendations.topN}
+                  activeTopN={topN}
+                  onUse={(rank) => onUpdate({ batchTopN: rank })}
+                />
+              ) : (
+                <ThresholdRecommendationChip
+                  label={`Best strict filter for ${confidence}% chance`}
+                  candidate={recommendations.threshold}
+                  floorAttribute={floorAttribute}
+                  floorAttack={floorAttack}
+                  onUse={(minAttribute, minAttack) =>
+                    onUpdate({
+                      batchMinAttribute: minAttribute,
+                      batchMinAttack: minAttack,
+                    })
+                  }
+                />
+              )}
             </div>
           ) : (
             <p className="field-note scs-batch-hint">
@@ -364,27 +503,39 @@ export function ScsBatchPlannerCard({
             </p>
           )}
 
-          <div className="scs-batch-paths">
-            <BatchPathCard
-              title="Path 1 — Above & scroll"
-              subtitle="Strict filter: scroll everything the generator delivers."
-              badge="Strict"
-              result={strictResult}
-              slots={slots}
-              budget={budget}
-              confidence={confidence}
-              hasRangeStats={hasRangeStats}
-            />
-            <BatchPathCard
-              title="Path 2 — Loose filter + pick"
-              subtitle="Generate lower, then skip the minimum roll and keep better outcomes."
-              badge="Loose"
-              result={looseResult}
-              slots={slots}
-              budget={budget}
-              confidence={confidence}
-              hasRangeStats={hasRangeStats}
-            />
+          <div className="scs-batch-paths single">
+            {mode === 'rank' ? (
+              topNResult && (
+                <BatchResultCard
+                  title={`Top ${topNResult.rank} by range gain`}
+                  subtitle="Rank-based scroll filter: keep the best combinations for your saved character."
+                  badge="Top N"
+                  result={topNResult}
+                  rank={topNResult.rank}
+                  slots={slots}
+                  budget={budget}
+                  confidence={confidence}
+                  hasRangeStats={hasRangeStats}
+                  pickRule={
+                    topNResult.floorCount > topNResult.acceptedCount
+                      ? `Scroll Top ${topNResult.rank} outcomes; discard the ${topNResult.floorCount - topNResult.acceptedCount} by-product outcomes outside Top ${topNResult.rank} and re-run the gap.`
+                      : `Every generated outcome is in Top ${topNResult.rank}; no by-products.`
+                  }
+                />
+              )
+            ) : (
+              <BatchResultCard
+                title={`Strict threshold: +${thresholdResult.minAttribute}/+${thresholdResult.minAttack} or better`}
+                subtitle="Rectangular filter: scroll every generated scroll."
+                badge="Strict"
+                result={thresholdResult}
+                slots={slots}
+                budget={budget}
+                confidence={confidence}
+                hasRangeStats={hasRangeStats}
+                pickRule="Scroll every generated scroll."
+              />
+            )}
           </div>
         </>
       )}

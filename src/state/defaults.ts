@@ -193,6 +193,8 @@ export function createDefaultState(): AppState {
       marketPrice: '',
       batchMinAttribute: 16,
       batchMinAttack: 9,
+      batchMode: 'rank',
+      batchTopN: 10,
     },
     characterInfo: {
       ign: '',

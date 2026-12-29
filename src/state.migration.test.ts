@@ -155,6 +155,8 @@ describe('state migrations', () => {
     const loaded = loadState();
     expect(loaded.scs.batchMinAttribute).toBe(16);
     expect(loaded.scs.batchMinAttack).toBe(9);
+    expect(loaded.scs.batchMode).toBe('rank');
+    expect(loaded.scs.batchTopN).toBe(10);
   });
 
   it('defaults Character Lookup Ironman Watt buffs on per character', () => {

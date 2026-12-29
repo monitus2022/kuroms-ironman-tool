@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { allScsOutcomes } from './scs';
 import {
-  estimateScsBatchPath,
-  getBatchAcceptedScsOutcomes,
+  estimateScsBatchThreshold,
+  estimateScsBatchTopN,
+  getScsBatchFloorForOutcomes,
   getScsBatchRecommendations,
+  getTopNAcceptedOutcomes,
   type ScsBatchBaseInput,
 } from './scsBatch';
 
@@ -30,25 +32,39 @@ function makeInput(
 }
 
 describe('SCS batch planner domain', () => {
-  it('keeps every floor outcome for strict and excludes only the floor corner for loose', () => {
-    const strict = getBatchAcceptedScsOutcomes('strict', 16, 9);
-    expect(strict).toHaveLength(10);
-    expect(strict.map((outcome) => outcome.id)).toContain('16/9');
-    expect(strict.map((outcome) => outcome.id)).toContain('20/9');
-    expect(strict.map((outcome) => outcome.id)).toContain('16/10');
+  it('derives the generator floor from the Top N bounding box', () => {
+    const input = makeInput();
+    const top10 = getTopNAcceptedOutcomes(input.outcomes, 10);
+    expect(top10).toHaveLength(10);
+    // 1 main stat is worth 2 attack in this synthetic ranking, so Top 10
+    // reaches minimum attack 5 even though it keeps high-stat rolls.
+    const floor = getScsBatchFloorForOutcomes(top10);
+    expect(floor).not.toBeNull();
+    expect(floor!.minAttribute).toBe(Math.min(...top10.map((o) => o.attribute)));
+    expect(floor!.minAttack).toBe(Math.min(...top10.map((o) => o.attack)));
 
-    const loose = getBatchAcceptedScsOutcomes('loose', 16, 9);
-    expect(loose).toHaveLength(9);
-    expect(loose.map((outcome) => outcome.id)).not.toContain('16/9');
-    expect(loose.map((outcome) => outcome.id)).toContain('20/9');
-    expect(loose.map((outcome) => outcome.id)).toContain('16/10');
-
-    expect(getBatchAcceptedScsOutcomes('loose', 20, 10)).toHaveLength(0);
+    const estimate = estimateScsBatchTopN(10, input);
+    expect(estimate).not.toBeNull();
+    expect(estimate!.rank).toBe(10);
+    expect(estimate!.acceptedCount).toBe(10);
+    expect(estimate!.minAttribute).toBe(floor!.minAttribute);
+    expect(estimate!.minAttack).toBe(floor!.minAttack);
+    expect(estimate!.floorCount).toBeGreaterThanOrEqual(10);
+    expect(estimate!.estimate.expectedPerScrollPp).toBeCloseTo(66_000, 6);
+    expect(estimate!.estimate.expectedTotalPp).toBeCloseTo(660_000, 6);
+    expect(estimate!.expectedGeneratedScrolls).toBeCloseTo(
+      10 * (estimate!.floorCount / 10),
+      6,
+    );
+    expect(estimate!.expectedWastedScrolls).toBeCloseTo(
+      10 * (estimate!.floorCount / 10) - 10,
+      6,
+    );
+    expect(estimate!.completionProbability).toBeCloseTo(0.9492, 3);
   });
 
-  it('computes strict vs loose PP, waste, average roll, and chance', () => {
-    const input = makeInput();
-    const strict = estimateScsBatchPath('strict', 16, 9, input);
+  it('computes strict threshold estimates with no waste', () => {
+    const strict = estimateScsBatchThreshold(16, 9, makeInput());
     expect(strict.floorCount).toBe(10);
     expect(strict.acceptedCount).toBe(10);
     expect(strict.estimate.expectedPerScrollPp).toBeCloseTo(66_000, 6);
@@ -57,34 +73,12 @@ describe('SCS batch planner domain', () => {
     expect(strict.expectedWastedScrolls).toBeCloseTo(0, 6);
     expect(strict.estimate.averageAttribute).toBeCloseTo(18, 6);
     expect(strict.estimate.averageAttack).toBeCloseTo(9.5, 6);
-
-    const loose = estimateScsBatchPath('loose', 16, 9, input);
-    expect(loose.floorCount).toBe(10);
-    expect(loose.acceptedCount).toBe(9);
-    expect(loose.estimate.expectedPerScrollPp).toBeCloseTo(73_333.333333, 3);
-    expect(loose.estimate.expectedTotalPp).toBeCloseTo(733_333.333333, 3);
-    expect(loose.expectedGeneratedScrolls).toBeCloseTo(11.111111, 5);
-    expect(loose.expectedWastedScrolls).toBeCloseTo(1.111111, 5);
-    expect(loose.estimate.averageAttribute).toBeGreaterThan(
-      strict.estimate.averageAttribute,
-    );
-    expect(loose.estimate.averageAttack).toBeGreaterThan(
-      strict.estimate.averageAttack,
-    );
-    expect(loose.completionProbability).not.toBeNull();
-    expect(strict.completionProbability).not.toBeNull();
-    expect(loose.completionProbability!).toBeLessThan(
-      strict.completionProbability!,
-    );
-    expect(strict.completionProbability!).toBeGreaterThan(0.8);
-    expect(loose.completionProbability!).toBeGreaterThan(0.8);
+    expect(strict.completionProbability).toBeGreaterThan(0.9);
     expect(strict.requiredBudget).not.toBeNull();
-    expect(loose.requiredBudget!).toBeGreaterThan(strict.requiredBudget!);
   });
 
   it('keeps SCS 1 take-out cost in the batch estimate', () => {
-    const result = estimateScsBatchPath(
-      'strict',
+    const result = estimateScsBatchThreshold(
       17,
       10,
       makeInput({ tier: 1 }),
@@ -94,34 +88,39 @@ describe('SCS batch planner domain', () => {
     expect(result.estimate.expectedTotalPp).toBeCloseTo(39_000, 6);
   });
 
-  it('handles empty accepted sets and low budgets safely', () => {
-    const emptyLoose = estimateScsBatchPath('loose', 20, 10, makeInput());
-    expect(emptyLoose.acceptedCount).toBe(0);
-    expect(emptyLoose.estimate.expectedTotalPp).toBeNull();
-    expect(emptyLoose.expectedGeneratedScrolls).toBeNull();
-    expect(emptyLoose.completionProbability).toBeNull();
-    expect(emptyLoose.requiredBudget).toBeNull();
+  it('handles low budgets and rank limits safely', () => {
+    const result = estimateScsBatchTopN(1, makeInput());
+    expect(result).not.toBeNull();
+    expect(result!.acceptedCount).toBe(1);
+    expect(result!.floorCount).toBe(1);
+    expect(result!.expectedWastedScrolls).toBeCloseTo(0, 6);
+    expect(estimateScsBatchTopN(1, makeInput({ outcomes: [] }))).toBeNull();
 
-    const lowBudgetInput = makeInput({ budget: 1_000 });
-    const recs = getScsBatchRecommendations(lowBudgetInput);
-    expect(recs.strict).toBeNull();
-    expect(recs.loose).toBeNull();
+    const recs = getScsBatchRecommendations(makeInput({ budget: 1_000 }));
+    expect(recs.topN).toBeNull();
+    expect(recs.threshold).toBeNull();
   });
 
-  it('recommends strict and loose filters that meet the confidence target within budget', () => {
+  it('recommends Top N and strict threshold filters meeting the confidence target', () => {
     const recs = getScsBatchRecommendations(makeInput());
-    expect(recs.strict).not.toBeNull();
-    expect(recs.loose).not.toBeNull();
-    for (const candidate of [recs.strict!, recs.loose!]) {
-      expect(candidate.minAttribute).toBeGreaterThanOrEqual(10);
-      expect(candidate.minAttribute).toBeLessThanOrEqual(20);
-      expect(candidate.minAttack).toBeGreaterThanOrEqual(5);
-      expect(candidate.minAttack).toBeLessThanOrEqual(10);
-      expect(candidate.result.completionProbability).not.toBeNull();
-      expect(candidate.result.completionProbability!).toBeGreaterThanOrEqual(
-        0.8 - 1e-9,
-      );
-      expect(candidate.result.acceptedCount).toBeGreaterThan(0);
-    }
+    expect(recs.topN).not.toBeNull();
+    expect(recs.threshold).not.toBeNull();
+    expect(recs.topN!.rank).toBeGreaterThanOrEqual(1);
+    expect(recs.topN!.rank).toBeLessThanOrEqual(66);
+    expect(recs.topN!.result.completionProbability!).toBeGreaterThanOrEqual(
+      0.8 - 1e-9,
+    );
+    expect(recs.threshold!.minAttribute).toBeGreaterThanOrEqual(10);
+    expect(recs.threshold!.minAttribute).toBeLessThanOrEqual(20);
+    expect(recs.threshold!.minAttack).toBeGreaterThanOrEqual(5);
+    expect(recs.threshold!.minAttack).toBeLessThanOrEqual(10);
+    expect(recs.threshold!.result.completionProbability!).toBeGreaterThanOrEqual(
+      0.8 - 1e-9,
+    );
+    // Top N ranking should pick a higher-quality Top N than blindly keeping
+    // more outcomes, while still meeting the confidence target.
+    expect(recs.topN!.result.totalRangeGainValue).toBeGreaterThanOrEqual(
+      recs.threshold!.result.totalRangeGainValue,
+    );
   });
 });
