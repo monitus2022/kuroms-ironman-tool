@@ -496,16 +496,6 @@ export default function App() {
             </svg>
             <span>GitHub</span>
           </a>
-          <span className="app-footer-separator" aria-hidden="true">
-            ·
-          </span>
-          <button
-            type="button"
-            className="app-footer-guide-link"
-            onClick={() => setIronmanGuideOpen(true)}
-          >
-            Ironman Guide
-          </button>
         </p>
         <p>
           All game terms and related copyrights belong to Nexon, the creator of the original

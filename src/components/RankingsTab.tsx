@@ -431,7 +431,7 @@ export function RankingsTab({ onLookupCharacter }: RankingsTabProps) {
             >
               <span>{selectedClassLabel}</span>
               <svg
-                className="guides-menu-chevron"
+                className="rankings-class-chevron"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
                 focusable="false"

@@ -342,6 +342,18 @@
   border-color: var(--accent);
 }
 
+.rankings-class-chevron {
+  display: block;
+  flex: 0 0 auto;
+  width: 0.85rem;
+  height: 0.85rem;
+  transition: transform 120ms ease;
+}
+
+.rankings-class-button[aria-expanded='true'] .rankings-class-chevron {
+  transform: rotate(180deg);
+}
+
 .rankings-class-menu {
   position: absolute;
   top: calc(100% + 0.35rem);
