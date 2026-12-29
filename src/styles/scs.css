@@ -291,6 +291,17 @@
 .scs-threshold-lab-grid > .card {
   min-width: 0;
 }
+.scs-outcome-explorer-grid .scs-outcome-table th,
+.scs-outcome-explorer-grid .scs-outcome-table td {
+  width: 70px;
+  padding: 0.3rem 0.24rem;
+  font-size: 0.72rem;
+}
+
+.scs-outcome-explorer-grid .scs-outcome-table th:first-child,
+.scs-outcome-explorer-grid .scs-outcome-table td:first-child {
+  width: 72px;
+}
 
 .scs-threshold-lab-grid {
   display: grid;
