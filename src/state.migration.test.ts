@@ -144,6 +144,19 @@ describe('state migrations', () => {
     expect(loadState().characterInfo.showGearProgressionTimeline).toBe(false);
   });
 
+  it('defaults batch SCS planner fields for older saved state', () => {
+    const defaults = createDefaultState();
+    const scs = { ...defaults.scs } as Partial<typeof defaults.scs>;
+    delete scs.batchMinAttribute;
+    delete scs.batchMinAttack;
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({ ...defaults, scs }),
+    });
+    const loaded = loadState();
+    expect(loaded.scs.batchMinAttribute).toBe(16);
+    expect(loaded.scs.batchMinAttack).toBe(9);
+  });
+
   it('defaults Character Lookup Ironman Watt buffs on per character', () => {
     const defaults = createDefaultState();
     const defaultLookup = createDefaultCharacterLookupSettings();

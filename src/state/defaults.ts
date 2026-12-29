@@ -191,6 +191,8 @@ export function createDefaultState(): AppState {
       marketAttribute: 17,
       marketAttack: 10,
       marketPrice: '',
+      batchMinAttribute: 16,
+      batchMinAttack: 9,
     },
     characterInfo: {
       ign: '',

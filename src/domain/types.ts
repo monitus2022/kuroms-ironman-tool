@@ -173,6 +173,8 @@ export interface ScsState {
   marketAttribute: number;
   marketAttack: number;
   marketPrice: Num;
+  batchMinAttribute: number;
+  batchMinAttack: number;
 }
 
 export interface CharacterLookupSettings {

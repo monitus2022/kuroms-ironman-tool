@@ -1,5 +1,6 @@
 import type { ScsTabModel } from './useScsTabModel';
 import { RollCheckerCard } from './RollCheckerCard';
+import { ScsBatchPlannerCard } from './ScsBatchPlannerCard';
 import { ScsBudgetAdvisorCard } from './ScsBudgetAdvisorCard';
 import { ScsMarketComparisonCard } from './ScsMarketComparisonCard';
 import { ScsProgressionImpactCard } from './ScsProgressionImpactCard';
@@ -39,6 +40,18 @@ export function ScsResultsView({ model }: { model: ScsTabModel }) {
 
   return (
     <>
+      <ScsBatchPlannerCard
+        scs={scs}
+        tier={scs.tier}
+        slots={slots}
+        budget={budget}
+        hasRangeStats={hasRangeStats}
+        mainStatLabel={mainStatLabel}
+        outcomes={rankedOutcomes}
+        projectTotalRangeGain={projectAverageRollRange}
+        onUpdate={updateScs}
+      />
+
       <div className="scs-quick-tools-grid">
         <RollCheckerCard
           mainStatLabel={mainStatLabel}

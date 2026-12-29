@@ -13,6 +13,9 @@ describe('ScsTab', () => {
 
     expect(screen.getByRole('heading', { name: 'SCS Optimizer' })).toBeTruthy();
     expect(
+      screen.getByRole('heading', { name: 'Batch SCS Planner' }),
+    ).toBeTruthy();
+    expect(
       screen.getByRole('heading', { name: 'Budget & Settle Advisor' }),
     ).toBeTruthy();
 

@@ -231,6 +231,18 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Batch SCS Planner' })).toBeVisible();
+  await page.getByLabel('PP budget available').fill('1000000');
+  const batchPaths = page.locator('.scs-batch-path-card');
+  await expect(batchPaths).toHaveCount(2);
+  await expect(batchPaths.nth(0)).toContainText('660,000 PP');
+  await expect(batchPaths.nth(0)).toContainText('94.92%');
+  await expect(batchPaths.nth(1)).toContainText('733,333 PP');
+  await expect(batchPaths.nth(1)).toContainText('88.99%');
+  await expect(batchPaths.nth(1)).toContainText('wasted: 1.11');
+  await page.getByLabel('Minimum main stat', { exact: true }).selectOption('17');
+  await expect(batchPaths.nth(0)).toContainText('825,000 PP');
+
   await page.getByRole('tab', { name: /Deep Dive/ }).click();
   await expect(page.getByRole('heading', { name: 'Scroll Outcomes' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();

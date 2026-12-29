@@ -179,6 +179,14 @@ export function normalizeScsState(
       parsed?.marketPrice === '' || typeof parsed?.marketPrice === 'number'
         ? parsed.marketPrice
         : defaults.marketPrice,
+    batchMinAttribute: clampAttr(
+      parsed?.batchMinAttribute,
+      defaults.batchMinAttribute,
+    ),
+    batchMinAttack: clampAttack(
+      parsed?.batchMinAttack,
+      defaults.batchMinAttack,
+    ),
   };
 }
 
