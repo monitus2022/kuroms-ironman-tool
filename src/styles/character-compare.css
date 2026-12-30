@@ -84,6 +84,40 @@
   min-width: 0;
 }
 
+.character-compare-prime {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.1rem;
+  border: 1px solid var(--border-accent);
+  border-radius: 10px;
+  padding: 0.35rem 0.55rem;
+  background: var(--surface-gold-soft);
+  text-align: right;
+}
+
+.character-compare-prime > span {
+  color: var(--text-muted-brown);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.character-compare-prime strong {
+  color: var(--accent-dark);
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.character-compare-prime small {
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .character-compare-player-label {
   display: block;
   color: var(--muted);

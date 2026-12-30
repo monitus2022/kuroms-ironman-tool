@@ -178,9 +178,28 @@ function CompareSideOverview({
             </p>
           </div>
         </div>
-        <span className="badge">
-          {rangeBasis ? 'Max-range basis' : 'Raw gap fallback'}
-        </span>
+        <div
+          className="character-compare-prime"
+          title={
+            overallPrime
+              ? `Gear-based estimate: estimated current max range divided by estimated full-prime max range using the same character, weapon, buffs, and selected Fused states.${
+                  overallPrime.unknownItemCount > 0
+                    ? ` ${overallPrime.unknownItemCount} prime-unknown item${overallPrime.unknownItemCount === 1 ? '' : 's'} left at current stats.`
+                    : ''
+                }`
+              : 'Range basis unavailable for this character.'
+          }
+        >
+          <span>Overall Prime %</span>
+          <strong>
+            {overallPrime ? formatPercent(overallPrime.percent, 1) : '—'}
+          </strong>
+          <small>
+            {overallPrime
+              ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} est. max range`
+              : 'Range basis unavailable'}
+          </small>
+        </div>
       </div>
       <div className="character-compare-summary-grid">
         <div className="stat-box accent">
@@ -204,24 +223,6 @@ function CompareSideOverview({
           <strong>{report.items.length}</strong>
           <small className="stat-sub">
             {recognizedCount} recognized · {unknownCount} prime unknown
-          </small>
-        </div>
-        <div
-          className="stat-box"
-          title="Gear-based estimate: estimated current max range divided by estimated full-prime max range using the same character, weapon, buffs, and selected Fused states. Gear with unknown prime is left at current stats."
-        >
-          <span>Overall Prime %</span>
-          <strong>
-            {overallPrime ? formatPercent(overallPrime.percent, 1) : '—'}
-          </strong>
-          <small className="stat-sub">
-            {overallPrime
-              ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} est. max range${
-                  overallPrime.unknownItemCount > 0
-                    ? ` · ${overallPrime.unknownItemCount} prime unknown`
-                    : ''
-                }`
-              : 'Range basis unavailable'}
           </small>
         </div>
       </div>

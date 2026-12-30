@@ -192,11 +192,20 @@ test('Compare two mode shows character portraits in both side overview cards', a
       )
       .toBe(true);
   }
-  const primeBoxes = sideCards.locator('.stat-box').filter({
-    hasText: 'Overall Prime %',
-  });
+  const primeBoxes = sideCards.locator('.character-compare-prime');
   await expect(primeBoxes).toHaveCount(2);
+  await expect(sideCards.getByText('Max-range basis')).toHaveCount(0);
+  await expect(sideCards.getByText('Raw gap fallback')).toHaveCount(0);
   for (let index = 0; index < 2; index += 1) {
+    await expect(primeBoxes.nth(index)).toContainText('Overall Prime %');
     await expect(primeBoxes.nth(index).locator('strong')).toContainText('%');
+    await expect(primeBoxes.nth(index).locator('small')).toContainText(
+      'est. max range',
+    );
   }
+  await expect(
+    sideCards.locator('.character-compare-summary-grid .stat-box').filter({
+      hasText: 'Overall Prime %',
+    }),
+  ).toHaveCount(0);
 });
