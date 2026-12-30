@@ -214,35 +214,46 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           <span className="badge">Mob &amp; rates</span>
         </div>
 
-        <label className="field">
-          <span>Mob</span>
-          <div className="mob-select-control mob-select-above">
-            <MobIcon
-              mobId={isCustom ? CUSTOM_MOB_ICON_ID : selectedMob?.mobId ?? CUSTOM_MOB_ICON_ID}
-              name={
-                isCustom
-                  ? farming.customMobName.trim() || 'Custom mob'
-                  : selectedMob?.name ?? 'Mob'
-              }
-            />
-            <select
-              value={isCustom ? 'custom' : farming.mobId}
-              onChange={(event) => {
-                const value = event.target.value;
-                updateFarming({ mobId: value, targetDropIndex: 0 });
-              }}
-            >
-              {MOBS.map((mob) => (
-                <option key={mob.id} value={mob.id}>
-                  {mob.location} — {mob.name}
-                </option>
-              ))}
-              <option value="custom">Custom mob</option>
-            </select>
-          </div>
-        </label>
+        <div className={`farming-mob-top-row${isCustom ? ' is-custom' : ''}`}>
+          <label className="field farming-mob-select-field">
+            <span>Mob</span>
+            <div className="mob-select-control mob-select-above">
+              <MobIcon
+                mobId={isCustom ? CUSTOM_MOB_ICON_ID : selectedMob?.mobId ?? CUSTOM_MOB_ICON_ID}
+                name={
+                  isCustom
+                    ? farming.customMobName.trim() || 'Custom mob'
+                    : selectedMob?.name ?? 'Mob'
+                }
+              />
+              <select
+                value={isCustom ? 'custom' : farming.mobId}
+                onChange={(event) => {
+                  const value = event.target.value;
+                  updateFarming({ mobId: value, targetDropIndex: 0 });
+                }}
+              >
+                {MOBS.map((mob) => (
+                  <option key={mob.id} value={mob.id}>
+                    {mob.location} — {mob.name}
+                  </option>
+                ))}
+                <option value="custom">Custom mob</option>
+              </select>
+            </div>
+          </label>
 
-        {isCustom ? (
+          {!isCustom && selectedMob && (
+            <div className="stat-stack mob-hp-row farming-mob-hp">
+              <div className="stat-box">
+                <span>Mob HP</span>
+                <strong>{formatNumber(selectedMob.hp, 0)}</strong>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {isCustom && (
           <div className="form-grid two-columns">
             <label className="field">
               <span>Mob name (optional)</span>
@@ -263,13 +274,6 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
                 onValueChange={(value) => updateFarming({ customMobHp: value })}
               />
             </label>
-          </div>
-        ) : (
-          <div className="stat-stack mob-hp-row">
-            <div className="stat-box">
-              <span>Mob HP</span>
-              <strong>{formatNumber(selectedMob.hp, 0)}</strong>
-            </div>
           </div>
         )}
 

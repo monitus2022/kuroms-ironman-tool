@@ -810,8 +810,13 @@
   .two-columns,
   .three-columns,
   .four-columns,
-  .yield-grid {
+  .yield-grid,
+  .farming-mob-top-row {
     grid-template-columns: 1fr;
+  }
+
+  .farming-mob-top-row .farming-mob-select-field {
+    grid-column: auto;
   }
 
   .stat-box.wide,

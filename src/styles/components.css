@@ -811,8 +811,8 @@ th.num {
 }
 
 .mob-select-above .mob-select-icon {
-  width: 4rem;
-  height: 4rem;
+  width: 6rem;
+  height: 6rem;
   align-self: center;
 }
 
@@ -856,6 +856,30 @@ th.num {
 
 .mob-details {
   margin-top: 0.6rem;
+}
+
+.farming-mob-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 1.6fr);
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.farming-mob-top-row .farming-mob-select-field {
+  grid-column: 1 / span 2;
+}
+
+.farming-mob-top-row.is-custom {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.farming-mob-top-row.is-custom .farming-mob-select-field {
+  grid-column: auto;
+}
+
+.farming-mob-top-row .farming-mob-hp {
+  margin-top: 0;
+  align-self: end;
 }
 
 .mob-hp-row {

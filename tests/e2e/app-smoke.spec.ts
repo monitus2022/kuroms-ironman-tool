@@ -144,7 +144,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v3.4.4');
+  await expect(notesDialog).toContainText('v3.4.5');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -242,15 +242,28 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
 
   const mobIconBox = await mobIcon.boundingBox();
   const mobSelectBox = await page.locator('.farming-location-card select').first().boundingBox();
+  const mobHpBox = await page.locator('.farming-mob-hp .stat-box').boundingBox();
   expect(mobIconBox).not.toBeNull();
   expect(mobSelectBox).not.toBeNull();
+  expect(mobHpBox).not.toBeNull();
   expect(mobIconBox!.y + mobIconBox!.height).toBeLessThanOrEqual(mobSelectBox!.y);
   expect(
     Math.abs(
       mobIconBox!.x + mobIconBox!.width / 2 - (mobSelectBox!.x + mobSelectBox!.width / 2),
     ),
   ).toBeLessThan(2);
-  expect(mobIconBox!.width).toBeGreaterThanOrEqual(60);
+  expect(mobIconBox!.width).toBeGreaterThanOrEqual(90);
+  expect(mobHpBox!.x).toBeGreaterThanOrEqual(mobSelectBox!.x + mobSelectBox!.width);
+  expect(
+    Math.abs(
+      mobHpBox!.y + mobHpBox!.height - (mobSelectBox!.y + mobSelectBox!.height),
+    ),
+  ).toBeLessThan(8);
+  const etcYieldBox = await page
+    .locator('.farming-location-card .etc-yield-box')
+    .boundingBox();
+  expect(etcYieldBox).not.toBeNull();
+  expect(Math.abs(mobHpBox!.width - etcYieldBox!.width)).toBeLessThan(2);
 
   const fragmentBox = await fragmentDrop.boundingBox();
   const hyperBox = await hyperDrop.boundingBox();
