@@ -13,6 +13,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
   - Character Lookup Gear Audit and Gear Comparison automatically apply the card job's individual job weapon attack buff (for example, a Bowmaster card adds ×1.25 Watt to the lookup multiplier, giving ×1.43 in Ironman with Call + Empress)
   - Regular Gear Audit shows `Auto job buff: <name> +%` next to the manual controls; Ironman shows the job buff in its automatic settings summary
 - **My Character stat field highlight:** main and secondary stat input boxes use a distinct accent border color while blocked unused stats keep the muted disabled border
+- **Ranking level labels:** the summary/subtitle level text (`Lv 280+` / `Lv 291+`) now follows the selected level filter in both Ironman and Regular rankings, including infographics
 - Updated formula, SCS, requirements, gear progression docs, user guide, Math docs, README, unit tests, and e2e coverage
 
 ## v3.5.0 — Fusion suggestions in Gear Audit rankings
