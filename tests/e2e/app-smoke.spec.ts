@@ -427,11 +427,15 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(page.getByRole('heading', { name: 'EclairFarron', level: 2 })).toBeVisible();
   expect(cardRequests).toBe(1);
   await expect(page.getByRole('heading', { name: 'Gear Audit' })).toBeVisible();
-  const primeSummary = page
-    .locator('.gear-progression-summary .stat-box')
-    .filter({ hasText: 'Overall Prime %' });
-  await expect(primeSummary).toBeVisible();
-  await expect(primeSummary.locator('strong')).toContainText('%');
+  const primePanel = page.locator('.gear-prime-panel');
+  await expect(primePanel).toBeVisible();
+  await expect(primePanel).toContainText('Overall Prime %');
+  await expect(primePanel.locator('.gear-prime-panel-score strong')).toContainText('%');
+  await expect(primePanel).toContainText('Current max range');
+  await expect(primePanel).toContainText('Full-prime max range');
+  await expect(page.locator('.gear-progression-summary')).not.toContainText(
+    'Overall Prime %',
+  );
   await expect(page.locator('.gear-audit-table tbody tr').first()).toContainText(
     'Raven Horn Baselard',
   );

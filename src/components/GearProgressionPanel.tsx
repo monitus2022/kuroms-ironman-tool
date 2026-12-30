@@ -210,24 +210,6 @@ export function GearProgressionPanel({
               {recognizedCount} recognized · {unknownCount} prime unknown
             </small>
           </div>
-          <div
-            className="stat-box"
-            title="Estimated current max range divided by full-prime estimated max range using the same character, weapon, buffs, and selected Fused states. Gear with unknown prime is left at current stats."
-          >
-            <span>Overall Prime %</span>
-            <strong>
-              {overallPrime ? formatPercent(overallPrime.percent, 1) : '—'}
-            </strong>
-            <small className="stat-sub">
-              {overallPrime
-                ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} max range${
-                    overallPrime.unknownItemCount > 0
-                      ? ` · ${overallPrime.unknownItemCount} prime unknown`
-                      : ''
-                  }`
-                : 'Range basis unavailable'}
-            </small>
-          </div>
         </div>
       </section>
 
@@ -288,6 +270,46 @@ export function GearProgressionPanel({
         )}
       </section>
       </div>
+
+      <section className="card gear-prime-panel" aria-labelledby="gear-prime-title">
+        <div className="card-header">
+          <div className="card-title">
+            <h2 id="gear-prime-title">Overall Prime %</h2>
+            <HelpHint text="Estimated current max range divided by full-prime estimated max range using the same character, weapon, buffs, and selected Fused states. Full-prime range replaces recognized gear stats with their selected primed stats and recomputes gear attack and panel Watt. Gear with unknown prime is left at current stats." />
+          </div>
+          {overallPrime && <span className="badge">Current / full prime</span>}
+        </div>
+        {overallPrime ? (
+          <div className="gear-prime-panel-body">
+            <div className="gear-prime-panel-score">
+              <strong>{formatPercent(overallPrime.percent, 1)}</strong>
+              <span>current / full-prime max range</span>
+            </div>
+            <div className="gear-prime-panel-ranges">
+              <div className="stat-box">
+                <span>Current max range</span>
+                <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
+              </div>
+              <div className="stat-box">
+                <span>Full-prime max range</span>
+                <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
+              </div>
+              {overallPrime.unknownItemCount > 0 && (
+                <div className="stat-box">
+                  <span>Prime unknown</span>
+                  <strong>{overallPrime.unknownItemCount}</strong>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="sim-placeholder">
+            {rangeBasis
+              ? 'No recognized gear prime values to compare.'
+              : unavailableReasonMessage ?? 'Range basis unavailable.'}
+          </p>
+        )}
+      </section>
 
       <section
         className="card gear-timeline-card"
