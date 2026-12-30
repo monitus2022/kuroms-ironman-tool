@@ -144,7 +144,20 @@ test('Compare two mode shows character portraits in both side overview cards', a
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(bowmasterCard),
+      body: JSON.stringify({
+        ...bowmasterCard,
+        equipment: {
+          ...bowmasterCard.equipment,
+          gear: [
+            {
+              ...bowmasterCard.equipment.gear[0],
+              itemId: 1332130,
+              name: 'Raven Horn Baselard',
+              stats: { dex: 149, luk: 316, watk: 300 },
+            },
+          ],
+        },
+      }),
     });
   });
   await page.route('https://playkuro.com/api/portrait/**', async (route) => {
@@ -178,5 +191,12 @@ test('Compare two mode shows character portraits in both side overview cards', a
           .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
       )
       .toBe(true);
+  }
+  const primeBoxes = sideCards.locator('.stat-box').filter({
+    hasText: 'Overall Prime %',
+  });
+  await expect(primeBoxes).toHaveCount(2);
+  for (let index = 0; index < 2; index += 1) {
+    await expect(primeBoxes.nth(index).locator('strong')).toContainText('%');
   }
 });

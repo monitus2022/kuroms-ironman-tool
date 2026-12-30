@@ -6,6 +6,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.6`.
 
 - **Overall Prime %:** added a separate whole-character prime panel below Progression Review / Suggestions comparing current estimated max range with full-prime max range using the same character, buffs, weapon, selected Fused states, and recomputed gear Watt; prime-unknown items remain at current stats and are counted
 - **Clearer estimate labels:** Overall Prime % labels and help text clarify the ranges are gear-based estimates from public-card base stats + displayed gear, active buffs, and weapon multiplier only, excluding other passives/set bonuses
+- **Compare two Overall Prime %:** each side overview card in Character Comparison now shows that character's **Overall Prime %** gear-based range estimate and current/full-prime estimated max range
 - **Cloudflare Analytics guard:** skips the Web Analytics beacon on `localhost`, `127.0.0.1`, `::1`, `[::1]`, and `0.0.0.0` so local dev and Playwright e2e runs do not count as visits
 
 ## v3.4.5 — Cloudflare Web Analytics beacon
