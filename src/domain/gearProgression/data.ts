@@ -85,6 +85,7 @@ export interface FusionRule {
   toSet: string;
   allowedSourceSlots?: string[];
   slotMapping: Record<string, string>;
+  weaponClassMustMatch?: boolean;
 }
 
 export interface BossProgressionEntry {

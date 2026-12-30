@@ -774,6 +774,47 @@
   white-space: nowrap;
 }
 
+.gear-suggestion-detail {
+  display: block;
+  margin-top: 0.1rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.gear-audit-fuse-row td {
+  border-bottom: 1px solid var(--border);
+  padding-top: 0;
+  background: var(--panel-alt);
+}
+
+.gear-audit-fuse-row .gear-fuse-slot {
+  background: var(--panel-alt);
+}
+
+.gear-fuse-cell {
+  color: var(--text-body);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+.gear-fuse-label {
+  margin-right: 0.45rem;
+  color: var(--text-strong);
+  font-weight: 800;
+}
+
+.gear-fuse-bonus {
+  margin-right: 0.45rem;
+  color: var(--muted);
+}
+
+.gear-fuse-gain {
+  color: var(--accent-dark);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
 .gear-audit-list {
   grid-column: 1 / -1;
   display: flex;

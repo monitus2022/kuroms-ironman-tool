@@ -195,6 +195,14 @@ interface ResolvedPrimeValues {
   donor: FusionDonorResolution | null;
 }
 
+function weaponClassForItem(item: ItemReference): string | null {
+  if (item.category !== 'Weapon') return null;
+  if (item.itemId.startsWith('133')) {
+    return /\bcane\b/i.test(item.name) ? 'cane' : 'dagger';
+  }
+  return item.itemId.slice(0, 3);
+}
+
 function findFusionDonor(
   target: ItemReference,
   characterMainStat: GearStatKey,
@@ -220,7 +228,14 @@ function findFusionDonor(
     const sameJob = target.reqJob == null
       ? allCandidates
       : allCandidates.filter((candidate) => candidate.reqJob === target.reqJob);
-    const candidates = sameJob.length > 0 ? sameJob : allCandidates;
+    let candidates = sameJob.length > 0 ? sameJob : allCandidates;
+    if (fusion.weaponClassMustMatch && target.category === 'Weapon') {
+      const targetWeaponClass = weaponClassForItem(target);
+      if (!targetWeaponClass) continue;
+      candidates = candidates.filter(
+        (candidate) => weaponClassForItem(candidate) === targetWeaponClass,
+      );
+    }
     if (candidates.length === 0) continue;
     let best: (FusionDonorResolution & { score: number }) | null = null;
     for (const candidate of candidates) {

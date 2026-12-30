@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type {
   AuditedGearItem,
@@ -403,7 +403,7 @@ export function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy/fuse suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own range gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -516,66 +516,108 @@ export function GearAuditTable({
             />
           </thead>
           <tbody>
-            {sortedRows.map(({ item, key, selectedFused, upgradeGap, percentile }) => (
-              <tr key={key} className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
-                <th className="gear-slot-cell" scope="row">
-                  {item.slotLabel}
-                </th>
-                <th className="gear-item-cell" scope="row">
-                  <span>{item.name}</span>
-                  <GearScrollBadge item={item} />
-                  {item.isSuperior && (
-                    <span className="gear-mini-badge">Superior</span>
-                  )}
-                  {item.primeUnknown && (
-                    <span className="gear-mini-badge gear-unknown-badge">
-                      Prime unknown
-                    </span>
-                  )}
-                </th>
-                <td className="gear-fused-cell">
-                  {item.fusible ? (
-                    <label
-                      className="gear-fused-toggle"
-                      title="Toggle if this gear piece is fused from the previous set"
+            {sortedRows.map(({ item, key, selectedFused, upgradeGap, percentile }) => {
+              const fusion = selectedFused ? null : item.fusion;
+              const fusionGap = fusion
+                ? usesRangeGain
+                  ? fusion.rangeGain
+                  : fusion.rawGain
+                : null;
+              return (
+                <Fragment key={key}>
+                  <tr className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
+                    <th className="gear-slot-cell" scope="row">
+                      {item.slotLabel}
+                    </th>
+                    <th className="gear-item-cell" scope="row">
+                      <span>{item.name}</span>
+                      <GearScrollBadge item={item} />
+                      {item.isSuperior && (
+                        <span className="gear-mini-badge">Superior</span>
+                      )}
+                      {item.primeUnknown && (
+                        <span className="gear-mini-badge gear-unknown-badge">
+                          Prime unknown
+                        </span>
+                      )}
+                    </th>
+                    <td className="gear-fused-cell">
+                      {item.fusible ? (
+                        <label
+                          className="gear-fused-toggle"
+                          title="Toggle if this gear piece is fused from the previous set"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedFused}
+                            onChange={() => onToggleFused(key, !selectedFused)}
+                            aria-label={`${item.name} fused`}
+                          />
+                          <span>Fused</span>
+                        </label>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    {!item.recognized ? (
+                      <td
+                        className="gear-stat-cell gear-unknown-cell"
+                        colSpan={statColumns.length}
+                      >
+                        Not in curated gear data — prime comparison unavailable
+                      </td>
+                    ) : (
+                      statColumns.map((stat) => (
+                        <GearStatCell
+                          key={stat.key}
+                          itemName={item.name}
+                          stat={item.stats.find((entry) => entry.key === stat.key)}
+                          selectedFused={selectedFused}
+                        />
+                      ))
+                    )}
+                    <td
+                      className={`num gear-raw-gap-cell ${gapClassName(upgradeGap)}`}
                     >
-                      <input
-                        type="checkbox"
-                        checked={selectedFused}
-                        onChange={() => onToggleFused(key, !selectedFused)}
-                        aria-label={`${item.name} fused`}
-                      />
-                      <span>Fused</span>
-                    </label>
-                  ) : (
-                    '—'
+                      {upgradeGap === null ? '—' : formatGap(upgradeGap)}
+                    </td>
+                    <td
+                      className="num gear-percentile-cell"
+                      title="Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net Range gain for the replacement impact."
+                    >
+                      {percentile === null ? '—' : formatPercent(percentile, 1)}
+                    </td>
+                  </tr>
+                  {fusion && fusionGap !== null && fusionGap > 0 && (
+                    <tr className="gear-audit-fuse-row">
+                      <td className="gear-slot-cell gear-fuse-slot" aria-hidden="true" />
+                      <td
+                        className="gear-fuse-cell"
+                        colSpan={2 + statColumns.length + 2}
+                      >
+                        <span className="gear-fuse-label">
+                          Fuse with {fusion.donor.name}
+                        </span>
+                        <span className="gear-fuse-bonus">
+                          {fusion.bonuses
+                            .map(
+                              (bonus) =>
+                                `+${formatNumber(bonus.value, 0)} ${bonus.label}`,
+                            )
+                            .join(' / ')}
+                        </span>
+                        <span className="gear-fuse-gain">
+                          +{formatNumber(fusionGap, 0)}{' '}
+                          {usesRangeGain
+                            ? 'est. max range gain'
+                            : 'raw stat gain'}
+                        </span>
+                      </td>
+                    </tr>
                   )}
-                </td>
-                {!item.recognized ? (
-                  <td className="gear-stat-cell gear-unknown-cell" colSpan={statColumns.length}>
-                    Not in curated gear data — prime comparison unavailable
-                  </td>
-                ) : (
-                  statColumns.map((stat) => (
-                    <GearStatCell
-                      key={stat.key}
-                      itemName={item.name}
-                      stat={item.stats.find((entry) => entry.key === stat.key)}
-                      selectedFused={selectedFused}
-                    />
-                  ))
-                )}
-                <td className={`num gear-raw-gap-cell ${gapClassName(upgradeGap)}`}>
-                  {upgradeGap === null ? '—' : formatGap(upgradeGap)}
-                </td>
-                <td
-                  className="num gear-percentile-cell"
-                  title="Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net Range gain for the replacement impact."
-                >
-                  {percentile === null ? '—' : formatPercent(percentile, 1)}
-                </td>
-              </tr>
-            ))}
+                </Fragment>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -618,10 +660,12 @@ export function GearAuditTable({
         Fused prime adds the best matching donor from the previous set (same job;
         weapon class required). Fused is auto-selected when the current item's
         Watt/Matt is higher than the unfused prime attack (other stats are
-        ignored), and manual toggles override that default. Toggling Fused updates
-        the stat gaps, the{' '}
-        {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, and the
-        suggestions above.
+        ignored), and manual toggles override that default. Unfused fusible items
+        show a Fuse line with the donor bonus and its range gain; table sorting
+        keeps that line bundled under its item, while the suggestions above rank
+        Fuse entries separately. Toggling Fused updates the stat gaps, the{' '}
+        {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, the Fuse
+        line, and the suggestions above.
         {usesRangeGain
           ? ' Range gain is the net estimated max-range change from replacing the current item with the selected prime, including negative stat gaps; negative rows are not suggested. It uses the looked-up character base stats, Maple Warrior / Monkey Warrior boost, equipment stats sum, gear attack with lookup Watt buffs, and equipped weapon multiplier (no mastery assumption).'
           : ' Raw gap is the net unweighted stat change from replacing current stats with the selected prime; negative rows are not suggested. Range gain is unavailable for this character because its range basis could not be estimated.'}

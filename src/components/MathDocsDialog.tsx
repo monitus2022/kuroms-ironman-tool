@@ -451,7 +451,7 @@ scrolling slots = TUC + hammer slots`}</pre>
                 leveling, scrolling, absorption, superior gems, and the donor&apos;s own
                 fusion bonus if the donor is itself fused; multi-tier chains resolve
                 recursively), rounded to nearest integer; same job/slot, weapon class
-                must match. For example, Fafnir Rapid Edge uses fused Raven Horn
+                must match. For example, Fafnir Damascus uses fused Raven Horn
                 Baselard Watt final 326 → 20% = 65, not the unfused 276 → 55. Fused is
                 auto-checked for fusible items when the current item&apos;s Watt/Matt is
                 higher than its unfused prime attack (other stats are ignored); manual
@@ -472,7 +472,12 @@ scrolling slots = TUC + hammer slots`}</pre>
                 estimated maximum range change from replacing the current item with the
                 selected prime, including negative gaps where current stats exceed prime.
                 Remake/buy suggestions list only net-positive upgrades and rank them by
-                that net gain; negative rows stay visible in the table as losses. It uses
+                that net gain; negative rows stay visible in the table as losses.
+                Unfused fusible items also get a separate Fuse suggestion based on the
+                donor bonus only from current stats, included in the same top-5 ranking;
+                the audit table shows it as a second line bundled with the item for
+                sorting. Fusion costs/resources and donor ownership are not modeled.
+                It uses
                 the looked-up character’s boosted base stats, displayed equipment stats
                 sum, gear Watt/Matt with the independent lookup Watt buff toggles, and
                 equipped weapon multiplier (maximum-range weights, no mastery

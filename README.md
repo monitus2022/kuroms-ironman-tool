@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, support damage range, Power, farming yield, and boss kill-time calculations, and (in Regular mode) track Hyper ETC prices in Perfect Pitch.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v3.4.1`**
+**Current version: `v3.5.0`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 
@@ -16,7 +16,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 | **SCS Optimizer** | Guided Steps 0–4: character setup → tier/slots/PP budget + Watt-to-stat reference + **Quick Roll Calculator** → Loose (Top N by range gain) or Strict threshold path → scroll outcome matrix + batch planner → progression impact. Bottom **Deep Dive** toggle adds Roll Checker, Outcome Explorer, Threshold Lab, Value Thresholds, and Advanced Policy Explorer. |
 | **Farming Calculator** | Manual DPM (default; Regular mode manual only) or skill-based DPM, hourly EXP/PP/ETC yields, overkill comparison, target time, leveling projection, and KuroDB mob/ETC icons. |
 | **Boss Calculator (Ironman only)** | Manual or skill-based boss DPM, estimated kill time, and 20-minute time-limit comparison; hidden in Regular mode. |
-| **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake suggestions and Equipment Stats. |
+| **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake/fuse suggestions and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **Player Ranking (Regular)** | Lv 280+ combined Regular/Hardcore/Fallen leaderboard with status/level/class filters, infographics, and character lookup links; no Group Ironman logic. |
 | **My Character** | **Essential stats** including Job (Ironman automatic Call of the Wild + Empress's Prayer; Regular individual job buffs plus party checkboxes for Call of the Wild / Empress's Prayer and automatic Echo of Hero fallback), optional **Quick Range Calculator** in both modes (above Damage bonuses), optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. |
