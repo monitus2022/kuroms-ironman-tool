@@ -1,9 +1,17 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.0`.
 
-## v3.6.0 — Mode-aware Lookup buffs and job attack buffs in both modes
+## v3.5.0 — Fusion suggestions, mode-aware Lookup buffs, and job attack buffs
 
+- **Fuse suggestions alongside Remake / Buy**
+  - For every unfused fusible equipped item, Gear Audit adds a second **Fuse** line under its item row showing the best matching donor, donor fusion stat bonuses, and range gain from fusing the current item (bonus only, not a full replacement)
+  - Fusion range gain is added to the same top-5 ranking as Remake / Buy suggestions so players can compare fusing current gear against remaking/buying another piece
+  - Table sorting keeps the Fuse line bundled under its parent item row rather than sorting it independently; the suggestions list ranks Fuse and replacement entries separately by gain
+  - Fusion suggestions show only while the item's Fused checkbox is unchecked; costs, resources, and donor ownership are not modeled (user judgement)
+- **Weapon-class matching in fusion donors**
+  - Fixed donor matching to enforce `weaponClassMustMatch` from the fusing docs (same job, slot, and weapon class)
+  - Example: Fafnir Damascus (dagger `1332225`) uses fused Raven Horn Baselard Watt final 326 → 65 (fused Watt prime 467); Fafnir Rapid Edge (katara `1342082`) now uses fused Raven Horn Shadow Katara Watt final 251 → 50 (fused Watt prime 390) instead of a dagger donor
 - **Gear Audit buff settings are mode-aware**
   - Ironman Character Lookup now auto-applies fixed `@buffme` values (Maple / Monkey Warrior Lv 50 = +25% base stats and Call of the Wild + Empress's Prayer = ×1.144 Watt) with no manual Maple dropdown or Watt buff checkboxes
   - Regular Character Lookup keeps its per-IGN Maple / Monkey Warrior level dropdown and Echo of Hero / Call of the Wild / Empress's Prayer checkboxes
@@ -14,19 +22,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
   - Regular Gear Audit shows `Auto job buff: <name> +%` next to the manual controls; Ironman shows the job buff in its automatic settings summary
 - **My Character stat field highlight:** main and secondary stat input boxes use a distinct accent border color while blocked unused stats keep the muted disabled border
 - **Ranking level labels:** the summary/subtitle level text (`Lv 280+` / `Lv 291+`) now follows the selected level filter in both Ironman and Regular rankings, including infographics
-- Updated formula, SCS, requirements, gear progression docs, user guide, Math docs, README, unit tests, and e2e coverage
-
-## v3.5.0 — Fusion suggestions in Gear Audit rankings
-
-- **Fuse suggestions alongside Remake / Buy**
-  - For every unfused fusible equipped item, Gear Audit adds a second **Fuse** line under its item row showing the best matching donor, donor fusion stat bonuses, and range gain from fusing the current item (bonus only, not a full replacement)
-  - Fusion range gain is added to the same top-5 ranking as Remake / Buy suggestions so players can compare fusing current gear against remaking/buying another piece
-  - Table sorting keeps the Fuse line bundled under its parent item row rather than sorting it independently; the suggestions list ranks Fuse and replacement entries separately by gain
-  - Fusion suggestions show only while the item's Fused checkbox is unchecked; costs, resources, and donor ownership are not modeled (user judgement)
-- **Weapon-class matching in fusion donors**
-  - Fixed donor matching to enforce `weaponClassMustMatch` from the fusing docs (same job, slot, and weapon class)
-  - Example: Fafnir Damascus (dagger `1332225`) uses fused Raven Horn Baselard Watt final 326 → 65 (fused Watt prime 467); Fafnir Rapid Edge (katara `1342082`) now uses fused Raven Horn Shadow Katara Watt final 251 → 50 (fused Watt prime 390) instead of a dagger donor
-- Updated requirements, user guide, Math docs, formula/gear RNG docs, and tests (added unit fusion-suggestion coverage and an e2e Gear Audit fusion test)
+- Updated requirements, user guide, Math docs, formula/gear RNG docs, SCS docs, README, unit tests, and e2e coverage (new fusion-suggestion, Lookup buff/job buff, and ranking level-label tests)
 
 ## v3.4.1 — Fused donor prime fix
 

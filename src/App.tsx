@@ -42,7 +42,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.5.0';
 const APP_UPDATED = '2026-12-30';
 
 interface NavTabDef {
