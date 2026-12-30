@@ -6,6 +6,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 
 - Added the Cloudflare Web Analytics beacon snippet to `index.html` to collect privacy-first visitor page views and referrer/performance metrics
 - Enlarged the Farming mob icon to 1.5× (6rem) so it remains smaller than the 14rem boss icon
+- Placed the Farming mob selector and Mob HP stat box side by side to reduce vertical space
 
 ## v3.4.4 — Boss monster icons and custom Orange Mushroom icon
 

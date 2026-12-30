@@ -858,6 +858,22 @@ th.num {
   margin-top: 0.6rem;
 }
 
+.farming-mob-top-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.farming-mob-top-row.is-custom {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.farming-mob-top-row .farming-mob-hp {
+  margin-top: 0;
+  align-self: end;
+}
+
 .mob-hp-row {
   margin-top: 0.75rem;
 }

@@ -242,8 +242,10 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
 
   const mobIconBox = await mobIcon.boundingBox();
   const mobSelectBox = await page.locator('.farming-location-card select').first().boundingBox();
+  const mobHpBox = await page.locator('.farming-mob-hp .stat-box').boundingBox();
   expect(mobIconBox).not.toBeNull();
   expect(mobSelectBox).not.toBeNull();
+  expect(mobHpBox).not.toBeNull();
   expect(mobIconBox!.y + mobIconBox!.height).toBeLessThanOrEqual(mobSelectBox!.y);
   expect(
     Math.abs(
@@ -251,6 +253,12 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
     ),
   ).toBeLessThan(2);
   expect(mobIconBox!.width).toBeGreaterThanOrEqual(90);
+  expect(mobHpBox!.x).toBeGreaterThanOrEqual(mobSelectBox!.x + mobSelectBox!.width);
+  expect(
+    Math.abs(
+      mobHpBox!.y + mobHpBox!.height - (mobSelectBox!.y + mobSelectBox!.height),
+    ),
+  ).toBeLessThan(8);
 
   const fragmentBox = await fragmentDrop.boundingBox();
   const hyperBox = await hyperDrop.boundingBox();
