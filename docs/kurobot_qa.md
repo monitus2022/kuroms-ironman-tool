@@ -44,7 +44,7 @@ A: Here is the full single-cast damage flow (per hit line, summed across all lin
 
 **1. Base Range (Stats & Weapon Attack)**
 - Physical: `BaseMax = ceil((WeaponMult × MainStat + SecondaryStat) / 100 × TotalWatt)` *(Claw / Thief Dagger `3.6` with LUK main & STR+DEX secondary; Bow `3.4`, Crossbow/Gun `3.6` with DEX main; 1H `4.2`, 2H `4.6`, Knuckle `4.8`, Spear/Polearm `5.0` with STR main)*.
-- Each line rolls `r` between `BaseMin` (scaled by mastery) and `BaseMax`. *(Magicians use the server's INT/MATK base formula instead.)*
+- Each line rolls `r` between `BaseMin` (scaled by mastery) and `BaseMax`. *(Magicians use the server's INT/Matt base formula instead.)*
 
 **2. Skill %, Level, Defense, Crit & Pre-Server Multipliers (per line)**
 - `b = r × LevelPenalty × ElementCharge - EffectiveDEF × rand(0.5..0.6)` *(where `LevelPenalty` loses 1% per mob level above yours, and `EffectiveDEF = MobDEF × (1 - IED)`)*.
@@ -135,7 +135,7 @@ A: Yes — for individual worn equipment pieces:
 
 Here is the in-game Character Info **Power** formula:
 - **Formula:** `Power = 25 × Attack + 5 × Primary Stat + Secondary Stat`
-- **Attack:** total Watt for physical classes, or equipped + set + buff + Blessing MATK for magic classes (INT isn't double-counted inside MATK).
+- **Attack:** total Watt for physical classes, or equipped + set + buff + Blessing Matt for magic classes (INT isn't double-counted inside Matt).
 - **Stats by class family:** Warriors/Brawlers (`STR / DEX`), Archers/Gunslingers/Mechanics (`DEX / STR`), Thieves/Phantoms/Xenon (`LUK / DEX`), Mages (`INT / LUK`). Off-hand Shields and Kataras are excluded from the Power display (actual combat damage is unaffected).
 
 ---
@@ -155,6 +155,43 @@ Formula: totalFD = sum of all those FD% sources, then damage multiplies by (100 
 Example: going from 50% to 52% total FD changes the multiplier from 1.50x to 1.52x.
 
 Note: Wild Hunter Legion has 5 levels scaling linearly, giving +1% Final Damage per level and +5% at Lv 5. This confirms that **global Final Damage %** sources are added into one shared pool; it does not make every skill-specific modifier additive. Hyper I Reinforce, the Hyper III buff/Epic Adventure, and dedicated class/buff riders still multiply separately (see earlier answers), and Normal/Boss Damage, crit, and extra lines remain separate buckets. Earlier answers also described Combat Orders as a skill-% increase / separate multiplier, while this answer lists Combat Orders in the main FD% pool; avoid double-counting it. The app keeps one Skill multipliers UI and routes recognized global Final Damage rows (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or Final Damage / Global Final Damage / Class FD names) into the additive FD% pool under the hood, while other rows remain multiplicative riders.
+
+Q: What is the INT to Magic Attack ratio under the following INT stats: 2,000 / 5,000 / 8,000 / 10,000 / 15,000 INT?
+
+A: Under the new mage formula, Spell Power is:
+`S = Total INT + 5 * (Gear Matt + max(0, Total INT - 10,000) / 5)`, which simplifies to `S = Total INT + 5 * Gear Matt + max(0, Total INT - 10,000)`.
+
+- `Gear Matt` = Magic Attack from equips/buffs, excluding Base INT. The active percentage attack buffs used for Ironman/Regular (Call of the Wild, Empress's Prayer, and applicable job attack buffs) multiply Gear Matt.
+- Up to 10,000 INT: **1 Gear Matt = 5 INT**.
+- Above 10,000 INT: each +1 INT gives +2 Spell Power, so **1 Gear Matt = 2.5 INT**; the breakpoint is continuous, and only INT above 10,000 counts twice.
+- LUK does not contribute to Magician spell power.
+
+---
+
+Q: How is Spell Power converted to actual damage dealt by a magician skill? Use Bishop's Angel Ray as an example.
+
+A: From Spell Power (`S`), each magic hit line is computed as:
+1. **Base:** `Base = S * (1 + S / 830) / 14.14 * 24.4`
+2. **Line:** `Base * (Skill% / 100) * roll(0.80-1.00) * 0.336`
+
+Then Final/Boss/Normal Damage%, Crit, elemental modifiers, and skill tuning apply.
+
+**Example — Bishop Angel Ray (Lv 30: `2,229%`, 5 lines):**
+At **5,000 INT + 500 Gear Matt** (`S = 7,500`):
+- `Base` ≈ **129,887**
+- `2,229% * 0.336` -> **~778,224 to 972,780 per line** (×5 lines, or 6 lines at Lv 32+) before Boss/Final/Crit/elemental multipliers.
+
+---
+
+Q: How do the constants like 830, 14.14, 24.4 and 0.336 come from? Are they fixed for all magician skills?
+
+A: Yes - all four constants (`830`, `14.14`, `24.4`, and `0.336`) are fixed server-wide across **every** magician class and skill (F/P, I/L, Bishop, Blaze Wizard, Evan, Luminous, Battle Mage).
+
+They are calibration constants chosen when replacing classic v83's capped magic formula:
+- `830` sets the quadratic scaling curve as Spell Power grows.
+- `14.14`, `24.4`, and `0.336` normalize that curve onto the same damage scale as physical classes.
+
+Individual spells differ by their own skill `%`, hit count, elemental modifiers, and per-skill balance tuning.
 
 ---
 

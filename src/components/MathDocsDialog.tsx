@@ -362,6 +362,29 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               progression items with equipped checks matched against the entered IGN&apos;s
               gear; Lv 250 and Lv 270 milestone items appear below the path.
             </p>
+            <h4 className="math-docs-subheading">Magician Spell Power</h4>
+            <pre className="formula-block">{`magician spell power:
+S = Total INT + (INT above 10,000) + 5 × buffed Gear Matt
+  = Total INT up to 10,000 + 2 × (INT above 10,000) + 5 × buffed Gear Matt
+
+Total INT = base INT × (1 + Maple/Monkey Warrior %) + equipment INT
+buffed Gear Matt = equipment Matt × active lookup attack buff multiplier
+                 (Call of the Wild / Empress's Prayer / applicable job attack buffs;
+                  Ironman fixed @buffme or Regular lookup settings)
+
+1 buffed Gear Matt = 5 INT up to 10,000 INT; 2.5 INT above 10,000 INT
+LUK does not contribute to Magician Spell Power
+spell power gain = S(selected prime) − S(current item)
+magician gear % uses exact S at base-roll minimum, current, and selected prime
+
+Only stats visible on the public character card are included; extra INT/Matt
+from job skills, passives, or set bonuses are not visible in Character Lookup.`}</pre>
+            <p>
+              Magician cards use Spell Power instead of physical weapon range for
+              Gear Audit, Gear %, Overall Prime %, and Compare two. The compact
+              Magician Formula card on Gear Progression shows the same formula with
+              the current card&apos;s stat breakdown.
+            </p>
             <pre className="formula-block">{`prime stat = base max + Maker crafting max + leveling max + absorption max
              + scrolling max + superior gems + fusion donor bonus
 
@@ -487,6 +510,9 @@ scrolling slots = TUC + hammer slots`}</pre>
                 sum, gear Watt/Matt with effective lookup Watt buffs plus the automatic
                 individual job weapon attack buff from the card&apos;s job, and equipped
                 weapon multiplier (maximum-range weights, no mastery assumption).
+                Magician cards use Spell Power gain instead: equipment Matt is
+                multiplied by active lookup attack buffs, LUK has 0 weight, and Overall
+                Prime % compares estimated current and full-prime Spell Power.
                 Ironman mode uses fixed automatic Maple / Monkey Warrior Lv 50 and Call
                 of the Wild + Empress&apos;s Prayer settings with no manual controls;
                 Regular mode uses the lookup controls. If the range basis cannot be

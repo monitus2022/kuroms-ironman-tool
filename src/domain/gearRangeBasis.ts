@@ -1,7 +1,9 @@
 import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
 import {
+  calculateMagicianSpellPower,
   calculateWeaponAttackMultiplier,
   getJobAttackBuffForCardJob,
+  getMagicianIntSpellPowerWeight,
   type CharacterAttackBuff,
   type WeaponAttackBuffFlags,
 } from './formula';
@@ -76,7 +78,10 @@ export interface LookupRangeBasisOptions {
   buffs: WeaponAttackBuffFlags;
 }
 
+export type LookupRangeBasisKind = 'physical' | 'magician';
+
 export interface LookupRangeBasisDetails {
+  kind: LookupRangeBasisKind;
   weights: GearRangeWeights;
   mapleWarriorLevel: number;
   mapleWarriorBoostPercent: number;
@@ -92,6 +97,8 @@ export interface LookupRangeBasisDetails {
   gearAttack: number;
   watkMultiplier: number;
   panelWatt: number;
+  /** Magician current Spell Power S; undefined for physical weapon range bases. */
+  spellPower?: number;
   weaponName: string;
   weaponMultiplier: number;
   rangePerMainStat: number;
@@ -117,11 +124,11 @@ export function getLookupRangeBasisUnavailableMessage(
 ): string | null {
   switch (reason) {
     case 'unsupported-job':
-      return "Range gain is unavailable because this job uses a damage formula that is not publicly known (for example, Magician). Showing raw stat gaps.";
+      return "Gain estimate is unavailable because this job's damage formula is not supported by the tool. Showing raw stat gaps.";
     case 'missing-weapon':
       return 'Range gain is unavailable because no equipped weapon with a known multiplier was found on the public card. Showing raw stat gaps.';
     case 'missing-stats':
-      return 'Range gain is unavailable because the public card is missing base main stat or gear attack stats. Showing raw stat gaps.';
+      return 'Gain estimate is unavailable because the public card is missing base main stat or gear attack stats. Showing raw stat gaps.';
     default:
       return null;
   }
@@ -135,6 +142,9 @@ export function getLookupRangeBasisUnavailableMessage(
  * percentage; other passives and set bonuses are intentionally not invented.
  * Ironman mode uses fixed @buffme values (Monkey Warrior Lv 50 and Call of the
  * Wild + Empress's Prayer); Regular mode uses the supplied lookup settings.
+ * Magician cards use base spell power S = total INT + 5 × buffed gear Matt +
+ * max(0, total INT − 10,000), with the same active attack-buff multiplier
+ * applied to equipment Matt.
  */
 export function resolveLookupRangeBasis(
   card: CharacterInfoCard,
@@ -143,14 +153,19 @@ export function resolveLookupRangeBasis(
   const profile = getGearStatColumns(card);
   const primaryColumn = profile.find((column) => column.role === 'primary');
   const attackColumn = profile.find((column) => column.role === 'attack');
-  // Magician damage formula is not publicly known in the tool docs.
-  if (!primaryColumn || attackColumn?.key !== 'watk') {
+  const isMagician =
+    primaryColumn?.key === 'int' && attackColumn?.key === 'matk';
+  if (
+    !primaryColumn ||
+    !attackColumn ||
+    (!isMagician && attackColumn.key !== 'watk')
+  ) {
     return { basis: null, unavailableReason: 'unsupported-job' };
   }
 
   const weapon = card.equipment.gear.find((item) => item.slot === 'weapon');
   const weaponMultiplier = weaponMultiplierForItemId(weapon?.itemId ?? null);
-  if (!weaponMultiplier) {
+  if (!isMagician && !weaponMultiplier) {
     return { basis: null, unavailableReason: 'missing-weapon' };
   }
 
@@ -165,9 +180,6 @@ export function resolveLookupRangeBasis(
       : normalizeMapleWarriorLevel(options.mapleWarriorLevel);
   const mapleWarriorBoostPercent = getMapleWarriorBoostPercent(mapleWarriorLevel);
   const boostMultiplier = 1 + mapleWarriorBoostPercent / 100;
-  const effectiveBuffs =
-    options.mode === 'ironman' ? IRONMAN_LOOKUP_WATT_BUFFS : options.buffs;
-  const jobAttackBuff = getJobAttackBuffForCardJob(card.job);
   const baseStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
     str: card.stats.str ?? 0,
     dex: card.stats.dex ?? 0,
@@ -214,23 +226,13 @@ export function resolveLookupRangeBasis(
     return { basis: null, unavailableReason: 'missing-stats' };
   }
 
+  const resolvedWeaponMultiplier = weaponMultiplier ?? 1;
+  const effectiveBuffs =
+    options.mode === 'ironman' ? IRONMAN_LOOKUP_WATT_BUFFS : options.buffs;
+  const jobAttackBuff = getJobAttackBuffForCardJob(card.job);
   const watkMultiplier =
     calculateWeaponAttackMultiplier(effectiveBuffs) *
     (jobAttackBuff ? 1 + jobAttackBuff.percent / 100 : 1);
-  const panelWatt = gearAttack * watkMultiplier;
-  const rangePerMainStat = (weaponMultiplier * panelWatt) / 100;
-  const rangePerSecondaryStat = panelWatt / 100;
-  const rangePerPanelWatk = (mainStat * weaponMultiplier + secondaryStat) / 100;
-  const rangePerPreBuffWatt = rangePerPanelWatk * watkMultiplier;
-
-  if (
-    !(rangePerMainStat > 0) ||
-    !(rangePerSecondaryStat > 0) ||
-    !(rangePerPreBuffWatt > 0)
-  ) {
-    return { basis: null, unavailableReason: 'missing-stats' };
-  }
-
   const activeBuffLabels: string[] = [];
   if (jobAttackBuff) activeBuffLabels.push(jobAttackBuff.label);
   if (effectiveBuffs.hasCallOfTheWild) {
@@ -242,9 +244,77 @@ export function resolveLookupRangeBasis(
     activeBuffLabels.push("Empress's Prayer");
   }
 
+  if (isMagician) {
+    const panelMatk = gearAttack * watkMultiplier;
+    const spellPower = calculateMagicianSpellPower(mainStat, panelMatk);
+    const intWeight = getMagicianIntSpellPowerWeight(mainStat);
+    const matkWeight = 5;
+    const preBuffMatkWeight = matkWeight * watkMultiplier;
+    if (!(spellPower > 0)) {
+      return { basis: null, unavailableReason: 'missing-stats' };
+    }
+    return {
+      unavailableReason: null,
+      basis: {
+        kind: 'magician',
+        weights: {
+          primary: intWeight,
+          secondary: 0,
+          attack: preBuffMatkWeight,
+          magician: {
+            totalInt: mainStat,
+            gearMatk: gearAttack,
+            attackMultiplier: watkMultiplier,
+            spellPower,
+          },
+        },
+        mapleWarriorLevel,
+        mapleWarriorBoostPercent,
+        baseStats,
+        boostedBaseStats,
+        equipmentStats,
+        finalStats,
+        mainStatKey: 'int',
+        secondaryStatKeys: ['luk'],
+        attackKey: 'matk',
+        mainStat,
+        secondaryStat,
+        gearAttack,
+        watkMultiplier,
+        panelWatt: panelMatk,
+        spellPower,
+        weaponName: weapon?.name ?? 'Equipped weapon',
+        weaponMultiplier: resolvedWeaponMultiplier,
+        rangePerMainStat: intWeight,
+        rangePerSecondaryStat: 0,
+        rangePerPanelWatk: matkWeight,
+        rangePerPreBuffWatt: preBuffMatkWeight,
+        activeBuffLabels,
+        jobAttackBuff,
+      },
+    };
+  }
+
+  const panelWatt = gearAttack * watkMultiplier;
+  const rangePerMainStat =
+    (resolvedWeaponMultiplier * panelWatt) / 100;
+  const rangePerSecondaryStat = panelWatt / 100;
+  const rangePerPanelWatk =
+    (mainStat * resolvedWeaponMultiplier + secondaryStat) / 100;
+  const rangePerPreBuffWatt = rangePerPanelWatk * watkMultiplier;
+
+  if (
+    !(rangePerMainStat > 0) ||
+    !(rangePerSecondaryStat > 0) ||
+    !(rangePerPreBuffWatt > 0)
+  ) {
+    return { basis: null, unavailableReason: 'missing-stats' };
+  }
+
   return {
     unavailableReason: null,
     basis: {
+      kind: 'physical',
       weights: {
         primary: rangePerMainStat,
         secondary: rangePerSecondaryStat,
@@ -258,14 +328,14 @@ export function resolveLookupRangeBasis(
       finalStats,
       mainStatKey: mainKey,
       secondaryStatKeys,
-      attackKey: attackColumn.key,
+      attackKey: 'watk',
       mainStat,
       secondaryStat,
       gearAttack,
       watkMultiplier,
       panelWatt,
       weaponName: weapon?.name ?? 'Equipped weapon',
-      weaponMultiplier,
+      weaponMultiplier: resolvedWeaponMultiplier,
       rangePerMainStat,
       rangePerSecondaryStat,
       rangePerPanelWatk,

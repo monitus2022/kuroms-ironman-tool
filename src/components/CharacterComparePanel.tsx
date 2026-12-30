@@ -163,6 +163,7 @@ function CompareSideOverview({
     settings.fusedSelections,
     rangeBasis,
   );
+  const isMagicianBasis = rangeBasis?.kind === 'magician';
 
   return (
     <div className="character-compare-side-card">
@@ -182,12 +183,20 @@ function CompareSideOverview({
           className="character-compare-prime"
           title={
             overallPrime
-              ? `Gear-based estimate: estimated current max range divided by estimated full-prime max range using the same character, weapon, buffs, and selected Fused states.${
+              ? `Gear-based estimate: estimated current ${
+                  isMagicianBasis ? 'magician spell power' : 'max range'
+                } divided by estimated full-prime ${
+                  isMagicianBasis ? 'magician spell power' : 'max range'
+                } using the same character, ${
+                  isMagicianBasis
+                    ? 'INT/Matt equipment stats, attack buffs, and selected Fused states'
+                    : 'weapon, buffs, and selected Fused states'
+                }.${
                   overallPrime.unknownItemCount > 0
                     ? ` ${overallPrime.unknownItemCount} prime-unknown item${overallPrime.unknownItemCount === 1 ? '' : 's'} left at current stats.`
                     : ''
                 }`
-              : 'Range basis unavailable for this character.'
+              : 'Gain basis unavailable for this character.'
           }
         >
           <span>Overall Prime %</span>
@@ -196,8 +205,8 @@ function CompareSideOverview({
           </strong>
           <small>
             {overallPrime
-              ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} est. max range`
-              : 'Range basis unavailable'}
+              ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} est. ${isMagicianBasis ? 'spell power' : 'max range'}`
+              : 'Gain basis unavailable'}
           </small>
         </div>
       </div>
@@ -237,7 +246,8 @@ function CompareSideOverview({
         <span>{usingSharedSettings ? 'Shared comparison settings' : 'Lookup settings'}</span>{' '}
         Maple / Monkey Warrior Lv{' '}
         {effectiveMapleLevel} ·{' '}
-        {buffNames.length > 0 ? buffNames.join(' + ') : 'No Watt buffs'}
+        {buffNames.length > 0 ? buffNames.join(' + ') : 'No attack buffs'}
+        {isMagicianBasis ? ' · Mage spell power (attack buffs multiply Matt)' : ''}
         {!rangeBasis ? ' · Raw gap fallback ignores these settings' : ''}
       </p>
     </div>
@@ -248,8 +258,15 @@ function CompareItemCell({ cell }: { cell: GearComparisonCell | null }) {
   if (!cell) {
     return <span className="character-compare-missing">No equipped item</span>;
   }
-  const { item, selectedFused, stats, percentile, netGain, rangeBasisAvailable } =
-    cell;
+  const {
+    item,
+    selectedFused,
+    stats,
+    percentile,
+    netGain,
+    netGainKind,
+    rangeBasisAvailable,
+  } = cell;
   return (
     <div className="character-compare-item">
       <div className="character-compare-item-head">
@@ -306,7 +323,11 @@ function CompareItemCell({ cell }: { cell: GearComparisonCell | null }) {
                 <span
                   className={`character-compare-metric ${gapClassName(netGain)}`}
                 >
-                  {rangeBasisAvailable ? 'Net range' : 'Net raw'}{' '}
+                  {rangeBasisAvailable
+                    ? netGainKind === 'spellPower'
+                      ? 'Net spell power'
+                      : 'Net range'
+                    : 'Net raw'}{' '}
                   {formatSigned(netGain)}
                 </span>
               )}

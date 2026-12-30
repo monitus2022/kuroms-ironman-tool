@@ -9,6 +9,7 @@ import {
   defaultStatColumnsForMainStat,
   statColumnsFromProfile,
 } from './stats';
+import { calculateMagicianSpellPower } from '../formula';
 import { baseRange } from './rules';
 import { getGearItemPrimeValues } from './prime';
 import {
@@ -40,6 +41,45 @@ function formatCurrentSummary(
   return parts.length > 0 ? parts.join(' · ') : 'No relevant stats';
 }
 
+function rangeGainPerPoint(
+  column: GearStatColumn,
+  rangeWeights: GearRangeWeights,
+): number {
+  if (column.role === 'primary') return rangeWeights.primary;
+  if (column.role === 'secondary') return rangeWeights.secondary;
+  return rangeWeights.attack;
+}
+
+interface RangeDeltaByRole {
+  primary: number;
+  secondary: number;
+  attack: number;
+}
+
+function addRangeDelta(
+  target: RangeDeltaByRole,
+  column: GearStatColumn,
+  delta: number,
+): void {
+  if (column.role === 'primary') target.primary += delta;
+  else if (column.role === 'secondary') target.secondary += delta;
+  else target.attack += delta;
+}
+
+function magicianSpellPowerGain(
+  rangeWeights: GearRangeWeights,
+  delta: RangeDeltaByRole,
+): number | null {
+  const context = rangeWeights.magician;
+  if (!context) return null;
+  return (
+    calculateMagicianSpellPower(
+      context.totalInt + delta.primary,
+      (context.gearMatk + delta.attack) * context.attackMultiplier,
+    ) - context.spellPower
+  );
+}
+
 function gearPercentile(
   stats: GearAuditStat[],
   selectedFused: boolean,
@@ -50,15 +90,42 @@ function gearPercentile(
   let currentTotal = 0;
   let minTotal = 0;
   let primeTotal = 0;
-  for (const stat of stats) {
-    const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
-    if (stat.baseMin === null || prime === null) return null;
-    const column = statColumns.find((entry) => entry.key === stat.key);
-    const weight =
-      rangeWeights && column ? rangeGainPerPoint(column, rangeWeights) : 1;
-    currentTotal += stat.current * weight;
-    minTotal += stat.baseMin * weight;
-    primeTotal += prime * weight;
+  if (rangeWeights?.magician) {
+    const context = rangeWeights.magician;
+    for (const stat of stats) {
+      const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
+      if (stat.baseMin === null || prime === null) return null;
+    }
+    const evaluate = (pick: (stat: GearAuditStat) => number) => {
+      let totalInt = context.totalInt;
+      let gearMatk = context.gearMatk;
+      for (const stat of stats) {
+        if (stat.key === 'int') totalInt += pick(stat) - stat.current;
+        else if (stat.key === 'matk') {
+          gearMatk += pick(stat) - stat.current;
+        }
+      }
+      return calculateMagicianSpellPower(
+        totalInt,
+        gearMatk * context.attackMultiplier,
+      );
+    };
+    currentTotal = evaluate((stat) => stat.current);
+    minTotal = evaluate((stat) => stat.baseMin ?? 0);
+    primeTotal = evaluate(
+      (stat) => (selectedFused ? stat.primeFused : stat.primeUnfused) ?? 0,
+    );
+  } else {
+    for (const stat of stats) {
+      const prime = selectedFused ? stat.primeFused : stat.primeUnfused;
+      if (stat.baseMin === null || prime === null) return null;
+      const column = statColumns.find((entry) => entry.key === stat.key);
+      const weight =
+        rangeWeights && column ? rangeGainPerPoint(column, rangeWeights) : 1;
+      currentTotal += stat.current * weight;
+      minTotal += stat.baseMin * weight;
+      primeTotal += prime * weight;
+    }
   }
   if (primeTotal <= minTotal) {
     return currentTotal >= primeTotal ? 100 : 0;
@@ -70,15 +137,6 @@ function gearPercentile(
       ((currentTotal - minTotal) / (primeTotal - minTotal)) * 100,
     ),
   );
-}
-
-function rangeGainPerPoint(
-  column: GearStatColumn,
-  rangeWeights: GearRangeWeights,
-): number {
-  if (column.role === 'primary') return rangeWeights.primary;
-  if (column.role === 'secondary') return rangeWeights.secondary;
-  return rangeWeights.attack;
 }
 
 export function auditGearItem(
@@ -126,6 +184,16 @@ export function auditGearItem(
   let rawGapFused: number | null = fusible ? 0 : null;
   let rangeGainUnfused: number | null = rangeWeights ? 0 : null;
   let rangeGainFused: number | null = rangeWeights && fusible ? 0 : null;
+  const rangeDeltaUnfused: RangeDeltaByRole = {
+    primary: 0,
+    secondary: 0,
+    attack: 0,
+  };
+  const rangeDeltaFused: RangeDeltaByRole = {
+    primary: 0,
+    secondary: 0,
+    attack: 0,
+  };
   let primeUnknown = false;
   for (const column of statColumns) {
     const { key, label } = column;
@@ -153,11 +221,13 @@ export function auditGearItem(
       if (gapUnfused === null) rangeGainUnfused = null;
       else if (rangeGainUnfused !== null) {
         rangeGainUnfused += gapUnfused * perPoint;
+        addRangeDelta(rangeDeltaUnfused, column, gapUnfused);
       }
       if (fusible) {
         if (gapFused === null) rangeGainFused = null;
         else if (rangeGainFused !== null) {
           rangeGainFused += gapFused * perPoint;
+          addRangeDelta(rangeDeltaFused, column, gapFused);
         }
       }
     }
@@ -175,11 +245,30 @@ export function auditGearItem(
       breakdownFused: primeValues?.breakdowns.fused?.[key] ?? null,
     });
   }
+  if (rangeWeights?.magician) {
+    if (rangeGainUnfused !== null) {
+      rangeGainUnfused = magicianSpellPowerGain(
+        rangeWeights,
+        rangeDeltaUnfused,
+      );
+    }
+    if (rangeGainFused !== null) {
+      rangeGainFused = magicianSpellPowerGain(
+        rangeWeights,
+        rangeDeltaFused,
+      );
+    }
+  }
   let fusion: AuditedGearItem['fusion'] = null;
   if (fusible && primeValues?.donor) {
     const bonuses: Array<{ key: GearStatKey; label: string; value: number }> = [];
     let rawGain = 0;
     let rangeGain: number | null = rangeWeights ? 0 : null;
+    const fusionDelta: RangeDeltaByRole = {
+      primary: 0,
+      secondary: 0,
+      attack: 0,
+    };
     for (const column of statColumns) {
       const fusionBonus =
         primeValues.breakdowns.fused?.[column.key]?.components.find(
@@ -193,8 +282,14 @@ export function auditGearItem(
       });
       rawGain += fusionBonus;
       if (rangeWeights && rangeGain !== null) {
-        rangeGain += fusionBonus * rangeGainPerPoint(column, rangeWeights);
+        addRangeDelta(fusionDelta, column, fusionBonus);
+        if (!rangeWeights.magician) {
+          rangeGain += fusionBonus * rangeGainPerPoint(column, rangeWeights);
+        }
       }
+    }
+    if (rangeWeights?.magician && rangeGain !== null) {
+      rangeGain = magicianSpellPowerGain(rangeWeights, fusionDelta);
     }
     fusion = {
       donor: primeValues.donor,

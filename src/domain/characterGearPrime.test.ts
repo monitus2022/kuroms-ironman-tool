@@ -91,6 +91,80 @@ function gearItem(
 }
 
 describe('character overall gear prime', () => {
+  it('compares current and full-prime magician spell power including the 10,000 INT breakpoint', () => {
+    const mageColumns: GearStatColumn[] = [
+      { key: 'int', label: 'INT', role: 'primary' },
+      { key: 'luk', label: 'LUK', role: 'secondary' },
+      { key: 'matk', label: 'Matt', role: 'attack' },
+    ];
+    const mageBasis = {
+      kind: 'magician',
+      mainStat: 9_950,
+      secondaryStat: 100,
+      gearAttack: 100,
+      watkMultiplier: 1.144,
+      spellPower: 9_950 + 5 * 100,
+    } as LookupRangeBasisDetails;
+    const estimate = calculateCharacterGearPrime(
+      [
+        gearItem({
+          stats: [
+            {
+              key: 'int',
+              label: 'INT',
+              current: 10,
+              baseMin: 0,
+              baseMax: 0,
+              primeUnfused: 110,
+              primeFused: 120,
+              gapUnfused: 100,
+              gapFused: 110,
+              breakdownUnfused: null,
+              breakdownFused: null,
+            },
+            {
+              key: 'luk',
+              label: 'LUK',
+              current: 100,
+              baseMin: 0,
+              baseMax: 0,
+              primeUnfused: 200,
+              primeFused: 250,
+              gapUnfused: 100,
+              gapFused: 150,
+              breakdownUnfused: null,
+              breakdownFused: null,
+            },
+            {
+              key: 'matk',
+              label: 'Matt',
+              current: 10,
+              baseMin: 0,
+              baseMax: 0,
+              primeUnfused: 30,
+              primeFused: 40,
+              gapUnfused: 20,
+              gapFused: 30,
+              breakdownUnfused: null,
+              breakdownFused: null,
+            },
+          ],
+        }),
+      ],
+      mageColumns,
+      {},
+      mageBasis,
+    );
+    expect(estimate).not.toBeNull();
+    // Current: 9,950 INT + 5 × (100 × 1.144 buffed Matt) = 9,950 + 572 = 10,522.
+    expect(estimate!.currentMaxRange).toBeCloseTo(10_522, 6);
+    // Prime: INT 9,950 + 100 = 10,050 → excess 50.
+    // Matt 100 + 20 = 120 raw × 1.144 = 137.28 buffed → 5 × 137.28 = 686.4.
+    // S = 10,050 + 686.4 + 50 = 10,786.4. LUK is ignored by Kuro spell power.
+    expect(estimate!.primeMaxRange).toBeCloseTo(10_786.4, 6);
+    expect(estimate!.percent).toBeCloseTo((10_522 / 10_786.4) * 100, 6);
+  });
+
   it('compares current max range with full-prime max range including Watt increases', () => {
     const estimate = calculateCharacterGearPrime(
       [gearItem()],

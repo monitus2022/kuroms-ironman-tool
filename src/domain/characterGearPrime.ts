@@ -2,6 +2,7 @@ import type {
   AuditedGearItem,
   GearStatColumn,
 } from './gearProgression/types';
+import { calculateMagicianSpellPower } from './formula';
 import { gearItemKey, resolveFusedSelection } from './gearComparison';
 import type { LookupRangeBasisDetails } from './gearRangeBasis';
 
@@ -66,34 +67,48 @@ export function calculateCharacterGearPrime(
 
   if (knownItemCount === 0) return null;
 
-  const currentMaxRange =
-    ((rangeBasis.mainStat * rangeBasis.weaponMultiplier +
-      rangeBasis.secondaryStat) *
-      rangeBasis.panelWatt) /
-    100;
-  const primeMainStat = rangeBasis.mainStat + deltaPrimary;
-  const primeSecondaryStat = rangeBasis.secondaryStat + deltaSecondary;
-  const primeGearAttack = rangeBasis.gearAttack + deltaAttack;
-  const primePanelWatt = primeGearAttack * rangeBasis.watkMultiplier;
-  const primeMaxRange =
-    ((primeMainStat * rangeBasis.weaponMultiplier + primeSecondaryStat) *
-      primePanelWatt) /
-    100;
+  let currentValue: number;
+  let primeValue: number;
+  if (rangeBasis.kind === 'magician') {
+    const attackMultiplier = rangeBasis.watkMultiplier;
+    currentValue = calculateMagicianSpellPower(
+      rangeBasis.mainStat,
+      rangeBasis.gearAttack * attackMultiplier,
+    );
+    primeValue = calculateMagicianSpellPower(
+      rangeBasis.mainStat + deltaPrimary,
+      (rangeBasis.gearAttack + deltaAttack) * attackMultiplier,
+    );
+  } else {
+    currentValue =
+      ((rangeBasis.mainStat * rangeBasis.weaponMultiplier +
+        rangeBasis.secondaryStat) *
+        rangeBasis.panelWatt) /
+      100;
+    const primeMainStat = rangeBasis.mainStat + deltaPrimary;
+    const primeSecondaryStat = rangeBasis.secondaryStat + deltaSecondary;
+    const primeGearAttack = rangeBasis.gearAttack + deltaAttack;
+    const primePanelWatt = primeGearAttack * rangeBasis.watkMultiplier;
+    primeValue =
+      ((primeMainStat * rangeBasis.weaponMultiplier + primeSecondaryStat) *
+        primePanelWatt) /
+      100;
+  }
   if (
-    !(currentMaxRange > 0) ||
-    !(primeMaxRange > 0) ||
-    !Number.isFinite(currentMaxRange) ||
-    !Number.isFinite(primeMaxRange)
+    !(currentValue > 0) ||
+    !(primeValue > 0) ||
+    !Number.isFinite(currentValue) ||
+    !Number.isFinite(primeValue)
   ) {
     return null;
   }
   const percent = Math.max(
     0,
-    Math.min(100, (currentMaxRange / primeMaxRange) * 100),
+    Math.min(100, (currentValue / primeValue) * 100),
   );
   return {
-    currentMaxRange,
-    primeMaxRange,
+    currentMaxRange: currentValue,
+    primeMaxRange: primeValue,
     percent,
     knownItemCount,
     unknownItemCount,

@@ -8,13 +8,28 @@ export interface GearStatColumn {
   role: GearStatRole;
 }
 
+export interface GearMagicianSpellPowerContext {
+  /** Total INT including boosted base stats and equipment INT. */
+  totalInt: number;
+  /** Pre-buff equipment Matt (no Base INT and before attack-buff multiplier). */
+  gearMatk: number;
+  /** Active attack-buff multiplier applied to Gear Matt (Call/Empress/job buffs). */
+  attackMultiplier: number;
+  spellPower: number;
+}
+
 export interface GearRangeWeights {
-  /** Estimated average range gain per +1 primary stat. */
+  /** Estimated average range gain per +1 primary stat, or spell-power gain for magicians. */
   primary: number;
-  /** Estimated average range gain per +1 secondary stat. */
+  /** Estimated average range gain per +1 secondary stat (0 for magicians). */
   secondary: number;
   /** Estimated average range gain per +1 pre-buff Watt/Matt. */
   attack: number;
+  /**
+   * Present for magicians so non-linear INT breakpoint gains can be evaluated
+   * exactly instead of approximated from marginal weights.
+   */
+  magician?: GearMagicianSpellPowerContext;
 }
 
 export type DetectedGearStageKind = 'standard' | 'cra-in-progress' | 'cra-complete';

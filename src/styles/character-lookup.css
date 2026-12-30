@@ -585,6 +585,38 @@
   }
 }
 
+.magician-formula-card {
+  margin-bottom: 1rem;
+}
+
+.magician-formula-card .character-info-range-basis-list dd strong {
+  color: var(--text-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.magician-formula-equation {
+  margin: 0.65rem 0 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+  background: var(--panel-alt);
+  color: var(--text-strong);
+  overflow-x: auto;
+}
+
+.magician-formula-equation code {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.magician-formula-equation code + code {
+  margin-top: 0.25rem;
+}
+
 .character-info-subtabs {
   grid-column: 1 / -1;
   display: flex;

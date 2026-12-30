@@ -20,9 +20,76 @@ import {
   selectedUpgradeGap,
 } from '../domain/gearComparison';
 import { calculateCharacterGearPrime } from '../domain/characterGearPrime';
+import { MAGICIAN_SPELL_POWER_INT_THRESHOLD } from '../domain/formula';
 import { formatNumber, formatPercent, formatShortNumber } from '../format';
 import { HelpHint } from './HelpHint';
 import { GearAuditTable, type RangeBuffKey } from './GearAuditTable';
+
+function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
+  const totalInt = basis.mainStat;
+  const thresholdBonus = Math.max(
+    0,
+    totalInt - MAGICIAN_SPELL_POWER_INT_THRESHOLD,
+  );
+  const buffLabels =
+    basis.activeBuffLabels.length > 0
+      ? basis.activeBuffLabels.join(' + ')
+      : 'no attack buffs';
+  return (
+    <section
+      className="card magician-formula-card"
+      aria-labelledby="magician-formula-title"
+    >
+      <div className="card-header">
+        <div className="card-title">
+          <h2 id="magician-formula-title">Magician Formula</h2>
+        </div>
+        <span className="badge">KuroMS Custom magician formula</span>
+      </div>
+      <p className="magician-formula-equation">
+        <code>S = Total INT + (INT above 10,000) + 5 × Gear Matt</code>
+        <code>
+          = Total INT up to 10,000 + 2 × (INT above 10,000) + 5 × Gear Matt
+        </code>
+      </p>
+      <dl className="character-info-range-basis-list">
+        <dt>Total INT</dt>
+        <dd>
+          <strong>{formatNumber(totalInt, 2)}</strong> = base INT boosted by Maple
+          / Monkey Warrior ({formatNumber(basis.boostedBaseStats.int, 2)}) +
+          equipment INT ({formatNumber(basis.equipmentStats.int ?? 0, 2)})
+        </dd>
+
+        <dt>Gear Matt applied</dt>
+        <dd>
+          <strong>{formatNumber(basis.panelWatt, 2)}</strong> buffed Gear Matt ={' '}
+          {formatNumber(basis.gearAttack, 2)} equipment Matt ×{' '}
+          {formatNumber(basis.watkMultiplier, 3)} ({buffLabels})
+        </dd>
+
+        <dt>10,000 INT bonus</dt>
+        <dd>
+          <strong>+{formatNumber(thresholdBonus, 2)}</strong> Spell Power from INT
+          above {formatNumber(MAGICIAN_SPELL_POWER_INT_THRESHOLD, 0)}
+        </dd>
+
+        <dt>Current Spell Power</dt>
+        <dd>
+          <strong>{formatNumber(basis.spellPower ?? 0, 2)}</strong> = INT{' '}
+          {formatNumber(totalInt, 2)} + 5 × buffed Gear Matt{' '}
+          {formatNumber(basis.panelWatt, 2)} + bonus INT{' '}
+          {formatNumber(thresholdBonus, 2)}
+        </dd>
+      </dl>
+      <p className="sim-meta">
+        Note: This estimate uses only stats visible on the public character card.
+        Extra INT or Matt from job skills, passives, or set bonuses still count
+        in-game but are not available from character search, so they are not
+        included here.
+      </p>
+    </section>
+  );
+}
 
 
 function timelineStatusLabel(node: ProgressionTimelineNode): string {
@@ -80,6 +147,20 @@ export function GearProgressionPanel({
     [card, rangeWeights],
   );
   const usesRangeGain = report.rangeWeights !== null;
+  const isMagicianBasis = rangeBasis?.kind === 'magician';
+  const gainLabel = usesRangeGain
+    ? isMagicianBasis
+      ? 'est. spell power gain'
+      : 'est. max range gain'
+    : 'net raw stat gain';
+  const suggestionHelpText = usesRangeGain
+    ? isMagicianBasis
+      ? "Ranked by net estimated magician spell power gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) with boosted base stats, displayed equipment stats, and active lookup attack buffs multiplying equipment Matt (no weapon multiplier; other mage buffs/passives/set bonuses are not invented). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own spell power gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."
+      : "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, mode-effective Maple / Monkey Warrior and Watt buffs (Ironman fixed @buffme values; Regular lookup settings), the automatic individual job weapon attack buff, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."
+    : "Gain estimate could not be generated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling.";
+  const primeHelpText = isMagicianBasis
+    ? "Both values are gear-based magician spell power estimates using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from the public card's base stats + displayed equipment stats and equipment Matt with active attack buffs multiplying gear Matt; other mage Matt buffs, passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current spell power divided by estimated full-prime spell power using the same values, with recognized gear stats replaced by their selected unfused/fused prime. Gear with unknown prime is left at current stats."
+    : "Both range values are gear-based estimates from the public card's base stats + displayed equipment stats, gear Watt/Matt, active Watt/job buffs, and equipped weapon multiplier only; other passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current max range divided by estimated full-prime max range using the same values, with recognized gear stats replaced by their selected unfused/fused prime and gear attack/panel Watt recomputed. Gear with unknown prime is left at current stats.";
   const unavailableReasonMessage =
     getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
   const recognizedCount = report.items.filter((item) => item.recognized).length;
@@ -150,6 +231,9 @@ export function GearProgressionPanel({
 
   return (
     <>
+      {rangeBasis?.kind === 'magician' && (
+        <MagicianFormulaCard basis={rangeBasis} />
+      )}
       <div className="gear-progression-top-grid">
       <section className="card gear-progression-overview-card">
         <div className="card-header">
@@ -217,7 +301,7 @@ export function GearProgressionPanel({
           <div className="card-header">
             <div className="card-title">
             <h2>Remake / Buy / Fuse Suggestions</h2>
-            <HelpHint text={usesRangeGain ? "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, mode-effective Maple / Monkey Warrior and Watt buffs (Ironman fixed @buffme values; Regular lookup settings), the automatic individual job weapon attack buff, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
+            <HelpHint text={suggestionHelpText} />
             </div>
             <span className="badge">
               {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
@@ -238,7 +322,7 @@ export function GearProgressionPanel({
                   </div>
                   <span className="gear-suggestion-gap">
                     +{formatNumber(entry.gap, 0)}{' '}
-                    {usesRangeGain ? 'est. max range gain' : 'net raw stat gain'}
+                    {gainLabel}
                   </span>
                   <span className="gear-suggestion-detail">
                     Adds{' '}
@@ -258,7 +342,7 @@ export function GearProgressionPanel({
                   </div>
                   <span className="gear-suggestion-gap">
                     +{formatNumber(entry.gap, 0)}{' '}
-                    {usesRangeGain ? 'est. max range gain' : 'net raw stat gain'}
+                    {gainLabel}
                     {entry.item.fusible
                       ? ` · ${entry.fused ? 'fused' : 'unfused'}`
                       : ''}
@@ -275,7 +359,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-prime-title">Overall Prime %</h2>
-            <HelpHint text="Both range values are gear-based estimates from the public card's base stats + displayed equipment stats, gear Watt/Matt, active Watt/job buffs, and equipped weapon multiplier only; other passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current max range divided by estimated full-prime max range using the same values, with recognized gear stats replaced by their selected unfused/fused prime and gear attack/panel Watt recomputed. Gear with unknown prime is left at current stats." />
+            <HelpHint text={primeHelpText} />
           </div>
           {overallPrime && <span className="badge">Gear-based estimate</span>}
         </div>
@@ -283,15 +367,23 @@ export function GearProgressionPanel({
           <div className="gear-prime-panel-body">
             <div className="gear-prime-panel-score">
               <strong>{formatPercent(overallPrime.percent, 1)}</strong>
-              <span>current / full-prime estimated range</span>
+              <span>
+                current / full-prime estimated{' '}
+                {isMagicianBasis ? 'spell power' : 'range'}
+              </span>
             </div>
             <div className="gear-prime-panel-ranges">
               <div className="stat-box">
-                <span>Estimated current max range</span>
+                <span>
+                  Estimated current {isMagicianBasis ? 'spell power' : 'max range'}
+                </span>
                 <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
               </div>
               <div className="stat-box">
-                <span>Estimated full-prime max range</span>
+                <span>
+                  Estimated full-prime{' '}
+                  {isMagicianBasis ? 'spell power' : 'max range'}
+                </span>
                 <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
               </div>
               {overallPrime.unknownItemCount > 0 && (
@@ -306,7 +398,7 @@ export function GearProgressionPanel({
           <p className="sim-placeholder">
             {rangeBasis
               ? 'No recognized gear prime values to compare.'
-              : unavailableReasonMessage ?? 'Range basis unavailable.'}
+              : unavailableReasonMessage ?? 'Gain basis unavailable.'}
           </p>
         )}
       </section>

@@ -232,12 +232,14 @@ function GearAuditHeaderRow({
   sort,
   onSort,
   usesRangeGain,
+  usesSpellPower = false,
   interactive = true,
 }: {
   statColumns: GearStatColumn[];
   sort: GearSortState | null;
   onSort: (key: GearSortKey) => void;
   usesRangeGain: boolean;
+  usesSpellPower?: boolean;
   interactive?: boolean;
 }) {
   return (
@@ -281,8 +283,20 @@ function GearAuditHeaderRow({
         sortKey="rawGap"
         sort={sort}
         onSort={onSort}
-        label={usesRangeGain ? 'Range gain' : 'Raw gap'}
-        legend={usesRangeGain ? 'net max range' : 'net raw stats'}
+        label={
+          usesRangeGain
+            ? usesSpellPower
+              ? 'Spell power gain'
+              : 'Range gain'
+            : 'Raw gap'
+        }
+        legend={
+          usesRangeGain
+            ? usesSpellPower
+              ? 'net spell power'
+              : 'net max range'
+            : 'net raw stats'
+        }
         className="num"
         interactive={interactive}
       />
@@ -341,6 +355,15 @@ export function GearAuditTable({
     { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
     { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
   ];
+  const isMagicianBasis = rangeBasis?.kind === 'magician';
+  const gainHeaderLabel = isMagicianBasis ? 'Spell power gain' : 'Range gain';
+  const auditHelpText = `Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${
+    usesRangeGain
+      ? isMagicianBasis
+        ? `Spell power gain is the net estimated change in magician base power S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from replacing the current item with the selected prime, including stat losses where current exceeds prime. It uses equipment INT and Matt from the public card, with active lookup attack buffs multiplying equipment Matt; no weapon multiplier or other mage buffs/passives/set bonuses are included. Positive values are upgrades, negative values mean replacing would lose spell power, and only positive net upgrades appear in the remake/buy/fuse suggestions.`
+        : `Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy/fuse suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs plus the automatic individual job weapon attack buff, and equipped weapon multiplier (no mastery assumption). Ironman uses fixed @buffme values; Regular keeps lookup controls.`
+      : `Gain estimate could not be generated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions.`
+  } Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net ${gainHeaderLabel} before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`;
   const [sort, setSort] = useState<GearSortState | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -394,7 +417,7 @@ export function GearAuditTable({
     : rows;
   const stickySignature = [
     statColumns.map((column) => column.key).join(','),
-    usesRangeGain ? 'range' : 'raw',
+    usesRangeGain ? (isMagicianBasis ? 'spell-power' : 'range') : 'raw',
     sort?.key ?? '',
     sort?.direction ?? '',
     sortedRows.length,
@@ -423,15 +446,15 @@ export function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy/fuse suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs plus the automatic individual job weapon attack buff, and equipped weapon multiplier (no mastery assumption). Ironman uses fixed @buffme values; Regular keeps lookup controls." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own range gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={auditHelpText} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
       {!usesRangeGain && (
         <p className="gear-range-fallback-note" role="note">
           {unavailableReasonMessage ??
-            'Range gain is unavailable for this character; showing raw stat gaps.'}{' '}
-          Range gain settings are disabled while raw gaps are shown.
+            'Gain estimate is unavailable for this character; showing raw stat gaps.'}{' '}
+          Gain settings are disabled while raw gaps are shown.
         </p>
       )}
       <div
@@ -440,19 +463,23 @@ export function GearAuditTable({
         }`}
         role="group"
         aria-label={
-          isIronman
-            ? 'Character Lookup Range gain settings'
-            : 'Character Lookup Range gain Watt buffs'
+          isMagicianBasis
+            ? 'Character Lookup spell power settings'
+            : isIronman
+              ? 'Character Lookup Range gain settings'
+              : 'Character Lookup Range gain Watt buffs'
         }
         aria-disabled={usesRangeGain ? undefined : true}
       >
         <span className="gear-range-buff-title">
-          Range gain settings
+          {isMagicianBasis ? 'Spell power settings' : 'Range gain settings'}
           <HelpHint
             text={
-              isIronman
-                ? "Range gain automatically uses Ironman @buffme values: Maple / Monkey Warrior Lv 50 (+25% base stats), Call of the Wild + Empress's Prayer (×1.144 Watt), plus the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%). It also adds the equipment stats sum, gear Watt/Matt with those active Watt buffs, and equipped weapon multiplier using maximum range (no mastery assumption). No manual buff controls are needed in Ironman mode; other passives and set bonuses are not invented."
-                : "Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt with active lookup Watt buffs and the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%), and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Regular controls are independent from My Character; uncheck party buffs your party does not provide."
+              isMagicianBasis
+                ? "Spell power gain uses S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) with the public card's boosted base stats and displayed equipment stats. Active lookup attack buffs (Call of the Wild / Empress's Prayer / applicable job buffs; Ironman fixed @buffme or Regular lookup settings) multiply equipment Matt. Maple / Monkey Warrior boosts base stats only. No weapon multiplier; other mage Matt buffs, passives, set bonuses, and unlisted sources are not invented."
+                : isIronman
+                  ? "Range gain automatically uses Ironman @buffme values: Maple / Monkey Warrior Lv 50 (+25% base stats), Call of the Wild + Empress's Prayer (×1.144 Watt), plus the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%). It also adds the equipment stats sum, gear Watt/Matt with those active Watt buffs, and equipped weapon multiplier using maximum range (no mastery assumption). No manual buff controls are needed in Ironman mode; other passives and set bonuses are not invented."
+                  : "Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt with active lookup Watt buffs and the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%), and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Regular controls are independent from My Character; uncheck party buffs your party does not provide."
             }
           />
         </span>
@@ -467,7 +494,9 @@ export function GearAuditTable({
             <span>
               {autoBuffLabels.join(' + ')}
               {rangeBasis
-                ? ` (×${formatNumber(rangeBasis.watkMultiplier, 3)} Watt)`
+                ? ` (×${formatNumber(rangeBasis.watkMultiplier, 3)} ${
+                    rangeBasis.attackKey === 'matk' ? 'Matt' : 'Watt'
+                  })`
                 : ''}
             </span>
           </div>
@@ -505,11 +534,17 @@ export function GearAuditTable({
                 </label>
               ))}
             </div>
-            {rangeBasis?.jobAttackBuff && (
+            {isMagicianBasis ? (
               <span className="gear-range-job-buff">
-                Auto job buff: {rangeBasis.jobAttackBuff.label} +
-                {rangeBasis.jobAttackBuff.percent}%
+                Attack buffs multiply Gear Matt
               </span>
+            ) : (
+              rangeBasis?.jobAttackBuff && (
+                <span className="gear-range-job-buff">
+                  Auto job buff: {rangeBasis.jobAttackBuff.label} +
+                  {rangeBasis.jobAttackBuff.percent}%
+                </span>
+              )
             )}
           </div>
         )}
@@ -532,7 +567,7 @@ export function GearAuditTable({
               </option>
             ))}
             <option value="rawGap">
-              {usesRangeGain ? 'Range gain' : 'Raw gap'}
+              {usesRangeGain ? gainHeaderLabel : 'Raw gap'}
             </option>
             <option value="percentile">Gear %</option>
           </select>
@@ -566,6 +601,7 @@ export function GearAuditTable({
               sort={sort}
               onSort={handleSort}
               usesRangeGain={usesRangeGain}
+              usesSpellPower={isMagicianBasis}
             />
           </thead>
           <tbody>
@@ -636,7 +672,7 @@ export function GearAuditTable({
                     </td>
                     <td
                       className="num gear-percentile-cell"
-                      title="Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net Range gain for the replacement impact."
+                      title={`Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net ${gainHeaderLabel} for the replacement impact.`}
                     >
                       {percentile === null ? '—' : formatPercent(percentile, 1)}
                     </td>
@@ -662,7 +698,9 @@ export function GearAuditTable({
                         <span className="gear-fuse-gain">
                           +{formatNumber(fusionGap, 0)}{' '}
                           {usesRangeGain
-                            ? 'est. max range gain'
+                            ? isMagicianBasis
+                              ? 'est. spell power gain'
+                              : 'est. max range gain'
                             : 'raw stat gain'}
                         </span>
                       </td>
@@ -702,6 +740,7 @@ export function GearAuditTable({
                     sort={sort}
                     onSort={handleSort}
                     usesRangeGain={usesRangeGain}
+                    usesSpellPower={isMagicianBasis}
                   />
                 </thead>
               </table>

@@ -89,6 +89,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 
 - Work on `dev`; do not commit directly to `main`.
 - Release workflow: commit/push `dev`, open a PR to `main`, and **never merge it yourself** — the user approves/merges.
+- **Never push follow-up work to an old PR once it has been approved or merged.** If more changes are needed after approval/merge, bump to a new version and open a new PR from `dev` to `main`.
 - Patch release checklist (update together):
   - `package.json` + `package-lock.json` via `npm version <x.y.z> --no-git-tag-version`
   - `src/App.tsx` `APP_VERSION` / `APP_UPDATED`
