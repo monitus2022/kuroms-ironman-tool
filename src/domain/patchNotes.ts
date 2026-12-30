@@ -5,6 +5,7 @@ export interface PatchNoteItem {
 
 export interface PatchNoteRelease {
   version: string;
+  date: string | null;
   title: string;
   items: PatchNoteItem[];
 }
@@ -22,11 +23,15 @@ export function parsePatchNotes(markdown: string): PatchNoteRelease[] {
     if (headingMatch) {
       const heading = headingMatch[1].trim();
       const separatorIndex = heading.indexOf(' — ');
-      const version =
+      const rawVersion =
         separatorIndex === -1 ? heading : heading.slice(0, separatorIndex).trim();
       const title =
         separatorIndex === -1 ? '' : heading.slice(separatorIndex + 3).trim();
-      current = { version, title, items: [] };
+      const versionDateMatch =
+        /^(.*?)\s+\((\d{4}-\d{2}-\d{2})\)$/.exec(rawVersion);
+      const version = versionDateMatch ? versionDateMatch[1].trim() : rawVersion;
+      const date = versionDateMatch ? versionDateMatch[2] : null;
+      current = { version, date, title, items: [] };
       releases.push(current);
       continue;
     }
