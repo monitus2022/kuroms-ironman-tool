@@ -364,7 +364,7 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expectImageLoaded(bossIcon);
   const bossIconBox = await bossIcon.boundingBox();
   expect(bossIconBox).not.toBeNull();
-  expect(bossIconBox!.width).toBeGreaterThanOrEqual(100);
+  expect(bossIconBox!.width).toBeGreaterThanOrEqual(200);
   const bossCardBox = await page
     .locator('.card')
     .filter({ has: page.getByRole('heading', { name: 'Boss', exact: true }) })

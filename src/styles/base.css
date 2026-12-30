@@ -374,8 +374,8 @@ button {
 }
 
 .boss-icon-banner .mob-select-icon {
-  width: 7rem;
-  height: 7rem;
+  width: 14rem;
+  height: 14rem;
   flex: 0 0 auto;
   object-fit: contain;
 }
