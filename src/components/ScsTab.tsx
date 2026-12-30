@@ -71,7 +71,7 @@ export function ScsTab({
       <ScsStep
         step={1}
         title="Enter SCS tier, slots to fill, and PP budget"
-        description="Choose the SCS tier you are generating, how many scroll slots you want to fill, and your maximum PP budget. The Watt-to-stat reference shows how this character values SCS Watt versus main stat, and the Quick Roll Calculator previews one stat/Watt roll's range increase and expected PP for this roll or better. Weapon attack buffs follow the saved job, mode, and party buff options in My Character."
+        description="Set your SCS tier, scroll slots, and PP budget. Use the Watt-to-stat reference and Quick Roll Calculator to check value."
         helpText="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 Watt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier. The Watt-to-stat reference uses your saved character's current stats, weapon multiplier, effective mastery, secondary stats, and active Watt buff multiplier. The Quick Roll Calculator applies one chosen roll to your saved character and shows expected self-generation PP for that roll or better using this tier and slot count."
       >
         <div className="scs-step-two-col scs-step-1-grid">

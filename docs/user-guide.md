@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Use the top-right **Ironman / Regular** switch to change the tool mode. Each mode has shareable URLs (`/ironman/...` and `/regular/...`); `/ironman` and `/regular` open their default pages, and `/` returns to the last-used mode. Use the header sun/moon icon to switch themes. The header **Guides** menu contains **How the math works** and, in Ironman mode only, **Ironman Guide**; Quick Start is a direct header button. In Ironman mode Quick Start includes the **New to Ironman?** callout. Use the top navigation bar to switch tools. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
+Use the top-right **Ironman / Regular** switch to change the tool mode. Each mode has shareable URLs (`/ironman/...` and `/regular/...`); `/ironman` and `/regular` open their default pages, and `/` returns to the last-used mode. Use the header sun/moon icon to switch themes. The header **Guides** menu contains **Upgrade Priority**, **How the math works**, and **Ironman Guide**; Quick Start is a direct header button. In Ironman mode Quick Start includes the **New to Ironman?** callout. Use the top navigation bar to switch tools. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
 
 ## SCS flow
 
@@ -23,7 +23,7 @@ Use the top-right **Ironman / Regular** switch to change the tool mode. Each mod
 
 ## Other tools
 
-- **Guides** — hover the **Guides** nav button and choose **Ironman Guide** (Ironman mode only) or **How the math works**. **Quick Start** is a direct button in the header.
+- **Guides** — hover the **Guides** nav button and choose **Upgrade Priority** (Lv40 skills, Hypers, Legion, and Hyper Stats order), **How the math works**, or **Ironman Guide**. **Quick Start** is a direct button in the header.
 
 - **Hyper Prices (Regular mode)** — Hyper Prices is the third tab in Regular mode (after **SCS Optimizer**, the default landing tab, and **SCS Market**), so opening Regular mode does not call the KuroMS Market API until you open Hyper Prices. Pick **Hyper 1**, **Hyper 2**, or **Hyper 3**, search by job, filter by base-class **Category** (Warrior, Magician, Bowman, Thief, Pirate), and sort by category, typical (median), lowest, maximum, listings, or stock. The default order is Category (Warrior → Pirate), then job ID order; clicking Category reverses the category group order. All 40 jobs stay listed, including rows marked **No active listings**. Typical price is the median active Perfect Pitch listing; Lowest is the cheapest, **Maximum PP** is the highest active listing, and Listings opens the individual shops with unit price, stock, shop, channel, and **FM Room** (derived from KuroMS map IDs `910000000 + room`, matching KuroMS Market's FM1–FM22 labels). Prices cache for 15 minutes and refresh automatically when stale; **Refresh prices** bypasses the cache (30-second cooldown after a successful refresh). If a refresh fails, the cached table remains visible with a Retry action. Price history is not stored.
 

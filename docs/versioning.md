@@ -1,8 +1,8 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.3`.
 
-## v3.5.0 — Fusion suggestions, mode-aware Lookup buffs, and job attack buffs
+## v3.4.3 — Fusion suggestions, mode-aware Lookup buffs, Upgrade Priority guide, and UI fixes
 
 - **Fuse suggestions alongside Remake / Buy**
   - For every unfused fusible equipped item, Gear Audit adds a second **Fuse** line under its item row showing the best matching donor, donor fusion stat bonuses, and range gain from fusing the current item (bonus only, not a full replacement)
@@ -20,6 +20,10 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.0`.
   - Bowmaster Marksmanship (+25%), Corsair Jolly Roger (+20%), and Buccaneer Crossbones (+15%) now apply in Ironman as well as Regular for My Character, Quick Range Calculator, Power exclusions, SCS tools, and Character Lookup
   - Character Lookup Gear Audit and Gear Comparison automatically apply the card job's individual job weapon attack buff (for example, a Bowmaster card adds ×1.25 Watt to the lookup multiplier, giving ×1.43 in Ironman with Call + Empress)
   - Regular Gear Audit shows `Auto job buff: <name> +%` next to the manual controls; Ironman shows the job buff in its automatic settings summary
+- **Footer layout:** reorganized into three rows — credit + GitHub, feedback/Discord contact prompt, and Nexon copyright
+- **SCS Optimizer copy:** simplified the Step 1 and Step 3 descriptions to focus on the main actions
+- **Guides menu:** **Ironman Guide** is now available from the Guides dropdown in both Ironman and Regular modes (Quick Start callout remains Ironman-only)
+- **Upgrade Priority guide:** added a **Guides → Upgrade Priority** dialog in both Ironman and Regular modes, rendered from `docs/personal_upgrade_priority.md`; Lv.40 skills through Hyper Stat are shown in a table with separate **Farming priority** and **Best for bossing** columns (Hyper 3 shares one merged cell), using arrow symbols in the rendered guide, keeping boss-related stats at the end of farming priorities and farming-related stats at the end of bossing priorities, followed by Legion bonus order and a worked example showing why lower Crit Rate / Crit Damage % comes first
 - **My Character stat field highlight:** main and secondary stat input boxes use a distinct accent border color while blocked unused stats keep the muted disabled border
 - **Ranking level labels:** the summary/subtitle level text (`Lv 280+` / `Lv 291+`) now follows the selected level filter in both Ironman and Regular rankings, including infographics
 - Updated requirements, user guide, Math docs, formula/gear RNG docs, SCS docs, README, unit tests, and e2e coverage (new fusion-suggestion, Lookup buff/job buff, and ranking level-label tests)
