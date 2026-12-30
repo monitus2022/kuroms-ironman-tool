@@ -431,8 +431,8 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(primePanel).toBeVisible();
   await expect(primePanel).toContainText('Overall Prime %');
   await expect(primePanel.locator('.gear-prime-panel-score strong')).toContainText('%');
-  await expect(primePanel).toContainText('Current max range');
-  await expect(primePanel).toContainText('Full-prime max range');
+  await expect(primePanel).toContainText('Estimated current max range');
+  await expect(primePanel).toContainText('Estimated full-prime max range');
   await expect(page.locator('.gear-progression-summary')).not.toContainText(
     'Overall Prime %',
   );
