@@ -21,6 +21,7 @@ Wild Hunter (Final Damage) > Shade (Crit Damage) / Night Lord (Crit Rate) > Xeno
   - If **Crit Rate > Crit Damage**, get **Crit Damage** first
   - If **Crit Rate < Crit Damage**, get **Crit Rate** first
   - If your crit rate is 100% with full buff, skip crit rate
+  - Example: at 50% Crit Rate and 100% Crit Damage, expected Crit multiplier is `1 + 0.50 × 1.00 = 1.50`. Adding +10% Crit Rate gives `1 + 0.60 × 1.00 = 1.60` (+0.10), while adding +10% Crit Damage gives `1 + 0.50 × 1.10 = 1.55` (+0.05). Raising the lower % gives the bigger gain.
 
 - Aran (lifesteal) is useless in Ironman, Mercedes (CD reduction) is currently not working on certain skills like Smoke Screen
 - Mechanics may want Corsair (Summoning Damage)
