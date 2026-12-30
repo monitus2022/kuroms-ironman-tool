@@ -73,6 +73,21 @@
   gap: 0.5rem;
 }
 
+.character-compare-side-identity .character-info-portrait-frame {
+  width: 76px;
+  height: 116px;
+  min-height: 116px;
+  max-height: 116px;
+}
+
+.character-compare-side-identity .character-info-portrait {
+  max-height: 104px;
+}
+
+.character-compare-side-head {
+  min-height: 116px;
+}
+
 .character-compare-side-identity {
   display: flex;
   align-items: flex-start;
@@ -441,6 +456,21 @@
     border-left: 0;
     border-bottom: 1px solid var(--border);
     padding: 0.35rem 0.55rem;
+  }
+
+  .character-compare-side-identity .character-info-portrait-frame {
+    width: 68px;
+    height: 104px;
+    min-height: 104px;
+    max-height: 104px;
+  }
+
+  .character-compare-side-identity .character-info-portrait {
+    max-height: 92px;
+  }
+
+  .character-compare-side-head {
+    min-height: 104px;
   }
 
 }

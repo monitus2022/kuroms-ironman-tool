@@ -139,13 +139,18 @@ test('Ironman My Character applies individual job attack buffs', async ({ page }
 test('Compare two mode shows character portraits in both side overview cards', async ({
   page,
 }) => {
-  const portraitPng = readFileSync('public/mob-icons/1210102.png');
+  const smallPortraitPng = readFileSync('public/mob-icons/1210102.png');
+  const tallPortraitPng = readFileSync('public/mob-icons/9400409.png');
   await page.route('https://playkuro.com/api/rankings/card/by-name/**', async (route) => {
+    const name = decodeURIComponent(route.request().url().split('/').pop() ?? '');
+    const isSecond = name === 'BuffTwo';
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
         ...bowmasterCard,
+        id: isSecond ? 40402 : 40401,
+        name,
         equipment: {
           ...bowmasterCard.equipment,
           gear: [
@@ -161,17 +166,18 @@ test('Compare two mode shows character portraits in both side overview cards', a
     });
   });
   await page.route('https://playkuro.com/api/portrait/**', async (route) => {
+    const isSecond = route.request().url().includes('/40402.png');
     await route.fulfill({
       status: 200,
       contentType: 'image/png',
-      body: portraitPng,
+      body: isSecond ? tallPortraitPng : smallPortraitPng,
     });
   });
 
   await page.goto('/ironman/character-lookup');
   await page.getByRole('button', { name: 'Compare two', exact: true }).click();
-  await page.getByLabel('Player 1 IGN').fill('BuffTest');
-  await page.getByLabel('Player 2 IGN').fill('BuffTest');
+  await page.getByLabel('Player 1 IGN').fill('BuffOne');
+  await page.getByLabel('Player 2 IGN').fill('BuffTwo');
   await page.getByRole('button', { name: 'Compare characters' }).click();
 
   await expect(page.getByRole('heading', { name: 'Character Comparison' })).toBeVisible();
@@ -179,11 +185,15 @@ test('Compare two mode shows character portraits in both side overview cards', a
   await expect(sideCards).toHaveCount(2);
   const portraits = sideCards.locator('.character-info-portrait');
   await expect(portraits).toHaveCount(2);
+  await expect(portraits.nth(0)).toHaveAttribute(
+    'src',
+    'https://playkuro.com/api/portrait/40401.png?v=full',
+  );
+  await expect(portraits.nth(1)).toHaveAttribute(
+    'src',
+    'https://playkuro.com/api/portrait/40402.png?v=full',
+  );
   for (let index = 0; index < 2; index += 1) {
-    await expect(portraits.nth(index)).toHaveAttribute(
-      'src',
-      'https://playkuro.com/api/portrait/40401.png?v=full',
-    );
     await expect
       .poll(() =>
         portraits
@@ -192,6 +202,17 @@ test('Compare two mode shows character portraits in both side overview cards', a
       )
       .toBe(true);
   }
+  const frameHeights = await sideCards
+    .locator('.character-info-portrait-frame')
+    .evaluateAll((frames) => frames.map((frame) => frame.getBoundingClientRect().height));
+  expect(frameHeights).toHaveLength(2);
+  expect(Math.abs(frameHeights[0] - frameHeights[1])).toBeLessThan(1);
+  const summaryTops = await sideCards
+    .locator('.character-compare-summary-grid')
+    .evaluateAll((grids) => grids.map((grid) => grid.getBoundingClientRect().top));
+  expect(summaryTops).toHaveLength(2);
+  expect(Math.abs(summaryTops[0] - summaryTops[1])).toBeLessThan(1);
+
   const primeBoxes = sideCards.locator('.character-compare-prime');
   await expect(primeBoxes).toHaveCount(2);
   await expect(sideCards.getByText('Max-range basis')).toHaveCount(0);
