@@ -14,6 +14,7 @@ import { MathDocsDialog } from './components/MathDocsDialog';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { RankingsTab } from './components/RankingsTab';
+import { UpgradePriorityGuideDialog } from './components/UpgradePriorityGuideDialog';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
 import type { AppState, DpmMode, TabKey } from './domain/types';
@@ -92,6 +93,7 @@ export default function App() {
   const [docsOpen, setDocsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [ironmanGuideOpen, setIronmanGuideOpen] = useState(false);
+  const [upgradePriorityOpen, setUpgradePriorityOpen] = useState(false);
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const [guidesMenuOpen, setGuidesMenuOpen] = useState(false);
   const [guidesMenuPosition, setGuidesMenuPosition] = useState<{
@@ -469,6 +471,18 @@ export default function App() {
                       className="nav-guides-menu-item"
                       onClick={() => {
                         setGuidesMenuOpen(false);
+                        setUpgradePriorityOpen(true);
+                      }}
+                    >
+                      <strong>Upgrade Priority</strong>
+                      <span>Lv40 skills, Hypers, Legion, and Hyper Stats</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-guides-menu-item"
+                      onClick={() => {
+                        setGuidesMenuOpen(false);
                         setDocsOpen(true);
                       }}
                     >
@@ -614,6 +628,10 @@ export default function App() {
       <IronmanGuideDialog
         open={ironmanGuideOpen}
         onClose={() => setIronmanGuideOpen(false)}
+      />
+      <UpgradePriorityGuideDialog
+        open={upgradePriorityOpen}
+        onClose={() => setUpgradePriorityOpen(false)}
       />
       <MathDocsDialog open={docsOpen} onClose={() => setDocsOpen(false)} />
       <PatchNotesDialog

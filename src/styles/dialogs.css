@@ -854,3 +854,28 @@
   }
 }
 
+
+.upgrade-priority-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: calc(100vh - 4rem);
+  max-height: calc(100dvh - 4rem);
+}
+
+.upgrade-priority-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.upgrade-priority-body .docs-section p:last-child {
+  margin-bottom: 0;
+}
+
+.upgrade-priority-sublist {
+  margin: 0.25rem 0 0;
+  padding-left: 1rem;
+  list-style: circle;
+  font-size: 0.8rem;
+}
