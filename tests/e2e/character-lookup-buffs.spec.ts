@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 const bowmasterCard = {
@@ -133,4 +134,49 @@ test('Ironman My Character applies individual job attack buffs', async ({ page }
     .first()
     .evaluate((element) => getComputedStyle(element).borderTopColor);
   expect(usedBorder).not.toBe(unusedBorder);
+});
+
+test('Compare two mode shows character portraits in both side overview cards', async ({
+  page,
+}) => {
+  const portraitPng = readFileSync('public/mob-icons/1210102.png');
+  await page.route('https://playkuro.com/api/rankings/card/by-name/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(bowmasterCard),
+    });
+  });
+  await page.route('https://playkuro.com/api/portrait/**', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: portraitPng,
+    });
+  });
+
+  await page.goto('/ironman/character-lookup');
+  await page.getByRole('button', { name: 'Compare two', exact: true }).click();
+  await page.getByLabel('Player 1 IGN').fill('BuffTest');
+  await page.getByLabel('Player 2 IGN').fill('BuffTest');
+  await page.getByRole('button', { name: 'Compare characters' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Character Comparison' })).toBeVisible();
+  const sideCards = page.locator('.character-compare-side-card');
+  await expect(sideCards).toHaveCount(2);
+  const portraits = sideCards.locator('.character-info-portrait');
+  await expect(portraits).toHaveCount(2);
+  for (let index = 0; index < 2; index += 1) {
+    await expect(portraits.nth(index)).toHaveAttribute(
+      'src',
+      'https://playkuro.com/api/portrait/40401.png?v=full',
+    );
+    await expect
+      .poll(() =>
+        portraits
+          .nth(index)
+          .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
+      )
+      .toBe(true);
+  }
 });

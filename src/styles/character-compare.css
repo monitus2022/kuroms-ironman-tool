@@ -73,6 +73,17 @@
   gap: 0.5rem;
 }
 
+.character-compare-side-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.character-compare-side-identity > div {
+  min-width: 0;
+}
+
 .character-compare-player-label {
   display: block;
   color: var(--muted);

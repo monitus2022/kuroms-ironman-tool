@@ -157,30 +157,30 @@ export function BossTab({ state, setState }: BossTabProps) {
         <div className="card-header">
           <h2>Boss</h2>
         </div>
-        <div className="form-grid two-columns">
+        <div className="boss-icon-banner">
+          <MobIcon
+            mobId={selectedBoss?.mobId ?? CUSTOM_MOB_ICON_ID}
+            name={selectedBoss?.name ?? 'Custom boss'}
+          />
+        </div>
+        <div className="form-grid two-columns boss-preset-fields">
           <label className="field">
             <span>
               Boss preset
               <HelpHint text="KuroMS boss HP values are listed for a full 6-player expedition (6/6). Selecting a boss fills its name and scaled HP; you can still edit the name or HP manually." />
             </span>
-            <div className="mob-select-control mob-select-above">
-              <MobIcon
-                mobId={selectedBoss?.mobId ?? CUSTOM_MOB_ICON_ID}
-                name={selectedBoss?.name ?? 'Custom boss'}
-              />
-              <select
-                value={selectedBoss?.id ?? ''}
-                aria-label="Boss preset"
-                onChange={(event) => handleBossPresetChange(event.target.value)}
-              >
-                <option value="">Custom / manual HP</option>
-                {BOSS_PRESETS.map((preset) => (
-                  <option key={preset.id} value={preset.id}>
-                    {preset.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <select
+              value={selectedBoss?.id ?? ''}
+              aria-label="Boss preset"
+              onChange={(event) => handleBossPresetChange(event.target.value)}
+            >
+              <option value="">Custom / manual HP</option>
+              {BOSS_PRESETS.map((preset) => (
+                <option key={preset.id} value={preset.id}>
+                  {preset.name}
+                </option>
+              ))}
+            </select>
           </label>
           <label className="field">
             <span>

@@ -359,9 +359,22 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
-  const bossIcon = page.locator('.boss-tab .mob-select-icon, .mob-select-above .mob-select-icon').first();
+  const bossIcon = page.locator('.boss-icon-banner .mob-select-icon');
   await expect(bossIcon).toHaveAttribute('src', '/mob-icons/1210102.png');
   await expectImageLoaded(bossIcon);
+  const bossIconBox = await bossIcon.boundingBox();
+  expect(bossIconBox).not.toBeNull();
+  expect(bossIconBox!.width).toBeGreaterThanOrEqual(100);
+  const bossCardBox = await page
+    .locator('.card')
+    .filter({ has: page.getByRole('heading', { name: 'Boss', exact: true }) })
+    .boundingBox();
+  expect(bossCardBox).not.toBeNull();
+  expect(
+    Math.abs(
+      bossIconBox!.x + bossIconBox!.width / 2 - (bossCardBox!.x + bossCardBox!.width / 2),
+    ),
+  ).toBeLessThan(2);
   await page.getByLabel('Boss preset').selectOption('chaos-zakum');
   await expect(bossIcon).toHaveAttribute('src', '/mob-icons/8800102.png');
   await expectImageLoaded(bossIcon);
