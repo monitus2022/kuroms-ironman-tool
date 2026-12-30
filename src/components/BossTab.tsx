@@ -10,6 +10,7 @@ import { calculateDpm, calculateMultipliers } from '../domain/calculator';
 import { formatBossTimeLimit, getBossTimeLimitMinutes } from '../domain/bossTime';
 import { estimateKillTimeSeconds } from '../domain/farming';
 import { calculateDamageRange, toNum } from '../domain/formula';
+import { CUSTOM_MOB_ICON_ID } from '../domain/mobs';
 import type { AppState, BossHpScale } from '../domain/types';
 import {
   formatDurationSeconds,
@@ -21,6 +22,7 @@ import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { HelpHint } from './HelpHint';
 import { ManualDpmField } from './ManualDpmField';
+import { MobIcon } from './MobIcon';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
@@ -161,18 +163,24 @@ export function BossTab({ state, setState }: BossTabProps) {
               Boss preset
               <HelpHint text="KuroMS boss HP values are listed for a full 6-player expedition (6/6). Selecting a boss fills its name and scaled HP; you can still edit the name or HP manually." />
             </span>
-            <select
-              value={selectedBoss?.id ?? ''}
-              aria-label="Boss preset"
-              onChange={(event) => handleBossPresetChange(event.target.value)}
-            >
-              <option value="">Custom / manual HP</option>
-              {BOSS_PRESETS.map((preset) => (
-                <option key={preset.id} value={preset.id}>
-                  {preset.name}
-                </option>
-              ))}
-            </select>
+            <div className="mob-select-control mob-select-above">
+              <MobIcon
+                mobId={selectedBoss?.mobId ?? CUSTOM_MOB_ICON_ID}
+                name={selectedBoss?.name ?? 'Custom boss'}
+              />
+              <select
+                value={selectedBoss?.id ?? ''}
+                aria-label="Boss preset"
+                onChange={(event) => handleBossPresetChange(event.target.value)}
+              >
+                <option value="">Custom / manual HP</option>
+                {BOSS_PRESETS.map((preset) => (
+                  <option key={preset.id} value={preset.id}>
+                    {preset.name}
+                  </option>
+                ))}
+              </select>
+            </div>
           </label>
           <label className="field">
             <span>

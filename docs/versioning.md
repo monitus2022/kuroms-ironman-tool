@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.3`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.4`.
+
+## v3.4.4 — Boss monster icons and custom Orange Mushroom icon
+
+- **Boss monster icons:** Boss Calculator **Boss preset** now shows the selected boss's bundled KuroDB monster icon above the selector
+  - Added local KuroDB icons for all 13 released boss presets
+  - **Chaos Horntail** uses Horntail's Head A (`8810002`) because KuroDB's `8810025` entity icon is only a 4×4 placeholder
+- **Custom option icons:** **Custom mob** in Farming and **Custom / manual HP** in Boss Calculator now use the bundled Orange Mushroom (`1210102`) icon
+- Updated docs, data notes, and tests
 
 ## v3.4.3 — Fusion suggestions, mode-aware Lookup buffs, Upgrade Priority guide, and UI fixes
 
