@@ -1,12 +1,16 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.6`.
+
+## v3.4.6 — Overall Prime % panel and localhost analytics guard
+
+- **Overall Prime %:** added a separate whole-character prime panel below Progression Review / Suggestions comparing current estimated max range with full-prime max range using the same character, buffs, weapon, selected Fused states, and recomputed gear Watt; prime-unknown items remain at current stats and are counted
+- **Clearer estimate labels:** Overall Prime % labels and help text clarify the ranges are gear-based estimates from public-card base stats + displayed gear, active buffs, and weapon multiplier only, excluding other passives/set bonuses
+- **Cloudflare Analytics guard:** skips the Web Analytics beacon on `localhost`, `127.0.0.1`, `::1`, `[::1]`, and `0.0.0.0` so local dev and Playwright e2e runs do not count as visits
 
 ## v3.4.5 — Cloudflare Web Analytics beacon
 
 - Added the Cloudflare Web Analytics beacon snippet to `index.html` to collect privacy-first visitor page views and referrer/performance metrics
-- Skips the Cloudflare beacon on localhost/127.0.0.1/0.0.0.0 so local development and Playwright e2e runs do not count as visits
-- **Overall Prime %:** added a separate whole-character prime panel comparing current estimated max range with full-prime max range using the same character, buffs, weapon, selected Fused states, and recomputed gear Watt, with labels clarifying the ranges are gear-based estimates
 - Enlarged the Farming mob icon to 1.5× (6rem) so it remains smaller than the 14rem boss icon
 - Placed the Farming mob selector and Mob HP stat box side by side to reduce vertical space, with Mob HP matching the ETC drops column width for a two-column layout
 
