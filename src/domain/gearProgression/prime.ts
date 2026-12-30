@@ -179,10 +179,27 @@ function computeUnfusedPrime(
   return { values, breakdowns };
 }
 
+interface FusionDonorResolution {
+  item: ItemReference;
+  finalPrime: Record<GearStatKey, number | null>;
+  donorFused: boolean;
+}
+
+interface ResolvedPrimeValues {
+  unfused: Record<GearStatKey, number | null>;
+  fused: Record<GearStatKey, number | null> | null;
+  breakdowns: {
+    unfused: Record<GearStatKey, GearPrimeBreakdown | null>;
+    fused: Record<GearStatKey, GearPrimeBreakdown | null> | null;
+  };
+  donor: FusionDonorResolution | null;
+}
+
 function findFusionDonor(
   target: ItemReference,
   characterMainStat: GearStatKey,
-): { donor: ItemReference; donorPrime: Record<GearStatKey, number | null> } | null {
+  visiting: Set<string>,
+): FusionDonorResolution | null {
   const sets = SETS_BY_ITEM_ID.get(target.itemId) ?? [];
   if (sets.length === 0) return null;
   const targetSetIds = new Set(sets.map((set) => set.id));
@@ -205,17 +222,86 @@ function findFusionDonor(
       : allCandidates.filter((candidate) => candidate.reqJob === target.reqJob);
     const candidates = sameJob.length > 0 ? sameJob : allCandidates;
     if (candidates.length === 0) continue;
-    let best: { donor: ItemReference; donorPrime: Record<GearStatKey, number | null>; score: number } | null = null;
+    let best: (FusionDonorResolution & { score: number }) | null = null;
     for (const candidate of candidates) {
-      const prime = computeUnfusedPrime(candidate, characterMainStat).values;
-      const score = (prime.watk ?? 0) + (prime.matk ?? 0);
+      if (visiting.has(candidate.itemId)) continue;
+      const resolved = resolveGearItemPrimeValues(
+        candidate,
+        characterMainStat,
+        visiting,
+      );
+      const finalPrime = resolved.fused ?? resolved.unfused;
+      const score = (finalPrime.watk ?? 0) + (finalPrime.matk ?? 0);
       if (!best || score > best.score) {
-        best = { donor: candidate, donorPrime: prime, score };
+        best = {
+          item: candidate,
+          finalPrime,
+          donorFused: resolved.fused !== null,
+          score,
+        };
       }
     }
-    if (best) return { donor: best.donor, donorPrime: best.donorPrime };
+    if (best) {
+      return {
+        item: best.item,
+        finalPrime: best.finalPrime,
+        donorFused: best.donorFused,
+      };
+    }
   }
   return null;
+}
+
+function resolveGearItemPrimeValues(
+  item: ItemReference,
+  characterMainStat: GearStatKey,
+  visiting: Set<string>,
+): ResolvedPrimeValues {
+  const unfusedResult = computeUnfusedPrime(item, characterMainStat);
+  const nextVisiting = new Set(visiting);
+  nextVisiting.add(item.itemId);
+  const donor = findFusionDonor(item, characterMainStat, nextVisiting);
+  let fused: Record<GearStatKey, number | null> | null = null;
+  let fusedBreakdowns: Record<GearStatKey, GearPrimeBreakdown | null> | null = null;
+  if (donor) {
+    fused = {} as Record<GearStatKey, number | null>;
+    fusedBreakdowns = {} as Record<GearStatKey, GearPrimeBreakdown | null>;
+    for (const key of Object.keys(unfusedResult.values) as GearStatKey[]) {
+      const targetBreakdown = unfusedResult.breakdowns[key];
+      const targetValue = unfusedResult.values[key];
+      const donorValue = donor.finalPrime[key];
+      if (!targetBreakdown || targetValue === null || donorValue === null) {
+        fused[key] = null;
+        fusedBreakdowns[key] = null;
+        continue;
+      }
+      const fusionValue = Math.round(donorValue * 0.2);
+      const donorPrimeLabel = donor.donorFused ? 'fused prime' : 'prime';
+      const fusionComponent: GearPrimeComponent = {
+        key: 'fusion',
+        label: 'Fusion donor bonus',
+        value: fusionValue,
+        detail: `20% of ${donor.item.name} ${GEAR_STAT_LABELS[key]} ${donorPrimeLabel} ${formatNumber(donorValue, 0)} → round(${formatNumber(donorValue, 0)} × 0.20) = ${formatNumber(fusionValue, 0)}`,
+      };
+      const total = targetBreakdown.total + fusionValue;
+      fused[key] = total;
+      fusedBreakdowns[key] = {
+        ...targetBreakdown,
+        mode: 'fused',
+        total,
+        components: [...targetBreakdown.components, fusionComponent],
+      };
+    }
+  }
+  return {
+    unfused: unfusedResult.values,
+    fused,
+    breakdowns: {
+      unfused: unfusedResult.breakdowns,
+      fused: fusedBreakdowns,
+    },
+    donor,
+  };
 }
 
 export function getGearItemName(itemId: string): string {
@@ -232,49 +318,18 @@ export function getGearItemPrimeValues(
 ): PrimeValues | null {
   const item = ITEM_BY_ID.get(itemId);
   if (!item) return null;
-  const unfusedResult = computeUnfusedPrime(item, characterMainStat);
-  const donor = findFusionDonor(item, characterMainStat);
-  let fused: Record<GearStatKey, number | null> | null = null;
-  let fusedBreakdowns: Record<GearStatKey, GearPrimeBreakdown | null> | null = null;
-  if (donor) {
-    fused = {} as Record<GearStatKey, number | null>;
-    fusedBreakdowns = {} as Record<GearStatKey, GearPrimeBreakdown | null>;
-    for (const key of Object.keys(unfusedResult.values) as GearStatKey[]) {
-      const targetBreakdown = unfusedResult.breakdowns[key];
-      const targetValue = unfusedResult.values[key];
-      const donorValue = donor.donorPrime[key];
-      if (!targetBreakdown || targetValue === null || donorValue === null) {
-        fused[key] = null;
-        fusedBreakdowns[key] = null;
-        continue;
-      }
-      const fusionValue = Math.round(donorValue * 0.2);
-      const fusionComponent: GearPrimeComponent = {
-        key: 'fusion',
-        label: 'Fusion donor bonus',
-        value: fusionValue,
-        detail: `20% of ${donor.donor.name} ${GEAR_STAT_LABELS[key]} prime ${formatNumber(donorValue, 0)} → round(${formatNumber(donorValue, 0)} × 0.20) = ${formatNumber(fusionValue, 0)}`,
-      };
-      const total = targetBreakdown.total + fusionValue;
-      fused[key] = total;
-      fusedBreakdowns[key] = {
-        ...targetBreakdown,
-        mode: 'fused',
-        total,
-        components: [...targetBreakdown.components, fusionComponent],
-      };
-    }
-  }
+  const resolved = resolveGearItemPrimeValues(
+    item,
+    characterMainStat,
+    new Set(),
+  );
   return {
-    unfused: unfusedResult.values,
-    fused,
-    fusible: Boolean(donor),
-    breakdowns: {
-      unfused: unfusedResult.breakdowns,
-      fused: fusedBreakdowns,
-    },
-    donor: donor
-      ? { itemId: donor.donor.itemId, name: donor.donor.name }
+    unfused: resolved.unfused,
+    fused: resolved.fused,
+    fusible: Boolean(resolved.donor),
+    breakdowns: resolved.breakdowns,
+    donor: resolved.donor
+      ? { itemId: resolved.donor.item.itemId, name: resolved.donor.item.name }
       : null,
   };
 }

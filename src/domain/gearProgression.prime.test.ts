@@ -422,6 +422,36 @@ describe('gear progression prime and audit', () => {
     expect(fusedBreakdown?.components.at(-1)?.detail).toContain('20% of');
   });
 
+  it('uses the donor fused final prime for multi-tier fusion bonuses', () => {
+    const raven = getGearItemPrimeValues('1332130', 'luk');
+    expect(raven?.unfused.watk).toBe(276);
+    expect(raven?.fused?.watk).toBe(326);
+
+    const fafnir = getGearItemPrimeValues('1342082', 'luk');
+    expect(fafnir?.unfused.watk).toBe(340);
+    expect(fafnir?.fused?.watk).toBe(405);
+    expect(fafnir?.fused?.luk).toBe(446);
+    const fusion = fafnir?.breakdowns.fused?.watk?.components.find(
+      (component) => component.key === 'fusion',
+    );
+    expect(fusion).toMatchObject({
+      value: 65,
+      detail:
+        '20% of Raven Horn Baselard Watt fused prime 326 → round(326 × 0.20) = 65',
+    });
+
+    const absolabGloves = getGearItemPrimeValues('1082636', 'str');
+    expect(absolabGloves?.fused?.str).toBe(287);
+    expect(absolabGloves?.fused?.watk).toBe(190);
+    expect(
+      absolabGloves?.breakdowns.fused?.str?.components.find(
+        (component) => component.key === 'fusion',
+      )?.detail,
+    ).toBe(
+      '20% of Tyrant Hyades Gloves STR fused prime 251 → round(251 × 0.20) = 50',
+    );
+  });
+
   it('weights range gain by main, secondary, and Watt range ratios', () => {
     const columns = getGearStatColumns(cardWithGear([]));
     const audit = auditGearItem(
