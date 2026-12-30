@@ -190,15 +190,24 @@ describe('lookup range basis', () => {
     expect(ironman.weights).toEqual(reference.weights);
 
     const bowmasterCard = sampleCard(312);
-    const bowmasterIronman = resolveLookupRangeBasis(bowmasterCard, {
-      mode: 'ironman',
+    const marksmanCard = sampleCard(322);
+    const ironmanOptions = {
+      mode: 'ironman' as const,
       mapleWarriorLevel: 10,
       buffs: {
-        hasEchoOfHero: false,
+        hasEchoOfHero: true,
         hasCallOfTheWild: false,
         hasEmpressPrayer: false,
       },
-    }).basis!;
+    };
+    const bowmasterIronman = resolveLookupRangeBasis(
+      bowmasterCard,
+      ironmanOptions,
+    ).basis!;
+    const marksmanIronman = resolveLookupRangeBasis(
+      marksmanCard,
+      ironmanOptions,
+    ).basis!;
     expect(bowmasterIronman.jobAttackBuff?.label).toBe('Marksmanship');
     expect(bowmasterIronman.watkMultiplier).toBeCloseTo(1.144 * 1.25, 6);
     expect(bowmasterIronman.activeBuffLabels).toEqual([
@@ -207,22 +216,61 @@ describe('lookup range basis', () => {
       "Empress's Prayer",
     ]);
     expect(bowmasterIronman.weights.primary).toBeCloseTo(
-      reference.weights.primary * 1.25,
+      marksmanIronman.weights.primary * 1.25,
+      5,
+    );
+    expect(bowmasterIronman.weights.secondary).toBeCloseTo(
+      marksmanIronman.weights.secondary * 1.25,
+      5,
+    );
+    expect(bowmasterIronman.weights.attack).toBeCloseTo(
+      marksmanIronman.weights.attack * 1.25,
       5,
     );
 
-    const bowmasterRegular = resolveLookupRangeBasis(bowmasterCard, {
-      mode: 'regular',
+    const regularOptions = {
+      mode: 'regular' as const,
       mapleWarriorLevel: 10,
       buffs: {
         hasEchoOfHero: false,
         hasCallOfTheWild: false,
         hasEmpressPrayer: false,
       },
-    }).basis!;
+    };
+    const bowmasterRegular = resolveLookupRangeBasis(
+      bowmasterCard,
+      regularOptions,
+    ).basis!;
+    const marksmanRegular = resolveLookupRangeBasis(
+      marksmanCard,
+      regularOptions,
+    ).basis!;
     expect(bowmasterRegular.mapleWarriorLevel).toBe(10);
     expect(bowmasterRegular.watkMultiplier).toBeCloseTo(1.25, 6);
     expect(bowmasterRegular.activeBuffLabels).toEqual(['Marksmanship']);
+    expect(bowmasterRegular.weights.primary).toBeCloseTo(
+      marksmanRegular.weights.primary * 1.25,
+      5,
+    );
+    expect(bowmasterRegular.weights.secondary).toBeCloseTo(
+      marksmanRegular.weights.secondary * 1.25,
+      5,
+    );
+    expect(bowmasterRegular.weights.attack).toBeCloseTo(
+      marksmanRegular.weights.attack * 1.25,
+      5,
+    );
     expect(bowmasterRegular.weights.attack).toBeLessThan(ironman.weights.attack);
+
+    expect(
+      resolveLookupRangeBasis(sampleCard(522), {
+        ...regularOptions,
+      }).basis?.jobAttackBuff?.label,
+    ).toBe('Jolly Roger');
+    expect(
+      resolveLookupRangeBasis(sampleCard(512), {
+        ...regularOptions,
+      }).basis?.jobAttackBuff?.label,
+    ).toBe('Crossbones');
   });
 });
