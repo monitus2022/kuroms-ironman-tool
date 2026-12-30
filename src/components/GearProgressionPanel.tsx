@@ -4,13 +4,16 @@ import {
   buildGearProgressionReport,
   getGearItemName,
   type AuditedGearItem,
+  type GearFusionSuggestion,
   type ProgressionTimelineNode,
   type GearRangeWeights,
 } from '../domain/gearProgression';
 import {
   getLookupRangeBasisUnavailableMessage,
+  type LookupRangeBasisDetails,
   type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
+import type { SiteMode } from '../siteMode';
 import {
   gearItemKey,
   resolveFusedSelection,
@@ -42,6 +45,8 @@ function timelineMarker(node: ProgressionTimelineNode): string {
 
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
+  mode: SiteMode;
+  rangeBasis: LookupRangeBasisDetails | null;
   rangeWeights: GearRangeWeights | null;
   rangeBasisUnavailableReason?: LookupRangeBasisUnavailableReason | null;
   showTimeline: boolean;
@@ -56,6 +61,8 @@ interface GearProgressionPanelProps {
 
 export function GearProgressionPanel({
   card,
+  mode,
+  rangeBasis,
   rangeWeights,
   rangeBasisUnavailableReason = null,
   showTimeline,
@@ -77,17 +84,46 @@ export function GearProgressionPanel({
   const recognizedCount = report.items.filter((item) => item.recognized).length;
   const unknownCount = report.items.filter((item) => item.primeUnknown).length;
 
-  const suggestions = [...report.items]
-    .map((item) => {
+  type GearSuggestionEntry =
+    | {
+        kind: 'replace';
+        item: AuditedGearItem;
+        key: string;
+        fused: boolean;
+        gap: number;
+      }
+    | {
+        kind: 'fusion';
+        item: AuditedGearItem;
+        key: string;
+        gap: number;
+        fusion: GearFusionSuggestion;
+      };
+  const suggestions: GearSuggestionEntry[] = report.items
+    .flatMap((item): GearSuggestionEntry[] => {
       const key = gearItemKey(item);
       const fused = resolveFusedSelection(item, key, fusedSelections);
+      const entries: GearSuggestionEntry[] = [];
       const gap = selectedUpgradeGap(item, fused, usesRangeGain);
-      return { item, key, fused, gap };
+      if (gap !== null && gap > 0) {
+        entries.push({ kind: 'replace', item, key, fused, gap });
+      }
+      if (!fused && item.fusion) {
+        const fusionGap = usesRangeGain
+          ? item.fusion.rangeGain
+          : item.fusion.rawGain;
+        if (fusionGap !== null && fusionGap > 0) {
+          entries.push({
+            kind: 'fusion',
+            item,
+            key,
+            gap: fusionGap,
+            fusion: item.fusion,
+          });
+        }
+      }
+      return entries;
     })
-    .filter(
-      (entry): entry is { item: AuditedGearItem; key: string; fused: boolean; gap: number } =>
-        entry.gap !== null && entry.gap > 0,
-    )
     .sort((a, b) => b.gap - a.gap);
   const topSuggestions = suggestions.slice(0, 5);
 
@@ -172,15 +208,15 @@ export function GearProgressionPanel({
       </section>
 
       <section className="card gear-suggestion-card">
-        <div className="card-header">
-          <div className="card-title">
-            <h2>Remake / Buy Suggestions</h2>
-            <HelpHint text={usesRangeGain ? "Sorted by net estimated maximum range change from replacing each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). Uses the looked-up character stat/equipment basis, Maple Warrior / Monkey Warrior boost, gear attack with lookup Watt buffs, and equipped weapon multiplier (maximum range, no mastery assumption). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by net unweighted stat change from replacing each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
+          <div className="card-header">
+            <div className="card-title">
+            <h2>Remake / Buy / Fuse Suggestions</h2>
+            <HelpHint text={usesRangeGain ? "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, mode-effective Maple / Monkey Warrior and Watt buffs (Ironman fixed @buffme values; Regular lookup settings), the automatic individual job weapon attack buff, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
+            </div>
+            <span className="badge">
+              {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
+            </span>
           </div>
-          <span className="badge">
-            {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
-          </span>
-        </div>
         {topSuggestions.length === 0 ? (
           <p className="sim-placeholder">
             No net-positive gear upgrades found. Unknown prime values are
@@ -188,25 +224,50 @@ export function GearProgressionPanel({
           </p>
         ) : (
           <ol className="gear-suggestion-list">
-            {topSuggestions.map(({ item, key, fused, gap }) => (
-              <li key={key}>
-                <div>
-                  <strong>{item.slotLabel}</strong> — {item.name}
-                </div>
-                <span className="gear-suggestion-gap">
-                  +{formatNumber(gap, 0)}{' '}
-                  {usesRangeGain ? 'est. max range gain' : 'net raw stat gain'}
-                  {item.fusible ? ` · ${fused ? 'fused' : 'unfused'}` : ''}
-                </span>
-              </li>
-            ))}
+            {topSuggestions.map((entry) =>
+              entry.kind === 'fusion' ? (
+                <li key={`fusion-${entry.key}`}>
+                  <div>
+                    <strong>Fuse</strong> — {entry.item.slotLabel}: {entry.item.name}
+                  </div>
+                  <span className="gear-suggestion-gap">
+                    +{formatNumber(entry.gap, 0)}{' '}
+                    {usesRangeGain ? 'est. max range gain' : 'net raw stat gain'}
+                  </span>
+                  <span className="gear-suggestion-detail">
+                    Adds{' '}
+                    {entry.fusion.bonuses
+                      .map(
+                        (bonus) =>
+                          `+${formatNumber(bonus.value, 0)} ${bonus.label}`,
+                      )
+                      .join(' / ')}{' '}
+                    from {entry.fusion.donor.name}
+                  </span>
+                </li>
+              ) : (
+                <li key={entry.key}>
+                  <div>
+                    <strong>{entry.item.slotLabel}</strong> — {entry.item.name}
+                  </div>
+                  <span className="gear-suggestion-gap">
+                    +{formatNumber(entry.gap, 0)}{' '}
+                    {usesRangeGain ? 'est. max range gain' : 'net raw stat gain'}
+                    {entry.item.fusible
+                      ? ` · ${entry.fused ? 'fused' : 'unfused'}`
+                      : ''}
+                  </span>
+                </li>
+              ),
+            )}
           </ol>
         )}
         {suggestions.length > topSuggestions.length && (
           <p className="sim-meta">
             Showing top {topSuggestions.length} of {suggestions.length} net
             upgrade{suggestions.length === 1 ? '' : 's'}. Use the Fused checkboxes in
-            the table to update the ranking.
+            the table to update the ranking. Fusion suggestions are shown only while
+            Fused is unchecked.
           </p>
         )}
       </section>
@@ -357,6 +418,8 @@ export function GearProgressionPanel({
         statColumns={report.statColumns}
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}
+        mode={mode}
+        rangeBasis={rangeBasis}
         usesRangeGain={usesRangeGain}
         unavailableReasonMessage={unavailableReasonMessage}
         rangeBuffs={rangeBuffs}

@@ -1,12 +1,34 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.1`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.0`.
+
+## v3.5.0 — Fusion suggestions, mode-aware Lookup buffs, and job attack buffs
+
+- **Fuse suggestions alongside Remake / Buy**
+  - For every unfused fusible equipped item, Gear Audit adds a second **Fuse** line under its item row showing the best matching donor, donor fusion stat bonuses, and range gain from fusing the current item (bonus only, not a full replacement)
+  - Fusion range gain is added to the same top-5 ranking as Remake / Buy suggestions so players can compare fusing current gear against remaking/buying another piece
+  - Table sorting keeps the Fuse line bundled under its parent item row rather than sorting it independently; the suggestions list ranks Fuse and replacement entries separately by gain
+  - Fusion suggestions show only while the item's Fused checkbox is unchecked; costs, resources, and donor ownership are not modeled (user judgement)
+- **Weapon-class matching in fusion donors**
+  - Fixed donor matching to enforce `weaponClassMustMatch` from the fusing docs (same job, slot, and weapon class)
+  - Example: Fafnir Damascus (dagger `1332225`) uses fused Raven Horn Baselard Watt final 326 → 65 (fused Watt prime 467); Fafnir Rapid Edge (katara `1342082`) now uses fused Raven Horn Shadow Katara Watt final 251 → 50 (fused Watt prime 390) instead of a dagger donor
+- **Gear Audit buff settings are mode-aware**
+  - Ironman Character Lookup now auto-applies fixed `@buffme` values (Maple / Monkey Warrior Lv 50 = +25% base stats and Call of the Wild + Empress's Prayer = ×1.144 Watt) with no manual Maple dropdown or Watt buff checkboxes
+  - Regular Character Lookup keeps its per-IGN Maple / Monkey Warrior level dropdown and Echo of Hero / Call of the Wild / Empress's Prayer checkboxes
+  - Character Comparison follows the same split: Regular keeps shared range controls; Ironman shows a fixed automatic summary
+- **Individual job weapon attack buffs apply in both modes**
+  - Bowmaster Marksmanship (+25%), Corsair Jolly Roger (+20%), and Buccaneer Crossbones (+15%) now apply in Ironman as well as Regular for My Character, Quick Range Calculator, Power exclusions, SCS tools, and Character Lookup
+  - Character Lookup Gear Audit and Gear Comparison automatically apply the card job's individual job weapon attack buff (for example, a Bowmaster card adds ×1.25 Watt to the lookup multiplier, giving ×1.43 in Ironman with Call + Empress)
+  - Regular Gear Audit shows `Auto job buff: <name> +%` next to the manual controls; Ironman shows the job buff in its automatic settings summary
+- **My Character stat field highlight:** main and secondary stat input boxes use a distinct accent border color while blocked unused stats keep the muted disabled border
+- **Ranking level labels:** the summary/subtitle level text (`Lv 280+` / `Lv 291+`) now follows the selected level filter in both Ironman and Regular rankings, including infographics
+- Updated requirements, user guide, Math docs, formula/gear RNG docs, SCS docs, README, unit tests, and e2e coverage (new fusion-suggestion, Lookup buff/job buff, and ranking level-label tests)
 
 ## v3.4.1 — Fused donor prime fix
 
 - **Fusion donor bonus now uses the donor's fused final stats**
   - Fixed Gear Audit fused prime calculation to use the donor's final fused prime (including the donor's own fusion bonus) instead of the donor's unfused prime; multi-tier chains resolve recursively with cycle protection, and donor candidates are compared by final fused attack
-  - Example: Fafnir Rapid Edge (`1342082`) now uses Raven Horn Baselard fused Watt prime 326 (unfused 276 + 50 from Royal Von Leon Dagger) → `round(326 × 0.20) = 65` Watt bonus, so fused Watt prime is 405 (previously 395 from unfused 276 → 55); fused LUK prime is 446 (previously 441)
+  - Example: Fafnir Damascus (`1332225`) uses Raven Horn Baselard fused Watt prime 326 (unfused 276 + 50 from Royal Von Leon Dagger) → `round(326 × 0.20) = 65` Watt bonus, so fused Watt prime is 467 (unfused 402 + 65) and fused LUK prime is 446 (unfused 414 + 32)
   - Also fixes fused primes for AbsoLab gear whose Tyrant/CRA donors can themselves fuse (e.g. AbsoLab Knight Gloves fused STR 287 / Watt 190)
   - Updated formula, gear RNG, Math docs, requirements, and regression tests
 

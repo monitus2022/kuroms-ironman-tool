@@ -12,6 +12,7 @@ import {
   type CharacterInfoCard,
 } from '../domain/characterInfo';
 import { resolveLookupRangeBasis } from '../domain/gearRangeBasis';
+import type { SiteMode } from '../siteMode';
 import type { AppState, CharacterLookupSettings } from '../domain/types';
 import {
   getCharacterLookupKey,
@@ -34,10 +35,12 @@ export function CharacterInfoResult({
   card,
   state,
   setState,
+  mode,
 }: {
   card: CharacterInfoCard;
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
+  mode: SiteMode;
 }) {
   const [view, setView] = useState<'equipment' | 'progression'>('progression');
   const lookupKey = getCharacterLookupKey(card.name || state.characterInfo.ign);
@@ -52,6 +55,7 @@ export function CharacterInfoResult({
   const rangeBasisResolution = useMemo(
     () =>
       resolveLookupRangeBasis(card, {
+        mode,
         mapleWarriorLevel,
         buffs: {
           hasEchoOfHero,
@@ -61,6 +65,7 @@ export function CharacterInfoResult({
       }),
     [
       card,
+      mode,
       mapleWarriorLevel,
       hasEchoOfHero,
       hasCallOfTheWild,
@@ -412,6 +417,8 @@ export function CharacterInfoResult({
       ) : (
         <GearProgressionPanel
           card={card}
+          mode={mode}
+          rangeBasis={rangeBasis}
           rangeWeights={rangeWeights}
           rangeBasisUnavailableReason={rangeBasisResolution.unavailableReason}
           showTimeline={showTimeline}

@@ -42,7 +42,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.4.1';
+const APP_VERSION = '3.5.0';
 const APP_UPDATED = '2026-12-30';
 
 interface NavTabDef {
@@ -576,6 +576,7 @@ export default function App() {
             {tab === 'characterInfo' && (
               <CharacterInfoTab
                 state={state}
+                mode={mode}
                 setState={setState}
                 lookupRequest={characterLookupRequest}
                 onLookupRequestConsumed={() => setCharacterLookupRequest(null)}

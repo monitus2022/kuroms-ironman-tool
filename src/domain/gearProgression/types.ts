@@ -82,6 +82,19 @@ export interface GearAuditStat {
   breakdownFused: GearPrimeBreakdown | null;
 }
 
+export interface GearFusionBonusStat {
+  key: GearStatKey;
+  label: string;
+  value: number;
+}
+
+export interface GearFusionSuggestion {
+  donor: { itemId: string; name: string };
+  bonuses: GearFusionBonusStat[];
+  rawGain: number;
+  rangeGain: number | null;
+}
+
 export interface AuditedGearItem {
   position: number | null;
   slot: string;
@@ -97,6 +110,7 @@ export interface AuditedGearItem {
   autoFused: boolean;
   primeUnknown: boolean;
   stats: GearAuditStat[];
+  fusion: GearFusionSuggestion | null;
   rawGapUnfused: number | null;
   rawGapFused: number | null;
   rangeGainUnfused: number | null;

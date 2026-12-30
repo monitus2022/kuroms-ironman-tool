@@ -427,18 +427,30 @@ describe('gear progression prime and audit', () => {
     expect(raven?.unfused.watk).toBe(276);
     expect(raven?.fused?.watk).toBe(326);
 
-    const fafnir = getGearItemPrimeValues('1342082', 'luk');
-    expect(fafnir?.unfused.watk).toBe(340);
-    expect(fafnir?.fused?.watk).toBe(405);
-    expect(fafnir?.fused?.luk).toBe(446);
-    const fusion = fafnir?.breakdowns.fused?.watk?.components.find(
+    const fafnirDagger = getGearItemPrimeValues('1332225', 'luk');
+    expect(fafnirDagger?.unfused.watk).toBe(402);
+    expect(fafnirDagger?.fused?.watk).toBe(467);
+    expect(fafnirDagger?.fused?.luk).toBe(446);
+    const daggerFusion = fafnirDagger?.breakdowns.fused?.watk?.components.find(
       (component) => component.key === 'fusion',
     );
-    expect(fusion).toMatchObject({
+    expect(daggerFusion).toMatchObject({
       value: 65,
       detail:
         '20% of Raven Horn Baselard Watt fused prime 326 → round(326 × 0.20) = 65',
     });
+
+    const fafnirKatara = getGearItemPrimeValues('1342082', 'luk');
+    expect(fafnirKatara?.unfused.watk).toBe(340);
+    expect(fafnirKatara?.fused?.watk).toBe(390);
+    expect(fafnirKatara?.fused?.luk).toBe(445);
+    expect(
+      fafnirKatara?.breakdowns.fused?.watk?.components.find(
+        (component) => component.key === 'fusion',
+      )?.detail,
+    ).toBe(
+      '20% of Raven Horn Shadow Katara Watt fused prime 251 → round(251 × 0.20) = 50',
+    );
 
     const absolabGloves = getGearItemPrimeValues('1082636', 'str');
     expect(absolabGloves?.fused?.str).toBe(287);
@@ -450,6 +462,30 @@ describe('gear progression prime and audit', () => {
     ).toBe(
       '20% of Tyrant Hyades Gloves STR fused prime 251 → round(251 × 0.20) = 50',
     );
+  });
+
+  it('computes an unfused fusible item fusion suggestion from current stats', () => {
+    const report = buildGearProgressionReport(
+      cardWithGear([
+        gearItem(1332225, 'Fafnir Damascus', 'weapon', {
+          dex: 40,
+          luk: 300,
+          watk: 300,
+        }),
+      ]),
+      { primary: 100, secondary: 10, attack: 500 },
+    );
+    const item = report.items[0];
+    expect(item.fusion).toEqual({
+      donor: { itemId: '1332130', name: 'Raven Horn Baselard' },
+      bonuses: [
+        { key: 'dex', label: 'DEX', value: 12 },
+        { key: 'luk', label: 'LUK', value: 32 },
+        { key: 'watk', label: 'Watt', value: 65 },
+      ],
+      rawGain: 109,
+      rangeGain: 32 * 100 + 12 * 10 + 65 * 500,
+    });
   });
 
   it('weights range gain by main, secondary, and Watt range ratios', () => {

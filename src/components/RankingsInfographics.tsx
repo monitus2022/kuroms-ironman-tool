@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { formatNumber, formatPercent } from '../format';
 import {
-  ENDGAME_MIN_LEVEL,
   OTHER_GUILDS_KEY,
   buildRankingDistribution,
   buildRankingLevelDistribution,
@@ -150,7 +149,7 @@ export function RankingsInfographics({
           <div className="rankings-summary" aria-live="polite">
             <p>
               <strong>{formatNumber(filteredCounts.total, 0)}</strong> matching of{' '}
-              <strong>{formatNumber(counts.total, 0)}</strong> Lv {ENDGAME_MIN_LEVEL}+{' '}
+              <strong>{formatNumber(counts.total, 0)}</strong> Lv {minLevel}+{' '}
               {playerNoun}
             </p>
             <p className="rankings-meta">

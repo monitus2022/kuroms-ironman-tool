@@ -108,6 +108,7 @@ export function auditGearItem(
       autoFused: false,
       primeUnknown: true,
       stats: [],
+      fusion: null,
       rawGapUnfused: null,
       rawGapFused: null,
       rangeGainUnfused: null,
@@ -174,6 +175,34 @@ export function auditGearItem(
       breakdownFused: primeValues?.breakdowns.fused?.[key] ?? null,
     });
   }
+  let fusion: AuditedGearItem['fusion'] = null;
+  if (fusible && primeValues?.donor) {
+    const bonuses: Array<{ key: GearStatKey; label: string; value: number }> = [];
+    let rawGain = 0;
+    let rangeGain: number | null = rangeWeights ? 0 : null;
+    for (const column of statColumns) {
+      const fusionBonus =
+        primeValues.breakdowns.fused?.[column.key]?.components.find(
+          (component) => component.key === 'fusion',
+        )?.value ?? 0;
+      if (fusionBonus <= 0) continue;
+      bonuses.push({
+        key: column.key,
+        label: column.label,
+        value: fusionBonus,
+      });
+      rawGain += fusionBonus;
+      if (rangeWeights && rangeGain !== null) {
+        rangeGain += fusionBonus * rangeGainPerPoint(column, rangeWeights);
+      }
+    }
+    fusion = {
+      donor: primeValues.donor,
+      bonuses,
+      rawGain,
+      rangeGain,
+    };
+  }
   const attackColumn = statColumns.find((column) => column.role === 'attack');
   const attackStat = stats.find((stat) => stat.key === attackColumn?.key);
   const autoFused =
@@ -196,6 +225,7 @@ export function auditGearItem(
     autoFused,
     primeUnknown,
     stats,
+    fusion,
     rawGapUnfused,
     rawGapFused,
     rangeGainUnfused,

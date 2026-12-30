@@ -69,6 +69,7 @@ function sampleCard(job = 412, weaponId = 1332130): CharacterInfoCard {
 describe('lookup range basis', () => {
   it('uses boosted base stats plus equipment stats and equipped weapon multiplier', () => {
     const weights = calculateLookupRangeWeights(sampleCard(), {
+      mode: 'regular',
       mapleWarriorLevel: 50,
       buffs: {
         hasEchoOfHero: false,
@@ -84,6 +85,7 @@ describe('lookup range basis', () => {
     expect(getMapleWarriorBoostPercent(50)).toBe(25);
 
     const lowerBuff = calculateLookupRangeWeights(sampleCard(), {
+      mode: 'regular',
       mapleWarriorLevel: 10,
       buffs: {
         hasEchoOfHero: false,
@@ -98,6 +100,7 @@ describe('lookup range basis', () => {
 
   it('honors job stat profile and skips unsupported magician formula', () => {
     const warrior = calculateLookupRangeWeights(sampleCard(112, 1302316), {
+      mode: 'regular',
       mapleWarriorLevel: 50,
       buffs: {
         hasEchoOfHero: false,
@@ -108,6 +111,7 @@ describe('lookup range basis', () => {
     expect(warrior).not.toBeNull();
     expect(warrior!.primary).toBeGreaterThan(0);
     const mage = calculateLookupRangeWeights(sampleCard(222, 1372084), {
+      mode: 'regular',
       mapleWarriorLevel: 50,
       buffs: {
         hasEchoOfHero: false,
@@ -118,6 +122,7 @@ describe('lookup range basis', () => {
     expect(mage).toBeNull();
     expect(
       resolveLookupRangeBasis(sampleCard(222, 1372084), {
+        mode: 'regular',
         mapleWarriorLevel: 50,
         buffs: {
           hasEchoOfHero: false,
@@ -133,6 +138,7 @@ describe('lookup range basis', () => {
     noWeapon.equipment.gear = [];
     expect(
       resolveLookupRangeBasis(noWeapon, {
+        mode: 'regular',
         mapleWarriorLevel: 50,
         buffs: {
           hasEchoOfHero: false,
@@ -147,6 +153,7 @@ describe('lookup range basis', () => {
     noStats.equipment.gear[0].stats = { luk: 0, watk: 0 };
     expect(
       resolveLookupRangeBasis(noStats, {
+        mode: 'regular',
         mapleWarriorLevel: 50,
         buffs: {
           hasEchoOfHero: false,
@@ -155,5 +162,67 @@ describe('lookup range basis', () => {
         },
       }).unavailableReason,
     ).toBe('missing-stats');
+  });
+
+  it('uses fixed Ironman settings and automatic job buffs, while Regular honors lookup settings plus job buffs', () => {
+    const baseOptions = {
+      mode: 'regular' as const,
+      mapleWarriorLevel: 50,
+      buffs: {
+        hasEchoOfHero: false,
+        hasCallOfTheWild: true,
+        hasEmpressPrayer: true,
+      },
+    };
+    const reference = resolveLookupRangeBasis(sampleCard(), baseOptions).basis!;
+    const ironman = resolveLookupRangeBasis(sampleCard(), {
+      mode: 'ironman',
+      mapleWarriorLevel: 10,
+      buffs: {
+        hasEchoOfHero: true,
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      },
+    }).basis!;
+    expect(ironman.mapleWarriorLevel).toBe(50);
+    expect(ironman.watkMultiplier).toBeCloseTo(1.144, 6);
+    expect(ironman.activeBuffLabels).toEqual(['Call of the Wild', "Empress's Prayer"]);
+    expect(ironman.weights).toEqual(reference.weights);
+
+    const bowmasterCard = sampleCard(312);
+    const bowmasterIronman = resolveLookupRangeBasis(bowmasterCard, {
+      mode: 'ironman',
+      mapleWarriorLevel: 10,
+      buffs: {
+        hasEchoOfHero: false,
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      },
+    }).basis!;
+    expect(bowmasterIronman.jobAttackBuff?.label).toBe('Marksmanship');
+    expect(bowmasterIronman.watkMultiplier).toBeCloseTo(1.144 * 1.25, 6);
+    expect(bowmasterIronman.activeBuffLabels).toEqual([
+      'Marksmanship',
+      'Call of the Wild',
+      "Empress's Prayer",
+    ]);
+    expect(bowmasterIronman.weights.primary).toBeCloseTo(
+      reference.weights.primary * 1.25,
+      5,
+    );
+
+    const bowmasterRegular = resolveLookupRangeBasis(bowmasterCard, {
+      mode: 'regular',
+      mapleWarriorLevel: 10,
+      buffs: {
+        hasEchoOfHero: false,
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      },
+    }).basis!;
+    expect(bowmasterRegular.mapleWarriorLevel).toBe(10);
+    expect(bowmasterRegular.watkMultiplier).toBeCloseTo(1.25, 6);
+    expect(bowmasterRegular.activeBuffLabels).toEqual(['Marksmanship']);
+    expect(bowmasterRegular.weights.attack).toBeLessThan(ironman.weights.attack);
   });
 });

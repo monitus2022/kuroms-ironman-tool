@@ -107,6 +107,11 @@ test('Regular mode shows combined Regular, Hardcore, and Fallen player rankings 
   await expect(page.locator('.rankings-summary')).toContainText(
     '4 matching of 4 Lv 280+ players',
   );
+  await page.getByRole('button', { name: 'Lv 291+', exact: true }).click();
+  await expect(page.locator('.rankings-summary')).toContainText(
+    '1 matching of 4 Lv 291+ players',
+  );
+  await page.getByRole('button', { name: 'Lv 280+', exact: true }).click();
   await expect(page.locator('.rankings-meta')).toContainText(
     '2 Regular · 1 Hardcore · 1 Fallen',
   );

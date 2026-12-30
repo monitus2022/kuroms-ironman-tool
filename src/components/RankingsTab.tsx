@@ -318,12 +318,12 @@ export function RankingsTab({
           </h2>
           <p className="rankings-subtitle">
             {rankingsView === 'infographics'
-              ? `Lv ${ENDGAME_MIN_LEVEL}+ endgame ${playerNoun} · job, guild, and level distributions`
+              ? `Lv ${minLevel}+ endgame ${playerNoun} · job, guild, and level distributions`
               : isRegular
-                ? `Combined Regular, Hardcore, and Fallen leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`
+                ? `Combined Regular, Hardcore, and Fallen leaderboard · Lv ${minLevel}+ endgame only`
                 : includeGroupIronman
-                  ? `Combined Hardcore, Fallen, and Group Ironman leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`
-                  : `Combined Hardcore and Fallen leaderboard · Lv ${ENDGAME_MIN_LEVEL}+ endgame only`}
+                  ? `Combined Hardcore, Fallen, and Group Ironman leaderboard · Lv ${minLevel}+ endgame only`
+                  : `Combined Hardcore and Fallen leaderboard · Lv ${minLevel}+ endgame only`}
           </p>
         </div>
         <div className="rankings-header-actions">
@@ -580,7 +580,7 @@ export function RankingsTab({
             <p>
               <strong>{formatNumber(pagination.totalItems, 0)}</strong> matching of{' '}
               <strong>{formatNumber(counts.total, 0)}</strong> Lv{' '}
-              {ENDGAME_MIN_LEVEL}+ {playerNoun}
+              {minLevel}+ {playerNoun}
             </p>
             <p className="rankings-meta">
               Source: KuroMS public rankings · Pool:{' '}

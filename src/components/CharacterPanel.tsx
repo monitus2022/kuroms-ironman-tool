@@ -217,7 +217,12 @@ export function CharacterPanel({
           {statOrder.map((statKey) => {
             const blocked = isStatBlocked(statKey);
             return (
-              <label className="field" key={statKey}>
+              <label
+                className={`field character-stat-field${
+                  blocked ? ' is-unused' : ' is-used'
+                }`}
+                key={statKey}
+              >
                 <span>
                   {STAT_LABELS[statKey]} ({statRoleLabel(statKey)})
                 </span>
@@ -253,8 +258,8 @@ export function CharacterPanel({
               <HelpHint
                 text={
                   isRegular
-                    ? 'Weapon attack buffs in Regular mode combine automatic individual job buffs with optional party buffs. Individual job buffs: Bowmaster Marksmanship (+25% Weapon ATT passive), Corsair Jolly Roger (+20% Weapon ATT buff), Buccaneer Crossbones (+15% Weapon ATT passive); other jobs have none (max-level values confirmed by kurobot). Echo of Hero (+4%) is a personal buff everyone has and applies automatically unless Call of the Wild is checked. Call of the Wild (+10% party buff) has higher priority and overrides Echo of Hero; Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
-                    : 'Weapon attack buffs are set automatically in Ironman mode: Call of the Wild (+10%) and Empress\'s Prayer (+4%) are always on, for a combined ×1.144 multiplier. Echo of Hero is overwritten by Call of the Wild, and Regular-only individual job attack buffs are not included in Ironman mode. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                    ? 'Weapon attack buffs combine automatic individual job buffs with mode/personal/party buffs. Individual job buffs apply in both modes: Bowmaster Marksmanship (+25% Weapon ATT passive), Corsair Jolly Roger (+20% Weapon ATT buff), Buccaneer Crossbones (+15% Weapon ATT passive); other jobs have none (max-level values confirmed by kurobot). In Regular mode, Echo of Hero (+4%) is a personal buff everyone has and applies automatically unless Call of the Wild is checked; Call of the Wild (+10% party buff) has higher priority and overrides Echo of Hero, while Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                    : 'Weapon attack buffs are set automatically in Ironman mode: the character\'s individual job attack buff when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%) plus Call of the Wild (+10%) and Empress\'s Prayer (+4%), which are always on from @buffme. Echo of Hero is overwritten by Call of the Wild. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
                 }
               />
             </span>

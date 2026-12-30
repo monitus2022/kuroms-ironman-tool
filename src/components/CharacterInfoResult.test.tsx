@@ -54,7 +54,7 @@ describe('CharacterInfoResult', () => {
     const state = createDefaultState();
     state.characterInfo.showGearProgressionTimeline = false;
     render(
-      <CharacterInfoResult card={card()} state={state} setState={() => {}} />,
+      <CharacterInfoResult card={card()} state={state} setState={() => {}} mode="ironman" />,
     );
 
     expect(screen.getByText('Average EXP / day')).toBeTruthy();
@@ -78,10 +78,39 @@ describe('CharacterInfoResult', () => {
         })}
         state={state}
         setState={() => {}}
+        mode="ironman"
       />,
     );
 
     expect(screen.getByText('Ironman bosses killed')).toBeTruthy();
     expect(screen.getByText('Playtime')).toBeTruthy();
+  });
+
+  it('hides manual Maple/Watt controls in Ironman Gear Audit and keeps them in Regular', () => {
+    const state = createDefaultState();
+    state.characterInfo.showGearProgressionTimeline = false;
+    const { unmount } = render(
+      <CharacterInfoResult
+        card={card()}
+        state={state}
+        setState={() => {}}
+        mode="ironman"
+      />,
+    );
+    expect(screen.getByText('Automatic in Ironman')).toBeTruthy();
+    expect(screen.queryByLabelText('Maple Warrior or Monkey Warrior level')).toBeNull();
+    expect(screen.queryAllByRole('checkbox', { name: /Call of the Wild|Empress/ })).toHaveLength(0);
+    unmount();
+
+    render(
+      <CharacterInfoResult
+        card={card()}
+        state={state}
+        setState={() => {}}
+        mode="regular"
+      />,
+    );
+    expect(screen.getByLabelText('Maple Warrior or Monkey Warrior level')).toBeTruthy();
+    expect(screen.getByRole('checkbox', { name: 'Call of the Wild' })).toBeTruthy();
   });
 });

@@ -114,6 +114,20 @@ test('Rankings keeps Group Ironman off by default, loads on toggle, and shows gr
   await expect(toggle).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByRole('button', { name: 'Group Ironman', exact: true })).toHaveCount(0);
   await expect(page.locator('.rankings-table tbody tr')).toHaveCount(2);
+  await expect(page.locator('.rankings-summary')).toContainText(
+    '2 matching of 2 Lv 280+ Ironmen',
+  );
+
+  await page.getByRole('button', { name: 'Lv 291+', exact: true }).click();
+  await expect(page.locator('.rankings-summary')).toContainText(
+    '0 matching of 2 Lv 291+ Ironmen',
+  );
+  await page.getByRole('button', { name: /View infographics/ }).click();
+  await expect(page.locator('.rankings-summary')).toContainText(
+    '0 matching of 2 Lv 291+ Ironmen',
+  );
+  await page.getByRole('button', { name: /Back to leaderboard/ }).click();
+  await page.getByRole('button', { name: 'Lv 280+', exact: true }).click();
 
   await toggle.click();
   await expect(page.getByText('GroupOne')).toBeVisible();
