@@ -174,12 +174,12 @@ export function BossTab({ state, setState }: BossTabProps) {
               aria-label="Boss preset"
               onChange={(event) => handleBossPresetChange(event.target.value)}
             >
-              <option value="">Custom / manual HP</option>
               {BOSS_PRESETS.map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {preset.name}
                 </option>
               ))}
+              <option value="">Custom / manual HP</option>
             </select>
           </label>
           <label className="field">
