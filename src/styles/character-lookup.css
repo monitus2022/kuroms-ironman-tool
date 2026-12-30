@@ -596,6 +596,19 @@
   text-underline-offset: 3px;
 }
 
+.magician-ratio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+@media (max-width: 430px) {
+  .magician-ratio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .magician-formula-equation {
   margin: 0.65rem 0 0;
   border: 1px solid var(--border);

@@ -81,6 +81,16 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
           {formatNumber(thresholdBonus, 2)}
         </dd>
       </dl>
+      <div className="magician-ratio-grid">
+        <div className="stat-box">
+          <span>Matt-to-INT ratio · INT up to 10,000</span>
+          <strong>1 Matt = 5 INT</strong>
+        </div>
+        <div className="stat-box">
+          <span>Matt-to-INT ratio · INT above 10,000</span>
+          <strong>1 Matt = 2.5 INT</strong>
+        </div>
+      </div>
       <p className="sim-meta">
         Note: This estimate uses only stats visible on the public character card.
         Extra INT or Matt from job skills, passives, or set bonuses still count
