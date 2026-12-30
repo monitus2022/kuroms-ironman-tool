@@ -144,7 +144,8 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v3.4.5');
+  await expect(notesDialog).toContainText('v3.4.6');
+  await expect(notesDialog).toContainText('2026-12-30');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -427,6 +428,15 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(page.getByRole('heading', { name: 'EclairFarron', level: 2 })).toBeVisible();
   expect(cardRequests).toBe(1);
   await expect(page.getByRole('heading', { name: 'Gear Audit' })).toBeVisible();
+  const primePanel = page.locator('.gear-prime-panel');
+  await expect(primePanel).toBeVisible();
+  await expect(primePanel).toContainText('Overall Prime %');
+  await expect(primePanel.locator('.gear-prime-panel-score strong')).toContainText('%');
+  await expect(primePanel).toContainText('Estimated current max range');
+  await expect(primePanel).toContainText('Estimated full-prime max range');
+  await expect(page.locator('.gear-progression-summary')).not.toContainText(
+    'Overall Prime %',
+  );
   await expect(page.locator('.gear-audit-table tbody tr').first()).toContainText(
     'Raven Horn Baselard',
   );
@@ -465,4 +475,9 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(equipmentIncompleteRow.locator('.gear-scroll-badge')).toHaveText(
     '13/15',
   );
+});
+
+test('Cloudflare Web Analytics beacon stays disabled on localhost', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('script[src*="cloudflareinsights.com"]')).toHaveCount(0);
 });

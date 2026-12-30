@@ -20,11 +20,28 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>KuroMS Ironman Tool</title>
     <!-- Cloudflare Web Analytics -->
-    <script
-      type="module"
-      src="https://static.cloudflareinsights.com/beacon.min.js"
-      data-cf-beacon='{"token": "e67ecbafd6754ccf8615d3bfca2a4eb0"}'
-    ></script>
+    <script>
+      (function () {
+        var host = window.location.hostname;
+        if (
+          host === 'localhost' ||
+          host === '127.0.0.1' ||
+          host === '::1' ||
+          host === '[::1]' ||
+          host === '0.0.0.0'
+        ) {
+          return;
+        }
+        var script = document.createElement('script');
+        script.type = 'module';
+        script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        script.setAttribute(
+          'data-cf-beacon',
+          '{"token": "e67ecbafd6754ccf8615d3bfca2a4eb0"}',
+        );
+        document.head.appendChild(script);
+      })();
+    </script>
     <!-- End Cloudflare Web Analytics -->
   </head>
   <body>

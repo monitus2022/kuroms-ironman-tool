@@ -790,6 +790,45 @@
   margin-top: 0;
 }
 
+.gear-prime-panel-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1rem;
+}
+
+.gear-prime-panel-score {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 170px;
+  border: 1px solid var(--border-accent);
+  border-radius: 10px;
+  padding: 0.65rem 0.85rem;
+  background: var(--surface-gold-soft);
+}
+
+.gear-prime-panel-score strong {
+  color: var(--accent-dark);
+  font-size: 1.65rem;
+  line-height: 1.1;
+}
+
+.gear-prime-panel-score span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.gear-prime-panel-ranges {
+  display: grid;
+  flex: 1 1 260px;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.6rem;
+}
+
 .gear-suggestion-list {
   display: flex;
   flex-direction: column;

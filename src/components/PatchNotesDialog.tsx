@@ -54,11 +54,17 @@ function ReleaseSection({
       {current ? (
         <h3>
           <span className="patch-notes-version">{release.version}</span>{' '}
+          {release.date && (
+            <span className="patch-notes-date">{release.date}</span>
+          )}{' '}
           <span>{release.title}</span>
         </h3>
       ) : (
         <h4>
           <span className="patch-notes-version">{release.version}</span>{' '}
+          {release.date && (
+            <span className="patch-notes-date">{release.date}</span>
+          )}{' '}
           <span>{release.title}</span>
         </h4>
       )}

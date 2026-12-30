@@ -1,14 +1,23 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.6`.
 
-## v3.4.5 — Cloudflare Web Analytics beacon
+## v3.4.6 (2026-12-30) — Overall Prime % panel and localhost analytics guard
+
+- **Overall Prime %:** added a separate whole-character prime panel below Progression Review / Suggestions comparing current estimated max range with full-prime max range using the same character, buffs, weapon, selected Fused states, and recomputed gear Watt; prime-unknown items remain at current stats and are counted
+- **Clearer estimate labels:** Overall Prime % labels and help text clarify the ranges are gear-based estimates from public-card base stats + displayed gear, active buffs, and weapon multiplier only, excluding other passives/set bonuses
+- **Compare two Overall Prime %:** each side overview card in Character Comparison now shows that character's **Overall Prime %** gear-based range estimate in the top-right corner (replacing the range-basis badge) with current/full-prime estimated max range beneath it
+- **Patch notes dates:** all release headings now include their release date, and the Patch Notes dialog displays the date for both the current and previous releases
+- **Compare portrait alignment:** fixed Compare side portrait frame heights (116px desktop / 104px mobile) so differing character sprite heights no longer misalign the summary panels between the two characters
+- **Cloudflare Analytics guard:** skips the Web Analytics beacon on `localhost`, `127.0.0.1`, `::1`, `[::1]`, and `0.0.0.0` so local dev and Playwright e2e runs do not count as visits
+
+## v3.4.5 (2026-12-30) — Cloudflare Web Analytics beacon
 
 - Added the Cloudflare Web Analytics beacon snippet to `index.html` to collect privacy-first visitor page views and referrer/performance metrics
 - Enlarged the Farming mob icon to 1.5× (6rem) so it remains smaller than the 14rem boss icon
 - Placed the Farming mob selector and Mob HP stat box side by side to reduce vertical space, with Mob HP matching the ETC drops column width for a two-column layout
 
-## v3.4.4 — Boss monster icons and custom Orange Mushroom icon
+## v3.4.4 (2026-12-30) — Boss monster icons and custom Orange Mushroom icon
 
 - **Boss monster icons:** Boss Calculator **Boss preset** now shows the selected boss's bundled KuroDB monster icon above the selector
   - Added local KuroDB icons for all 13 released boss presets
@@ -18,7 +27,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - **Custom option icons:** **Custom mob** in Farming and **Custom / manual HP** in Boss Calculator now use the bundled Orange Mushroom (`1210102`) icon
 - Updated docs, data notes, and tests
 
-## v3.4.3 — Fusion suggestions, mode-aware Lookup buffs, Upgrade Priority guide, and UI fixes
+## v3.4.3 (2026-12-30) — Fusion suggestions, mode-aware Lookup buffs, Upgrade Priority guide, and UI fixes
 
 - **Fuse suggestions alongside Remake / Buy**
   - For every unfused fusible equipped item, Gear Audit adds a second **Fuse** line under its item row showing the best matching donor, donor fusion stat bonuses, and range gain from fusing the current item (bonus only, not a full replacement)
@@ -44,7 +53,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - **Ranking level labels:** the summary/subtitle level text (`Lv 280+` / `Lv 291+`) now follows the selected level filter in both Ironman and Regular rankings, including infographics
 - Updated requirements, user guide, Math docs, formula/gear RNG docs, SCS docs, README, unit tests, and e2e coverage (new fusion-suggestion, Lookup buff/job buff, and ranking level-label tests)
 
-## v3.4.1 — Fused donor prime fix
+## v3.4.1 (2026-12-30) — Fused donor prime fix
 
 - **Fusion donor bonus now uses the donor's fused final stats**
   - Fixed Gear Audit fused prime calculation to use the donor's final fused prime (including the donor's own fusion bonus) instead of the donor's unfused prime; multi-tier chains resolve recursively with cycle protection, and donor candidates are compared by final fused attack
@@ -52,7 +61,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - Also fixes fused primes for AbsoLab gear whose Tyrant/CRA donors can themselves fuse (e.g. AbsoLab Knight Gloves fused STR 287 / Watt 190)
   - Updated formula, gear RNG, Math docs, requirements, and regression tests
 
-## v3.4.0 — Job selector, automatic weapon attack buffs, and AbsoLab glove scroll
+## v3.4.0 (2026-12-29) — Job selector, automatic weapon attack buffs, and AbsoLab glove scroll
 
 - **Job selector and weapon attack buffs**
   - Added **Job** as an essential Character stat in My Character and Step 0 onboarding, filtered by Base class (pirate jobs split by Melee/Ranged class); changing Base class resets Job and Weapon to class defaults
@@ -68,7 +77,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - `/regular` and `/` with Regular as the last-used mode redirect to `/regular/scs`, so normal visits no longer trigger KuroMS Market API calls until Hyper Prices is opened
 - Updated Math docs, Quick Start, user guide, requirements, README, and tests
 
-## v3.3.0 — Regular-mode Player Ranking
+## v3.3.0 (2026-12-29) — Regular-mode Player Ranking
 
 - **Player Ranking in Regular mode (`/regular/rankings`)**
   - Added a Regular-mode **Player Ranking** tab copied from the Ironman Ranking leaderboard, filters, and infographics
@@ -89,7 +98,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - Added `/regular/rankings` routing, Quick Start card, Regular-mode guide entry, and updated requirements, user guide, README, and tests
   - Ironman Ranking, Group Ironman behavior, and all other Ironman-mode features are unchanged
 
-## v3.2.1 — URL-based mode routing and Hyper price refinements
+## v3.2.1 (2026-12-29) — URL-based mode routing and Hyper price refinements
 
 - **Mode URLs and navigation**
   - Added URL-based mode routing: `/ironman/...` and `/regular/...` canonical tab paths, with `/ironman` / `/regular` redirecting to each mode's default page
@@ -102,7 +111,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - Removed duplicate **Shops** counts from the table, summary, and expanded listings; **Listings** now shows only the active listing count
 - Updated requirements, user guide, README, and tests
 
-## v3.2.0 — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
+## v3.2.0 (2026-12-29) — SCS Market tier sync, My Character cleanup, and Pink Holy Cup
 
 - **SCS Market tier selector**
   - Added an **SCS 1–SCS 6** selector to the Regular-mode SCS Market comparison, synced with SCS Optimizer through shared `scs.tier` state
@@ -117,7 +126,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - Added its individual item reference and updated progression/RNG docs and timeline tests
 - Updated requirements, user guide, README, and tests
 
-## v3.1.0 — Regular Tool mode, Hyper ETC prices, and SCS Quick Roll Calculator
+## v3.1.0 (2026-12-29) — Regular Tool mode, Hyper ETC prices, and SCS Quick Roll Calculator
 
 - **Ironman / Regular mode switch**
   - Added a top-right **Ironman | Regular** switch (Ironman default, persisted in `localStorage` under `kuroms-tool-site-mode` and restored on return visits)
@@ -145,7 +154,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - Documented the server-update maintenance requirement in `data/README.md`, `AGENTS.md`, and `docs/requirements.md`
 - Updated Quick Start, Guides, README, requirements, user guide, and tests
 
-## v3.0.0 — Guided SCS workflow, Batch SCS Planner, and UI revamp
+## v3.0.0 (2026-12-29) — Guided SCS workflow, Batch SCS Planner, and UI revamp
 
 - **SCS Optimizer rebuilt as numbered guided steps**
   - **Step 0** sets up character info and disappears after saving; **Step 1** sets SCS tier, scroll slots, and PP budget beside the simplified Watt-to-stat Reference (Range row only, plus the reciprocal stat-to-Watt line)
@@ -172,7 +181,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
   - All numeric inputs now format thousands with comma separators while keeping raw values, supporting pasted comma values, decimals, and caret preservation
 - Updated README features table, guides, requirements, tests, and accessibility labels
 
-## v2.13.8 — KuroDB icons for Farming mobs and ETC drops
+## v2.13.8 (2026-12-29) — KuroDB icons for Farming mobs and ETC drops
 
 - Farming Calculator now shows the selected bundled mob's KuroDB monster icon centered above the mob selector at a larger size
 - The Farming Location EXP / kill and PP / kill columns are narrower so the ETC drops column can show two ETC drops side by side in one row with larger, more visible icons (stacked on narrow screens)
@@ -180,20 +189,20 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Generic **Hyper 1/2/3** drop labels share a local generic **H** icon; custom mobs and custom ETCs show no icon
 - All 13 bundled mob names and 17 non-Hyper ETC names were verified against KuroDB, and icons are bundled locally under `public/` so they load without cross-origin requests
 
-## v2.13.7 — Incomplete scroll slot badges for gear
+## v2.13.7 (2026-12-29) — Incomplete scroll slot badges for gear
 
 - Character Lookup **Equipment Stats** and **Gear Audit** now show a compact scroll-slot badge such as `13/15` when a gear piece is not fully scrolled, with tooltip/accessible text showing used and remaining slots
 - Fully scrolled gear, non-scrollable items, and gear without slot data show no badge
 
-## v2.13.6 — Maintenance update
+## v2.13.6 (2026-12-28) — Maintenance update
 
 - Internal code organization and maintenance improvements; no user-facing functional changes
 
-## v2.13.5 — Maintenance update
+## v2.13.5 (2026-12-28) — Maintenance update
 
 - Internal code organization and maintenance improvements; no user-facing functional changes
 
-## v2.13.4 — Faster Rankings loading with opt-in Group Ironman
+## v2.13.4 (2026-12-28) — Faster Rankings loading with opt-in Group Ironman
 
 - Rankings now loads the Hardcore and Fallen leaderboard immediately without waiting for Group Ironman data, cutting initial loading time to roughly 1 second
 - Added an **Include Group Ironman** header toggle, **Off by default** on every visit. When enabled, Group Ironman teams are fetched and merged into the current leaderboard; the Group Ironman status filter appears only while enabled
@@ -201,7 +210,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - While Group Ironman data is loading, the existing leaderboard stays visible with a loading message; group loading failures show a **Retry Group Ironman** action
 - Aligned the Rankings header action buttons consistently
 
-## v2.13.3 — Group Ironman in Ironman Rankings
+## v2.13.3 (2026-12-28) — Group Ironman in Ironman Rankings
 
 - Combined **Group Ironman** players into the Lv 280+ Ironman Rankings alongside Hardcore and Fallen, ranked by level then EXP; added a **Group Ironman** status filter and green status badge, and included Group Ironman counts in the summary and infographics
 - Group Ironman loading uses the public group list (`limit=100`, `sort=average_level`) and fetches group details only for groups that can contain Lv 280+ members, with concurrency capped at 6 and the existing 60-second cache
@@ -210,14 +219,14 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Made the **Guild distribution** chart solo-only (Group Ironman players excluded, with an empty message when a filter has no solo players) and added a bar-chart icon next to **View infographics**
 - Updated Character Lookup notices, README, user guide, requirements, and tests
 
-## v2.13.2 — Gear Audit sticky header and Maker crafting fixes
+## v2.13.2 (2026-12-28) — Gear Audit sticky header and Maker crafting fixes
 
 - Fixed the pinned **Gear Audit** sticky header misaligning its columns when the first body row contains a spanned **Prime unknown** cell; header widths are now measured from the real header cells so columns stay aligned while scrolling
 - Added **Maker crafting** to Gear Audit prime for Maker-crafted set gear: advanced Maker gems and Production Stimulator now contribute to prime and breakdowns (Tyrant Lycaon Boots Watt prime 242 → 247 with +3 Black Crystal and +2 Stimulator), while boss-dropped items remain unchanged; fusion donor final stats include crafting bonuses
 - Documented and verified the Maker gem layout rule: **Weapon = Diamond/Sapphire + Black Crystal + chosen main-stat crystal**; **Non-weapon = Black Crystal + chosen main-stat crystal + Dark Crystal**; Production Stimulator applies to either layout
 - Updated tests and documentation
 
-## v2.13.1 — Legion bonus, Hyper ETC variants, Rankings fixes, and damage logic update
+## v2.13.1 (2026-12-28) — Legion bonus, Hyper ETC variants, Rankings fixes, and damage logic update
 
 - Added **Legion bonuses → Wild Hunter Final Damage** to **My Character**: Lv 0–5, scaling linearly `+1%` per Lv to `+5%` Final Damage at Lv 5, persisted and added to the additive Final Damage % pool
 - Updated underlying damage logic so recognized global Final Damage skill/passive rows in the existing **Skill multipliers** list (Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage / Class FD) join the additive Final Damage pool without splitting the UI; dedicated riders such as Hyper 1 Reinforce, Hyper 3 Final Damage, Holy Shield, clones, and True Sight remain multiplicative
@@ -227,13 +236,13 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Moved **Evolution Pendant** and **Evolution Lab Master** recommended timing from Von Leon to **Gollux** in the progression timeline and guide (they can be obtained as early as Von Leon but cannot be upgraded until Gollux is completed)
 - Updated tests and documentation
 
-## v2.13.0 — Character Lookup portrait and ID-based Ranking lookups
+## v2.13.0 (2026-12-28) — Character Lookup portrait and ID-based Ranking lookups
 
 - Added a full-body character portrait to the Character Lookup profile header using the public KuroMS portrait endpoint (`/api/portrait/{playerId}.png?v=full`), centered in a bordered frame with pixelated rendering and hidden gracefully if the image fails; shown only in Character Lookup, not Rankings
 - Updated the Ironman Rankings **Look up** action to load cards through the stable player ID endpoint (`/api/rankings/{playerId}/card`) instead of by-name lookup; manual IGN lookup continues using the by-name endpoint, with shared request/timeout/error handling
 - Added tests for ID-based card lookup and updated requirements documentation
 
-## v2.12.0 — Ironman Infographics
+## v2.12.0 (2026-12-28) — Ironman Infographics
 
 - Added a **View infographics** button in the Ironman Rankings header that switches to an in-tab **Ironman Infographics** sub-view with **Back to leaderboard**; table filters and state are preserved and no extra API calls are made
 - Added summary stat boxes for matching Ironmen, Hardcore, Fallen, and No guild
@@ -244,7 +253,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Aligned all bar tracks to fixed widths and scaled bars against the peak count for accurate comparison; charts follow the shared Search / Status / Class filters
 - Updated Quick Start, README, user guide, requirements, and tests
 
-## v2.11.1 — Top navigation, Rankings lookup flow, and Lotus/Damien checklists
+## v2.11.1 (2026-12-28) — Top navigation, Rankings lookup flow, and Lotus/Damien checklists
 
 - Replaced the wrapping pill navigation with a top navigation bar (SCS Optimizer, Farming, Boss Beta, Character Lookup, Rankings, and right-aligned blue My Character), larger nav labels, active bottom accent underline, and horizontally scrollable mobile layout
 - Consolidated **Quick Start**, **Ironman Guide**, and **How the math works** into a header **Guides** dropdown; theme toggle is now a compact icon-only sun/moon button with accessible label/tooltip
@@ -253,7 +262,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Added curated ETC names to boss key-drop tooltips; documented AbsoLab ETC crafting in `docs/player_progression.md`; removed the redundant Upcoming boss crafting block and timeline footer note
 - Updated requirements, user guide, README, and tests
 
-## v2.11.0 — Ironman Rankings
+## v2.11.0 (2026-12-28) — Ironman Rankings
 
 - Added an **Ironman Rankings** tab combining the KuroMS Hardcore and Fallen Ironman rankings into one leaderboard for **Lv 280+** endgame characters only
 - API-safe loading fetches the top 250 per mode and only requests another page when a mode's last player is still Lv 280+; results are cached for 60 seconds with manual Refresh
@@ -262,21 +271,21 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Table shows combined rank, character, status, job, level, EXP %, playtime, and guild; 20-row pagination includes Previous/Next and a page-number jump input
 - Added a Quick Start shortcut card; updated README, user guide, requirements, and tests
 
-## v2.10.1 — Non-boss stage alignment and Chaos Root Abyss naming
+## v2.10.1 (2026-12-28) — Non-boss stage alignment and Chaos Root Abyss naming
 
 - Moved **Root Abyss Master** to **Chaos Root Abyss** and **Total Control** to **Lotus** (alongside Annihilation Weapon Lotusroid) in the curated non-boss progression data and updated the recommended timings in `docs/player_progression.md`
 - Renamed the grouped CRA stage/set labels and timeline node from “Crimson Root Abyss” to **Chaos Root Abyss** across the UI, curated set data, current docs, and tests; the boss name **Crimson Queen** is unchanged
 - Confirmed non-boss items remain display-only recommendations on the timeline and never change the detected gear stage, next boss recommendation, or stage statuses
 - Updated tests
 
-## v2.10.0 — Non-boss progression items on the progression timeline
+## v2.10.0 (2026-12-28) — Non-boss progression items on the progression timeline
 
 - Added curated non-boss progression items from `docs/player_progression.md` to their recommended stages on the **Full Progression Path** timeline, from Blackgate gear through Lotus
 - Each stage lists its non-boss items with equipped/not-equipped checks matched against the entered IGN's equipped gear, plus obtain-method tooltips
 - Added **Level milestones** below the timeline for **Do or Die** (Lv 250) and **Go West** (Lv 270) with the same equipped checks; stage detection still uses boss equipment only
 - Updated curated data docs, requirements, formula reference, How the math works, user guide, and tests
 
-## v2.9.1 — CRA absorption, spirit prime stats, and official Maker gem rules
+## v2.9.1 (2026-12-28) — CRA absorption, spirit prime stats, and official Maker gem rules
 
 - Updated curated Maker crafting rules from official Kurobot data: **Advanced Diamond / Sapphire** give `+3 Watt / +3 Matt` (weapons only); **Power / DEX / Wisdom / LUK Crystal** give `+5` to their stat; **Garnet / Opal** give `+5 Accuracy / +5 Avoidability`; **Amethyst / AquaMarine** give `+5 Speed / +3 Jump`; **Topaz / Emerald** give `+30 MaxHP / +30 MaxMP`; **Secret Crystal** gives `-3 Required Level`; **Advanced Black Crystal** gives `+1 to +3` positive-only to each existing combat/defense/mobility stat; **Advanced Dark Crystal** gives `+1 to +5` positive-only to each existing stat
 - Restored the weapon `Stim/Gems` max reconciliation: `3 + 3 + 2 = 8`
@@ -284,7 +293,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Changed CRA Spirit prime scrolling to use the character's main stat even when the spirit's small base stat belongs to another class (for example, a LUK Thief using a STR Von Bon Spirit); Von Bon Spirit prime for a LUK Thief now includes LUK scrolling and absorption
 - Updated requirements and tests
 
-## v2.9.0 — Ironman Guide and organized math reference
+## v2.9.0 (2026-12-28) — Ironman Guide and organized math reference
 
 - Added an **Ironman Guide** dialog (**Should you play Ironman?**) based on `docs/should_you_play_ironman.md`, last updated 19 Dec 2026: opens from the header **Ironman Guide** button, a **New to Ironman?** callout in Quick Start, and a footer **Ironman Guide** button
 - Guide layout includes a sticky **On this page** table of contents, TL;DR callout, sections for what Ironman is, Group Ironman, QoL features, Hardcore Ironman, pros/cons, who Ironman is for, next steps, and job/attribute recommendations, with styled green/red cards and check/cross badges replacing Discord emoji markup; the guide ends on the job/attribute lists without tool shortcuts
@@ -292,7 +301,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Grouped the long **Gear progression** reference under **Stat model and scrolling**, **Fusion and prime breakdown**, and **Range gain and gear %** sub-sections while preserving every formula and note
 - Updated requirements, user guide, and tests
 
-## v2.8.2 — Light and dark theme toggle
+## v2.8.2 (2026-12-27) — Light and dark theme toggle
 
 - Added a header **Dark mode / Light mode** toggle with a sun/moon icon and `aria-pressed` state; **Light** remains the default on first visit
 - Persisted the user's theme choice in browser `localStorage` under `kuroms-ironman-tool-theme`, with an inline head script applying dark mode before first paint on reload to avoid a light flash
@@ -300,13 +309,13 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Toggling updates `data-theme` on `document.documentElement` and `<meta name="theme-color">` so modals, popovers, sticky headers, and frozen table columns inherit the active theme; light-mode colors are unchanged
 - Updated requirements, user guide, and theme tests
 
-## v2.8.1 — Semantic CSS color tokens and Chaseroid Blue farming mob
+## v2.8.1 (2026-12-27) — Semantic CSS color tokens and Chaseroid Blue farming mob
 
 - Refactored `src/styles.css` colors into semantic CSS custom properties defined in `:root` (page/text/surfaces, borders/badges, navigation accents, SCS threshold colors, chart/meter colors, focus rings/shadows/overlays); all existing light-mode values were preserved exactly, leaving no raw hex or `rgba()` colors outside token definitions
 - Documented the CSS token convention for future theming work
 - Added **Chaseroid Blue** (KuroDB mob ID `8250004`, Black Heaven Deck) to the bundled Farming mob list: HP `4.5b`, drops **Scrap Metal 10%** and **Black Wing Machine 10%**
 
-## v2.8.0 — Compare two characters, gear stat advantages, and Ruin Force Shield
+## v2.8.0 (2026-12-27) — Compare two characters, gear stat advantages, and Ruin Force Shield
 
 - Added an opt-in **Compare two** mode (second mode option) in Character Lookup with two IGN inputs, independent lookup loading/errors, existing 5-minute cache reuse, single-request handling for duplicate IGNs, read-only results, and no overwrite of the saved single-lookup IGN
 - Added read-only **Character Comparison** overview cards showing player label, name, job/level/guild, detected gear stage, next boss / missing CRA pieces, gear piece counts, Relevant stats, range-basis availability/fallback reason, and effective Lookup settings
@@ -318,7 +327,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Fixed Full Progression Path connector gaps and changed narrow-screen timeline layout to stack vertically at 1450px and below so the full path page-scrolls without clipping; wide screens retain the horizontal rail
 - Updated requirements, formulas, gear RNG notes, How the math works, user guide, tests, and patch notes
 
-## v2.7.0 — Progression timeline, auto-fused gear, and sorting controls
+## v2.7.0 (2026-12-27) — Progression timeline, auto-fused gear, and sorting controls
 
 - Added a visible-by-default **View full path / Hide full path** toggle in Progression Review that expands the full-width **Full Progression Path** timeline above Gear Audit; the user's hide/show choice is remembered globally in saved browser state
 - Timeline runs from Blackgate gear through Damien, skips Pink Bean with an explanatory note, groups Crimson Root Abyss with its four bosses and six required pieces (equipped/missing), and shows Completed / Current / Next / Future states derived from equipped boss gear only without raw order numbers
@@ -329,7 +338,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Updated curated boss data, domain timeline builder and tests, requirements, `docs/formula.md`, How the math works, user guide, and curated data README
 - Moved the version and last-updated date from the footer to the top header and made it open an in-app **Patch Notes** dialog sourced from the versioning changelog, with previous releases collapsed below the current notes
 
-## v2.6.10 — Round 3 UX fixes and header cleanup
+## v2.6.10 (2026-12-27) — Round 3 UX fixes and header cleanup
 
 - Fixed Gear Progression **Range gain** and **Remake / Buy Suggestions** to use signed net replacement range change including negative stat gaps; only net-positive upgrades are suggested and Gear % 100% is clarified when current stats already meet or exceed prime
 - Failed Character Lookup searches no longer overwrite the last successful IGN or remove the previously loaded character card on reload
@@ -342,13 +351,13 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Removed the obsolete developer **Copy input JSON** header helper and shortened the header tagline to `Plan scrolls and review your character.`
 - Added the Round 3 player UX report to `docs/tests/`
 
-## v2.6.9 — Rotation-aware overkill-adjusted farming DPM
+## v2.6.9 (2026-12-27) — Rotation-aware overkill-adjusted farming DPM
 
 - Replaced the independent per-skill overkill estimate with a deterministic cast-rotation simulation: builds a repeating 1200-cast rotation from each skill's casts-per-minute share, applies per-target cast damage in cast order against mob HP, counts only remaining HP on killing casts, and weights each skill's rotation efficiency by its theoretical DPM
 - Added fast-forwarding for full no-kill cycles at very high mob HP, and documented assumptions matching saturated maps with every skill hitting maximum targets
 - Updated the Farming help hint, **How the math works**, SCS Progression Impact wording, `docs/formula.md`, requirements, and domain tests for mixed rotations, one-shot overkill, and high-HP cycles
 
-## v2.6.8 — Per-character lookup settings, My Character reset, and Quick Start refresh
+## v2.6.8 (2026-12-27) — Per-character lookup settings, My Character reset, and Quick Start refresh
 
 - Persisted Gear Progression lookup settings (Maple / Monkey Warrior level, Watt buff toggles, and fused selections) **per IGN**; legacy global lookup settings migrate to the saved IGN
 - Skipped **Pink Bean** as a gear progression stage since it drops no boss equipment (Rock of Time crafting material only); Castellan Toad now recommends Chaos Zakum next
@@ -357,18 +366,18 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Compact prime-breakdown popover styles for narrow and short/landscape viewports
 - Refreshed **Quick Start** as a compact four-step SCS flow plus shortcut cards for Boss, Farming, Character Lookup, and My Character; updated user guide and requirements
 
-## v2.6.7 — Boss-equipment-only stage detection
+## v2.6.7 (2026-12-27) — Boss-equipment-only stage detection
 
 - Progression stage detection now counts **boss equipment only** (boss drops and boss-crafted gear sets); non-boss items no longer advance the stage even if their recommended timing is later
 - Added regression coverage for Cygnus boss gear with later non-boss items detected at Cygnus / next boss Arkarium
 - Updated requirements and version notes
 
-## v2.6.6 — Max-range-weighted Gear %
+## v2.6.6 (2026-12-27) — Max-range-weighted Gear %
 
 - Updated **Gear %** to use the same maximum-range stat weights as Range gain, normalizing weighted current progress between the absolute base-roll minimum (0%) and selected unfused/fused prime (100%), with unweighted stat-point fallback when range weights are unavailable
 - Updated Gear Audit help hints, Equipment Stats Range Gain Basis note, **How the math works**, `docs/formula.md`, and requirements for weighted Gear %
 
-## v2.6.5 — Lookup-based range gain and Maple Warrior dropdown
+## v2.6.5 (2026-12-27) — Lookup-based range gain and Maple Warrior dropdown
 
 - Updated Gear Progression **Range gain** to use the looked-up character card: base stats boosted by the selected **Maple Warrior / Monkey Warrior** level plus displayed equipment stats sum, gear Watt/Matt with independent lookup Watt buffs, and equipped weapon multiplier using **maximum range** (no mastery assumption)
 - Added the **Maple / Monkey Warrior** dropdown to the Gear Audit range settings (Lv 10–50 = 5–25%, default Lv 50) with persistence and safe fallback for older saves
@@ -376,7 +385,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Added the **Range Gain Basis** breakdown list to the Equipment Stats view for transparency
 - Falls back to unweighted raw gap when the looked-up character basis cannot be estimated (for example, unsupported Magician formula or missing stats/gear); updated math/how-it-works and docs
 
-## v2.6.4 — Prime breakdown popover scroll fix
+## v2.6.4 (2026-12-27) — Prime breakdown popover scroll fix
 
 - Removed internal scrolling from the prime breakdown popover so the full calculation is always visible
 - Replaced Gear Progression raw-gap ranking with estimated average **range gain**, weighted by the saved My Character range ratios for main stat, secondary stat, and pre-buff Watt (with active Watt buffs); falls back to raw gap when My Character range inputs are missing
@@ -384,12 +393,12 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Added independent **Range gain Watt buffs** toggles inside Character Lookup (Echo of Hero / Call of the Wild / Empress's Prayer), separate from My Character buff toggles; Call of the Wild and Empress's Prayer default on because Ironman @buffme provides them
 - Updated requirements and release version notes
 
-## v2.6.3 — Public GitHub repository link
+## v2.6.3 (2026-12-27) — Public GitHub repository link
 
 - Re-added the GitHub repository link with GitHub icon to the website footer (`https://github.com/monitus2022/kuroms-ironman-tool`), alongside the site credit and Discord contact
 - Updated footer requirements and release version notes
 
-## v2.6.2 — Clickable prime breakdowns
+## v2.6.2 (2026-12-27) — Clickable prime breakdowns
 
 - Added clickable prime values in the Gear Audit table that open a compact per-stat breakdown dialog showing only non-zero contributors (base roll, leveling, absorption, scrolling source and slots, superior gems, optional fusion donor bonus) and the total
 - Used concise slot notation in scrolling breakdowns — e.g. `16 slots (14+2)` for hammerable gear and `10 slots` for no-hammer items — and bolded all bonus values like `+6` and `+20`
@@ -398,14 +407,14 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Added a **Boss preset** dropdown using 6/6 HP values from progression docs and a **Boss HP scaling** selector from `1/6` to `6/6` (Ironman solo `1/6` keeps 6/6 loot); manual HP edits switch to Custom
 - Added a **Boss time limit (minutes)** input in Boss Results (default `20`), used for kill-time comparisons, meter markers, and SCS Progression Impact boss milestones
 
-## v2.6.1 — Dedicated-scroll prime targets and Gear Progression math docs
+## v2.6.1 (2026-12-27) — Dedicated-scroll prime targets and Gear Progression math docs
 
 - Updated Gear Progression prime targets so slots with dedicated static special scrolls use those bonuses instead of random MCS/SCS ceilings: **Athena Pierce** scrolls for Von Leon/Empress weapons, kataras, and Empress shields; **Ruin's/Tyrant's/Forest's** scrolls for earrings and gloves; and **Fafnir/AbsoLab** weapon scrolls where applicable
 - Corrected **AbsoLab gloves** to use the Tyrant's Glove Scroll, updated Tyrant's Glove Scroll eligibility, and added AbsoLab Weapon Scroll documentation
 - Expanded **How the math works** with a **Gear progression** section covering stage detection, prime components, special-scroll targets, hammer/absorption rules, fusion donor bonuses, raw gap, Gear % percentile, unknown handling, and remake/buy suggestions
 - Added matching Gear Progression formulas to `docs/formula.md` and updated requirements/version notes
 
-## v2.6.0 — Gear Progression, curated gear data, and special-scroll primes
+## v2.6.0 (2026-12-27) — Gear Progression, curated gear data, and special-scroll primes
 
 - Added **Gear Progression** as the default view inside **Character Lookup** (with **Equipment Stats** as the secondary view): detects the current gear-based progression stage from equipped gear with evidence, recommends the next boss, and treats Crimson Root Abyss as one grouped stage requiring all six CRA pieces (hat, top, bottom, weapon, Fafnir Saddle, and CRA Spirit) before Lotus
 - Added a note under the Character Lookup search bar explaining that Group Ironman characters are not shared in the public character lookup and cannot be found by IGN
@@ -415,12 +424,12 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Completed curated gear datasets: 242 individual item references with per-stat rolls, gear set membership, fusion paths, superior-item eligibility, leveling/absorption/scroll/crafting rules, and 15-boss progression data; updated gear RNG/progression docs including boss numbering, non-boss timings, helmet progression, special scrolls, figurines, emblems, superior rules, and removed invalid Empress hat fusion
 - Updated documentation for the new Character Lookup views, gear audit columns/sorting, curated data schema, and release history
 
-## v2.5.1 — Kuro's Blessing, Soul Splitter, and Ironman defaults
+## v2.5.1 (2026-12-26) — Kuro's Blessing, Soul Splitter, and Ironman defaults
 
 - Added **Buffs & passives** in My Character: always-active **Kuro's Blessing** passive (+5% Boss Damage) and default-on **Soul Splitter** buff toggle (+10% Boss Damage for Ironman players or parties with a Shade; uncheck if you are a regular player and your party has no Shade), both included in Boss Damage calculations only
 - Marked **Combat Orders** and **Holy Shield** as **Ironman default** skill multipliers while keeping them editable
 
-## v2.5.0 — Character Lookup, Quick Range Calculator, and Round 2 UX fixes
+## v2.5.0 (2026-12-26) — Character Lookup, Quick Range Calculator, and Round 2 UX fixes
 
 - Added unified **Skill multipliers** in My Character combining class skills/passives and custom attack-time effects not reflected in stats, range, or standard damage bonuses (for example Combat Orders, Dagger Mastery, clone attacks, or monster debuffs); each row multiplies final damage independently, supports a per-row **Boss only** checkbox for single-target/bossing-only effects (ignored in Farming), and flows through Farming, Boss, SCS progression, Watt DPM reference, and simulations
 - Added **Character Lookup** tab for read-only public KuroMS character lookup by IGN: persisted last IGN, profile/EXP, Ironman and grinding summary, and one equipment stat table with a first Character base-stats row, gear plus stat-bearing cosmetic/pet items, slot labels, single-line item names with `(+upgrades, lv.level)` suffix, item-only totals, a header that freezes at the top during vertical scrolling and follows horizontal table scrolling, inferred-main-stat column bolding (plus Watt or Matt), and collapsed no-stat cosmetic/pet lists
@@ -432,20 +441,20 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Improved accessibility: labeled My Character Mastery and Boss HP inputs, disabled the unused Advisor confidence selector in Fixed target mode, and removed the duplicate `% of max` help button
 - Removed **Ancient Bow** from Bowman weapon options; only **Bow** and **Crossbow** are listed, and old saved Ancient Bow IDs fall back to Bow
 
-## v2.4.2 — Roll Checker link, Scroll Outcomes default, and Discord contact
+## v2.4.2 (2026-12-25) — Roll Checker link, Scroll Outcomes default, and Discord contact
 
 - Updated Roll Checker's **View full 66-outcome table in Deep Dive** link to switch to Deep Dive and scroll to the **Results / Deep Dive tab switcher** (showing the active Deep Dive tab) instead of jumping directly to Scroll Outcomes
 - Added footer contact info with a Discord icon linking to `nostalgiaday` (`https://discord.com/users/nostalgiaday`), labeled `Contact: nostalgiaday`
 - Removed the redundant Roll (+attr/+Watt) display toggle from Scroll Outcomes in Deep Dive and made **Range increase** the default view
 
-## v2.4.1 — First-time character setup onboarding
+## v2.4.1 (2026-12-25) — First-time character setup onboarding
 
 - Added the first-time **Set up your character first** card at the top of SCS Optimizer and calculate-mode Farming/Boss whenever essential character fields are missing
 - Inline form collects class, weapon, used stats, final-panel Weapon attack, and Mastery %; **Save character & continue** stays disabled until main stat, Weapon attack, and Mastery % are valid
 - Submitting sets persisted `character.setupComplete`, hides the card, reveals the saved-character summary, updates results immediately, and keeps all values editable in My Character
 - Existing saves with essential fields filled infer completion automatically so current users are not interrupted; explicit saved `setupComplete` values are preserved
 
-## v2.4.0 — SCS-first Roll Checker, Watt reference, and UI polish
+## v2.4.0 (2026-12-25) — SCS-first Roll Checker, Watt reference, and UI polish
 
 - Made **SCS Optimizer** the first tab and default landing page; header now leads with SCS planning; gave **My Character** a distinct blue tab style
 - Added **Roll Checker** to SCS Results: choose `+attr/+Watt`, see take/pass verdict against current plan, rank out of 66, range increase, and difference vs perfect `+20/+10`; footer link jumps to the full 66-outcome table in Deep Dive
@@ -457,7 +466,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Simplified Quick Start to a concise SCS-first four-step guide and updated `docs/user-guide.md`
 - Removed the public webpage footer's GitHub link while retaining the `Site made by IGN:Eclair` credit
 
-## v2.3.0 — UX clarity, Advisor goals, and site links
+## v2.3.0 (2026-12-25) — UX clarity, Advisor goals, and site links
 
 - Added **Advisor goal** modes: **Finish gear** (default, practical broad cutoff `+16/+9 or better` or Recommend threshold) and **Min-Max chase** with Top N selector 1–6 (default 4), a Top 1–6 comparison table showing each row's added roll, range increase per scroll and total, and average PP per scroll and total, plus Progression Impact following the Min-Max policy
 - Fixed high-priority UX findings: unified overkill-adjusted rate basis and labels across Farming target time and SCS farming-time planning; restored exact in-game Lv 280–299 EXP requirements; inline accepted-roll chips for Top N; clearer distinction between Average PP to finish and Budget needed; and whole-cast step explanations plus zero-display cleanup in SCS Progression Impact
@@ -468,7 +477,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Polished remaining player-facing items: budget source toggle above labeled input; `% of max` help hints/examples; tiny nonzero chances show `<0.01%`; Deep Dive active-threshold context note; range gain per `10,000 PP`; clearer Value Threshold Options table/legend; Boss HP preview/help/missing-HP prompt; 20-minute boss milestone note
 - Added live site link `https://kuroms-ironman.pages.dev` to README, GitHub icon link in the webpage footer, and footer credit `Site made by IGN:Eclair`
 
-## v2.2.1 — Quick Start guide and SCS Advisor clarity
+## v2.2.1 (2026-12-24) — Quick Start guide and SCS Advisor clarity
 
 - Added in-app **Quick Start** guide modal with six visual sections covering setup, Farming, Boss, SCS Results/Deep Dive, color meanings, and FAQ
 - Placed **Quick Start** next to the My Character tab with a distinct green background
@@ -477,7 +486,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Added prominent **Apply & view all viable SCS combinations** action below the Advisor result to apply the policy, open Deep Dive, scroll to Scroll Outcomes, and show a confirmation notice
 - Added `docs/player-knowledge.md` player-perspective brief for UI/UX testing
 
-## v2.2.0 — Leveling estimator and visual refresh
+## v2.2.0 (2026-12-24) — Leveling estimator and visual refresh
 
 - Clarified SCS Advisor recommendations with **Top N by range gain** labels and inline Top N explanation, without needing Deep Dive
 - Added **Apply & view all viable SCS combinations** below the Advisor result to apply the policy and jump to the marked Scroll Outcomes grid in Deep Dive with a confirmation notice
@@ -499,7 +508,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Replaced Budget & Settle Advisor's wide confidence table with compact responsive confidence cards
 - Persisted leveling inputs with older-v15 state fallbacks
 
-## v2.1.0 — Budget advisor, fixed targets, and progression impact
+## v2.1.0 (2026-12-24) — Budget advisor, fixed targets, and progression impact
 
 - Added **Budget & Settle Advisor** with Fixed target first/default (perfect `+20/+10`) and Recommend modes, evaluating unique value/top-N policies; expected total range gain shows both absolute and total percentage increase
 - Added PP budget / Farming hours toggle using saved Farming Calculator PP/hour as the effective budget across SCS budget checks
@@ -512,7 +521,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Persisted budget mode/hours, advisor confidence/goal/target settings with older-v15 fallbacks
 - Added domain tests for policy candidates/recommendations, confidence budgets, and progression metrics
 
-## v2.0.0 — SCS Optimizer release
+## v2.0.0 (2026-12-24) — SCS Optimizer release
 
 - Added the full **SCS Optimizer** tab using saved character stats and Weapon attack multiplier
 - Added Scroll Outcomes heatmap with Range increase, `%` increase, and `% of max (20/10)` views, value and rank threshold markers, and clickable legend toggles
@@ -529,7 +538,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Clarified My Character inputs as final in-game panel values after buffs and multipliers
 - Added SCS formulas and market comparison notes to documentation
 
-## v1.1.1 — Power multiplier and UX fixes
+## v1.1.1 (2026-12-24) — Power multiplier and UX fixes
 
 - Added Weapon attack multiplier to Power off-hand exclusions with Ironman default `1.144` and Watt buff examples
 - Placed all five off-hand exclusion fields in one row
@@ -539,7 +548,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Added footer version number and update date
 - Removed Semantic Versioning mention from README
 
-## v1.1.0 — Overkill-adjusted farming estimate
+## v1.1.0 (2026-12-24) — Overkill-adjusted farming estimate
 
 - Added deterministic overkill-adjusted DPM and farming yield estimates
 - Added row-by-row theoretical vs overkill-adjusted comparison table (DPM, KPM, hourly EXP/PP/ETC)
@@ -547,13 +556,13 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 - Paired Farming Location yield stats with their matching EXP/PP/ETC rate multipliers and equal-height boxes
 - Clarified Farming Results with DPM by skill and theoretical vs adjusted sections
 
-## v1.0.1 — Clarifications and disclaimers
+## v1.0.1 (2026-12-24) — Clarifications and disclaimers
 
 - Added overkill disclaimer to Farming Results
 - Added theoretical/under-testing disclaimer for stat-based DPM calculations
 - Added Nexon copyright notice to the site footer
 
-## v1.0.0 — Initial public release
+## v1.0.0 (2026-12-24) — Initial public release
 
 - Separate **My Character** page and calculator tabs
 - Farming Calculator with Calculate DPM and Let me input my DPM modes

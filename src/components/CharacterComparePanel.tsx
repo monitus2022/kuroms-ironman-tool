@@ -21,7 +21,8 @@ import {
 } from '../domain/gearRangeBasis';
 import type { SiteMode } from '../siteMode';
 import type { AppState, CharacterLookupSettings } from '../domain/types';
-import { formatNumber, formatPercent } from '../format';
+import { calculateCharacterGearPrime } from '../domain/characterGearPrime';
+import { formatNumber, formatPercent, formatShortNumber } from '../format';
 import {
   createDefaultCharacterLookupSettings,
   getCharacterLookupKey,
@@ -156,6 +157,12 @@ function CompareSideOverview({
   const effectiveMapleLevel =
     rangeBasis?.mapleWarriorLevel ?? settings.mapleWarriorLevel;
   const unavailableMessage = getLookupRangeBasisUnavailableMessage(unavailableReason);
+  const overallPrime = calculateCharacterGearPrime(
+    report.items,
+    report.statColumns,
+    settings.fusedSelections,
+    rangeBasis,
+  );
 
   return (
     <div className="character-compare-side-card">
@@ -171,9 +178,28 @@ function CompareSideOverview({
             </p>
           </div>
         </div>
-        <span className="badge">
-          {rangeBasis ? 'Max-range basis' : 'Raw gap fallback'}
-        </span>
+        <div
+          className="character-compare-prime"
+          title={
+            overallPrime
+              ? `Gear-based estimate: estimated current max range divided by estimated full-prime max range using the same character, weapon, buffs, and selected Fused states.${
+                  overallPrime.unknownItemCount > 0
+                    ? ` ${overallPrime.unknownItemCount} prime-unknown item${overallPrime.unknownItemCount === 1 ? '' : 's'} left at current stats.`
+                    : ''
+                }`
+              : 'Range basis unavailable for this character.'
+          }
+        >
+          <span>Overall Prime %</span>
+          <strong>
+            {overallPrime ? formatPercent(overallPrime.percent, 1) : '—'}
+          </strong>
+          <small>
+            {overallPrime
+              ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} est. max range`
+              : 'Range basis unavailable'}
+          </small>
+        </div>
       </div>
       <div className="character-compare-summary-grid">
         <div className="stat-box accent">
