@@ -10,6 +10,7 @@ import { calculateDpm, calculateMultipliers } from '../domain/calculator';
 import { formatBossTimeLimit, getBossTimeLimitMinutes } from '../domain/bossTime';
 import { estimateKillTimeSeconds } from '../domain/farming';
 import { calculateDamageRange, toNum } from '../domain/formula';
+import { CUSTOM_MOB_ICON_ID } from '../domain/mobs';
 import type { AppState, BossHpScale } from '../domain/types';
 import {
   formatDurationSeconds,
@@ -21,6 +22,7 @@ import { DpmContributionChart } from './DpmContributionChart';
 import { DpmDistributionCard } from './DpmDistributionCard';
 import { HelpHint } from './HelpHint';
 import { ManualDpmField } from './ManualDpmField';
+import { MobIcon } from './MobIcon';
 import { NumInput } from './NumInput';
 import { SkillEditor } from './SkillEditor';
 import { VisualMeter } from './VisualMeter';
@@ -155,7 +157,13 @@ export function BossTab({ state, setState }: BossTabProps) {
         <div className="card-header">
           <h2>Boss</h2>
         </div>
-        <div className="form-grid two-columns">
+        <div className="boss-icon-banner">
+          <MobIcon
+            mobId={selectedBoss?.mobId ?? CUSTOM_MOB_ICON_ID}
+            name={selectedBoss?.name ?? 'Custom boss'}
+          />
+        </div>
+        <div className="form-grid two-columns boss-preset-fields">
           <label className="field">
             <span>
               Boss preset
@@ -166,12 +174,12 @@ export function BossTab({ state, setState }: BossTabProps) {
               aria-label="Boss preset"
               onChange={(event) => handleBossPresetChange(event.target.value)}
             >
-              <option value="">Custom / manual HP</option>
               {BOSS_PRESETS.map((preset) => (
                 <option key={preset.id} value={preset.id}>
                   {preset.name}
                 </option>
               ))}
+              <option value="">Custom / manual HP</option>
             </select>
           </label>
           <label className="field">

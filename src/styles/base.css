@@ -366,6 +366,25 @@ button {
   color: var(--text-on-accent);
 }
 
+.boss-icon-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0.15rem 0 0.45rem;
+}
+
+.boss-icon-banner .mob-select-icon {
+  width: 14rem;
+  height: 14rem;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.boss-preset-fields {
+  margin-top: 0;
+  align-items: end;
+}
+
 .boss-hp-fields {
   margin-top: 0.75rem;
 }

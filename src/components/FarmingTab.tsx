@@ -1,6 +1,10 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { MOBS } from '../data/mobs';
-import { isHyperSkillEtc, type MobDrop } from '../domain/mobs';
+import {
+  CUSTOM_MOB_ICON_ID,
+  isHyperSkillEtc,
+  type MobDrop,
+} from '../domain/mobs';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import {
   calculateMultipliers,
@@ -213,9 +217,14 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
         <label className="field">
           <span>Mob</span>
           <div className="mob-select-control mob-select-above">
-            {!isCustom && selectedMob && (
-              <MobIcon mobId={selectedMob.mobId} name={selectedMob.name} />
-            )}
+            <MobIcon
+              mobId={isCustom ? CUSTOM_MOB_ICON_ID : selectedMob?.mobId ?? CUSTOM_MOB_ICON_ID}
+              name={
+                isCustom
+                  ? farming.customMobName.trim() || 'Custom mob'
+                  : selectedMob?.name ?? 'Mob'
+              }
+            />
             <select
               value={isCustom ? 'custom' : farming.mobId}
               onChange={(event) => {

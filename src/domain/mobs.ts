@@ -24,6 +24,7 @@ export function getMobIconUrl(mobId: string | null | undefined): string | null {
 }
 
 export const HYPER_ETC_ICON_URL = '/etc-icons/hyper.svg';
+export const CUSTOM_MOB_ICON_ID = '1210102';
 
 export function getEtcIconUrl(
   etcId: string | null | undefined,

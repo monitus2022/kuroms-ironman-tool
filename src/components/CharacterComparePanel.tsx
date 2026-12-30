@@ -26,6 +26,7 @@ import {
   createDefaultCharacterLookupSettings,
   getCharacterLookupKey,
 } from '../state';
+import { CharacterPortrait } from './CharacterInfoEquipment';
 import { HelpHint } from './HelpHint';
 
 interface CharacterComparePanelProps {
@@ -159,13 +160,16 @@ function CompareSideOverview({
   return (
     <div className="character-compare-side-card">
       <div className="character-compare-side-head">
-        <div>
-          <span className="character-compare-player-label">{label}</span>
-          <h3>{card.name}</h3>
-          <p>
-            {getCharacterJobLabel(card.job)} · Level {formatNumber(card.level, 0)}
-            {card.guildName ? ` · Guild ${card.guildName}` : ''}
-          </p>
+        <div className="character-compare-side-identity">
+          <CharacterPortrait playerId={card.id} />
+          <div>
+            <span className="character-compare-player-label">{label}</span>
+            <h3>{card.name}</h3>
+            <p>
+              {getCharacterJobLabel(card.job)} · Level {formatNumber(card.level, 0)}
+              {card.guildName ? ` · Guild ${card.guildName}` : ''}
+            </p>
+          </div>
         </div>
         <span className="badge">
           {rangeBasis ? 'Max-range basis' : 'Raw gap fallback'}

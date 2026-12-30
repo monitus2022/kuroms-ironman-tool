@@ -1,4 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+async function expectImageLoaded(locator: Locator) {
+  await expect
+    .poll(() => locator.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
+    .toBe(true);
+}
 
 const minimalCharacterCard = {
   id: 30395,
@@ -138,7 +144,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   await page.getByRole('button', { name: /Patch notes/ }).click();
   const notesDialog = page.getByRole('dialog', { name: 'Patch Notes' });
   await expect(notesDialog).toBeVisible();
-  await expect(notesDialog).toContainText('v3.4.3');
+  await expect(notesDialog).toContainText('v3.4.4');
   await page.getByRole('button', { name: 'Close patch notes' }).click();
   await expect(notesDialog).toBeHidden();
 
@@ -219,20 +225,20 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   const mobIcon = page.locator('.farming-location-card .mob-select-icon');
   await expect(mobIcon).toBeVisible();
   await expect(mobIcon).toHaveAttribute('src', '/mob-icons/8220016.png');
-  expect(await mobIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expectImageLoaded(mobIcon);
 
   const fragmentDrop = page
     .locator('.farming-location-card .drop-row')
     .filter({ hasText: 'Fragment of Disgrace' });
   const fragmentIcon = fragmentDrop.locator('.etc-item-icon');
   await expect(fragmentIcon).toHaveAttribute('src', '/etc-icons/4038000.png');
-  expect(await fragmentIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expectImageLoaded(fragmentIcon);
   const hyperDrop = page
     .locator('.farming-location-card .drop-row')
     .filter({ hasText: 'Hyper 1' });
   const hyperIcon = hyperDrop.locator('.etc-item-icon');
   await expect(hyperIcon).toHaveAttribute('src', '/etc-icons/hyper.svg');
-  expect(await hyperIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expectImageLoaded(hyperIcon);
 
   const mobIconBox = await mobIcon.boundingBox();
   const mobSelectBox = await page.locator('.farming-location-card select').first().boundingBox();
@@ -258,7 +264,8 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await page
     .locator('.farming-location-card select')
     .selectOption({ label: 'Custom mob' });
-  await expect(mobIcon).toHaveCount(0);
+  await expect(mobIcon).toHaveAttribute('src', '/mob-icons/1210102.png');
+  await expectImageLoaded(mobIcon);
   await expect(page.locator('.farming-location-card .etc-item-icon')).toHaveCount(0);
   await page
     .locator('.farming-location-card select')
@@ -295,7 +302,7 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expect(targetSelect.locator('select')).toHaveValue('0');
   const targetIcon = targetSelect.locator('.etc-item-icon');
   await expect(targetIcon).toHaveAttribute('src', '/etc-icons/4038005.png');
-  expect(await targetIcon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expectImageLoaded(targetIcon);
   await targetSelect.locator('select').selectOption({ label: 'Hyper 2' });
   await expect(targetSelect.locator('.etc-item-icon')).toHaveAttribute(
     'src',
@@ -352,6 +359,29 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
+  const bossIcon = page.locator('.boss-icon-banner .mob-select-icon');
+  await expect(bossIcon).toHaveAttribute('src', '/mob-icons/1210102.png');
+  await expectImageLoaded(bossIcon);
+  const bossIconBox = await bossIcon.boundingBox();
+  expect(bossIconBox).not.toBeNull();
+  expect(bossIconBox!.width).toBeGreaterThanOrEqual(200);
+  const bossCardBox = await page
+    .locator('.card')
+    .filter({ has: page.getByRole('heading', { name: 'Boss', exact: true }) })
+    .boundingBox();
+  expect(bossCardBox).not.toBeNull();
+  expect(
+    Math.abs(
+      bossIconBox!.x + bossIconBox!.width / 2 - (bossCardBox!.x + bossCardBox!.width / 2),
+    ),
+  ).toBeLessThan(2);
+  await page.getByLabel('Boss preset').selectOption('chaos-zakum');
+  await expect(bossIcon).toHaveAttribute('src', '/mob-icons/8800102.png');
+  await expectImageLoaded(bossIcon);
+  await page.getByLabel('Boss preset').selectOption('chaos-horntail');
+  await expect(bossIcon).toHaveAttribute('src', '/mob-icons/8810002.png');
+  await page.getByLabel('Boss preset').selectOption('');
+  await expect(bossIcon).toHaveAttribute('src', '/mob-icons/1210102.png');
   await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
   await page.getByLabel('Boss HP', { exact: true }).fill('18000000000');
   await page.getByLabel('Manual DPM (from game)').fill('1000000000');
