@@ -2,12 +2,12 @@
 
 ## Upgrade Priority (Lv.40 Skills to Hyper Stat)
 
-| Upgrade | Farming priority | Bossing priority |
+| Upgrade | Farming priority | Best for bossing |
 | --- | --- | --- |
 | Lv.40 Skills | MT > 3rd (some job can skip) | ST > 3rd (some job can skip) |
-| Hyper 1 | MT-Spread > MT Final Damage > Main stat > Secondary stat | ST-Spread (+Attack) > ST Boss damage > Main stat > Secondary stat |
-| Hyper 2 | Final Damage > Attack / Stat (depends on farm mode) | Final Damage > Boss Damage > Attack / Stat (depends on boss mode) |
-| Hyper 3 | Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10 | Full Map Attack Lv.1 > Extra Line > Final Damage |
+| Hyper 1 | MT-Spread > MT Final Damage > ST-Spread (+Attack) > Main stat > Secondary stat | ST Boss damage > ST-Spread (+Attack) > Main stat > Secondary stat |
+| Hyper 2 | Final Damage > Attack > Stat | Final Damage > Boss Damage > Attack > Stat |
+| Hyper 3 | Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10 | Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10 |
 | Hyper Stat | Final Damage > Normal Damage > Attack > Main Stat > Secondary Stat / EXP | Final Damage > Boss Damage > Attack > Main Stat > Secondary Stat |
 
 ## Legion bonus

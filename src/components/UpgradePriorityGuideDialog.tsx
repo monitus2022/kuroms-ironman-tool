@@ -200,21 +200,28 @@ export function UpgradePriorityGuideDialog({
                           </tr>
                         </thead>
                         <tbody>
-                          {block.rows.map((row, rowIndex) => (
-                            <tr key={rowIndex}>
-                              {row.map((cell, cellIndex) =>
-                                cellIndex === 0 ? (
-                                  <th key={cellIndex} scope="row">
-                                    {renderInlineMarkdown(cell)}
-                                  </th>
-                                ) : (
-                                  <td key={cellIndex}>
-                                    {renderInlineMarkdown(cell)}
+                          {block.rows.map((row, rowIndex) => {
+                            const mergeModeCells =
+                              row.length >= 3 && row[1] === row[2];
+                            return (
+                              <tr key={rowIndex}>
+                                <th scope="row">
+                                  {renderInlineMarkdown(row[0] ?? '')}
+                                </th>
+                                {mergeModeCells ? (
+                                  <td colSpan={2}>
+                                    {renderInlineMarkdown(row[1])}
                                   </td>
-                                ),
-                              )}
-                            </tr>
-                          ))}
+                                ) : (
+                                  row.slice(1).map((cell, cellIndex) => (
+                                    <td key={cellIndex}>
+                                      {renderInlineMarkdown(cell)}
+                                    </td>
+                                  ))
+                                )}
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     </div>
