@@ -475,3 +475,8 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     '13/15',
   );
 });
+
+test('Cloudflare Web Analytics beacon stays disabled on localhost', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('script[src*="cloudflareinsights.com"]')).toHaveCount(0);
+});

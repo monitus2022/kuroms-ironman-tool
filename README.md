@@ -61,7 +61,7 @@ The app is a static site suitable for Cloudflare Pages:
 - **Build output directory:** `dist`
 - **Node version:** `20`
 - **SPA fallback:** `public/_redirects` rewrites `/ironman`, `/ironman/*`, `/regular`, and `/regular/*` to `/index.html` (status 200) so direct links and refreshes on nested mode routes work.
-- **Analytics:** Cloudflare Web Analytics beacon is included in `index.html` via the project token (privacy-first page views/performance metrics).
+- **Analytics:** Cloudflare Web Analytics beacon is included in `index.html` via the project token (privacy-first page views/performance metrics), and is skipped on localhost/127.0.0.1 so local dev and tests do not pollute analytics.
 
 ## Documentation
 
