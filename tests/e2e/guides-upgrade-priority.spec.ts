@@ -23,18 +23,18 @@ for (const mode of ['ironman', 'regular'] as const) {
     await expect(table.locator('tbody tr')).toHaveCount(5);
     const lv40Row = table.locator('tbody tr').filter({ hasText: 'Lv.40 Skills' });
     await expect(lv40Row).toContainText('MT → 3rd (some job can skip) → ST');
-    await expect(lv40Row).toContainText('ST → 3rd (some job can skip)');
+    await expect(lv40Row).toContainText('ST → 3rd (some job can skip) → MT');
     const hyper1Row = table.locator('tbody tr').filter({ hasText: 'Hyper 1' });
     await expect(hyper1Row).toContainText(
       'MT-Spread → MT Final Damage → ST-Spread (+Attack) → Main stat → Secondary stat → ST Boss damage',
     );
     await expect(hyper1Row).toContainText(
-      'ST Boss damage → ST-Spread (+Attack) → Main stat → Secondary stat',
+      'ST Boss damage → ST-Spread (+Attack) → Main stat → Secondary stat → MT-Spread → MT Final Damage',
     );
     const hyper2Row = table.locator('tbody tr').filter({ hasText: 'Hyper 2' });
     await expect(hyper2Row).toContainText('Final Damage → Attack → Stat → Boss Damage');
     await expect(hyper2Row).toContainText(
-      'Final Damage → Boss Damage → Attack → Stat',
+      'Final Damage → Boss Damage → Attack → Stat → Normal Damage',
     );
     const hyper3Row = table.locator('tbody tr').filter({ hasText: 'Hyper 3' });
     await expect(hyper3Row).toContainText(
@@ -42,8 +42,12 @@ for (const mode of ['ironman', 'regular'] as const) {
     );
     await expect(hyper3Row.locator('td')).toHaveCount(1);
     await expect(hyper3Row.locator('td')).toHaveAttribute('colspan', '2');
-    await expect(table.locator('tbody tr').filter({ hasText: 'Hyper Stat' })).toContainText(
+    const hyperStatRow = table.locator('tbody tr').filter({ hasText: 'Hyper Stat' });
+    await expect(hyperStatRow).toContainText(
       'Final Damage → Normal Damage → Attack → Main Stat → Secondary Stat / EXP → Boss Damage',
+    );
+    await expect(hyperStatRow).toContainText(
+      'Final Damage → Boss Damage → Attack → Main Stat → Secondary Stat → Normal Damage → EXP',
     );
     await expect(dialog.getByRole('heading', { name: 'Legion bonus' })).toBeVisible();
     await expect(dialog).toContainText('get the lower % one first');
