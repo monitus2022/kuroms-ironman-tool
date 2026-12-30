@@ -86,6 +86,87 @@ describe('CharacterInfoResult', () => {
     expect(screen.getByText('Playtime')).toBeTruthy();
   });
 
+  it('shows magician spell power basis and Overall Prime instead of range for a mage card', () => {
+    const state = createDefaultState();
+    state.characterInfo.showGearProgressionTimeline = false;
+    render(
+      <CharacterInfoResult
+        card={card({
+          job: 222,
+          stats: {
+            str: 4,
+            dex: 4,
+            int: 500,
+            luk: 50,
+            maxHp: 1000,
+            maxMp: 1000,
+          },
+          equipment: {
+            gear: [
+              {
+                position: -10,
+                itemId: 1092089,
+                name: 'Empress Mage Shield',
+                slot: 'shield',
+                slotIndex: null,
+                layer: 'gear',
+                group: 'gear',
+                cosmetic: false,
+                stats: { int: 50, luk: 50, matk: 100 },
+                upgrades: 0,
+                slotsLeft: 0,
+                hammers: 0,
+                itemLevel: 140,
+                gems: 0,
+              },
+            ],
+            cosmetic: [],
+            pet: [],
+          },
+        })}
+        state={state}
+        setState={() => {}}
+        mode="ironman"
+      />,
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Magician Formula' }),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        /S = Total INT \+ \(INT above 10,000\) \+ 5 × Gear Matt/,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Total INT up to 10,000 \+ 2 × \(INT above 10,000\) \+ 5 × Gear Matt/,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('KuroMS Custom magician formula')).toBeTruthy();
+    expect(screen.getByText('1 Matt = 5 INT')).toBeTruthy();
+    expect(screen.getByText('1 Matt = 2.5 INT')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /This estimate uses only stats visible on the public character card/,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Extra INT or Matt from job skills, passives, or set bonuses still count in-game/,
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Spell power settings')).toBeTruthy();
+    expect(screen.getAllByText('Spell power gain').length).toBeGreaterThan(0);
+    expect(screen.getByText('Overall Prime %')).toBeTruthy();
+    expect(screen.getByText('Estimated current spell power')).toBeTruthy();
+    expect(screen.getByText('Estimated full-prime spell power')).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Call of the Wild \+ Empress's Prayer \(×1\.144 Matt\)/,
+      ),
+    ).toBeTruthy();
+  });
+
   it('hides manual Maple/Watt controls in Ironman Gear Audit and keeps them in Regular', () => {
     const state = createDefaultState();
     state.characterInfo.showGearProgressionTimeline = false;

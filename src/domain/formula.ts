@@ -148,6 +148,30 @@ export function toNum(value: Num): number {
   return Number.isFinite(value) ? value : 0;
 }
 
+export const MAGICIAN_SPELL_POWER_INT_THRESHOLD = 10_000;
+
+/**
+ * KuroMS magician base spell power:
+ * S = Total INT + 5 * Gear Matt + max(0, Total INT - 10,000)
+ * Gear Matt includes equipment/buff Magic Attack and excludes Base INT.
+ */
+export function calculateMagicianSpellPower(
+  totalInt: number,
+  gearMatk: number,
+): number {
+  const safeInt = Number.isFinite(totalInt) ? totalInt : 0;
+  const safeMatk = Number.isFinite(gearMatk) ? gearMatk : 0;
+  return (
+    safeInt +
+    5 * safeMatk +
+    Math.max(0, safeInt - MAGICIAN_SPELL_POWER_INT_THRESHOLD)
+  );
+}
+
+export function getMagicianIntSpellPowerWeight(totalInt: number): number {
+  return totalInt >= MAGICIAN_SPELL_POWER_INT_THRESHOLD ? 2 : 1;
+}
+
 export function sumStats(stats: Stats, keys: Array<keyof Stats>): number {
   return keys.reduce((sum, key) => sum + toNum(stats[key]), 0);
 }

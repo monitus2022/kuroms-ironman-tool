@@ -3,6 +3,7 @@ import {
   type LookupRangeBasisDetails,
   type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
+import { MAGICIAN_SPELL_POWER_INT_THRESHOLD } from '../domain/formula';
 import { formatNumber } from '../format';
 import { HelpHint } from './HelpHint';
 
@@ -35,15 +36,24 @@ export function RangeBasisCard({
 }) {
   const unavailableMessage =
     getLookupRangeBasisUnavailableMessage(unavailableReason ?? null) ??
-    'Range gain basis is unavailable for this character; Gear Progression falls back to raw stat gaps.';
+    'Gain estimate is unavailable for this character; Gear Progression falls back to raw stat gaps.';
+  const isMagician = basis?.kind === 'magician';
   return (
     <section className="card character-info-range-basis-card">
       <div className="card-header">
         <div className="card-title">
-          <h2>Range Gain Basis</h2>
-          <HelpHint text="Shows how Gear Progression Range gain is estimated for this looked-up character. Uses maximum range so no job mastery percentage is assumed: boosted base stats + equipment stats, gear attack with active Watt buffs and the automatic individual job weapon attack buff, and equipped weapon multiplier. Ironman uses fixed @buffme settings; Regular uses lookup settings. Other passives and set bonuses are not invented." />
+          <h2>{isMagician ? 'Spell Power Basis' : 'Range Gain Basis'}</h2>
+          <HelpHint
+            text={
+              isMagician
+                ? "Shows how Gear Progression spell power gain is estimated for this looked-up magician. Uses S = Total INT + 5 × Gear Matt + max(0, Total INT − 10,000): boosted base stats + equipment stats, with active attack buffs multiplying equipment Matt. No weapon multiplier; other mage Matt buffs, passives, set bonuses, and unlisted sources are not included."
+                : 'Shows how Gear Progression Range gain is estimated for this looked-up character. Uses maximum range so no job mastery percentage is assumed: boosted base stats + equipment stats, gear attack with active Watt buffs and the automatic individual job weapon attack buff, and equipped weapon multiplier. Ironman uses fixed @buffme settings; Regular uses lookup settings. Other passives and set bonuses are not invented.'
+            }
+          />
         </div>
-        <span className="badge">Max-range estimate</span>
+        <span className="badge">
+          {isMagician ? 'Spell power estimate' : 'Max-range estimate'}
+        </span>
       </div>
 
       {!basis ? (
@@ -75,42 +85,84 @@ export function RangeBasisCard({
               {formatNumber(basis.gearAttack, 2)}
             </dd>
 
-            <dt>Total stats used</dt>
-            <dd>
-              {STAT_LABELS[basis.mainStatKey]} {formatNumber(basis.mainStat, 2)} (main) ·{' '}
-              {basis.secondaryStatKeys.map((key) => STAT_LABELS[key]).join(' + ')}{' '}
-              {formatNumber(basis.secondaryStat, 2)} (secondary sum)
-            </dd>
+            {isMagician ? (
+              <>
+                <dt>Total stats used</dt>
+                <dd>
+                  INT {formatNumber(basis.mainStat, 2)} (spell power main stat) ·
+                  LUK {formatNumber(basis.secondaryStat, 2)} (not used by spell
+                  power)
+                </dd>
 
-            <dt>Equipped weapon</dt>
-            <dd>
-              {basis.weaponName} ×{formatNumber(basis.weaponMultiplier, 2)}
-            </dd>
+                <dt>Gear Matt + buffs</dt>
+                <dd>
+                  {formatNumber(basis.gearAttack, 2)} Matt ×{' '}
+                  {formatNumber(basis.watkMultiplier, 3)} (
+                  {basis.activeBuffLabels.length > 0
+                    ? basis.activeBuffLabels.join(' + ')
+                    : 'no attack buffs'}
+                  ) = {formatNumber(basis.panelWatt, 2)} gear Matt applied to S
+                </dd>
 
-            <dt>Gear attack + buffs</dt>
-            <dd>
-              {formatNumber(basis.gearAttack, 2)} Watt ×{' '}
-              {formatNumber(basis.watkMultiplier, 3)} (
-              {basis.activeBuffLabels.length > 0
-                ? basis.activeBuffLabels.join(' + ')
-                : 'no Watt buffs'}
-              ) = {formatNumber(basis.panelWatt, 2)} estimated panel Watt
-            </dd>
+                <dt>Current Spell Power</dt>
+                <dd>
+                  {formatNumber(basis.spellPower ?? 0, 2)} = INT{' '}
+                  {formatNumber(basis.mainStat, 2)} + 5 × buffed Matt{' '}
+                  {formatNumber(basis.panelWatt, 2)} + bonus INT above{' '}
+                  {formatNumber(MAGICIAN_SPELL_POWER_INT_THRESHOLD, 0)}
+                </dd>
 
-            <dt>Max-range weights</dt>
-            <dd>
-              +1 {STAT_LABELS[basis.mainStatKey]} ={' '}
-              {formatNumber(basis.rangePerMainStat, 2)} range · +1{' '}
-              {basis.secondaryStatKeys.map((key) => STAT_LABELS[key]).join('/')} ={' '}
-              {formatNumber(basis.rangePerSecondaryStat, 2)} · +1 pre-buff Watt ={' '}
-              {formatNumber(basis.rangePerPreBuffWatt, 2)}
-            </dd>
+                <dt>Spell Power weights</dt>
+                <dd>
+                  +1 INT = {formatNumber(basis.rangePerMainStat, 2)} spell power · +1
+                  LUK = 0 · +1 pre-buff Matt ={' '}
+                  {formatNumber(basis.rangePerPreBuffWatt, 2)}
+                </dd>
+              </>
+            ) : (
+              <>
+                <dt>Total stats used</dt>
+                <dd>
+                  {STAT_LABELS[basis.mainStatKey]} {formatNumber(basis.mainStat, 2)}{' '}
+                  (main) ·{' '}
+                  {basis.secondaryStatKeys
+                    .map((key) => STAT_LABELS[key])
+                    .join(' + ')}{' '}
+                  {formatNumber(basis.secondaryStat, 2)} (secondary sum)
+                </dd>
+
+                <dt>Equipped weapon</dt>
+                <dd>
+                  {basis.weaponName} ×{formatNumber(basis.weaponMultiplier, 2)}
+                </dd>
+
+                <dt>Gear attack + buffs</dt>
+                <dd>
+                  {formatNumber(basis.gearAttack, 2)} Watt ×{' '}
+                  {formatNumber(basis.watkMultiplier, 3)} (
+                  {basis.activeBuffLabels.length > 0
+                    ? basis.activeBuffLabels.join(' + ')
+                    : 'no Watt buffs'}
+                  ) = {formatNumber(basis.panelWatt, 2)} estimated panel Watt
+                </dd>
+
+                <dt>Max-range weights</dt>
+                <dd>
+                  +1 {STAT_LABELS[basis.mainStatKey]} ={' '}
+                  {formatNumber(basis.rangePerMainStat, 2)} range · +1{' '}
+                  {basis.secondaryStatKeys
+                    .map((key) => STAT_LABELS[key])
+                    .join('/')}{' '}
+                  = {formatNumber(basis.rangePerSecondaryStat, 2)} · +1 pre-buff
+                  Watt = {formatNumber(basis.rangePerPreBuffWatt, 2)}
+                </dd>
+              </>
+            )}
           </dl>
           <p className="sim-meta">
-            Uses maximum-range weights for Gear Progression Range gain and Gear % with
-            no mastery assumption. Includes the automatic individual job weapon attack
-            buff when applicable. Ignores other job passives, set bonuses, and unlisted
-            buffs.
+            {isMagician
+              ? `Uses the KuroMS magician base power formula S = Total INT + 5 × Gear Matt + max(0, Total INT − 10,000). Equipment stats plus active lookup attack buffs multiplying gear Matt; INT above ${formatNumber(MAGICIAN_SPELL_POWER_INT_THRESHOLD, 0)} counts twice in S. Other mage Matt buffs, passives, set bonuses, and unlisted sources are not invented.`
+              : 'Uses maximum-range weights for Gear Progression Range gain and Gear % with no mastery assumption. Includes the automatic individual job weapon attack buff when applicable. Ignores other job passives, set bonuses, and unlisted buffs.'}
           </p>
         </>
       )}

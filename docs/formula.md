@@ -16,7 +16,7 @@ MapleStory has 5 main classes, each with a different main attribute:
 
 Therefore, the damage formula for any job is based on its main attribute and secondary attribute(s). Other stats are not used in the calculation. For Thieves, both STR and DEX are secondary attributes and both contribute to damage output.
 
-Note: this document only covers classes that deal physical weapon damage, since KuroMS has a customized Magician formula that is not publicly known.
+Note: the physical damage-range formula below covers classes that deal physical weapon damage. KuroMS has a customized Magician formula; its publicly confirmed base spell power `S` is documented below and is used for Character Lookup Gear Progression / Overall Prime, while the full final-damage pipeline is not publicly known, so My Character / SCS / DPM calculations still exclude Magician.
 
 Jobs in KuroMS are simplified; each job has:
 - 1 single-target bossing skill (ST)
@@ -67,6 +67,32 @@ damage_avg = (damage_max + damage_min) / 2
 - `weapon_attack` is the total amount of weapon attack from a character. It can be obtained outside of weapon itself.
 
 From the formula, a minimum and maximum value of base damage can be calculated for a character based on its stat. The average value of damage can be used in further steps to calculate actual damage dealt using other multipliers.
+
+
+## Magician Base Spell Power (Gear Progression only)
+
+KuroMS uses a customized Magician formula. The publicly confirmed base power `S` is:
+
+```text
+S = total_INT + 5 * gear_Matt + max(0, total_INT - 10,000)
+```
+
+- `total_INT` is total INT including Maple / Monkey Warrior boosted base stats and equipment INT.
+- `gear_Matt` is Magic Attack from equipment/buffs, excluding Base INT. In Character Lookup, displayed equipment Matt is multiplied by the active lookup attack-buff multiplier (Call of the Wild, Empress's Prayer, and applicable job attack buffs; Ironman fixed `@buffme` or Regular lookup settings). Other mage Matt buffs, passives, set bonuses, and unlisted sources are not included.
+- At or below 10,000 total INT, each gear Matt is worth 5 INT in `S`. Above 10,000 total INT, each extra INT contributes twice to `S`, so each gear Matt is worth 2.5 INT above the breakpoint.
+- LUK does not contribute to KuroMS Magician spell power, so its Gear Progression weight is 0.
+- Character Lookup uses `S` for Magician **Spell power gain**, **Spell power basis**, **Gear %**, and **Overall Prime %**. My Character, SCS, and DPM calculator support for Magician remains excluded until the damage pipeline is finished.
+
+### Confirmed base damage conversion (reference; not yet used by the calculator)
+
+Kurobot confirmed the following Spell Power conversion and fixed server-wide calibration constants across all Magician classes and skills:
+
+```text
+Base = S * (1 + S / 830) / 14.14 * 24.4
+Line = Base * (Skill% / 100) * roll(0.80–1.00) * 0.336
+```
+
+Final/Boss/Normal Damage%, Crit, elemental modifiers, and per-skill balance tuning apply afterward. `830` sets the quadratic scaling curve; `14.14`, `24.4`, and `0.336` normalize it onto the physical-class damage scale. Individual spells differ by skill `%`, hit count, elemental modifiers, and balance tuning. Bishop Angel Ray Lv 30 (`2,229%`, 5 lines) at `S = 7,500` gives `Base ≈ 129,887` and `778,224–972,780` per line before other multipliers. This conversion is documented for future implementation and is not yet used for Magician range/DPM estimates.
 
 
 ## Watt-to-Stat Reference Ratio

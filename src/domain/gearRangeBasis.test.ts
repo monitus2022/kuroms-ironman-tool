@@ -58,6 +58,7 @@ function sampleCard(job = 412, weaponId = 1332130): CharacterInfoCard {
           int: 3376,
           luk: 6929,
           watk: 4874,
+          matk: 100,
         }),
       ],
       cosmetic: [],
@@ -98,39 +99,83 @@ describe('lookup range basis', () => {
     expect(lowerBuff!.attack).toBeLessThan(weights!.attack);
   });
 
-  it('honors job stat profile and skips unsupported magician formula', () => {
-    const warrior = calculateLookupRangeWeights(sampleCard(112, 1302316), {
-      mode: 'regular',
+  it('honors job stat profile and supports the magician spell power basis', () => {
+    const options = {
+      mode: 'regular' as const,
       mapleWarriorLevel: 50,
       buffs: {
         hasEchoOfHero: false,
         hasCallOfTheWild: true,
         hasEmpressPrayer: true,
       },
-    });
+    };
+    const warrior = calculateLookupRangeWeights(sampleCard(112, 1302316), options);
     expect(warrior).not.toBeNull();
     expect(warrior!.primary).toBeGreaterThan(0);
-    const mage = calculateLookupRangeWeights(sampleCard(222, 1372084), {
-      mode: 'regular',
-      mapleWarriorLevel: 50,
+
+    const mageResolution = resolveLookupRangeBasis(
+      sampleCard(222, 1372084),
+      options,
+    );
+    expect(mageResolution.unavailableReason).toBeNull();
+    expect(mageResolution.basis?.kind).toBe('magician');
+    // 4 base INT × 1.25 Maple Warrior + 3376 equipment INT = 3381 total INT.
+    // 100 gear Matt × (Call + Empress 1.144) = 114.4 buffed Matt.
+    // S = 3381 + 5 × 114.4 = 3953 (below the 10,000 breakpoint).
+    expect(mageResolution.basis?.spellPower).toBeCloseTo(3953, 6);
+    expect(mageResolution.basis?.watkMultiplier).toBeCloseTo(1.144, 6);
+    expect(mageResolution.basis?.weights.primary).toBe(1);
+    expect(mageResolution.basis?.weights.secondary).toBe(0);
+    expect(mageResolution.basis?.weights.attack).toBeCloseTo(5 * 1.144, 6);
+    expect(mageResolution.basis?.weights.magician).toMatchObject({
+      totalInt: 3381,
+      gearMatk: 100,
+    });
+    expect(mageResolution.basis?.weights.magician?.attackMultiplier).toBeCloseTo(
+      1.144,
+      6,
+    );
+    expect(mageResolution.basis?.weights.magician?.spellPower).toBeCloseTo(
+      3953,
+      6,
+    );
+    expect(mageResolution.basis?.activeBuffLabels).toEqual([
+      'Call of the Wild',
+      "Empress's Prayer",
+    ]);
+
+    const noMatk = sampleCard(222, 1372084);
+    noMatk.equipment.gear[0].stats = { int: 3376, watk: 4874 };
+    expect(
+      resolveLookupRangeBasis(noMatk, options).unavailableReason,
+    ).toBe('missing-stats');
+  });
+
+  it('applies the magician 10,000 INT breakpoint to S and marginal weights', () => {
+    const options = {
+      mode: 'regular' as const,
+      mapleWarriorLevel: 10,
       buffs: {
         hasEchoOfHero: false,
-        hasCallOfTheWild: true,
-        hasEmpressPrayer: true,
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
       },
-    });
-    expect(mage).toBeNull();
-    expect(
-      resolveLookupRangeBasis(sampleCard(222, 1372084), {
-        mode: 'regular',
-        mapleWarriorLevel: 50,
-        buffs: {
-          hasEchoOfHero: false,
-          hasCallOfTheWild: true,
-          hasEmpressPrayer: true,
-        },
-      }).unavailableReason,
-    ).toBe('unsupported-job');
+    };
+    const card = sampleCard(222, 1372084);
+    card.equipment.gear[0].stats = { int: 0, matk: 100 };
+
+    card.stats.int = 10_000; // Lv 10 Maple Warrior (+5%) → 10,500 INT
+    const above = resolveLookupRangeBasis(card, { ...options, mapleWarriorLevel: 10 });
+    // 10,500 + 5 × 100 + 500 excess INT = 11,500
+    expect(above.basis?.kind).toBe('magician');
+    expect(above.basis?.spellPower).toBe(11_500);
+    expect(above.basis?.weights.primary).toBe(2);
+
+    card.stats.int = 9_500; // +5% → 9,975 INT, below breakpoint
+    const below = resolveLookupRangeBasis(card, { ...options, mapleWarriorLevel: 10 });
+    // 9,975 + 5 × 100 = 10,475
+    expect(below.basis?.spellPower).toBe(10_475);
+    expect(below.basis?.weights.primary).toBe(1);
   });
 
   it('explains missing weapon and missing stats fallback reasons', () => {

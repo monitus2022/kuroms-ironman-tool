@@ -228,8 +228,8 @@ export function UserGuideDialog({
               </div>
               <ul>
                 <li>Enter IGN → <strong>Gear Progression</strong> opens by default</li>
-                <li>See stage, next boss, max-range suggestions, and click any prime for its breakdown</li>
-                <li>Switch to <strong>Equipment Stats</strong> for the table + Range Gain Basis</li>
+                <li>See stage, next boss, max-range (or Magician spell-power) suggestions, and click any prime for its breakdown</li>
+                <li>Switch to <strong>Equipment Stats</strong> for the table + Range Gain Basis (Spell Power Basis for Magicians)</li>
                 <li>Read-only; Group Ironman characters can&apos;t be looked up here</li>
               </ul>
               <button

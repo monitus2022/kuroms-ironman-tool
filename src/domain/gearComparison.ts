@@ -49,6 +49,7 @@ export interface GearComparisonCell {
   stats: GearComparisonStat[];
   percentile: number | null;
   netGain: number | null;
+  netGainKind: 'range' | 'spellPower';
   rangeBasisAvailable: boolean;
 }
 
@@ -143,6 +144,9 @@ function makeComparisonCell(
   side: GearComparisonSide,
 ): GearComparisonCell {
   const usesRangeGain = side.report.rangeWeights !== null;
+  const netGainKind = side.report.rangeWeights?.magician
+    ? 'spellPower'
+    : 'range';
   const key = gearItemKey(item);
   const selectedFused = resolveFusedSelection(
     item,
@@ -165,6 +169,7 @@ function makeComparisonCell(
       ? item.percentileFused
       : item.percentileUnfused,
     netGain: selectedUpgradeGap(item, selectedFused, usesRangeGain),
+    netGainKind,
     rangeBasisAvailable: usesRangeGain,
   };
 }

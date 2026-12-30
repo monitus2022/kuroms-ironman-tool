@@ -1,6 +1,18 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.6`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.7`.
+
+## v3.4.7 (2026-12-30) — Magician Spell Power support in Gear Progression
+
+- **Magician Character Lookup support:** Magician cards in Character Lookup now use KuroMS Spell Power instead of physical weapon range for Gear Audit, Gear %, Overall Prime %, and Compare two
+  - Formula: `S = Total INT + (INT above 10,000) + 5 × Gear Matt`, shown literally as `= Total INT up to 10,000 + 2 × (INT above 10,000) + 5 × Gear Matt`
+  - First 10,000 total INT counts once; INT above 10,000 counts twice; each Gear Matt is worth 5 INT up to 10,000 INT and 2.5 INT above it; LUK does not contribute
+  - Equipment Matt is multiplied by active lookup attack buffs (Call of the Wild, Empress's Prayer, and applicable job buffs; Ironman fixed `@buffme` or Regular lookup settings)
+  - Exact Spell Power is used for per-item gains, Gear %, and Overall Prime so upgrades crossing the 10,000 INT breakpoint are evaluated correctly
+  - Labels use Spell power gain / Spell power basis / estimated current and full-prime spell power / Net spell power
+  - Public-card-only disclaimer notes that extra INT or Matt from job skills, passives, or set bonuses still count in-game but are unavailable from character search
+- **Magician Formula card:** Magician cards show a compact formula and current stat breakdown (Total INT, buffed Gear Matt, 10,000 INT bonus, Current Spell Power) with underlined calculated values and two Matt-to-INT ratio panels (`INT up to 10,000: 1 Matt = 5 INT`; `INT above 10,000: 1 Matt = 2.5 INT`)
+- **Docs and tests:** updated How the calculations work, formula reference, requirements, user guide, and Kurobot Q&A with the Spell Power conversion and fixed Magician calibration constants (`830`, `14.14`, `24.4`, `0.336`) documented for future damage calculation
 
 ## v3.4.6 (2026-12-30) — Overall Prime % panel and localhost analytics guard
 

@@ -506,6 +506,37 @@ describe('gear progression prime and audit', () => {
     expect(audit.rangeGainFused).toBeNull();
   });
 
+  it('evaluates magician gear spell-power gain exactly across the 10,000 INT breakpoint', () => {
+    const columns = getGearStatColumns({ ...cardWithGear([]), job: 222 });
+    const audit = auditGearItem(
+      gearItem(1092089, 'Empress Mage Shield', 'shield', {
+        int: 100,
+        luk: 100,
+        matk: 100,
+      }),
+      'int',
+      'Shield',
+      columns,
+      {
+        primary: 1,
+        secondary: 0,
+        attack: 5 * 1.144,
+        magician: {
+          totalInt: 9_990,
+          gearMatk: 100,
+          attackMultiplier: 1.144,
+          spellPower: 10_562,
+        },
+      },
+    );
+    // Current S = 9,990 + 5 × (100 × 1.144) = 10,562.
+    // Unfused prime: INT 165 (+65), LUK 160 (+60, ignored), Matt 158 (+58).
+    // Buffed prime Matt = 158 × 1.144 = 180.752; prime S =
+    // 10,055 + 5 × 180.752 + 55 excess INT = 11,013.76.
+    expect(audit.rangeGainUnfused).toBeCloseTo(11_013.76 - 10_562, 6);
+    expect(audit.rangeGainUnfused).toBeCloseTo(451.76, 6);
+  });
+
   it('uses net signed gaps for range gain and excludes net-loss replacements from suggestions', () => {
     const item = gearItem(1332130, 'Raven Horn Baselard', 'weapon', {
       dex: 44,
