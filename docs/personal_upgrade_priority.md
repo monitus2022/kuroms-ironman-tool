@@ -1,19 +1,14 @@
 # Personal Upgrade Priority - Lv40, Hypers, Legion, etc.
 
-## Lv.40 Skills
-MT > ST > 3rd (some job can skip)
+## Upgrade Priority (Lv.40 Skills to Hyper Stat)
 
-## Hyper 1
-MT-Spread > MT Final Damage > ST-Spread (+Attack) > ST Boss damage > Main stat > Secondary stat
-
-## Hyper 2
-Final damage > Attack / Boss damage / Stat (depends on boss mode / farm mode)
-
-## Hyper 3
-Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10
-
-## Hyper Stat
-Final Damage > Normal Damage / Boss damage > Attack > Main Stat > Secondary Stat / EXP
+| Upgrade | Farming priority | Bossing priority |
+| --- | --- | --- |
+| Lv.40 Skills | MT > 3rd (some job can skip) | ST > 3rd (some job can skip) |
+| Hyper 1 | MT-Spread > MT Final Damage > Main stat > Secondary stat | ST-Spread (+Attack) > ST Boss damage > Main stat > Secondary stat |
+| Hyper 2 | Final Damage > Attack / Stat (depends on farm mode) | Final Damage > Boss Damage > Attack / Stat (depends on boss mode) |
+| Hyper 3 | Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10 | Full Map Attack Lv.1 > Extra Line > Final Damage |
+| Hyper Stat | Final Damage > Normal Damage > Attack > Main Stat > Secondary Stat / EXP | Final Damage > Boss Damage > Attack > Main Stat > Secondary Stat |
 
 ## Legion bonus
 Wild Hunter (Final Damage) > Shade (Crit Damage, max 5%) / Night Lord (Crit Rate, max 5%) > Xenon (All stats) > Others (Main stat)

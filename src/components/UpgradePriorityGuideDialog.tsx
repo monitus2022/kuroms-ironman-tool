@@ -13,7 +13,8 @@ interface UpgradePriorityItem {
 
 type UpgradePriorityBlock =
   | { type: 'paragraph'; text: string }
-  | { type: 'list'; items: UpgradePriorityItem[] };
+  | { type: 'list'; items: UpgradePriorityItem[] }
+  | { type: 'table'; headers: string[]; rows: string[][] };
 
 interface UpgradePrioritySection {
   title: string;
@@ -35,18 +36,40 @@ function parseUpgradePriorityGuide(
   let currentSection: UpgradePrioritySection | null = null;
   let currentList: UpgradePriorityItem[] | null = null;
   let currentItem: UpgradePriorityItem | null = null;
+  let currentTable: Extract<UpgradePriorityBlock, { type: 'table' }> | null =
+    null;
 
   const flushList = () => {
     currentList = null;
     currentItem = null;
+  };
+  const flushTable = () => {
+    currentTable = null;
   };
 
   for (const rawLine of markdown.split(/\r?\n/)) {
     const line = rawLine.replace(/\s+$/, '');
     if (!line.trim()) {
       flushList();
+      flushTable();
       continue;
     }
+    if (line.startsWith('|') && line.endsWith('|')) {
+      flushList();
+      const cells = line
+        .slice(1, -1)
+        .split('|')
+        .map((cell) => cell.trim());
+      if (cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
+      if (!currentTable) {
+        currentTable = { type: 'table', headers: cells, rows: [] };
+        currentSection?.blocks.push(currentTable);
+      } else {
+        currentTable.rows.push(cells);
+      }
+      continue;
+    }
+    flushTable();
     if (line.startsWith('# ')) {
       const heading = line.slice(2).trim();
       const separatorIndex = heading.indexOf(' - ');
@@ -159,10 +182,45 @@ export function UpgradePriorityGuideDialog({
               className="docs-section math-docs-section"
             >
               <h3>{section.title}</h3>
-              {section.blocks.map((block, index) =>
-                block.type === 'paragraph' ? (
-                  <p key={index}>{renderInlineMarkdown(block.text)}</p>
-                ) : (
+              {section.blocks.map((block, index) => {
+                if (block.type === 'paragraph') {
+                  return <p key={index}>{renderInlineMarkdown(block.text)}</p>;
+                }
+                if (block.type === 'table') {
+                  return (
+                    <div className="upgrade-priority-table-wrap" key={index}>
+                      <table className="upgrade-priority-table">
+                        <thead>
+                          <tr>
+                            {block.headers.map((header) => (
+                              <th key={header} scope="col">
+                                {renderInlineMarkdown(header)}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {block.rows.map((row, rowIndex) => (
+                            <tr key={rowIndex}>
+                              {row.map((cell, cellIndex) =>
+                                cellIndex === 0 ? (
+                                  <th key={cellIndex} scope="row">
+                                    {renderInlineMarkdown(cell)}
+                                  </th>
+                                ) : (
+                                  <td key={cellIndex}>
+                                    {renderInlineMarkdown(cell)}
+                                  </td>
+                                ),
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                }
+                return (
                   <ul key={index}>
                     {block.items.map((item, itemIndex) => (
                       <li key={itemIndex}>
@@ -179,8 +237,8 @@ export function UpgradePriorityGuideDialog({
                       </li>
                     ))}
                   </ul>
-                ),
-              )}
+                );
+              })}
             </section>
           ))}
         </div>

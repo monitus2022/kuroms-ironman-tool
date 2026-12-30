@@ -12,16 +12,36 @@ for (const mode of ['ironman', 'regular'] as const) {
 
     const dialog = page.getByRole('dialog', { name: 'Personal Upgrade Priority' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Lv.40 Skills' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Hyper 1' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Hyper 2' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Hyper 3' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Hyper Stat' })).toBeVisible();
-    await expect(dialog.getByRole('heading', { name: 'Legion bonus' })).toBeVisible();
-    await expect(dialog).toContainText('MT > ST > 3rd');
-    await expect(dialog).toContainText(
+    await expect(dialog.getByRole('columnheader', { name: 'Upgrade' })).toBeVisible();
+    await expect(
+      dialog.getByRole('columnheader', { name: 'Farming priority' }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole('columnheader', { name: 'Bossing priority' }),
+    ).toBeVisible();
+    const table = dialog.locator('.upgrade-priority-table');
+    await expect(table.locator('tbody tr')).toHaveCount(5);
+    const lv40Row = table.locator('tbody tr').filter({ hasText: 'Lv.40 Skills' });
+    await expect(lv40Row).toContainText('MT > 3rd (some job can skip)');
+    await expect(lv40Row).toContainText('ST > 3rd (some job can skip)');
+    const hyper1Row = table.locator('tbody tr').filter({ hasText: 'Hyper 1' });
+    await expect(hyper1Row).toContainText(
+      'MT-Spread > MT Final Damage > Main stat > Secondary stat',
+    );
+    await expect(hyper1Row).toContainText(
+      'ST-Spread (+Attack) > ST Boss damage > Main stat > Secondary stat',
+    );
+    const hyper3Row = table.locator('tbody tr').filter({ hasText: 'Hyper 3' });
+    await expect(hyper3Row).toContainText(
       'Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10',
     );
+    await expect(hyper3Row).toContainText(
+      'Full Map Attack Lv.1 > Extra Line > Final Damage',
+    );
+    await expect(table.locator('tbody tr').filter({ hasText: 'Hyper Stat' })).toContainText(
+      'Final Damage > Normal Damage > Attack > Main Stat > Secondary Stat / EXP',
+    );
+    await expect(dialog.getByRole('heading', { name: 'Legion bonus' })).toBeVisible();
     await expect(dialog).toContainText('get the lower % one first');
     await expect(dialog).toContainText(
       'Legion bonus is only 5% maximum for both Crit Rate and Crit Damage.',
