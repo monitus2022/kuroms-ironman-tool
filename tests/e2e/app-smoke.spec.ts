@@ -259,6 +259,11 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
       mobHpBox!.y + mobHpBox!.height - (mobSelectBox!.y + mobSelectBox!.height),
     ),
   ).toBeLessThan(8);
+  const etcYieldBox = await page
+    .locator('.farming-location-card .etc-yield-box')
+    .boundingBox();
+  expect(etcYieldBox).not.toBeNull();
+  expect(Math.abs(mobHpBox!.width - etcYieldBox!.width)).toBeLessThan(2);
 
   const fragmentBox = await fragmentDrop.boundingBox();
   const hyperBox = await hyperDrop.boundingBox();

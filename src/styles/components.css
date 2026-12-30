@@ -860,13 +860,21 @@ th.num {
 
 .farming-mob-top-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 0.7fr) minmax(0, 1.6fr);
   gap: 0.75rem;
   align-items: end;
 }
 
+.farming-mob-top-row .farming-mob-select-field {
+  grid-column: 1 / span 2;
+}
+
 .farming-mob-top-row.is-custom {
   grid-template-columns: minmax(0, 1fr);
+}
+
+.farming-mob-top-row.is-custom .farming-mob-select-field {
+  grid-column: auto;
 }
 
 .farming-mob-top-row .farming-mob-hp {
