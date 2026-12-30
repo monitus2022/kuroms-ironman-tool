@@ -709,20 +709,6 @@ export function GearAuditTable({
           </div>,
           document.body,
         )}
-      <p className="sim-meta">
-        Fused prime adds the best matching donor from the previous set (same job;
-        weapon class required). Fused is auto-selected when the current item's
-        Watt/Matt is higher than the unfused prime attack (other stats are
-        ignored), and manual toggles override that default. Unfused fusible items
-        show a Fuse line with the donor bonus and its range gain; table sorting
-        keeps that line bundled under its item, while the suggestions above rank
-        Fuse entries separately. Toggling Fused updates the stat gaps, the{' '}
-        {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, the Fuse
-        line, and the suggestions above.
-        {usesRangeGain
-          ? ' Range gain is the net estimated max-range change from replacing the current item with the selected prime, including negative stat gaps; negative rows are not suggested. It uses the looked-up character base stats, mode-effective Maple Warrior / Monkey Warrior boost (Ironman fixed Lv 50; Regular lookup setting), equipment stats sum, gear attack with lookup Watt buffs and the automatic individual job weapon attack buff, and equipped weapon multiplier (no mastery assumption).'
-          : ' Raw gap is the net unweighted stat change from replacing current stats with the selected prime; negative rows are not suggested. Range gain is unavailable for this character because its range basis could not be estimated.'}
-      </p>
     </section>
   );
 }
