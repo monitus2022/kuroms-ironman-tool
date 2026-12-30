@@ -1,6 +1,10 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.4`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
+
+## v3.4.5 — Cloudflare Web Analytics beacon
+
+- Added the Cloudflare Web Analytics beacon snippet to `index.html` to collect privacy-first visitor page views and referrer/performance metrics
 
 ## v3.4.4 — Boss monster icons and custom Orange Mushroom icon
 
