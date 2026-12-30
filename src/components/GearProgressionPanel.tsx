@@ -200,11 +200,6 @@ export function GearProgressionPanel({
             </small>
           </div>
         </div>
-        <p className="sim-meta">
-          Stage detection uses equipped gear only. Prime is a theoretical maximum
-          (not a drop-rate or cost estimate). Suggestions assume remaking gear for
-          Ironman or buying a new copy for regular servers.
-        </p>
       </section>
 
       <section className="card gear-suggestion-card">
@@ -261,14 +256,6 @@ export function GearProgressionPanel({
               ),
             )}
           </ol>
-        )}
-        {suggestions.length > topSuggestions.length && (
-          <p className="sim-meta">
-            Showing top {topSuggestions.length} of {suggestions.length} net
-            upgrade{suggestions.length === 1 ? '' : 's'}. Use the Fused checkboxes in
-            the table to update the ranking. Fusion suggestions are shown only while
-            Fused is unchecked.
-          </p>
         )}
       </section>
       </div>
