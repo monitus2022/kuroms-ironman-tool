@@ -19,7 +19,8 @@ import {
   resolveFusedSelection,
   selectedUpgradeGap,
 } from '../domain/gearComparison';
-import { formatNumber } from '../format';
+import { calculateCharacterGearPrime } from '../domain/characterGearPrime';
+import { formatNumber, formatPercent, formatShortNumber } from '../format';
 import { HelpHint } from './HelpHint';
 import { GearAuditTable, type RangeBuffKey } from './GearAuditTable';
 
@@ -83,6 +84,16 @@ export function GearProgressionPanel({
     getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
   const recognizedCount = report.items.filter((item) => item.recognized).length;
   const unknownCount = report.items.filter((item) => item.primeUnknown).length;
+  const overallPrime = useMemo(
+    () =>
+      calculateCharacterGearPrime(
+        report.items,
+        report.statColumns,
+        fusedSelections,
+        rangeBasis,
+      ),
+    [report.items, report.statColumns, fusedSelections, rangeBasis],
+  );
 
   type GearSuggestionEntry =
     | {
@@ -197,6 +208,24 @@ export function GearProgressionPanel({
             <strong>{report.items.length}</strong>
             <small className="stat-sub">
               {recognizedCount} recognized · {unknownCount} prime unknown
+            </small>
+          </div>
+          <div
+            className="stat-box"
+            title="Estimated current max range divided by full-prime estimated max range using the same character, weapon, buffs, and selected Fused states. Gear with unknown prime is left at current stats."
+          >
+            <span>Overall Prime %</span>
+            <strong>
+              {overallPrime ? formatPercent(overallPrime.percent, 1) : '—'}
+            </strong>
+            <small className="stat-sub">
+              {overallPrime
+                ? `${formatShortNumber(overallPrime.currentMaxRange)} / ${formatShortNumber(overallPrime.primeMaxRange)} max range${
+                    overallPrime.unknownItemCount > 0
+                      ? ` · ${overallPrime.unknownItemCount} prime unknown`
+                      : ''
+                  }`
+                : 'Range basis unavailable'}
             </small>
           </div>
         </div>

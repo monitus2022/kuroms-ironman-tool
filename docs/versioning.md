@@ -5,6 +5,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.5`.
 ## v3.4.5 — Cloudflare Web Analytics beacon
 
 - Added the Cloudflare Web Analytics beacon snippet to `index.html` to collect privacy-first visitor page views and referrer/performance metrics
+- **Overall Prime %:** added a whole-character prime summary in Progression Review comparing current estimated max range with full-prime max range using the same character, buffs, weapon, selected Fused states, and recomputed gear Watt
 - Enlarged the Farming mob icon to 1.5× (6rem) so it remains smaller than the 14rem boss icon
 - Placed the Farming mob selector and Mob HP stat box side by side to reduce vertical space, with Mob HP matching the ETC drops column width for a two-column layout
 
