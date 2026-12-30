@@ -392,7 +392,8 @@ gear % = clamp(
   100
 )
 
-fusion donor bonus = round(donor final stat × 20%)  (nearest integer)
+fusion donor bonus = round(donor final fused stat × 20%)  (nearest integer;
+                     if the donor can itself fuse, include its own fusion bonus)
 hammer slots = +2, except fixed 10-slot/no-hammer items
 scrolling slots = TUC + hammer slots`}</pre>
             <h4 className="math-docs-subheading">Stat model and scrolling</h4>
@@ -446,11 +447,15 @@ scrolling slots = TUC + hammer slots`}</pre>
             <ul>
               <li>
                 <strong>Fusion:</strong> fused prime adds 20% of the best matching
-                previous-set donor&apos;s final stats (base, Maker crafting, leveling,
-                scrolling, absorption, and superior gems), rounded to nearest integer; same job/slot,
-                weapon class must match. Fused is auto-checked for fusible items when the
-                current item&apos;s Watt/Matt is higher than its unfused prime attack
-                (other stats are ignored); manual toggles override the automatic default.
+                previous-set donor&apos;s final fused stats (base, Maker crafting,
+                leveling, scrolling, absorption, superior gems, and the donor&apos;s own
+                fusion bonus if the donor is itself fused; multi-tier chains resolve
+                recursively), rounded to nearest integer; same job/slot, weapon class
+                must match. For example, Fafnir Rapid Edge uses fused Raven Horn
+                Baselard Watt final 326 → 20% = 65, not the unfused 276 → 55. Fused is
+                auto-checked for fusible items when the current item&apos;s Watt/Matt is
+                higher than its unfused prime attack (other stats are ignored); manual
+                toggles override the automatic default.
               </li>
               <li>
                 <strong>Prime breakdown:</strong> click any prime value in the Gear Audit

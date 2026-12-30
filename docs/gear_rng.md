@@ -187,6 +187,7 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
 
 - Crafted gear sets can be "fused" to gear set in the next progression step to grant more stats
 - 20% of all stats, Watt and Matt will be transferred, rounded to the nearest integer (`.2`/`.4` round down, `.6`/`.8` round up; e.g. `202 -> 40`, `203 -> 41`, `204 -> 41`). Old gear will be destroyed
+- Fusion transfer uses the donor's **final fused stats** after its own fusion (stacking earlier donor bonuses); the app resolves multi-tier chains recursively, e.g. Fafnir Rapid Edge uses a fused Raven Horn Baselard Watt final of 326 → 20% bonus 65 Watt, not the unfused 276 → 55 Watt
 - The same nearest-integer rounding applies across all tier fusions: Von Leon -> Empress, Empress -> Tyrant / CRA / Fafnir, Tyrant -> AbsoLab, Fafnir -> AbsoLab
 - Every piece of gear can be fused once only
 - Currently available fusing targets are:
