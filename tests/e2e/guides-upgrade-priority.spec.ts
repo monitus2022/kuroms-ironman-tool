@@ -24,6 +24,9 @@ for (const mode of ['ironman', 'regular'] as const) {
     );
     await expect(dialog).toContainText('get the lower % one first');
     await expect(dialog).toContainText(
+      'Legion bonus is only 5% maximum for both Crit Rate and Crit Damage.',
+    );
+    await expect(dialog).toContainText(
       'at 50% Crit Rate and 100% Crit Damage, expected Crit multiplier is 1 + 0.50 × 1.00 = 1.50',
     );
     await expect(dialog).toContainText('Raising the lower % gives the bigger gain.');
