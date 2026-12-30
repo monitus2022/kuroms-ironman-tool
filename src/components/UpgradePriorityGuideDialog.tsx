@@ -108,7 +108,10 @@ function parseUpgradePriorityGuide(
 }
 
 function renderInlineMarkdown(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
+  const parts = text
+    .replace(/\s+>\s+/g, ' → ')
+    .split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+    .filter(Boolean);
   return parts.map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return <strong key={index}>{part.slice(2, -2)}</strong>;

@@ -4,15 +4,14 @@
 
 | Upgrade | Farming priority | Best for bossing |
 | --- | --- | --- |
-| Lv.40 Skills | MT > 3rd (some job can skip) | ST > 3rd (some job can skip) |
-| Hyper 1 | MT-Spread > MT Final Damage > ST-Spread (+Attack) > Main stat > Secondary stat | ST Boss damage > ST-Spread (+Attack) > Main stat > Secondary stat |
-| Hyper 2 | Final Damage > Attack > Stat | Final Damage > Boss Damage > Attack > Stat |
+| Lv.40 Skills | MT > 3rd (some job can skip) > ST | ST > 3rd (some job can skip) |
+| Hyper 1 | MT-Spread > MT Final Damage > ST-Spread (+Attack) > Main stat > Secondary stat > ST Boss damage | ST Boss damage > ST-Spread (+Attack) > Main stat > Secondary stat |
+| Hyper 2 | Final Damage > Attack > Stat > Boss Damage | Final Damage > Boss Damage > Attack > Stat |
 | Hyper 3 | Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10 | Full Map Attack Lv.1 > Extra Line > Final Damage > Full Map Attack Lv.10 |
-| Hyper Stat | Final Damage > Normal Damage > Attack > Main Stat > Secondary Stat / EXP | Final Damage > Boss Damage > Attack > Main Stat > Secondary Stat |
+| Hyper Stat | Final Damage > Normal Damage > Attack > Main Stat > Secondary Stat / EXP > Boss Damage | Final Damage > Boss Damage > Attack > Main Stat > Secondary Stat |
 
 ## Legion bonus
-Wild Hunter (Final Damage) > Shade (Crit Damage, max 5%) / Night Lord (Crit Rate, max 5%) > Xenon (All stats) > Others (Main stat)
-- Legion bonus is only **5% maximum** for both Crit Rate and Crit Damage.
+Wild Hunter (Final Damage) > Shade (Crit Damage) / Night Lord (Crit Rate) > Xenon (All stats) > Others (Main stat)
 - Crit damage / rate first? Answer: **get the lower % one first**
   - If **Crit Rate > Crit Damage**, get **Crit Damage** first
   - If **Crit Rate < Crit Damage**, get **Crit Rate** first
