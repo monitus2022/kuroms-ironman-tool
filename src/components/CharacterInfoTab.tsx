@@ -8,6 +8,7 @@ import {
   type CharacterInfoCard,
 } from '../domain/characterInfo';
 import type { AppState } from '../domain/types';
+import type { SiteMode } from '../siteMode';
 import { CharacterComparePanel } from './CharacterComparePanel';
 import { CharacterInfoResult } from './CharacterInfoResult';
 import { HelpHint } from './HelpHint';
@@ -20,6 +21,7 @@ export interface CharacterInfoLookupRequest {
 
 interface CharacterInfoTabProps {
   state: AppState;
+  mode: SiteMode;
   setState: Dispatch<SetStateAction<AppState>>;
   lookupRequest?: CharacterInfoLookupRequest | null;
   onLookupRequestConsumed?: () => void;
@@ -74,6 +76,7 @@ export function lookupErrorMessage(error: unknown, ign: string): string {
 
 export function CharacterInfoTab({
   state,
+  mode,
   setState,
   lookupRequest = null,
   onLookupRequestConsumed,
@@ -373,7 +376,8 @@ export function CharacterInfoTab({
 
             <p className="field-note character-info-search-note">
               Compares two public KuroMS character cards side by side, read-only,
-              with each character&apos;s own saved Lookup settings and fused states.
+              with effective mode range settings and each character&apos;s own
+              fused states.
             </p>
             <p className="character-info-group-note" role="note">
               <strong>Group Ironman:</strong> Group Ironman characters are not shared
@@ -402,7 +406,7 @@ export function CharacterInfoTab({
 
       {viewMode === 'single' ? (
         card ? (
-          <CharacterInfoResult card={card} state={state} setState={setState} />
+          <CharacterInfoResult card={card} state={state} setState={setState} mode={mode} />
         ) : (
           !loading &&
           !error && (
@@ -419,6 +423,7 @@ export function CharacterInfoTab({
           leftCard={compareCards.p1}
           rightCard={compareCards.p2}
           state={state}
+          mode={mode}
         />
       ) : compareErrors.p1 || compareErrors.p2 ? (
         <section className="card character-info-empty-card">

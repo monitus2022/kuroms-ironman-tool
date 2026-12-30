@@ -1,4 +1,5 @@
 import type { SiteMode } from '../siteMode';
+import { getJobCatalogInfo } from './jobCatalog';
 import type { ClassDef, Num, Stats } from './types';
 
 export const ECHO_OF_HERO_WATT_MULTIPLIER = 1.04;
@@ -35,9 +36,9 @@ export interface CharacterAttackBuffInput {
   hasEmpressPrayer?: boolean;
 }
 
-// Regular-only individual job attack buffs (not included in Ironman mode).
-// Values use the max skill level bonuses confirmed from kurobot.
-export const REGULAR_JOB_ATTACK_BUFFS: Record<string, CharacterAttackBuff> = {
+// Individual job attack buffs apply in both modes; values use the max skill
+// level bonuses confirmed from kurobot.
+export const JOB_ATTACK_BUFFS: Record<string, CharacterAttackBuff> = {
   bowmaster: {
     id: 'marksmanship',
     label: 'Marksmanship',
@@ -83,10 +84,12 @@ export function getCharacterAttackBuffs(
   mode: SiteMode,
   character: CharacterAttackBuffInput,
 ): CharacterAttackBuff[] {
-  if (mode === 'ironman') return IRONMAN_CHARACTER_ATTACK_BUFFS;
   const buffs: CharacterAttackBuff[] = [];
-  const jobBuff = REGULAR_JOB_ATTACK_BUFFS[character.jobId];
+  const jobBuff = JOB_ATTACK_BUFFS[character.jobId];
   if (jobBuff) buffs.push(jobBuff);
+  if (mode === 'ironman') {
+    return [...buffs, ...IRONMAN_CHARACTER_ATTACK_BUFFS];
+  }
   buffs.push(
     character.hasCallOfTheWild ?? true
       ? PARTY_CALL_OF_THE_WILD
@@ -96,6 +99,14 @@ export function getCharacterAttackBuffs(
     buffs.push(PARTY_EMPRESS_PRAYER);
   }
   return buffs;
+}
+
+export function getJobAttackBuffForCardJob(
+  job: number | null,
+): CharacterAttackBuff | null {
+  if (job === null) return null;
+  const jobLineId = getJobCatalogInfo(job).jobLineId;
+  return jobLineId ? (JOB_ATTACK_BUFFS[jobLineId] ?? null) : null;
 }
 
 export function calculateCharacterWeaponAttackMultiplier(
@@ -108,7 +119,7 @@ export function calculateCharacterWeaponAttackMultiplier(
   );
 }
 
-/** Character Lookup's independent Watt buff flags (still user-toggled there). */
+/** Regular-mode Character Lookup Watt buff flags; Ironman uses fixed @buffme values. */
 export interface WeaponAttackBuffFlags {
   hasEchoOfHero: boolean;
   hasCallOfTheWild: boolean;

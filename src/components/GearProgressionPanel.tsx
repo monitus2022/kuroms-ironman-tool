@@ -10,8 +10,10 @@ import {
 } from '../domain/gearProgression';
 import {
   getLookupRangeBasisUnavailableMessage,
+  type LookupRangeBasisDetails,
   type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
+import type { SiteMode } from '../siteMode';
 import {
   gearItemKey,
   resolveFusedSelection,
@@ -43,6 +45,8 @@ function timelineMarker(node: ProgressionTimelineNode): string {
 
 interface GearProgressionPanelProps {
   card: CharacterInfoCard;
+  mode: SiteMode;
+  rangeBasis: LookupRangeBasisDetails | null;
   rangeWeights: GearRangeWeights | null;
   rangeBasisUnavailableReason?: LookupRangeBasisUnavailableReason | null;
   showTimeline: boolean;
@@ -57,6 +61,8 @@ interface GearProgressionPanelProps {
 
 export function GearProgressionPanel({
   card,
+  mode,
+  rangeBasis,
   rangeWeights,
   rangeBasisUnavailableReason = null,
   showTimeline,
@@ -205,7 +211,7 @@ export function GearProgressionPanel({
           <div className="card-header">
             <div className="card-title">
             <h2>Remake / Buy / Fuse Suggestions</h2>
-            <HelpHint text={usesRangeGain ? "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, Maple Warrior / Monkey Warrior boost, gear attack with lookup Watt buffs, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
+            <HelpHint text={usesRangeGain ? "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, mode-effective Maple / Monkey Warrior and Watt buffs (Ironman fixed @buffme values; Regular lookup settings), the automatic individual job weapon attack buff, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling." : "Range gain could not be estimated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."} />
             </div>
             <span className="badge">
               {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
@@ -412,6 +418,8 @@ export function GearProgressionPanel({
         statColumns={report.statColumns}
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}
+        mode={mode}
+        rangeBasis={rangeBasis}
         usesRangeGain={usesRangeGain}
         unavailableReasonMessage={unavailableReasonMessage}
         rangeBuffs={rangeBuffs}

@@ -167,14 +167,14 @@ main_stat_per_scs_watt =
                 STR + DEX for Thief).
               </li>
               <li>
-                The Watt buff multiplier combines the automatic job buff with mode/personal
-                buffs. Ironman mode always applies Call of the Wild (+10%) and
-                Empress&apos;s Prayer (+4%), combined ×1.144. Regular mode applies an
-                individual job buff when the selected job has one — Bowmaster Marksmanship
-                (+25%), Corsair Jolly Roger (+20%), or Buccaneer Crossbones (+15%) using
-                max-level values — times Echo of Hero (+4%, personal buff active by
-                default) or Call of the Wild (+10%, party checkbox that overrides Echo of
-                Hero), plus optional Empress&apos;s Prayer (+4%, party checkbox).
+                The Watt buff multiplier combines the automatic individual job buff (when
+                applicable in either mode — Bowmaster Marksmanship +25%, Corsair Jolly
+                Roger +20%, or Buccaneer Crossbones +15% using max-level values) with
+                mode/personal buffs. Ironman mode multiplies by Call of the Wild (+10%)
+                and Empress&apos;s Prayer (+4%), combined ×1.144. Regular mode applies Echo
+                of Hero (+4%, personal buff active by default) or Call of the Wild (+10%,
+                party checkbox that overrides Echo of Hero), plus optional Empress&apos;s
+                Prayer (+4%, party checkbox).
               </li>
               <li>
                 If Farming or Boss has a saved rotation in Calculate DPM mode, DPM scales
@@ -374,6 +374,11 @@ absorption max = max per-roll gain × max absorptions (boss drops only)
 lookup total stat = base stat × (1 + Maple/Monkey Warrior %)
                     + sum of equipment item stats
 lookup panel Watt ≈ gear Watt/Matt sum × active lookup Watt buff multiplier
+                    × (1 + automatic job attack buff %)
+
+Ironman Lookup: Maple/Monkey Warrior Lv 50 (+25%),
+  Call of the Wild + Empress's Prayer (×1.144)
+Regular Lookup: saved Maple/Watt lookup settings
 
 maximum-range weight per +1 primary stat =
   equipped weapon multiplier × panel Watt / 100
@@ -479,13 +484,17 @@ scrolling slots = TUC + hammer slots`}</pre>
                 sorting. Fusion costs/resources and donor ownership are not modeled.
                 It uses
                 the looked-up character’s boosted base stats, displayed equipment stats
-                sum, gear Watt/Matt with the independent lookup Watt buff toggles, and
-                equipped weapon multiplier (maximum-range weights, no mastery
-                assumption). If the range basis cannot be estimated (unsupported job
-                formula, missing weapon, or missing stats), it falls back to the signed
-                unweighted raw stat change, disables the settings controls, and explains
-                the reason. Suggestions always assume remaking gear on Ironman or buying
-                a new copy on regular servers (never rescrolling).
+                sum, gear Watt/Matt with effective lookup Watt buffs plus the automatic
+                individual job weapon attack buff from the card&apos;s job, and equipped
+                weapon multiplier (maximum-range weights, no mastery assumption).
+                Ironman mode uses fixed automatic Maple / Monkey Warrior Lv 50 and Call
+                of the Wild + Empress&apos;s Prayer settings with no manual controls;
+                Regular mode uses the lookup controls. If the range basis cannot be
+                estimated (unsupported job formula, missing weapon, or missing stats), it
+                falls back to the signed unweighted raw stat change, disables Regular
+                settings controls, and explains the reason. Suggestions always assume
+                remaking gear on Ironman or buying a new copy on regular servers (never
+                rescrolling).
               </li>
               <li>
                 <strong>Gear %:</strong> normalizes current progress between the absolute

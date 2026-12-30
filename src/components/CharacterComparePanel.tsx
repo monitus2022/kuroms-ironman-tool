@@ -13,11 +13,13 @@ import {
 import {
   getLookupRangeBasisUnavailableMessage,
   getMapleWarriorBoostPercent,
+  IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
   MAPLE_WARRIOR_LEVELS,
   resolveLookupRangeBasis,
   type LookupRangeBasisDetails,
   type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
+import type { SiteMode } from '../siteMode';
 import type { AppState, CharacterLookupSettings } from '../domain/types';
 import { formatNumber, formatPercent } from '../format';
 import {
@@ -30,6 +32,7 @@ interface CharacterComparePanelProps {
   leftCard: CharacterInfoCard;
   rightCard: CharacterInfoCard;
   state: AppState;
+  mode: SiteMode;
 }
 
 type SharedRangeSettings = Pick<
@@ -62,6 +65,7 @@ function buildCompareSide(
   card: CharacterInfoCard,
   state: AppState,
   sharedRange: SharedRangeSettings | null,
+  mode: SiteMode,
 ): CompareSideData {
   const lookupKey = getCharacterLookupKey(card.name || state.characterInfo.ign);
   const savedSettings =
@@ -71,6 +75,7 @@ function buildCompareSide(
     ? { ...savedSettings, ...sharedRange }
     : savedSettings;
   const resolution = resolveLookupRangeBasis(card, {
+    mode,
     mapleWarriorLevel: settings.mapleWarriorLevel,
     buffs: {
       hasEchoOfHero: settings.hasEchoOfHero,
@@ -146,7 +151,9 @@ function CompareSideOverview({
             .map((item) => item.name)
             .join(', ')}${stage.evidence.length > 3 ? '…' : ''}`
         : 'No progression gear recognized yet';
-  const buffNames = activeBuffLabels(settings);
+  const buffNames = rangeBasis?.activeBuffLabels ?? activeBuffLabels(settings);
+  const effectiveMapleLevel =
+    rangeBasis?.mapleWarriorLevel ?? settings.mapleWarriorLevel;
   const unavailableMessage = getLookupRangeBasisUnavailableMessage(unavailableReason);
 
   return (
@@ -199,7 +206,7 @@ function CompareSideOverview({
       >
         <span>{usingSharedSettings ? 'Shared comparison settings' : 'Lookup settings'}</span>{' '}
         Maple / Monkey Warrior Lv{' '}
-        {settings.mapleWarriorLevel} ·{' '}
+        {effectiveMapleLevel} ·{' '}
         {buffNames.length > 0 ? buffNames.join(' + ') : 'No Watt buffs'}
         {!rangeBasis ? ' · Raw gap fallback ignores these settings' : ''}
       </p>
@@ -285,7 +292,9 @@ export function CharacterComparePanel({
   leftCard,
   rightCard,
   state,
+  mode,
 }: CharacterComparePanelProps) {
+  const isIronman = mode === 'ironman';
   const lookupByIgn = state.characterInfo.lookupByIgn;
   const [useSharedRange, setUseSharedRange] = useState(true);
   const [sharedRange, setSharedRange] = useState<SharedRangeSettings>(
@@ -297,14 +306,14 @@ export function CharacterComparePanel({
   }, [leftCard.name, rightCard.name]);
   const sharedOverride = useSharedRange ? sharedRange : null;
   const left = useMemo(
-    () => buildCompareSide(leftCard, state, sharedOverride),
+    () => buildCompareSide(leftCard, state, sharedOverride, mode),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [leftCard, lookupByIgn, sharedOverride],
+    [leftCard, lookupByIgn, sharedOverride, mode],
   );
   const right = useMemo(
-    () => buildCompareSide(rightCard, state, sharedOverride),
+    () => buildCompareSide(rightCard, state, sharedOverride, mode),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rightCard, lookupByIgn, sharedOverride],
+    [rightCard, lookupByIgn, sharedOverride, mode],
   );
   const rangeBuffOptions: Array<{
     key: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer';
@@ -336,7 +345,7 @@ export function CharacterComparePanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Character Comparison</h2>
-            <HelpHint text="Read-only comparison of two public characters. Range gain and Gear % are calculated independently per character from its stats and equipment; the shared range settings override in Gear Comparison applies to both sides when enabled, while fused selections stay per character. Absolute range values are not directly comparable across different jobs or base stats." />
+            <HelpHint text="Read-only comparison of two public characters. Range gain and Gear % are calculated independently per character from its stats and equipment; the shared range settings override in Gear Comparison applies to both sides in Regular mode when enabled, while Ironman mode uses fixed automatic @buffme and job buff settings. Fused selections stay per character. Absolute range values are not directly comparable across different jobs or base stats." />
           </div>
           <span className="badge">Read-only comparison</span>
         </div>
@@ -344,12 +353,12 @@ export function CharacterComparePanel({
           <CompareSideOverview
             label="Player 1"
             side={left}
-            usingSharedSettings={useSharedRange}
+            usingSharedSettings={!isIronman && useSharedRange}
           />
           <CompareSideOverview
             label="Player 2"
             side={right}
-            usingSharedSettings={useSharedRange}
+            usingSharedSettings={!isIronman && useSharedRange}
           />
         </div>
         <p className="sim-meta">
@@ -362,62 +371,78 @@ export function CharacterComparePanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Gear Comparison</h2>
-            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and saved settings. The shared Maple / Watt buff controls above temporarily apply the same range settings to both sides without changing saved Lookup settings. When both items are recognized and stat profiles match, stat advantages are shown inside the center Slot cell." />
+            <HelpHint text="Equipped progression gear is paired by slot category and occurrence, with the shared Slot column in the middle, Player 1 details left, and Player 2 details right. Missing slots show No equipped item. Same item means both characters have the same item ID; current stats, selected unfused/fused prime, gaps, Gear %, and per-character net range come from each character's own audit and effective mode settings (Ironman fixed @buffme and job buffs; Regular saved or shared lookup settings). When both items are recognized and stat profiles match, stat advantages are shown inside the center Slot cell." />
           </div>
           <span className="badge">{rows.length} slot rows</span>
         </div>
-        <div
-          className="character-compare-shared-settings"
-          role="group"
-          aria-label="Shared comparison range settings"
-        >
-          <label className="character-compare-shared-toggle">
-            <input
-              type="checkbox"
-              checked={useSharedRange}
-              onChange={(event) => setUseSharedRange(event.target.checked)}
-            />
-            <span>Use same range settings for both</span>
-          </label>
-          <label className="gear-maple-warrior-field">
-            <span>Maple / Monkey Warrior</span>
-            <select
-              value={sharedRange.mapleWarriorLevel}
-              aria-label="Shared Maple Warrior or Monkey Warrior level"
-              disabled={!useSharedRange}
-              onChange={(event) =>
-                setSharedRange((previous) => ({
-                  ...previous,
-                  mapleWarriorLevel: Number(event.target.value),
-                }))
-              }
-            >
-              {MAPLE_WARRIOR_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="gear-range-buff-options">
-            {rangeBuffOptions.map((option) => (
-              <label className="gear-range-buff-option" key={option.key}>
-                <input
-                  type="checkbox"
-                  checked={sharedRange[option.key]}
-                  disabled={!useSharedRange}
-                  onChange={(event) =>
-                    setSharedRange((previous) => ({
-                      ...previous,
-                      [option.key]: event.target.checked,
-                    }))
-                  }
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
+        {isIronman ? (
+          <div
+            className="character-compare-shared-settings"
+            role="group"
+            aria-label="Automatic Ironman range settings"
+          >
+            <span className="character-compare-auto-range">
+              Ironman automatic: Maple / Monkey Warrior Lv{' '}
+              {IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+
+              {getMapleWarriorBoostPercent(IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL)}%
+              base stats) · Call of the Wild + Empress&apos;s Prayer (×1.144
+              Watt) · automatic individual job weapon attack buff per character
+            </span>
           </div>
-        </div>
+        ) : (
+          <div
+            className="character-compare-shared-settings"
+            role="group"
+            aria-label="Shared comparison range settings"
+          >
+            <label className="character-compare-shared-toggle">
+              <input
+                type="checkbox"
+                checked={useSharedRange}
+                onChange={(event) => setUseSharedRange(event.target.checked)}
+              />
+              <span>Use same range settings for both</span>
+            </label>
+            <label className="gear-maple-warrior-field">
+              <span>Maple / Monkey Warrior</span>
+              <select
+                value={sharedRange.mapleWarriorLevel}
+                aria-label="Shared Maple Warrior or Monkey Warrior level"
+                disabled={!useSharedRange}
+                onChange={(event) =>
+                  setSharedRange((previous) => ({
+                    ...previous,
+                    mapleWarriorLevel: Number(event.target.value),
+                  }))
+                }
+              >
+                {MAPLE_WARRIOR_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="gear-range-buff-options">
+              {rangeBuffOptions.map((option) => (
+                <label className="gear-range-buff-option" key={option.key}>
+                  <input
+                    type="checkbox"
+                    checked={sharedRange[option.key]}
+                    disabled={!useSharedRange}
+                    onChange={(event) =>
+                      setSharedRange((previous) => ({
+                        ...previous,
+                        [option.key]: event.target.checked,
+                      }))
+                    }
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        )}
         {!sameStatProfile && (
           <p className="character-compare-profile-note" role="note">
             Different stat profiles: Player 1 uses{' '}

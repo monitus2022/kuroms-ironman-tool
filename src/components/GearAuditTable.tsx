@@ -6,7 +6,13 @@ import type {
   GearStatColumn,
 } from '../domain/gearProgression';
 import { gearItemKey, resolveFusedSelection, selectedUpgradeGap } from '../domain/gearComparison';
-import { getMapleWarriorBoostPercent, MAPLE_WARRIOR_LEVELS } from '../domain/gearRangeBasis';
+import {
+  getMapleWarriorBoostPercent,
+  IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
+  MAPLE_WARRIOR_LEVELS,
+  type LookupRangeBasisDetails,
+} from '../domain/gearRangeBasis';
+import type { SiteMode } from '../siteMode';
 import { formatNumber, formatPercent } from '../format';
 import { GearScrollBadge } from './GearScrollBadge';
 import { HelpHint } from './HelpHint';
@@ -298,6 +304,8 @@ export function GearAuditTable({
   statColumns,
   fusedSelections,
   onToggleFused,
+  mode,
+  rangeBasis,
   usesRangeGain,
   unavailableReasonMessage,
   rangeBuffs,
@@ -309,6 +317,8 @@ export function GearAuditTable({
   statColumns: GearStatColumn[];
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string, fused: boolean) => void;
+  mode: SiteMode;
+  rangeBasis: LookupRangeBasisDetails | null;
   usesRangeGain: boolean;
   unavailableReasonMessage: string | null;
   rangeBuffs: Record<RangeBuffKey, boolean>;
@@ -316,6 +326,16 @@ export function GearAuditTable({
   mapleWarriorLevel: number;
   onMapleWarriorLevelChange: (level: number) => void;
 }) {
+  const isIronman = mode === 'ironman';
+  const autoMapleLevel =
+    rangeBasis?.mapleWarriorLevel ?? IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL;
+  const autoMapleBoost =
+    rangeBasis?.mapleWarriorBoostPercent ??
+    getMapleWarriorBoostPercent(IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL);
+  const autoBuffLabels = rangeBasis?.activeBuffLabels ?? [
+    'Call of the Wild',
+    "Empress's Prayer",
+  ];
   const rangeBuffOptions: Array<{ key: RangeBuffKey; label: string }> = [
     { key: 'hasEchoOfHero', label: 'Echo of Hero' },
     { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
@@ -403,7 +423,7 @@ export function GearAuditTable({
       <div className="card-header">
         <div className="card-title">
           <h2>Gear Audit</h2>
-          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy/fuse suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs, and equipped weapon multiplier (no mastery assumption)." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own range gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
+          <HelpHint text={`Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${usesRangeGain ? "Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy/fuse suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs plus the automatic individual job weapon attack buff, and equipped weapon multiplier (no mastery assumption). Ironman uses fixed @buffme values; Regular keeps lookup controls." : "Range gain could not be estimated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions."} Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own range gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net Range gain before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`} />
         </div>
         <span className="badge">{items.length} gear pieces</span>
       </div>
@@ -419,47 +439,80 @@ export function GearAuditTable({
           usesRangeGain ? '' : ' is-inactive'
         }`}
         role="group"
-        aria-label="Character Lookup Range gain Watt buffs"
+        aria-label={
+          isIronman
+            ? 'Character Lookup Range gain settings'
+            : 'Character Lookup Range gain Watt buffs'
+        }
         aria-disabled={usesRangeGain ? undefined : true}
       >
         <span className="gear-range-buff-title">
           Range gain settings
-          <HelpHint text="Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt sum with active lookup Watt buffs, and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Buff toggles are independent from My Character; Ironman @buffme provides Call of the Wild and Empress's Prayer by default." />
+          <HelpHint
+            text={
+              isIronman
+                ? "Range gain automatically uses Ironman @buffme values: Maple / Monkey Warrior Lv 50 (+25% base stats), Call of the Wild + Empress's Prayer (×1.144 Watt), plus the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%). It also adds the equipment stats sum, gear Watt/Matt with those active Watt buffs, and equipped weapon multiplier using maximum range (no mastery assumption). No manual buff controls are needed in Ironman mode; other passives and set bonuses are not invented."
+                : "Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt with active lookup Watt buffs and the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%), and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Regular controls are independent from My Character; uncheck party buffs your party does not provide."
+            }
+          />
         </span>
-        <div className="gear-range-buff-controls">
-          <label className="gear-maple-warrior-field">
-            <span>Maple / Monkey Warrior</span>
-            <select
-              value={mapleWarriorLevel}
-              aria-label="Maple Warrior or Monkey Warrior level"
-              disabled={!usesRangeGain}
-              onChange={(event) =>
-                onMapleWarriorLevelChange(Number(event.target.value))
-              }
-            >
-              {MAPLE_WARRIOR_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
-                </option>
-              ))}
-            </select>
-          </label>
-          <div className="gear-range-buff-options">
-            {rangeBuffOptions.map((option) => (
-              <label className="gear-range-buff-option" key={option.key}>
-                <input
-                  type="checkbox"
-                  checked={rangeBuffs[option.key]}
-                  disabled={!usesRangeGain}
-                  onChange={(event) =>
-                    onRangeBuffChange(option.key, event.target.checked)
-                  }
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
+        {isIronman ? (
+          <div className="gear-range-buff-auto" aria-label="Automatic Ironman settings">
+            <span className="gear-range-buff-auto-label">
+              Automatic in Ironman
+            </span>
+            <span>
+              Maple / Monkey Warrior Lv {autoMapleLevel} (+{autoMapleBoost}% base)
+            </span>
+            <span>
+              {autoBuffLabels.join(' + ')}
+              {rangeBasis
+                ? ` (×${formatNumber(rangeBasis.watkMultiplier, 3)} Watt)`
+                : ''}
+            </span>
           </div>
-        </div>
+        ) : (
+          <div className="gear-range-buff-controls">
+            <label className="gear-maple-warrior-field">
+              <span>Maple / Monkey Warrior</span>
+              <select
+                value={mapleWarriorLevel}
+                aria-label="Maple Warrior or Monkey Warrior level"
+                disabled={!usesRangeGain}
+                onChange={(event) =>
+                  onMapleWarriorLevelChange(Number(event.target.value))
+                }
+              >
+                {MAPLE_WARRIOR_LEVELS.map((level) => (
+                  <option key={level} value={level}>
+                    Lv {level} (+{getMapleWarriorBoostPercent(level)}%)
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="gear-range-buff-options">
+              {rangeBuffOptions.map((option) => (
+                <label className="gear-range-buff-option" key={option.key}>
+                  <input
+                    type="checkbox"
+                    checked={rangeBuffs[option.key]}
+                    disabled={!usesRangeGain}
+                    onChange={(event) =>
+                      onRangeBuffChange(option.key, event.target.checked)
+                    }
+                  />
+                  <span>{option.label}</span>
+                </label>
+              ))}
+            </div>
+            {rangeBasis?.jobAttackBuff && (
+              <span className="gear-range-job-buff">
+                Auto job buff: {rangeBasis.jobAttackBuff.label} +
+                {rangeBasis.jobAttackBuff.percent}%
+              </span>
+            )}
+          </div>
+        )}
       </div>
       <div className="gear-audit-sort-row">
         <label className="gear-audit-sort-field">
@@ -667,7 +720,7 @@ export function GearAuditTable({
         {usesRangeGain ? 'Range gain' : 'Raw gap'} column, the sort order, the Fuse
         line, and the suggestions above.
         {usesRangeGain
-          ? ' Range gain is the net estimated max-range change from replacing the current item with the selected prime, including negative stat gaps; negative rows are not suggested. It uses the looked-up character base stats, Maple Warrior / Monkey Warrior boost, equipment stats sum, gear attack with lookup Watt buffs, and equipped weapon multiplier (no mastery assumption).'
+          ? ' Range gain is the net estimated max-range change from replacing the current item with the selected prime, including negative stat gaps; negative rows are not suggested. It uses the looked-up character base stats, mode-effective Maple Warrior / Monkey Warrior boost (Ironman fixed Lv 50; Regular lookup setting), equipment stats sum, gear attack with lookup Watt buffs and the automatic individual job weapon attack buff, and equipped weapon multiplier (no mastery assumption).'
           : ' Raw gap is the net unweighted stat change from replacing current stats with the selected prime; negative rows are not suggested. Range gain is unavailable for this character because its range basis could not be estimated.'}
       </p>
     </section>

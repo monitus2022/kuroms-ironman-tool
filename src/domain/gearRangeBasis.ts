@@ -1,11 +1,20 @@
 import type { CharacterInfoCard, CharacterInfoGearItem } from './characterInfo';
 import {
   calculateWeaponAttackMultiplier,
+  getJobAttackBuffForCardJob,
+  type CharacterAttackBuff,
   type WeaponAttackBuffFlags,
 } from './formula';
 import { getGearStatColumns, type GearRangeWeights } from './gearProgression';
+import type { SiteMode } from '../siteMode';
 
 export const MAPLE_WARRIOR_LEVELS = [10, 20, 30, 40, 50] as const;
+export const IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL = 50;
+export const IRONMAN_LOOKUP_WATT_BUFFS: WeaponAttackBuffFlags = {
+  hasEchoOfHero: false,
+  hasCallOfTheWild: true,
+  hasEmpressPrayer: true,
+};
 
 export function normalizeMapleWarriorLevel(value: unknown): number {
   return MAPLE_WARRIOR_LEVELS.includes(value as (typeof MAPLE_WARRIOR_LEVELS)[number])
@@ -62,6 +71,7 @@ function sumItemStats(items: CharacterInfoGearItem[]): Record<string, number> {
 }
 
 export interface LookupRangeBasisOptions {
+  mode: SiteMode;
   mapleWarriorLevel: number;
   buffs: WeaponAttackBuffFlags;
 }
@@ -89,6 +99,7 @@ export interface LookupRangeBasisDetails {
   rangePerPanelWatk: number;
   rangePerPreBuffWatt: number;
   activeBuffLabels: string[];
+  jobAttackBuff: CharacterAttackBuff | null;
 }
 
 export type LookupRangeBasisUnavailableReason =
@@ -119,9 +130,11 @@ export function getLookupRangeBasisUnavailableMessage(
 /**
  * Estimate maximum-range weights from the looked-up character's public card:
  * boosted base stats + sum of displayed equipment stats, gear attack with
- * active Watt buffs, and equipped weapon multiplier. Using maximum range
- * avoids assuming a job mastery percentage; other passives and set bonuses
- * are intentionally not invented.
+ * active Watt buffs (including the automatic individual job attack buff), and
+ * equipped weapon multiplier. Using maximum range avoids assuming a job mastery
+ * percentage; other passives and set bonuses are intentionally not invented.
+ * Ironman mode uses fixed @buffme values (Monkey Warrior Lv 50 and Call of the
+ * Wild + Empress's Prayer); Regular mode uses the supplied lookup settings.
  */
 export function resolveLookupRangeBasis(
   card: CharacterInfoCard,
@@ -146,9 +159,15 @@ export function resolveLookupRangeBasis(
     ...card.equipment.cosmetic,
     ...card.equipment.pet,
   ]);
-  const mapleWarriorLevel = normalizeMapleWarriorLevel(options.mapleWarriorLevel);
+  const mapleWarriorLevel =
+    options.mode === 'ironman'
+      ? IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL
+      : normalizeMapleWarriorLevel(options.mapleWarriorLevel);
   const mapleWarriorBoostPercent = getMapleWarriorBoostPercent(mapleWarriorLevel);
   const boostMultiplier = 1 + mapleWarriorBoostPercent / 100;
+  const effectiveBuffs =
+    options.mode === 'ironman' ? IRONMAN_LOOKUP_WATT_BUFFS : options.buffs;
+  const jobAttackBuff = getJobAttackBuffForCardJob(card.job);
   const baseStats: Record<'str' | 'dex' | 'int' | 'luk', number> = {
     str: card.stats.str ?? 0,
     dex: card.stats.dex ?? 0,
@@ -195,7 +214,9 @@ export function resolveLookupRangeBasis(
     return { basis: null, unavailableReason: 'missing-stats' };
   }
 
-  const watkMultiplier = calculateWeaponAttackMultiplier(options.buffs);
+  const watkMultiplier =
+    calculateWeaponAttackMultiplier(effectiveBuffs) *
+    (jobAttackBuff ? 1 + jobAttackBuff.percent / 100 : 1);
   const panelWatt = gearAttack * watkMultiplier;
   const rangePerMainStat = (weaponMultiplier * panelWatt) / 100;
   const rangePerSecondaryStat = panelWatt / 100;
@@ -211,12 +232,13 @@ export function resolveLookupRangeBasis(
   }
 
   const activeBuffLabels: string[] = [];
-  if (options.buffs.hasCallOfTheWild) {
+  if (jobAttackBuff) activeBuffLabels.push(jobAttackBuff.label);
+  if (effectiveBuffs.hasCallOfTheWild) {
     activeBuffLabels.push('Call of the Wild');
-  } else if (options.buffs.hasEchoOfHero) {
+  } else if (effectiveBuffs.hasEchoOfHero) {
     activeBuffLabels.push('Echo of Hero');
   }
-  if (options.buffs.hasEmpressPrayer) {
+  if (effectiveBuffs.hasEmpressPrayer) {
     activeBuffLabels.push("Empress's Prayer");
   }
 
@@ -249,6 +271,7 @@ export function resolveLookupRangeBasis(
       rangePerPanelWatk,
       rangePerPreBuffWatt,
       activeBuffLabels,
+      jobAttackBuff,
     },
   };
 }

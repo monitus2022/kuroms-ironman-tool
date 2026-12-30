@@ -53,19 +53,38 @@ describe('character jobs and automatic attack buffs', () => {
     );
   });
 
-  it('applies Ironman Call of the Wild and Empress Prayer to every job without job buffs', () => {
-    for (const jobId of ['shadower', 'bowmaster', 'corsair', 'buccaneer']) {
-      expect(
-        getCharacterAttackBuffs('ironman', {
-          jobId,
-          hasCallOfTheWild: false,
-          hasEmpressPrayer: false,
-        }).map((buff) => buff.label),
-      ).toEqual(['Call of the Wild', "Empress's Prayer"]);
-      expect(
-        calculateCharacterWeaponAttackMultiplier('ironman', { jobId }),
-      ).toBeCloseTo(1.144, 6);
-    }
+  it('applies Ironman Call of the Wild + Empress Prayer and individual job buffs', () => {
+    expect(
+      getCharacterAttackBuffs('ironman', {
+        jobId: 'shadower',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => buff.label),
+    ).toEqual(['Call of the Wild', "Empress's Prayer"]);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', { jobId: 'shadower' }),
+    ).toBeCloseTo(1.144, 6);
+
+    expect(
+      getCharacterAttackBuffs('ironman', {
+        jobId: 'bowmaster',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Marksmanship', 25],
+      ['Call of the Wild', 10],
+      ["Empress's Prayer", 4],
+    ]);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', { jobId: 'bowmaster' }),
+    ).toBeCloseTo(1.43, 6);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', { jobId: 'corsair' }),
+    ).toBeCloseTo(1.3728, 6);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', { jobId: 'buccaneer' }),
+    ).toBeCloseTo(1.3156, 6);
   });
 
   it('applies Regular individual job buffs and personal Echo of Hero, with Call overriding Echo', () => {

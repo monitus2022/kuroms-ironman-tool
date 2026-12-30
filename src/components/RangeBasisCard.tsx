@@ -41,7 +41,7 @@ export function RangeBasisCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Range Gain Basis</h2>
-          <HelpHint text="Shows how Gear Progression Range gain is estimated for this looked-up character. Uses maximum range so no job mastery percentage is assumed: boosted base stats + equipment stats, gear attack with lookup Watt buffs, and equipped weapon multiplier. Other passives and set bonuses are not invented." />
+          <HelpHint text="Shows how Gear Progression Range gain is estimated for this looked-up character. Uses maximum range so no job mastery percentage is assumed: boosted base stats + equipment stats, gear attack with active Watt buffs and the automatic individual job weapon attack buff, and equipped weapon multiplier. Ironman uses fixed @buffme settings; Regular uses lookup settings. Other passives and set bonuses are not invented." />
         </div>
         <span className="badge">Max-range estimate</span>
       </div>
@@ -93,7 +93,7 @@ export function RangeBasisCard({
               {formatNumber(basis.watkMultiplier, 3)} (
               {basis.activeBuffLabels.length > 0
                 ? basis.activeBuffLabels.join(' + ')
-                : 'no lookup Watt buffs'}
+                : 'no Watt buffs'}
               ) = {formatNumber(basis.panelWatt, 2)} estimated panel Watt
             </dd>
 
@@ -108,7 +108,8 @@ export function RangeBasisCard({
           </dl>
           <p className="sim-meta">
             Uses maximum-range weights for Gear Progression Range gain and Gear % with
-            no mastery assumption. Ignores other job passives, set bonuses, and unlisted
+            no mastery assumption. Includes the automatic individual job weapon attack
+            buff when applicable. Ignores other job passives, set bonuses, and unlisted
             buffs.
           </p>
         </>

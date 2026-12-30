@@ -685,6 +685,46 @@
   font-weight: 800;
 }
 
+.gear-range-buff-auto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem 0.55rem;
+  margin-left: auto;
+  color: var(--text-body);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.gear-range-buff-auto-label {
+  border: 1px solid var(--border-badge);
+  border-radius: 999px;
+  padding: 0.08rem 0.42rem;
+  background: var(--panel);
+  color: var(--text-strong);
+  font-weight: 800;
+}
+
+.gear-range-job-buff {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.08rem 0.42rem;
+  background: var(--panel);
+  color: var(--text-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.character-compare-auto-range {
+  color: var(--text-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
 .gear-range-buff-controls {
   display: flex;
   flex-wrap: wrap;

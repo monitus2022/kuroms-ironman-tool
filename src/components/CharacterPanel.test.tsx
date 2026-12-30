@@ -42,6 +42,21 @@ describe('CharacterPanel weapon attack buffs', () => {
     );
   });
 
+  it('shows Ironman individual job buffs automatically with fixed party buffs', () => {
+    const initial = createDefaultState();
+    initial.character.classKey = 'bowman';
+    initial.character.weaponId = 'bowman-bow';
+    initial.character.jobId = 'bowmaster';
+    render(<Harness mode="ironman" initial={initial} />);
+    const buffList = screen.getByLabelText('Active weapon attack buffs');
+    expect(buffList.textContent).toContain('Marksmanship');
+    expect(buffList.textContent).toContain('+25% Watt');
+    expect(buffList.textContent).toContain('Call of the Wild');
+    expect(buffList.textContent).toContain("Empress's Prayer");
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(screen.getByText(/automatic multiplier ×1\.43\b/)).toBeTruthy();
+  });
+
   it('auto-selects Regular job buffs while keeping party buff checkboxes and Echo fallback', () => {
     const initial = createDefaultState();
     initial.character.classKey = 'bowman';
