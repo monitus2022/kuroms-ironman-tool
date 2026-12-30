@@ -451,20 +451,18 @@ export default function App() {
                       left: guidesMenuPosition.left,
                     }}
                   >
-                    {!isRegular && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="nav-guides-menu-item"
-                        onClick={() => {
-                          setGuidesMenuOpen(false);
-                          setIronmanGuideOpen(true);
-                        }}
-                      >
-                        <strong>Ironman Guide</strong>
-                        <span>Should you play Ironman?</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="nav-guides-menu-item"
+                      onClick={() => {
+                        setGuidesMenuOpen(false);
+                        setIronmanGuideOpen(true);
+                      }}
+                    >
+                      <strong>Ironman Guide</strong>
+                      <span>Should you play Ironman?</span>
+                    </button>
                     <button
                       type="button"
                       role="menuitem"

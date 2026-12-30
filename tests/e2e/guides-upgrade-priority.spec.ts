@@ -60,5 +60,12 @@ for (const mode of ['ironman', 'regular'] as const) {
 
     await page.getByRole('button', { name: 'Close upgrade priority guide' }).click();
     await expect(dialog).toBeHidden();
+
+    await page.getByRole('button', { name: 'Guides', exact: true }).hover();
+    await menu.getByRole('menuitem', { name: /Ironman Guide/ }).click();
+    const ironmanGuide = page.getByRole('dialog', { name: 'Should you play Ironman?' });
+    await expect(ironmanGuide).toBeVisible();
+    await page.getByRole('button', { name: 'Close Ironman guide' }).click();
+    await expect(ironmanGuide).toBeHidden();
   });
 }
