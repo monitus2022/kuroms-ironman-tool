@@ -124,4 +124,13 @@ test('Ironman My Character applies individual job attack buffs', async ({ page }
   ]);
   await expect(page.getByText(/automatic multiplier ×1\.43\b/)).toBeVisible();
   await expect(page.locator('.watk-buff-field input[type="checkbox"]')).toHaveCount(0);
+  const usedBorder = await page
+    .locator('.character-stat-field.is-used input')
+    .first()
+    .evaluate((element) => getComputedStyle(element).borderTopColor);
+  const unusedBorder = await page
+    .locator('.character-stat-field.is-unused input')
+    .first()
+    .evaluate((element) => getComputedStyle(element).borderTopColor);
+  expect(usedBorder).not.toBe(unusedBorder);
 });

@@ -40,6 +40,10 @@ describe('CharacterPanel weapon attack buffs', () => {
     expect((screen.getByLabelText('Job') as HTMLSelectElement).value).toBe(
       'shadower',
     );
+    const usedFields = document.querySelectorAll('.character-stat-field.is-used');
+    const unusedFields = document.querySelectorAll('.character-stat-field.is-unused');
+    expect(usedFields).toHaveLength(3);
+    expect(unusedFields).toHaveLength(1);
   });
 
   it('shows Ironman individual job buffs automatically with fixed party buffs', () => {

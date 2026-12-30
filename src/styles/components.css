@@ -206,6 +206,11 @@
   min-width: 0;
 }
 
+.character-stat-field.is-used .num-input-shell:not([data-invalid='true']) > input:not(:disabled) {
+  border-color: var(--accent);
+}
+
+
 .watk-buff-options {
   display: flex;
   flex-direction: column;

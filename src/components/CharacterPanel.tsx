@@ -217,7 +217,12 @@ export function CharacterPanel({
           {statOrder.map((statKey) => {
             const blocked = isStatBlocked(statKey);
             return (
-              <label className="field" key={statKey}>
+              <label
+                className={`field character-stat-field${
+                  blocked ? ' is-unused' : ' is-used'
+                }`}
+                key={statKey}
+              >
                 <span>
                   {STAT_LABELS[statKey]} ({statRoleLabel(statKey)})
                 </span>
