@@ -1,8 +1,8 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.2`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.3`.
 
-## v3.4.2 — Fusion suggestions, mode-aware Lookup buffs, Upgrade Priority guide, and UI fixes
+## v3.4.3 — Fusion suggestions, mode-aware Lookup buffs, Upgrade Priority guide, and UI fixes
 
 - **Fuse suggestions alongside Remake / Buy**
   - For every unfused fusible equipped item, Gear Audit adds a second **Fuse** line under its item row showing the best matching donor, donor fusion stat bonuses, and range gain from fusing the current item (bonus only, not a full replacement)
