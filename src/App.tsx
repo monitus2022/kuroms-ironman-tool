@@ -44,7 +44,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.4.10';
+const APP_VERSION = '3.5.0';
 const APP_UPDATED = '2026-12-31';
 
 interface NavTabDef {
@@ -82,9 +82,9 @@ function MagicianUnsupportedNotice({ tool }: { tool: string }) {
         </div>
       </div>
       <p className="sim-placeholder">
-        My Character supports Magician Spell Power and its Quick Spell Power
-        Calculator, but {tool} still uses the physical weapon formula and remains
-        disabled for Magician until the full Magician damage pipeline is supported.
+        My Character and SCS Optimizer support Magician Spell Power, but {tool}
+        remains unavailable for Magician until the full Magician damage pipeline
+        is supported.
       </p>
     </section>
   );
@@ -599,14 +599,12 @@ export default function App() {
           </>
         )}
 
-        {tab === 'scs' &&
-          !isMagicianCharacter &&
-          state.character.setupComplete && (
-            <CharacterSummaryBar
-              state={state}
-              onEdit={() => navigateToTab('character')}
-            />
-          )}
+        {tab === 'scs' && state.character.setupComplete && (
+          <CharacterSummaryBar
+            state={state}
+            onEdit={() => navigateToTab('character')}
+          />
+        )}
 
         {tab !== 'character' && (
           <div className="panel-grid">
@@ -623,17 +621,14 @@ export default function App() {
               ) : (
                 <BossTab state={effectiveState} setState={setState} />
               ))}
-            {tab === 'scs' &&
-              (isMagicianCharacter ? (
-                <MagicianUnsupportedNotice tool="SCS Optimizer" />
-              ) : (
-                <ScsTab
-                  state={effectiveState}
-                  setState={setState}
-                  manualOnly={isRegular}
-                  mode={mode}
-                />
-              ))}
+            {tab === 'scs' && (
+              <ScsTab
+                state={effectiveState}
+                setState={setState}
+                manualOnly={isRegular}
+                mode={mode}
+              />
+            )}
             {tab === 'characterInfo' && (
               <CharacterInfoTab
                 state={state}
@@ -646,13 +641,9 @@ export default function App() {
             {tab === 'rankings' && (
               <RankingsTab mode={mode} onLookupCharacter={openCharacterLookup} />
             )}
-            {tab === 'regulars' &&
-              isRegular &&
-              (isMagicianCharacter ? (
-                <MagicianUnsupportedNotice tool="SCS Market Comparison" />
-              ) : (
-                <ForRegularsTab state={effectiveState} setState={setState} />
-              ))}
+            {tab === 'regulars' && isRegular && (
+              <ForRegularsTab state={effectiveState} setState={setState} />
+            )}
             {tab === 'hyperPrices' && isRegular && <HyperPricesTab />}
           </div>
         )}

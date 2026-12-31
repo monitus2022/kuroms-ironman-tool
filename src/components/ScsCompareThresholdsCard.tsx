@@ -1,5 +1,5 @@
 import type { ScsTabModel } from './useScsTabModel';
-import { formatPp, MAX_PERCENT_HELP } from './useScsTabModel';
+import { formatPp } from './useScsTabModel';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { SCS_ATTACK_VALUES, SCS_ATTRIBUTE_VALUES, SCS_TOTAL_OUTCOMES } from '../domain/scs';
@@ -21,6 +21,10 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
     compareLabel,
     formatGainPerPp,
     mainStatLabel,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    maxPercentHelp,
     pinImpactPolicy,
   } = model;
 
@@ -29,7 +33,9 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
         <div className="card-header">
           <div className="card-title">
             <h2>Compare Two Thresholds</h2>
-            <HelpHint text="Compare two acceptance thresholds: by value (minimum attribute and attack), by rank (top N scroll combinations by range increase), or by % of max (minimum percentage of the +20/10 maximum range increase). Use active thresholds sets Threshold A to the active rank threshold and Threshold B to the active value threshold." />
+            <HelpHint
+              text={`Compare two acceptance thresholds: by value (minimum attribute and ${attackLabel}), by rank (top N scroll combinations by ${metricLabel} increase), or by % of max (minimum percentage of the +20/10 maximum ${metricLabel} increase). Use active thresholds sets Threshold A to the active rank threshold and Threshold B to the active value threshold.`}
+            />
           </div>
           <div className="result-header-actions">
             <button
@@ -85,7 +91,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
               <label className="field">
                 <span>
                 Minimum % of max (20/10)
-                <HelpHint text={MAX_PERCENT_HELP} />
+                <HelpHint text={maxPercentHelp} />
               </span>
                 <NumInput
                   value={scs.compareAMaxPercent}
@@ -127,7 +133,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} Watt
+                        +{value} {attackLabel}
                       </option>
                     ))}
                   </select>
@@ -169,7 +175,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
               <label className="field">
                 <span>
                 Minimum % of max (20/10)
-                <HelpHint text={MAX_PERCENT_HELP} />
+                <HelpHint text={maxPercentHelp} />
               </span>
                 <NumInput
                   value={scs.compareBMaxPercent}
@@ -211,7 +217,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} Watt
+                        +{value} {attackLabel}
                       </option>
                     ))}
                   </select>
@@ -303,13 +309,13 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
               <tr>
                 <td>
                   {compareA.selectedCount > 0
-                    ? `+${formatNumber(compareA.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareA.estimate.averageAttack, 2)} Watt`
+                    ? `+${formatNumber(compareA.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareA.estimate.averageAttack, 2)} {attackLabel}`
                     : '—'}
                 </td>
                 <td>Average accepted roll</td>
                 <td>
                   {compareB.selectedCount > 0
-                    ? `+${formatNumber(compareB.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareB.estimate.averageAttack, 2)} Watt`
+                    ? `+${formatNumber(compareB.estimate.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(compareB.estimate.averageAttack, 2)} {attackLabel}`
                     : '—'}
                 </td>
               </tr>
@@ -319,7 +325,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
                     ? `+${formatNumber(compareA.averageGainValue, 0)} (+${formatNumber(compareA.averageGain, 2)}%)`
                     : '—'}
                 </td>
-                <td>Average range gain / scroll</td>
+                <td>{metricTitle}</td>
                 <td>
                   {compareB.selectedCount > 0
                     ? `+${formatNumber(compareB.averageGainValue, 0)} (+${formatNumber(compareB.averageGain, 2)}%)`
@@ -328,7 +334,7 @@ export function ScsCompareThresholdsCard({ model }: { model: ScsTabModel }) {
               </tr>
               <tr>
                 <td>{formatGainPerPp(compareA)}</td>
-                <td>Average range gain / 10,000 PP</td>
+                <td>Average {metricLabel} gain / 10,000 PP</td>
                 <td>{formatGainPerPp(compareB)}</td>
               </tr>
               <tr>

@@ -8,6 +8,9 @@ import { HelpHint } from './HelpHint';
 
 interface RollCheckerCardProps {
   mainStatLabel: string;
+  metricLabel: string;
+  metricTitle: string;
+  attackLabel: string;
   checkedAttribute: number;
   checkedAttack: number;
   hasRangeStats: boolean;
@@ -28,6 +31,9 @@ interface RollCheckerCardProps {
 
 export function RollCheckerCard({
   mainStatLabel,
+  metricLabel,
+  metricTitle,
+  attackLabel,
   checkedAttribute,
   checkedAttack,
   hasRangeStats,
@@ -54,7 +60,9 @@ export function RollCheckerCard({
           : 'Take it'
         : 'Pass / reroll';
   const verdictDetail = !hasRangeStats
-    ? 'Enter character stats and Weapon attack in My Character first.'
+    ? metricLabel === 'spell power'
+      ? 'Enter INT and Magic attack (Matt) in My Character first.'
+      : 'Enter character stats and Weapon attack in My Character first.'
     : !policyAvailable || policyAccepts === null
       ? 'Complete My Character and Step 1 inputs to compare against the current policy.'
       : accepted
@@ -79,11 +87,11 @@ export function RollCheckerCard({
   const perfectDifferenceText = !hasRangeStats || perfectRangeGain <= 0
     ? 'Enter stats to compare with +20/+10'
     : Math.abs(perfectDifference) < 0.005
-      ? 'Same range increase as +20/+10'
+      ? `Same ${metricLabel} increase as +20/+10`
       : `${perfectDifference > 0 ? '+' : '−'}${formatNumber(
           Math.abs(perfectDifference),
           0,
-        )} range (${perfectDifference > 0 ? '+' : ''}${formatNumber(
+        )} ${metricLabel} (${perfectDifference > 0 ? '+' : ''}${formatNumber(
           perfectDifferencePercent,
           2,
         )}%) vs +20/+10`;
@@ -93,7 +101,13 @@ export function RollCheckerCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Should I take this roll?</h2>
-          <HelpHint text="Pick the roll currently shown in the scroll window. Compares it with your current Batch Planner policy (selected Top N or strict threshold) or a pinned Deep Dive policy, ranks it among all 66 outcomes for your saved character, and shows its range increase compared with the perfect +20/+10 roll. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
+          <HelpHint
+            text={
+              metricLabel === 'spell power'
+                ? 'Pick the roll currently shown in the scroll window. Compares it with your current Batch Planner policy (selected Top N or strict threshold) or a pinned Deep Dive policy, ranks it among all 66 outcomes for your saved Magician, and shows its exact Spell Power increase compared with the perfect +20/+10 roll.'
+                : 'Pick the roll currently shown in the scroll window. Compares it with your current Batch Planner policy (selected Top N or strict threshold) or a pinned Deep Dive policy, ranks it among all 66 outcomes for your saved character, and shows its range increase compared with the perfect +20/+10 roll. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers.'
+            }
+          />
         </div>
         <span className="badge">Roll checker</span>
       </div>
@@ -117,7 +131,7 @@ export function RollCheckerCard({
           </select>
         </label>
         <label className="field">
-          <span>Roll Watt</span>
+          <span>Roll {attackLabel}</span>
           <select
             value={checkedAttack}
             onChange={(event) =>
@@ -126,7 +140,7 @@ export function RollCheckerCard({
           >
             {SCS_ATTACK_VALUES.map((value) => (
               <option key={value} value={value}>
-                +{value} Watt
+                +{value} {attackLabel}
               </option>
             ))}
           </select>
@@ -139,8 +153,9 @@ export function RollCheckerCard({
 
       {!hasRangeStats ? (
         <p className="sim-placeholder">
-          Enter your character stats, Weapon attack, and Mastery % in My Character to
-          check a roll.
+          {metricLabel === 'spell power'
+            ? 'Enter INT and Magic attack (Matt) in My Character to check a roll.'
+            : 'Enter your character stats, Weapon attack, and Mastery % in My Character to check a roll.'}
         </p>
       ) : (
         <div className="result-grid scs-roll-checker-stats">
@@ -158,7 +173,7 @@ export function RollCheckerCard({
             <small className="stat-sub">{verdictDetail}</small>
           </div>
           <div className="stat-box">
-            <span>Rank by range gain</span>
+            <span>Rank by {metricLabel} gain</span>
             <strong>{rankText}</strong>
             <small className="stat-sub">
               {topPercent !== null
@@ -167,7 +182,7 @@ export function RollCheckerCard({
             </small>
           </div>
           <div className="stat-box">
-            <span>Range increase / scroll</span>
+            <span>{metricTitle} increase / scroll</span>
             <strong>{rangeGainText}</strong>
             <small className="stat-sub">On your saved character</small>
           </div>

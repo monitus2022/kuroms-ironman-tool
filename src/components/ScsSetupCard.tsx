@@ -8,6 +8,7 @@ export function ScsSetupCard({ model }: { model: ScsTabModel }) {
     hasRangeStats,
     tierConfig,
     updateScs,
+    metricLabel,
   } = model;
 
   return (
@@ -67,8 +68,9 @@ export function ScsSetupCard({ model }: { model: ScsTabModel }) {
 
       {!hasRangeStats && (
         <p className="special-rule scs-character-reminder">
-          Please input your character stats and Weapon attack in My Character first so SCS
-          range increase calculations are meaningful.
+          {metricLabel === 'spell power'
+            ? 'Please input INT and Magic attack (Matt) in My Character first so SCS spell power calculations are meaningful.'
+            : `Please input your character stats and Weapon attack in My Character first so SCS ${metricLabel} increase calculations are meaningful.`}
         </p>
       )}
     </section>

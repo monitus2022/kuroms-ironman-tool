@@ -398,7 +398,7 @@ export function CharacterComparePanel({
   const ironmanAutoText = bothMagician
     ? `Ironman automatic: Maple / Monkey Warrior Lv ${IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+${getMapleWarriorBoostPercent(
         IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
-      )}% base stats) · Call of the Wild + Empress's Prayer (×1.144 Matt) · no weapon multiplier or individual job attack buff for Magician`
+      )}% base stats) · Call of the Wild + Empress's Prayer (×1.144 Matt) · automatic individual job Magic ATT buff when applicable (Blaze Wizard Final Flame Elemental +3%, Battle Mage Dark Aura +7%) · no weapon multiplier for Magician`
     : bothPhysical
       ? `Ironman automatic: Maple / Monkey Warrior Lv ${IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+${getMapleWarriorBoostPercent(
           IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,

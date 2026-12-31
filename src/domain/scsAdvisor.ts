@@ -244,17 +244,20 @@ export function getScsAdvisorRecommendations(
   return recommendations;
 }
 
-export function formatScsPolicyCandidate(candidate: {
-  valueThreshold: { minAttribute: number; minAttack: number } | null;
-  rankThreshold: number | null;
-  minPercentOfMax: number;
-  acceptedCount: number;
-}): { primary: string; detail: string | null } {
+export function formatScsPolicyCandidate(
+  candidate: {
+    valueThreshold: { minAttribute: number; minAttack: number } | null;
+    rankThreshold: number | null;
+    minPercentOfMax: number;
+    acceptedCount: number;
+  },
+  metricLabel = 'range',
+): { primary: string; detail: string | null } {
   if (candidate.valueThreshold) {
     const { minAttribute, minAttack } = candidate.valueThreshold;
     const detailParts: string[] = [];
     if (candidate.rankThreshold !== null) {
-      detailParts.push(`Top ${candidate.rankThreshold} by range gain`);
+      detailParts.push(`Top ${candidate.rankThreshold} by ${metricLabel} gain`);
     }
     detailParts.push(`≥ ${formatNumber(candidate.minPercentOfMax, 2)}% of max`);
     return {
@@ -264,7 +267,7 @@ export function formatScsPolicyCandidate(candidate: {
   }
   if (candidate.rankThreshold !== null) {
     return {
-      primary: `Top ${candidate.rankThreshold} by range gain`,
+      primary: `Top ${candidate.rankThreshold} by ${metricLabel} gain`,
       detail: `≥ ${formatNumber(candidate.minPercentOfMax, 2)}% of max`,
     };
   }

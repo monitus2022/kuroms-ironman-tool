@@ -28,9 +28,6 @@ import { formatNumber } from '../format';
 
 export type ScsPolicyTone = 'rank' | 'value' | 'percent';
 
-export const MAX_PERCENT_HELP =
-  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 Watt) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
-
 export interface ScsBudgetAdvisorCardProps {
   scs: ScsState;
   tier: ScsTier;
@@ -40,6 +37,10 @@ export interface ScsBudgetAdvisorCardProps {
   farmingRateLabel: string;
   hasRangeStats: boolean;
   mainStatLabel: string;
+  metricLabel: string;
+  metricTitle: string;
+  attackLabel: string;
+  maxPercentHelp: string;
   outcomes: ScsOutcomeWithRange[];
   candidates: ScsPolicyCandidate[];
   recommendations: ScsAdvisorRecommendation[];
@@ -80,6 +81,10 @@ export function useScsBudgetAdvisorModel({
   farmingRateLabel,
   hasRangeStats,
   mainStatLabel,
+  metricLabel,
+  metricTitle,
+  attackLabel,
+  maxPercentHelp,
   outcomes,
   candidates,
   recommendations,
@@ -172,7 +177,7 @@ export function useScsBudgetAdvisorModel({
     scs.advisorTargetMode === 'value'
       ? `+${targetMinAttribute}/+${targetMinAttack} or better`
       : scs.advisorTargetMode === 'rank'
-        ? `Top ${targetRank} by range gain`
+        ? `Top ${targetRank} by ${metricLabel} gain`
         : `≥ ${formatNumber(targetMaxPercent, 2)}% of max`;
   const fixedTargetCompletionProbability =
     fixedTargetStats && fixedTargetStats.probability > 0 && effectiveBudget > 0
@@ -190,7 +195,7 @@ export function useScsBudgetAdvisorModel({
     ) ?? null;
   const recommendedCandidate = selectedRecommendation?.candidate ?? null;
   const recommendationMeta = recommendedCandidate
-    ? formatScsPolicyCandidate(recommendedCandidate)
+    ? formatScsPolicyCandidate(recommendedCandidate, metricLabel)
     : null;
   const showRecommendation = Boolean(
     !goalIsMinMax &&
@@ -233,7 +238,7 @@ export function useScsBudgetAdvisorModel({
           : fallbackActiveValue;
   const confidencePolicyLabel =
     showMinmax && selectedMinmaxRow
-      ? `Top ${selectedMinmaxRow.rank} by range gain`
+      ? `Top ${selectedMinmaxRow.rank} by ${metricLabel} gain`
       : showRecommendation
         ? 'the recommended policy'
         : showFixedTarget
@@ -257,7 +262,9 @@ export function useScsBudgetAdvisorModel({
   let budgetMessageIsHint = false;
   if (!hasRangeStats) {
     budgetMessage =
-      'Enter your character stats and Weapon attack in My Character first to rank thresholds and evaluate a fixed target.';
+      metricLabel === 'spell power'
+        ? 'Enter INT and Magic attack (Matt) in My Character first to rank thresholds and evaluate a fixed target.'
+        : 'Enter your character stats and Weapon attack in My Character first to rank thresholds and evaluate a fixed target.';
   } else if (slots <= 0) {
     budgetMessage = 'Enter at least one scroll slot to enable the Advanced Policy Explorer.';
   } else if (hoursUnavailable) {
@@ -319,11 +326,11 @@ export function useScsBudgetAdvisorModel({
   const selectedConfidenceLabel = `${scs.advisorConfidence}%`;
   const fixedTargetAvgRoll =
     fixedTargetStats !== null
-      ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} Watt`
+      ? `+${formatNumber(fixedTargetStats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(fixedTargetStats.averageAttack, 2)} ${attackLabel}`
       : '—';
   const activePolicyLabel =
     showMinmax && selectedMinmaxRow
-      ? `Top ${selectedMinmaxRow.rank} by range gain`
+      ? `Top ${selectedMinmaxRow.rank} by ${metricLabel} gain`
       : showFixedTarget
         ? fixedTargetLabel
         : showRecommendation && recommendationMeta
@@ -403,6 +410,10 @@ export function useScsBudgetAdvisorModel({
     farmingRateLabel,
     hasRangeStats,
     mainStatLabel,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    maxPercentHelp,
     outcomes,
     candidates,
     recommendations,

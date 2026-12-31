@@ -57,6 +57,18 @@ export const JOB_ATTACK_BUFFS: Record<string, CharacterAttackBuff> = {
     percent: 15,
     source: 'Individual job passive · Buccaneer 4th job · max level',
   },
+  'blaze-wizard': {
+    id: 'final-flame-elemental',
+    label: 'Final Flame Elemental',
+    percent: 3,
+    source: 'Individual job passive · Blaze Wizard 4th job · max level',
+  },
+  'battle-mage': {
+    id: 'dark-aura',
+    label: 'Dark Aura',
+    percent: 7,
+    source: 'Individual job passive · Battle Mage 4th job · max level',
+  },
 };
 
 const PARTY_CALL_OF_THE_WILD: CharacterAttackBuff = {

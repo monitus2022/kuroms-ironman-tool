@@ -1,5 +1,4 @@
 import type { ScsTabModel } from './useScsTabModel';
-import { MAX_PERCENT_HELP } from './useScsTabModel';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import {
@@ -27,6 +26,10 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
     rankCount,
     updateScs,
     mainStatLabel,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    maxPercentHelp,
     pinImpactPolicy,
   } = model;
 
@@ -35,7 +38,9 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
         <div className="card-header">
           <div className="card-title">
             <h2>Active Thresholds</h2>
-            <HelpHint text="These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by damage range increase; threshold by value selects every roll with at least the chosen attribute and attack; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum range increase. Use Compare Two Thresholds below for detailed average PP, budget chance, and range gain comparison." />
+            <HelpHint
+              text={`These are the active thresholds marked on Scroll Outcomes. Threshold by rank selects the top N rolls sorted by ${metricLabel} increase; threshold by value selects every roll with at least the chosen attribute and ${attackLabel}; threshold by % of max selects every roll with at least the chosen percentage of the +20/10 maximum ${metricLabel} increase. Use Compare Two Thresholds below for detailed average PP, budget chance, and ${metricLabel} gain comparison.`}
+            />
           </div>
           <span className="badge scs-active-counts">
             <span className="scs-count-rank">{rankCount}/66 ranked</span> ·{' '}
@@ -103,7 +108,7 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
             <label className="field">
               <span>
                 Minimum % of max (20/10)
-                <HelpHint text={MAX_PERCENT_HELP} />
+                <HelpHint text={maxPercentHelp} />
               </span>
               <NumInput
                 value={scs.maxPercentThreshold}
@@ -151,16 +156,30 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
         </div>
 
         <div className="scs-rank-table-block">
-          <h3>Scroll Combinations Ranked by Range Increase</h3>
+          <h3>Scroll Combinations Ranked by {metricTitle} Increase</h3>
           <div className="scs-rank-table-wrap">
             <table className="scs-rank-table">
               <thead>
                 <tr>
                   <th className="scs-rank-header-rank">Rank</th>
                   <th className="scs-rank-header-value">Roll</th>
-                  <th className="num">Range increase</th>
+                  <th
+                    className="num scs-rank-header-metric"
+                    title={`${metricTitle} increase`}
+                  >
+                    {metricTitle}
+                    <br />
+                    increase
+                  </th>
                   <th className="num">% increase</th>
-                  <th className="num scs-rank-header-percent">% of max (20/10)</th>
+                  <th
+                    className="num scs-rank-header-percent"
+                    title="% of max (20/10)"
+                  >
+                    % of max
+                    <br />
+                    (20/10)
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -199,7 +218,7 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
                             : 'scs-rank-cell-value'
                         }
                       >
-                        +{outcome.attribute} {mainStatLabel} / +{outcome.attack} Watt
+                        +{outcome.attribute} {mainStatLabel} / +{outcome.attack} {attackLabel}
                       </td>
                       <td className="num">+{formatNumber(outcome.rangeGain, 0)}</td>
                       <td className="num">

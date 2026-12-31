@@ -82,6 +82,8 @@ describe('CharacterPanel weapon attack buffs', () => {
     expect(screen.queryByText('Crit damage %')).toBeNull();
 
     const buffList = screen.getByLabelText('Active magic attack buffs');
+    expect(buffList.textContent).toContain('Final Flame Elemental');
+    expect(buffList.textContent).toContain('+3% Matt');
     expect(buffList.textContent).toContain('Call of the Wild');
     expect(buffList.textContent).toContain('+10% Matt');
     expect(buffList.textContent).toContain("Empress's Prayer");
@@ -90,6 +92,17 @@ describe('CharacterPanel weapon attack buffs', () => {
     expect(
       screen.getByText(/Final panel Matt already includes buffs/),
     ).toBeTruthy();
+    expect(screen.getByText(/automatic multiplier ×1\.178/)).toBeTruthy();
+    // Final panel Matt already includes the job buff, so displayed Spell Power is unchanged.
+    expect(screen.getByText('9,335')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Job'), {
+      target: { value: 'battle-mage' },
+    });
+    const battleMageBuffs = screen.getByLabelText('Active magic attack buffs');
+    expect(battleMageBuffs.textContent).toContain('Dark Aura');
+    expect(battleMageBuffs.textContent).toContain('+7% Matt');
+    expect(screen.getByText(/automatic multiplier ×1\.224/)).toBeTruthy();
   });
 
   it('selects the Magician defaults when changing base class', () => {

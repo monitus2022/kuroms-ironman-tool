@@ -146,12 +146,18 @@ average range = (min + max) / 2`}</pre>
             <h3>Magician Spell Power</h3>
             <pre className="formula-block">{`My Character (final in-game panel values):
 Spell power S = Total INT + 5 × Matt + max(0, Total INT − 10,000)
-Quick Spell Power Calculator:
+
+Quick Spell Power Calculator / SCS:
   next INT = INT + INT increase
   next Matt = Matt + pre-buff Matt increase × active attack buff multiplier
   next S = next INT + 5 × next Matt + max(0, next INT − 10,000)
 
-SCS and Calculate DPM remain unavailable for Magician until the full damage pipeline is confirmed.`}</pre>
+SCS Optimizer scores every outcome with exact S (including the 10,000 INT
+breakpoint), and SCS Matt is treated as pre-buff gear Matt.
+Magician percentage Magic ATT job buffs: Blaze Wizard Final Flame Elemental
++3%, Battle Mage Dark Aura +7%; flat +40 / +10 already belong in panel Matt.
+Calculate DPM remains unavailable for Magician until the full damage pipeline
+is confirmed.`}</pre>
           </section>
 
           <section className="docs-section math-docs-section">
@@ -179,14 +185,21 @@ main_stat_per_scs_watt =
                 STR + DEX for Thief).
               </li>
               <li>
-                The Watt buff multiplier combines the automatic individual job buff (when
-                applicable in either mode — Bowmaster Marksmanship +25%, Corsair Jolly
-                Roger +20%, or Buccaneer Crossbones +15% using max-level values) with
-                mode/personal buffs. Ironman mode multiplies by Call of the Wild (+10%)
-                and Empress&apos;s Prayer (+4%), combined ×1.144. Regular mode applies Echo
-                of Hero (+4%, personal buff active by default) or Call of the Wild (+10%,
-                party checkbox that overrides Echo of Hero), plus optional Empress&apos;s
-                Prayer (+4%, party checkbox).
+                The attack buff multiplier combines the automatic individual job buff
+                (when applicable in either mode — Bowmaster Marksmanship +25%, Corsair
+                Jolly Roger +20%, Buccaneer Crossbones +15%, Blaze Wizard Final Flame
+                Elemental +3% Magic ATT, or Battle Mage Dark Aura +7% Magic ATT using
+                max-level values) with mode/personal buffs. Ironman mode multiplies by
+                Call of the Wild (+10%) and Empress&apos;s Prayer (+4%), combined
+                ×1.144. Regular mode applies Echo of Hero (+4%, personal buff active by
+                default) or Call of the Wild (+10%, party checkbox that overrides Echo
+                of Hero), plus optional Empress&apos;s Prayer (+4%, party checkbox).
+                For Magician, the same multiplier scales pre-buff Matt increases. The
+                Matt-to-INT reference shows both INT scaling tiers side by side with
+                the saved tier highlighted: below 10,000 INT, 1 SCS Matt ≈
+                5 × attack buff multiplier INT and +1 INT = +1 Spell Power; at
+                10,000 INT or higher, 1 SCS Matt ≈ 2.5 × attack buff multiplier INT
+                and +1 INT = +2 Spell Power.
               </li>
               <li>
                 If Farming or Boss has a saved rotation in Calculate DPM mode, DPM scales

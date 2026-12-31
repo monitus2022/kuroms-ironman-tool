@@ -2,16 +2,10 @@ import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { getClassDef, getWeaponWithMultiplier, STAT_LABELS } from '../data/classes';
 import { getSavedFarmingRate } from '../domain/farmingRate';
-import {
-  calculateCharacterWeaponAttackMultiplier,
-  calculateDamageRange,
-  toNum,
-} from '../domain/formula';
+import { toNum } from '../domain/formula';
 import {
   acceptedScsOutcomes,
   allScsOutcomes,
-  calculateProjectedScsRange,
-  calculateScsOutcomeRangeGain,
   estimateScsOutcomeSet,
   estimateScsThreshold,
   filterScsOutcomesByPercentOfMax,
@@ -32,7 +26,11 @@ import type {
   ScsState,
   ScsThresholdMode,
 } from '../domain/types';
-import { calculateWatkStatReference } from '../domain/scsRatios';
+import { calculateScsStatReference } from '../domain/scsRatios';
+import {
+  buildMaxPercentHelp,
+  createScsMetricProfile,
+} from '../domain/scsMetric';
 import { formatNumber } from '../format';
 import type { SiteMode } from '../siteMode';
 import type { ScsPolicyTone } from './ScsBudgetAdvisorCard';
@@ -47,9 +45,6 @@ interface ScsTabProps {
   setState: Dispatch<SetStateAction<AppState>>;
   mode?: SiteMode;
 }
-
-export const MAX_PERCENT_HELP =
-  'Percentage of the +20/10 outcome (perfect +20 main stat / +10 Watt) range increase for your saved character. Example: if +20/10 adds +1,420 range, 90% of max accepts outcomes adding at least +1,278 range. The same % can mean different rolls for different characters.';
 
 export type PinnedImpactSource =
   | 'thresholdA'
@@ -83,37 +78,22 @@ export function useScsTabModel({
   } | null>(null);
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-  const baselineRange = calculateDamageRange(
-    character.stats,
-    classDef,
-    weapon.multiplier,
-    toNum(character.weaponAttack),
-    toNum(character.masteryPercent),
-  );
-  const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
-    mode,
-    character,
-  );
-  const hasRangeStats =
-    toNum(character.weaponAttack) > 0 &&
-    toNum(character.stats[classDef.mainStat]) > 0;
+  const metric = createScsMetricProfile(character, classDef, weapon, mode);
+  const hasRangeStats = metric.hasStats;
+  const metricLabel = metric.metricLabel;
+  const metricTitle = metric.metricTitle;
+  const attackLabel = metric.attackLabel;
+  const maxPercentHelp = buildMaxPercentHelp(metricLabel, attackLabel);
 
   const outcomes = allScsOutcomes();
   const outcomeGains = new Map(
     outcomes.map((outcome) => {
-      const result = calculateScsOutcomeRangeGain(
-        character,
-        classDef,
-        weapon,
-        outcome,
-        baselineRange,
-        mode,
-      );
+      const result = metric.valueForOutcome(outcome);
       return [
         outcome.id,
         {
-          rangeGain: result.newRange.avg - baselineRange.avg,
-          rangeGainPercent: result.rangeGainPercent,
+          rangeGain: result.gain,
+          rangeGainPercent: result.gainPercent,
         },
       ];
     }),
@@ -344,19 +324,10 @@ export function useScsTabModel({
     averageAttribute: number,
     averageAttack: number,
   ) => {
-    const projection = calculateProjectedScsRange(
-      character,
-      classDef,
-      weapon,
-      baselineRange,
-      averageAttribute,
-      averageAttack,
-      slots,
-      mode,
-    );
+    const projection = metric.project(averageAttribute, averageAttack, slots);
     return {
-      totalGainValue: projection.rangeGainValue,
-      totalGainPercent: projection.rangeGainPercent,
+      totalGainValue: projection.gainValue,
+      totalGainPercent: projection.gainPercent,
     };
   };
   const policyCandidates = buildScsPolicyCandidates(
@@ -405,7 +376,7 @@ export function useScsTabModel({
     return {
       source: 'planner' as const,
       sourceLabel: 'Batch Planner',
-      label: `Top ${batchTopN} by range gain`,
+      label: `Top ${batchTopN} by ${metricLabel} gain`,
       detail: 'Loose path selected in Step 2',
       outcomes,
       available: outcomes.length > 0 && slots > 0,
@@ -531,7 +502,7 @@ export function useScsTabModel({
     : null;
   const rollCheckPercentOfMax =
     maxRangeGain > 0 ? (rollCheckGain.rangeGain / maxRangeGain) * 100 : 0;
-  const watkStatReference = calculateWatkStatReference(state, { mode });
+  const statReference = calculateScsStatReference(state, { mode });
 
   return {
     state,
@@ -556,8 +527,12 @@ export function useScsTabModel({
     setGridNotice,
     classDef,
     weapon,
-    baselineRange,
-    watkMultiplier,
+    metric,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    supportsDpmImpact: metric.supportsDpmImpact,
+    maxPercentHelp,
     hasRangeStats,
     outcomes,
     outcomeGains,
@@ -617,7 +592,7 @@ export function useScsTabModel({
     rollCheckPolicyAcceptedIds,
     rollCheckPolicyAccepts,
     rollCheckPercentOfMax,
-    watkStatReference,
+    statReference,
   };
 }
 

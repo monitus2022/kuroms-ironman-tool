@@ -25,7 +25,16 @@ export function ScsTab({
 }: ScsTabProps) {
   const effectiveMode: SiteMode = mode ?? (manualOnly ? 'regular' : 'ironman');
   const model = useScsTabModel({ state, setState, mode: effectiveMode });
-  const { scsSubTab, setScsSubTab, mainStatLabel, watkStatReference } = model;
+  const {
+    scsSubTab,
+    setScsSubTab,
+    mainStatLabel,
+    attackLabel,
+    metricTitle,
+    metricLabel,
+    statReference,
+  } = model;
+  const isMagicianMetric = metricLabel === 'spell power';
   const characterSetupComplete = state.character.setupComplete;
   const deepDiveOpen = scsSubTab === 'deepDive';
   const toggleDeepDive = () => {
@@ -64,6 +73,7 @@ export function ScsTab({
             state={state}
             setState={setState}
             badgeLabel="Required for SCS"
+            allowMagician
           />
         </ScsStep>
       )}
@@ -71,15 +81,22 @@ export function ScsTab({
       <ScsStep
         step={1}
         title="Enter SCS tier, slots to fill, and PP budget"
-        description="Set your SCS tier, scroll slots, and PP budget. Use the Watt-to-stat reference and Quick Roll Calculator to check value."
-        helpText="Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 Watt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier. The Watt-to-stat reference uses your saved character's current stats, weapon multiplier, effective mastery, secondary stats, and active Watt buff multiplier. The Quick Roll Calculator applies one chosen roll to your saved character and shows expected self-generation PP for that roll or better using this tier and slot count."
+        description={`Set your SCS tier, scroll slots, and PP budget. Use the ${attackLabel}-to-${mainStatLabel} reference and Quick Roll Calculator to check value.`}
+        helpText={
+          isMagicianMetric
+            ? 'Superior Chaos Scrolls roll +10 to +20 INT and +5 to +10 Matt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character INT, Magic attack (Matt), and active Matt buff multiplier to calculate exact Spell Power S = Total INT + 5 × Matt + max(0, Total INT − 10,000). The Matt-to-INT reference shows both INT scaling tiers (below 10,000 and 10,000 or higher) with your current tier highlighted; the Quick Roll Calculator applies one chosen roll to your saved character and shows expected self-generation PP for that roll or better using this tier and slot count.'
+            : 'Superior Chaos Scrolls roll +10 to +20 main stat and +5 to +10 Watt, each equally likely (11 × 6 = 66 outcomes per roll). Tiers have the same roll ranges and only differ in PP costs. The optimizer uses your saved My Character stats and Weapon attack multiplier. The Watt-to-stat reference uses your saved character\'s current stats, weapon multiplier, effective mastery, secondary stats, and active Watt buff multiplier. The Quick Roll Calculator applies one chosen roll to your saved character and shows expected self-generation PP for that roll or better using this tier and slot count.'
+        }
       >
         <div className="scs-step-two-col scs-step-1-grid">
           <div className="scs-step-1-side">
             <ScsSetupCard model={model} />
             <StatWatkRatioCard
               mainStatLabel={mainStatLabel}
-              reference={watkStatReference}
+              attackLabel={attackLabel}
+              metricTitle={metricTitle}
+              metricLabel={metricLabel}
+              reference={statReference}
             />
           </div>
           <ScsQuickRangeCard model={model} />
