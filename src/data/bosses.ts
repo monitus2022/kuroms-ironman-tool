@@ -5,7 +5,7 @@ export interface BossPreset {
   name: string;
   /** KuroDB mob ID used for the bundled local monster icon. */
   mobId: string;
-  /** Full 6-player (6/6) expedition HP from docs/player_progression.md. */
+  /** Full 6-player (6/6) expedition HP from docs/game-knowledge/player_progression.md. */
   fullHp: number;
   note?: string;
 }

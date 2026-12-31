@@ -49,7 +49,7 @@ Every curated record should reference a `sourceId` from `curated/sources.json`.
 
 ### `curated/item-references.json`
 
-Minimal info for **individual items** referenced by curated rules. Only items actually listed in `docs/player_progression.md` are included; never bulk-populate from the database.
+Minimal info for **individual items** referenced by curated rules. Only items actually listed in `docs/game-knowledge/player_progression.md` are included; never bulk-populate from the database.
 
 - `baseStats` stores the KuroDB **midpoint** value for each stat.
 - `attributeRoll` is the symmetric half-width shared by STR/DEX/INT/LUK.
@@ -176,7 +176,7 @@ Explicit superior eligibility because KuroDB has no reliable superior tag.
 
 ### `curated/fusing.json`
 
-Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/gear_rng.md`) with `nearest` rounding and destroys the source item.
+Set membership and deterministic fusion transitions. Fusing transfers 20% (currently, from `docs/game-knowledge/gear_rng.md`) with `nearest` rounding and destroys the source item.
 
 Fusions use `transferBasis: "final_total_stats"` (includes base stats, leveling, Maker crafting, scrolling, absorption, and superior gems), `includes`, and `weaponClassMustMatch: true`. Valid paths are Von Leon -> Empress, Empress -> Tyrant, Empress -> CRA/Fafnir, Tyrant -> AbsoLab, and CRA/Fafnir -> AbsoLab.
 
@@ -235,7 +235,7 @@ Manual boss grouping, order, difficulty, and key drops. Optional `itemNames` map
 
 ### `curated/non-boss-progression.json`
 
-Manual non-boss gear progression from `docs/player_progression.md`, attached to progression timeline stages.
+Manual non-boss gear progression from `docs/game-knowledge/player_progression.md`, attached to progression timeline stages.
 
 ```json
 {

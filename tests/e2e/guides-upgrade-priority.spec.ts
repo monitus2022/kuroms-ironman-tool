@@ -56,7 +56,7 @@ for (const mode of ['ironman', 'regular'] as const) {
     );
     await expect(dialog).toContainText('Raising the lower % gives the bigger gain.');
     await expect(dialog).toContainText('Mechanics may want Corsair (Summoning Damage)');
-    await expect(dialog).not.toContainText('docs/personal_upgrade_priority.md');
+    await expect(dialog).not.toContainText('docs/guides/personal_upgrade_priority.md');
 
     await page.getByRole('button', { name: 'Close upgrade priority guide' }).click();
     await expect(dialog).toBeHidden();

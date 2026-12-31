@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef } from 'react';
-import upgradePriorityMarkdown from '../../docs/personal_upgrade_priority.md?raw';
+import upgradePriorityMarkdown from '../../docs/guides/personal_upgrade_priority.md?raw';
 
 interface UpgradePriorityGuideDialogProps {
   open: boolean;

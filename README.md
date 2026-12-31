@@ -65,16 +65,25 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Documentation
 
-- [Damage formula](docs/formula.md) — formulas behind damage range, skill damage, DPM, farming efficiency, Power, and Hyper bonuses
-- [Simulation & validation](docs/simulation.md) — worked example validating the formula against in-game observations
-- [Kurobot Q&A](docs/kurobot_qa.md) — reference notes from KuroMS chatbot answers
-- [SCS optimization notes](docs/scs.md) — background on Superior Chaos Scroll optimization
+### Guides
+- [User guide](docs/guides/user-guide.md) — quick start walkthrough of every tab
+- [Upgrade Priority](docs/guides/personal_upgrade_priority.md) — Lv.40 skills, Hypers, Legion, and Hyper Stat order
+- [Should you play Ironman?](docs/guides/should_you_play_ironman.md) — Ironman overview, pros/cons, and job advice
+
+### Game knowledge
+- [Damage formula](docs/game-knowledge/formula.md) — formulas behind damage range, skill damage, DPM, farming efficiency, Power, Magician Spell Power, and Hyper bonuses
+- [Simulation & validation](docs/game-knowledge/simulation_mt.md) — worked example validating the formula against in-game observations
+- [Kurobot Q&A](docs/game-knowledge/kurobot_qa.md) — reference notes from KuroMS chatbot answers
+- [SCS optimization notes](docs/game-knowledge/scs.md) — background on Superior Chaos Scroll optimization
+- [Gear RNG notes](docs/game-knowledge/gear_rng.md) — scrolling, crafting, leveling, and fusing ranges
+- [Player progression](docs/game-knowledge/player_progression.md) — boss and gear progression path
+- [Magician damage testing](docs/game-knowledge/magician_testing.md) — protocol for verifying the Magician damage pipeline
+- [Experience notes](docs/game-knowledge/experience.md) — source notes and classic v83 experience table
+
+### Project and data
 - [Requirements](docs/requirements.md) — current feature specification
-- [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Versioning](docs/versioning.md) — release history and changelog
-- [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
 - [Experience table](data/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
-- [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](data/kuroms_mobs.csv) — bundled farming location data
 - [Data directory](data/README.md) — curated gear RNG/fusing/progression datasets, Hyper job/item mapping, and individual item references (no full-database snapshots)
 
