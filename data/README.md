@@ -2,6 +2,7 @@
 
 This folder holds curated datasets and the existing flat CSV datasets used by the app.
 
+- `game/` — validated cross-cutting/API-facing game registries (jobs/job lines, job buffs/effects, weapon types, equipment slots, support status, sources, manifest). See `game/README.md` and `docs/maintenance/registry-design.md`; validation runs through `npm run verify` (`src/domain/gameRegistry.ts`).
 - `curated/` — manually maintained KuroMS-specific knowledge from credited sources: RNG rules, superior eligibility, fusing, boss progression, Hyper job/item IDs, source credits, and individual item references.
 - `*.csv` — existing flat datasets: `experience.csv` and `kuroms_mobs.csv` are used directly by the app; `kuroms_mobs.csv` and `curated/boss-progression.json` include the individual KuroDB `Mob_ID` and `ETC_ID` values used for bundled monster, boss, and ETC icons in `public/mob-icons/{id}.png` and `public/etc-icons/{id}.png` (copied from KuroDB entity icons/item atlas tiles; custom Farming/Boss selections use the bundled Orange Mushroom icon `1210102.png`); `Hyper 1/2/3` drop rows intentionally leave `ETC_ID` blank because they represent job-specific variants and share a generic bundled `H` icon at `public/etc-icons/hyper.svg`; `gear_leveling.csv` and `gear_absorption.csv` are legacy reference tables only (runtime uses `curated/gear-rng.json`).
 

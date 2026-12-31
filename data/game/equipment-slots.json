@@ -281,6 +281,16 @@
       "sourceIds": [
         "repository-equipment-slots"
       ]
+    },
+    {
+      "apiSlot": "petEquip",
+      "label": "Pet Equip",
+      "category": "pet",
+      "canonicalSlot": "petEquip",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
     }
   ],
   "unknownSlotPolicy": {

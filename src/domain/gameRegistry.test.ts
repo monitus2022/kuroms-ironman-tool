@@ -6,6 +6,7 @@ import {
   getJobLineForJobId,
   getJobStatProfileForJob,
   getSupportCapability,
+  getSupportStatus,
   getWeaponTypeForItemId,
   validateGameRegistries,
 } from './gameRegistry';
@@ -68,8 +69,11 @@ describe('bundled game registries', () => {
     expect(getWeaponTypeForItemId(999999)).toBeNull();
     expect(getEquipmentSlotDefinition('faceAcc')?.label).toBe('Face Accessory');
     expect(getEquipmentSlotDefinition('newSlot')).toBeNull();
+    expect(getSupportStatus('calculated-dpm', 'shadower')).toBeNull();
+    expect(getSupportStatus('calculated-dpm', 'thief')).toBe('legacy');
+    expect(getSupportStatus('calculated-dpm', 'magician')).toBe('unsupported');
     expect(getSupportCapability('calculated-dpm')?.status).toBe('legacy');
-    expect(getSupportCapability('manual-dpm')?.status).toBe('supported');
-    expect(getSupportCapability('v-matrix')?.status).toBe('unknown');
+    expect(getSupportStatus('manual-dpm', 'magician')).toBe('supported');
+    expect(getSupportStatus('v-matrix', 'magician')).toBe('unknown');
   });
 });

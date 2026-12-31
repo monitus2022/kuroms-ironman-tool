@@ -1,5 +1,10 @@
 import { getJobLabel } from './jobCatalog';
-import { GAME_EQUIPMENT_SLOTS } from './gameRegistry';
+import {
+  GAME_EQUIPMENT_SLOTS,
+  getEquipmentSlotDefinition,
+  getWeaponTypeForItemId,
+  isRegisteredGameJob,
+} from './gameRegistry';
 
 export const CHARACTER_INFO_API_BASE =
   'https://playkuro.com/api/rankings/card/by-name';
@@ -139,6 +144,84 @@ const GEAR_STAT_LABELS: Array<[string, string]> = [
 
 export function normalizeCharacterIgn(value: string): string {
   return value.trim();
+}
+
+export type CharacterCardDiagnosticCode =
+  | 'unknown-job'
+  | 'unknown-equipment-slot'
+  | 'unknown-weapon-type'
+  | 'duplicate-weapon-slot';
+
+export interface CharacterCardDiagnostic {
+  code: CharacterCardDiagnosticCode;
+  title: string;
+  message: string;
+}
+
+/**
+ * Surface new/unknown API data instead of silently guessing. These notices are
+ * informational diagnostics; unknown equipment still displays using fallback
+ * labels and weapons without a registered type safely disable range basis.
+ */
+export function getCharacterCardDiagnostics(
+  card: CharacterInfoCard,
+): CharacterCardDiagnostic[] {
+  const diagnostics: CharacterCardDiagnostic[] = [];
+  if (card.job !== null && !isRegisteredGameJob(card.job)) {
+    diagnostics.push({
+      code: 'unknown-job',
+      title: 'New or unknown job',
+      message: `Job ${card.job} is not in the game registry yet. Class-specific calculations may be unavailable until it is reviewed.`,
+    });
+  }
+
+  const allItems = [
+    ...card.equipment.gear,
+    ...card.equipment.cosmetic,
+    ...card.equipment.pet,
+  ];
+  const unknownSlots = Array.from(
+    new Set(
+      allItems
+        .map((item) => item.slot)
+        .filter((slot) => slot !== '' && getEquipmentSlotDefinition(slot) === null),
+    ),
+  );
+  if (unknownSlots.length > 0) {
+    diagnostics.push({
+      code: 'unknown-equipment-slot',
+      title: 'Unknown equipment slot',
+      message: `Unrecognized slot${unknownSlots.length === 1 ? '' : 's'}: ${unknownSlots.join(', ')}. Items are shown with fallback labels but are not supported by gear calculations yet.`,
+    });
+  }
+
+  const combatWeapons = card.equipment.gear.filter(
+    (item) =>
+      item.slot === 'weapon' &&
+      !item.cosmetic &&
+      item.group.toLowerCase() !== 'cosmetic',
+  );
+  if (combatWeapons.length > 1) {
+    diagnostics.push({
+      code: 'duplicate-weapon-slot',
+      title: 'Multiple weapon-slot items',
+      message: `Detected ${combatWeapons.map((item) => item.name).join(', ')}. The main combat weapon is selected by combat-quality rules; other entries remain in equipment stats.`,
+    });
+  }
+  const unknownWeapons = combatWeapons.filter(
+    (item) =>
+      item.itemId !== null && getWeaponTypeForItemId(item.itemId) === null,
+  );
+  if (unknownWeapons.length > 0) {
+    diagnostics.push({
+      code: 'unknown-weapon-type',
+      title: 'Unknown weapon type',
+      message: `No weapon multiplier is registered for ${unknownWeapons
+        .map((item) => `${item.name} (${item.itemId})`)
+        .join(', ')}. Physical range estimates stay unavailable until the weapon type is reviewed.`,
+    });
+  }
+  return diagnostics;
 }
 
 export function getCharacterJobLabel(job: number | null): string {

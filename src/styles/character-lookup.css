@@ -1477,3 +1477,22 @@
   }
 }
 
+
+.character-info-diagnostics-card {
+  border-color: var(--border-accent);
+  background: var(--surface-gold-soft);
+}
+
+.character-info-diagnostics-list {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-code);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.character-info-diagnostics-list strong {
+  color: var(--text-strong);
+}

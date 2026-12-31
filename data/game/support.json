@@ -17,11 +17,27 @@
     {
       "id": "calculated-dpm",
       "status": "legacy",
-      "subjectType": "all",
+      "subjectType": "class",
       "subjects": [
-        "all"
+        "warrior",
+        "bowman",
+        "thief",
+        "pirateMelee",
+        "pirateRanged"
       ],
-      "reason": "Best-effort estimate; Magician disabled until full pipeline is supported; not expanded to new systems",
+      "reason": "Best-effort estimate; not expanded to new systems",
+      "sourceIds": [
+        "maintainer-decision-dpm"
+      ]
+    },
+    {
+      "id": "calculated-dpm",
+      "status": "unsupported",
+      "subjectType": "class",
+      "subjects": [
+        "magician"
+      ],
+      "reason": "Magician damage pipeline is not yet supported",
       "sourceIds": [
         "maintainer-decision-dpm"
       ]

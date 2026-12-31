@@ -165,6 +165,14 @@ export function getGameJobLine(id: string): GameJobLine | null {
   return GAME_JOBS.jobLines.find((line) => line.id === id) ?? null;
 }
 
+export function isRegisteredGameJob(jobId: number | null): boolean {
+  if (jobId === null || !Number.isFinite(jobId)) return false;
+  return (
+    getJobLineForJobId(jobId) !== null ||
+    GAME_JOBS.baseJobs.some((entry) => entry.jobId === jobId)
+  );
+}
+
 export function getJobLineForJobId(jobId: number | null): GameJobLine | null {
   if (jobId === null || !Number.isFinite(jobId)) return null;
   return (
@@ -209,10 +217,27 @@ export function getEquipmentSlotDefinition(
 
 export function getSupportCapability(
   id: string,
+  subject?: string,
 ): GameSupportCapability | null {
-  return (
-    GAME_SUPPORT.capabilities.find((capability) => capability.id === id) ?? null
+  const entries = GAME_SUPPORT.capabilities.filter(
+    (capability) => capability.id === id,
   );
+  if (entries.length === 0) return null;
+  if (subject === undefined) return entries[0];
+  return (
+    entries.find(
+      (capability) =>
+        capability.subjects.includes('all') ||
+        capability.subjects.includes(subject),
+    ) ?? null
+  );
+}
+
+export function getSupportStatus(
+  id: string,
+  subject?: string,
+): GameSupportCapability['status'] | null {
+  return getSupportCapability(id, subject)?.status ?? null;
 }
 
 const GAME_FACT_STATUSES = new Set<GameFactStatus>([
@@ -483,12 +508,8 @@ export function validateGameRegistries(): string[] {
     errors.push('equipment-slots.json: missing unknownSlotPolicy.diagnostic');
   }
 
-  const capabilityIds = new Set<string>();
+  const capabilitySubjects = new Map<string, Set<string>>();
   for (const capability of GAME_SUPPORT.capabilities) {
-    if (capabilityIds.has(capability.id)) {
-      errors.push(`support.json: duplicate capability ${capability.id}`);
-    }
-    capabilityIds.add(capability.id);
     if (!SUPPORT_STATUSES.has(capability.status)) {
       errors.push(`support.json: capability ${capability.id} invalid status`);
     }
@@ -497,6 +518,17 @@ export function validateGameRegistries(): string[] {
     }
     if (!Array.isArray(capability.subjects) || capability.subjects.length === 0) {
       errors.push(`support.json: capability ${capability.id} missing subjects`);
+    }
+    let seenSubjects = capabilitySubjects.get(capability.id);
+    if (!seenSubjects) {
+      seenSubjects = new Set<string>();
+      capabilitySubjects.set(capability.id, seenSubjects);
+    }
+    for (const subject of capability.subjects) {
+      if (seenSubjects.has(subject)) {
+        errors.push(`support.json: duplicate capability ${capability.id} subject ${subject}`);
+      }
+      seenSubjects.add(subject);
     }
     checkSources(`support.json capability ${capability.id}`, capability.sourceIds);
   }

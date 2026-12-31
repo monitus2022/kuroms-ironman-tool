@@ -1,6 +1,6 @@
 # Game Knowledge Registry Design (Phase 2)
 
-Status: design accepted. Initial Phase 2B slice implemented in v3.5.2: `data/game/` jobs, effects, weapon types, equipment slots, support, sources, manifest, validator, and module migration to those registries without changing calculation behavior.
+Status: design accepted and implemented in v3.5.2: `data/game/` jobs, effects, weapon types, equipment slots, support, sources, manifest, validator, module migration to those registries, API compatibility diagnostics, support-matrix DPM guard, and knowledge index. Still future/gradual: replacing every remaining one-off UI support check, moving progression/gear wrappers, and expanding effect primitives for future systems.
 
 ## Goal
 

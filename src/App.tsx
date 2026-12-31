@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { isMagicianClassKey } from './data/classes';
+import { getSupportStatus } from './domain/gameRegistry';
 import { BossTab } from './components/BossTab';
 import { CharacterInfoTab, type CharacterInfoLookupRequest } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
@@ -146,6 +147,8 @@ export default function App() {
       }
     : state;
   const isMagicianCharacter = isMagicianClassKey(state.character.classKey);
+  const calculatedDpmSupported =
+    getSupportStatus('calculated-dpm', state.character.classKey) !== 'unsupported';
   const needsCharacterSetup =
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
@@ -609,14 +612,14 @@ export default function App() {
         {tab !== 'character' && (
           <div className="panel-grid">
             {tab === 'farming' &&
-              (isMagicianCharacter && farmingDpmMode === 'calculate' ? (
+              (!calculatedDpmSupported && farmingDpmMode === 'calculate' ? (
                 <MagicianUnsupportedNotice tool="Calculate DPM" />
               ) : (
                 <FarmingTab state={effectiveState} setState={setState} />
               ))}
             {tab === 'boss' &&
               !isRegular &&
-              (isMagicianCharacter && bossDpmMode === 'calculate' ? (
+              (!calculatedDpmSupported && bossDpmMode === 'calculate' ? (
                 <MagicianUnsupportedNotice tool="Calculate DPM" />
               ) : (
                 <BossTab state={effectiveState} setState={setState} />
