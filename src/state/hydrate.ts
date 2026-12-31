@@ -1,8 +1,9 @@
-import { getClassDef } from '../data/classes';
+import { CLASSES, getClassDef } from '../data/classes';
 import { normalizeCharacterJobId } from '../domain/characterJobs';
 import type {
   AppState,
   Bucket,
+  CharacterClassSelection,
   CharacterState,
   Num,
   Stats,
@@ -67,11 +68,58 @@ export function hydrateCharacter(
     ...defaults.stats,
     ...(parsedStats ?? {}),
   };
+  // v3.4.9 stored Magician Matt in weaponAttack; migrate it to the dedicated
+  // magicAttack field and leave physical Weapon attack empty.
+  const hasStoredMagicAttack = Object.prototype.hasOwnProperty.call(
+    characterRest,
+    'magicAttack',
+  );
+  const legacyMagicianWeaponAttack =
+    classDef.key === 'magician' && !hasStoredMagicAttack
+      ? characterRest.weaponAttack
+      : undefined;
+  const magicAttack =
+    characterRest.magicAttack ??
+    legacyMagicianWeaponAttack ??
+    defaults.magicAttack;
+  const weaponAttack =
+    classDef.key === 'magician' && !hasStoredMagicAttack
+      ? defaults.weaponAttack
+      : (characterRest.weaponAttack ?? defaults.weaponAttack);
+  const hasStoredQuickAddInt = Object.prototype.hasOwnProperty.call(
+    characterRest,
+    'quickAddInt',
+  );
+  const hasStoredQuickAddMagicAttack = Object.prototype.hasOwnProperty.call(
+    characterRest,
+    'quickAddMagicAttack',
+  );
+  const quickAddInt =
+    characterRest.quickAddInt ??
+    (classDef.key === 'magician' && !hasStoredQuickAddInt
+      ? characterRest.quickAddAttribute
+      : undefined) ??
+    defaults.quickAddInt;
+  const quickAddMagicAttack =
+    characterRest.quickAddMagicAttack ??
+    (classDef.key === 'magician' && !hasStoredQuickAddMagicAttack
+      ? characterRest.quickAddWatt
+      : undefined) ??
+    defaults.quickAddMagicAttack;
+  const quickAddAttribute =
+    classDef.key === 'magician' && !hasStoredQuickAddInt
+      ? defaults.quickAddAttribute
+      : (characterRest.quickAddAttribute ?? defaults.quickAddAttribute);
+  const quickAddWatt =
+    classDef.key === 'magician' && !hasStoredQuickAddMagicAttack
+      ? defaults.quickAddWatt
+      : (characterRest.quickAddWatt ?? defaults.quickAddWatt);
   const derivedSetupComplete = isCharacterSetupReady({
     classKey,
     jobId,
     stats,
-    weaponAttack: characterRest.weaponAttack ?? defaults.weaponAttack,
+    weaponAttack,
+    magicAttack,
     masteryPercent: characterRest.masteryPercent ?? defaults.masteryPercent,
     critRate: characterRest.critRate ?? defaults.critRate,
     critDamage: characterRest.critDamage ?? defaults.critDamage,
@@ -82,22 +130,54 @@ export function hydrateCharacter(
       ? value
       : fallback;
   };
+  const parseClassSelections = (
+    raw: unknown,
+  ): Partial<Record<AppState['character']['classKey'], CharacterClassSelection>> => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const result: Partial<
+      Record<AppState['character']['classKey'], CharacterClassSelection>
+    > = {};
+    for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+      const classDefForKey = CLASSES.find((entry) => entry.key === key);
+      if (!classDefForKey || !value || typeof value !== 'object') continue;
+      const source = value as Record<string, unknown>;
+      const rawWeaponId =
+        typeof source.weaponId === 'string' ? source.weaponId : '';
+      const weaponId = classDefForKey.weapons.some(
+        (weapon) => weapon.id === rawWeaponId,
+      )
+        ? rawWeaponId
+        : classDefForKey.weapons[0].id;
+      const jobId = normalizeCharacterJobId(
+        classDefForKey.key,
+        typeof source.jobId === 'string' ? source.jobId : undefined,
+        weaponId,
+      );
+      result[classDefForKey.key] = { jobId, weaponId };
+    }
+    return result;
+  };
 
   return {
     ...defaults,
     ...characterRest,
     jobId,
+    classSelections: parseClassSelections(characterRest.classSelections),
     setupComplete:
       typeof characterRest.setupComplete === 'boolean'
         ? characterRest.setupComplete
         : derivedSetupComplete,
+    weaponAttack,
+    magicAttack,
     quickAddAttribute: parseQuickDelta(
-      characterRest.quickAddAttribute,
+      quickAddAttribute,
       defaults.quickAddAttribute,
     ),
-    quickAddWatt: parseQuickDelta(
-      characterRest.quickAddWatt,
-      defaults.quickAddWatt,
+    quickAddWatt: parseQuickDelta(quickAddWatt, defaults.quickAddWatt),
+    quickAddInt: parseQuickDelta(quickAddInt, defaults.quickAddInt),
+    quickAddMagicAttack: parseQuickDelta(
+      quickAddMagicAttack,
+      defaults.quickAddMagicAttack,
     ),
     stats,
     powerExStr: pickExclusion(characterRest.powerExStr, legacyExclusionFor('str')),

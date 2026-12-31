@@ -299,7 +299,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           <div className="yield-column">
             <div className="stat-box">
               <span>PP / kill</span>
-              <strong>{noPp ? '0 (no drop)' : formatNumber(mobHp / 1e8, 2)}</strong>
+              <strong>{noPp ? '0 (no drop)' : formatNumber(mobHp / 1e8, 3)}</strong>
             </div>
             <label className="field">
               <span>PP rate multiplier</span>

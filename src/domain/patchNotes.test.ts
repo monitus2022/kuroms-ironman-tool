@@ -41,10 +41,28 @@ describe('patch notes parser', () => {
     ]);
   });
 
+  it('hides internal docs and test-maintenance bullets from in-app patch notes', () => {
+    const releases = parsePatchNotes(
+      [
+        '## v9.9.9 (2026-12-31) — Test release',
+        '',
+        '- Player-facing change',
+        '- **Docs and tests:** updated `docs/guides/user-guide.md` and regression tests',
+        '- Updated requirements, README, and tests',
+        '- **Docs organization:** moved files into `docs/game-knowledge/`',
+        '- Another player-facing change',
+      ].join('\n'),
+    );
+    expect(releases[0].items.map((item) => item.text)).toEqual([
+      'Player-facing change',
+      'Another player-facing change',
+    ]);
+  });
+
   it('parses the repository changelog with the current release first', () => {
     const releases = parsePatchNotes(versioningMarkdown);
     expect(releases.length).toBeGreaterThan(10);
-    expect(releases[0].version).toBe('v3.4.9');
+    expect(releases[0].version).toBe('v3.4.10');
     expect(releases[0].date).toBe('2026-12-31');
     expect(releases[0].items.length).toBeGreaterThan(0);
     expect(

@@ -70,7 +70,7 @@ const PERSONAL_ECHO_OF_HERO: CharacterAttackBuff = {
   id: 'echo-of-hero',
   label: 'Echo of Hero',
   percent: 4,
-  source: 'Personal buff · overridden by Call of the Wild',
+  source: 'Personal buff · active when Call of the Wild is off',
 };
 
 const PARTY_EMPRESS_PRAYER: CharacterAttackBuff = {

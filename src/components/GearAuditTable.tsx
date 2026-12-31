@@ -351,9 +351,8 @@ export function GearAuditTable({
     "Empress's Prayer",
   ];
   const rangeBuffOptions: Array<{ key: RangeBuffKey; label: string }> = [
-    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
-    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
-    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
+    { key: 'hasCallOfTheWild', label: 'Call of the Wild (+10%)' },
+    { key: 'hasEmpressPrayer', label: "Empress's Prayer (+4%)" },
   ];
   const isMagicianBasis = rangeBasis?.kind === 'magician';
   const gainHeaderLabel = isMagicianBasis ? 'Spell power gain' : 'Range gain';
@@ -483,7 +482,7 @@ export function GearAuditTable({
                 ? "Spell power gain uses S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) with the public card's boosted base stats and displayed equipment stats. Active lookup attack buffs (Call of the Wild / Empress's Prayer / applicable job buffs; Ironman fixed @buffme or Regular lookup settings) multiply equipment Matt. Maple / Monkey Warrior boosts base stats only. No weapon multiplier; other mage Matt buffs, passives, set bonuses, and unlisted sources are not invented."
                 : isIronman
                   ? "Range gain automatically uses Ironman @buffme values: Maple / Monkey Warrior Lv 50 (+25% base stats), Call of the Wild + Empress's Prayer (×1.144 Watt), plus the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%). It also adds the equipment stats sum, gear Watt/Matt with those active Watt buffs, and equipped weapon multiplier using maximum range (no mastery assumption). No manual buff controls are needed in Ironman mode; other passives and set bonuses are not invented."
-                  : "Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt with active lookup Watt buffs and the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%), and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Regular controls are independent from My Character; uncheck party buffs your party does not provide."
+                  : "Range gain uses the looked-up character's base stats boosted by Maple Warrior / Monkey Warrior, plus the equipment stats sum, gear Watt/Matt with active lookup Watt buffs and the automatic individual job weapon attack buff from the public card's job when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%), and equipped weapon multiplier using maximum range (no mastery assumption). Other passives and set bonuses are not invented. Echo of Hero (+4%) applies automatically whenever Call of the Wild is off. Tick Call of the Wild / Empress's Prayer only if your party provides them."
             }
           />
         </span>
@@ -538,6 +537,9 @@ export function GearAuditTable({
                 </label>
               ))}
             </div>
+            <span className="gear-range-job-buff">
+              Echo of Hero +4% auto unless Call of the Wild is on
+            </span>
             {isMagicianBasis ? (
               <span className="gear-range-job-buff">
                 Attack buffs multiply Gear Matt
@@ -688,25 +690,27 @@ export function GearAuditTable({
                         className="gear-fuse-cell"
                         colSpan={2 + statColumns.length + 2}
                       >
-                        <span className="gear-fuse-label">
-                          Fuse with {fusion.donor.name}
-                        </span>
-                        <span className="gear-fuse-bonus">
-                          {fusion.bonuses
-                            .map(
-                              (bonus) =>
-                                `+${formatNumber(bonus.value, 0)} ${bonus.label}`,
-                            )
-                            .join(' / ')}
-                        </span>
-                        <span className="gear-fuse-gain">
-                          +{formatNumber(fusionGap, 0)}{' '}
-                          {usesRangeGain
-                            ? isMagicianBasis
-                              ? 'est. spell power gain'
-                              : 'est. max range gain'
-                            : 'raw stat gain'}
-                        </span>
+                        <div className="gear-fuse-content">
+                          <span className="gear-fuse-label">
+                            Fuse with {fusion.donor.name}
+                          </span>
+                          <span className="gear-fuse-bonus">
+                            {fusion.bonuses
+                              .map(
+                                (bonus) =>
+                                  `+${formatNumber(bonus.value, 0)} ${bonus.label}`,
+                              )
+                              .join(' / ')}
+                          </span>
+                          <span className="gear-fuse-gain">
+                            +{formatNumber(fusionGap, 0)}{' '}
+                            {usesRangeGain
+                              ? isMagicianBasis
+                                ? 'est. spell power gain'
+                                : 'est. max range gain'
+                              : 'raw stat gain'}
+                          </span>
+                        </div>
                       </td>
                     </tr>
                   )}

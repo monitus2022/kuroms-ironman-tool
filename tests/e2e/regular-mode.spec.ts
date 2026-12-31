@@ -190,28 +190,26 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByLabel('Job', { exact: true })).toHaveValue('shadower');
   const buffList = page.getByLabel('Active weapon attack buffs');
   const buffNames = buffList.locator('.watk-buff-item-name');
-  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
-  await expect(
-    page.getByText('Echo of Hero (+4%) is overridden by Call of the Wild.'),
-  ).toBeVisible();
   const callCheckbox = page.getByRole('checkbox', {
     name: /Call of the Wild/,
   });
   await expect(callCheckbox).toBeChecked();
+  await expect(
+    page.getByText('Echo of Hero (+4%) is overridden by Call of the Wild.'),
+  ).toBeVisible();
   await callCheckbox.uncheck();
-  await expect(buffNames).toHaveText(['Echo of Hero', "Empress's Prayer"]);
+  await expect(buffNames).toHaveText(['Echo of Hero']);
+  await expect(
+    page.getByText('Echo of Hero (+4% Watt) applies automatically while Call of the Wild is off.'),
+  ).toBeVisible();
   await callCheckbox.check();
-  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
+  await expect(buffList).toHaveCount(0);
   await page.getByLabel('Base class', { exact: true }).selectOption('bowman');
   await expect(page.getByLabel('Job', { exact: true })).toHaveValue('bowmaster');
-  await expect(buffNames).toHaveText([
-    'Marksmanship',
-    'Call of the Wild',
-    "Empress's Prayer",
-  ]);
+  await expect(buffNames).toHaveText(['Marksmanship']);
   await expect(page.getByText(/automatic multiplier ×1\.43\b/)).toBeVisible();
   await page.getByLabel('Job', { exact: true }).selectOption('marksman');
-  await expect(buffNames).toHaveText(['Call of the Wild', "Empress's Prayer"]);
+  await expect(buffList).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Damage bonuses' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Quick Range Calculator' })).toBeVisible();
 

@@ -148,8 +148,8 @@ export function RankingsInfographics({
   return <div className="rankings-infographics">
           <div className="rankings-summary" aria-live="polite">
             <p>
-              <strong>{formatNumber(filteredCounts.total, 0)}</strong> matching of{' '}
-              <strong>{formatNumber(counts.total, 0)}</strong> Lv {minLevel}+{' '}
+              <strong>{formatNumber(filteredCounts.total, 0)}</strong> matching
+              out of <strong>{formatNumber(counts.total, 0)}</strong> Lv 280+{' '}
               {playerNoun}
             </p>
             <p className="rankings-meta">

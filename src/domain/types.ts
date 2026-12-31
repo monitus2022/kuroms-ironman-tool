@@ -57,18 +57,27 @@ export interface SkillSet {
 
 export type Mode = 'farming' | 'boss';
 
+export interface CharacterClassSelection {
+  jobId: string;
+  weaponId: string;
+}
+
 export interface CharacterState {
   classKey: ClassKey;
   jobId: string;
   weaponId: string;
+  classSelections: Partial<Record<ClassKey, CharacterClassSelection>>;
   setupComplete: boolean;
   stats: Stats;
   weaponAttack: Num;
+  magicAttack: Num;
   masteryPercent: Num;
   critRate: Num;
   critDamage: Num;
   quickAddAttribute: Num;
   quickAddWatt: Num;
+  quickAddInt: Num;
+  quickAddMagicAttack: Num;
   powerExStr: Num;
   powerExDex: Num;
   powerExLuk: Num;

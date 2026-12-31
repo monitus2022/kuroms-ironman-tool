@@ -30,17 +30,22 @@ export function RangeQuickCalculatorCard({
   const mainStatLabel = STAT_LABELS[classDef.mainStat];
   const mainStatValue = toNum(character.stats[classDef.mainStat]);
   const weaponAttackValue = toNum(character.weaponAttack);
+  const magicAttackValue = toNum(character.magicAttack);
   const masteryValue = toNum(character.masteryPercent);
   const hasInputs = isMagician
-    ? mainStatValue > 0 && weaponAttackValue > 0
+    ? character.stats.int !== '' && character.magicAttack !== ''
     : mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
   const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
     mode,
     character,
   );
 
-  const addAttribute = toNum(character.quickAddAttribute);
-  const addWatt = toNum(character.quickAddWatt);
+  const addAttribute = toNum(
+    isMagician ? character.quickAddInt : character.quickAddAttribute,
+  );
+  const addWatt = toNum(
+    isMagician ? character.quickAddMagicAttack : character.quickAddWatt,
+  );
   const panelWattAdded = addWatt * watkMultiplier;
 
   const currentRange = calculateDamageRange(
@@ -62,12 +67,12 @@ export function RangeQuickCalculatorCard({
     masteryValue,
   );
   const currentSpellPower = isMagician
-    ? calculateMagicianSpellPower(mainStatValue, weaponAttackValue)
+    ? calculateMagicianSpellPower(mainStatValue, magicAttackValue)
     : 0;
   const newSpellPower = isMagician
     ? calculateMagicianSpellPower(
         mainStatValue + addAttribute,
-        weaponAttackValue + panelWattAdded,
+        magicAttackValue + panelWattAdded,
       )
     : 0;
   const currentValue = isMagician ? currentSpellPower : currentRange.avg;
@@ -107,23 +112,39 @@ export function RangeQuickCalculatorCard({
         <label className="field">
           <span>{mainStatLabel} increase</span>
           <NumInput
-            value={character.quickAddAttribute}
+            value={
+              isMagician ? character.quickAddInt : character.quickAddAttribute
+            }
             min={0}
             step="any"
             placeholder="e.g. 20"
             onValueChange={(value) =>
-              updateCharacter({ quickAddAttribute: value })
+              updateCharacter(
+                isMagician
+                  ? { quickAddInt: value }
+                  : { quickAddAttribute: value },
+              )
             }
           />
         </label>
         <label className="field">
           <span>{secondStatLabel} increase (pre-buff)</span>
           <NumInput
-            value={character.quickAddWatt}
+            value={
+              isMagician
+                ? character.quickAddMagicAttack
+                : character.quickAddWatt
+            }
             min={0}
             step="any"
             placeholder="e.g. 9"
-            onValueChange={(value) => updateCharacter({ quickAddWatt: value })}
+            onValueChange={(value) =>
+              updateCharacter(
+                isMagician
+                  ? { quickAddMagicAttack: value }
+                  : { quickAddWatt: value },
+              )
+            }
           />
         </label>
       </div>

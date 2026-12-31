@@ -143,6 +143,18 @@ average range = (min + max) / 2`}</pre>
           </section>
 
           <section className="docs-section math-docs-section">
+            <h3>Magician Spell Power</h3>
+            <pre className="formula-block">{`My Character (final in-game panel values):
+Spell power S = Total INT + 5 × Matt + max(0, Total INT − 10,000)
+Quick Spell Power Calculator:
+  next INT = INT + INT increase
+  next Matt = Matt + pre-buff Matt increase × active attack buff multiplier
+  next S = next INT + 5 × next Matt + max(0, next INT − 10,000)
+
+SCS and Calculate DPM remain unavailable for Magician until the full damage pipeline is confirmed.`}</pre>
+          </section>
+
+          <section className="docs-section math-docs-section">
             <h3>Watt-to-stat reference ratio</h3>
             <p>
               The reference panel shows how much extra average range and DPM you get per
@@ -385,14 +397,6 @@ from job skills, passives, or set bonuses are not visible in Character Lookup.`}
               Magician Formula card on Gear Progression shows the same formula with
               the current card&apos;s stat breakdown.
             </p>
-            <pre className="formula-block">{`My Character (final in-game panel values):
-Spell power S = Total INT + 5 × Matt + max(0, Total INT − 10,000)
-Quick Spell Power Calculator:
-  next INT = INT + INT increase
-  next Matt = Matt + pre-buff Matt increase × active attack buff multiplier
-  next S = next INT + 5 × next Matt + max(0, next INT − 10,000)
-
-SCS and Calculate DPM remain unavailable for Magician until the full damage pipeline is confirmed.`}</pre>
             <pre className="formula-block">{`prime stat = base max + Maker crafting max + leveling max + absorption max
              + scrolling max + superior gems + fusion donor bonus
 
@@ -409,7 +413,8 @@ lookup panel Watt ≈ gear Watt/Matt sum × active lookup Watt buff multiplier
 
 Ironman Lookup: Maple/Monkey Warrior Lv 50 (+25%),
   Call of the Wild + Empress's Prayer (×1.144)
-Regular Lookup: saved Maple/Watt lookup settings
+Regular Lookup: saved Maple and attack-buff settings
+  (Call of the Wild / Empress's Prayer; Echo of Hero auto when Call is off)
 
 maximum-range weight per +1 primary stat =
   equipped weapon multiplier × panel Watt / 100

@@ -39,10 +39,7 @@ interface CharacterComparePanelProps {
 
 type SharedRangeSettings = Pick<
   CharacterLookupSettings,
-  | 'hasEchoOfHero'
-  | 'hasCallOfTheWild'
-  | 'hasEmpressPrayer'
-  | 'mapleWarriorLevel'
+  'hasCallOfTheWild' | 'hasEmpressPrayer' | 'mapleWarriorLevel'
 >;
 
 interface CompareSideData {
@@ -56,7 +53,6 @@ interface CompareSideData {
 function defaultSharedRangeSettings(): SharedRangeSettings {
   const defaults = createDefaultCharacterLookupSettings();
   return {
-    hasEchoOfHero: defaults.hasEchoOfHero,
     hasCallOfTheWild: defaults.hasCallOfTheWild,
     hasEmpressPrayer: defaults.hasEmpressPrayer,
     mapleWarriorLevel: defaults.mapleWarriorLevel,
@@ -107,7 +103,7 @@ function stageDisplayName(report: GearProgressionReport): string {
 function activeBuffLabels(settings: CharacterLookupSettings): string[] {
   const labels: string[] = [];
   if (settings.hasCallOfTheWild) labels.push('Call of the Wild');
-  else if (settings.hasEchoOfHero) labels.push('Echo of Hero');
+  else labels.push('Echo of Hero');
   if (settings.hasEmpressPrayer) labels.push("Empress's Prayer");
   return labels;
 }
@@ -367,12 +363,11 @@ export function CharacterComparePanel({
     [rightCard, lookupByIgn, sharedOverride, mode],
   );
   const rangeBuffOptions: Array<{
-    key: 'hasEchoOfHero' | 'hasCallOfTheWild' | 'hasEmpressPrayer';
+    key: 'hasCallOfTheWild' | 'hasEmpressPrayer';
     label: string;
   }> = [
-    { key: 'hasEchoOfHero', label: 'Echo of Hero' },
-    { key: 'hasCallOfTheWild', label: 'Call of the Wild' },
-    { key: 'hasEmpressPrayer', label: "Empress's Prayer" },
+    { key: 'hasCallOfTheWild', label: 'Call of the Wild (+10%)' },
+    { key: 'hasEmpressPrayer', label: "Empress's Prayer (+4%)" },
   ];
   const rows = useMemo(
     () =>
@@ -389,6 +384,28 @@ export function CharacterComparePanel({
     [left, right],
   );
   const sameStatProfile = hasMatchingStatProfiles(left.report, right.report);
+  const bothMagician =
+    left.rangeBasis?.kind === 'magician' &&
+    right.rangeBasis?.kind === 'magician';
+  const bothPhysical =
+    left.rangeBasis?.kind === 'physical' &&
+    right.rangeBasis?.kind === 'physical';
+  const metricPhrase = bothMagician
+    ? 'spell power'
+    : bothPhysical
+      ? 'range'
+      : 'range / spell power';
+  const ironmanAutoText = bothMagician
+    ? `Ironman automatic: Maple / Monkey Warrior Lv ${IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+${getMapleWarriorBoostPercent(
+        IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
+      )}% base stats) · Call of the Wild + Empress's Prayer (×1.144 Matt) · no weapon multiplier or individual job attack buff for Magician`
+    : bothPhysical
+      ? `Ironman automatic: Maple / Monkey Warrior Lv ${IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+${getMapleWarriorBoostPercent(
+          IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
+        )}% base stats) · Call of the Wild + Empress's Prayer (×1.144 Watt) · automatic individual job weapon attack buff per character`
+      : `Ironman automatic: Maple / Monkey Warrior Lv ${IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+${getMapleWarriorBoostPercent(
+          IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
+        )}% base stats) · Call of the Wild + Empress's Prayer (×1.144 Watt / Matt per character) · automatic individual job weapon attack buff where applicable`;
 
   return (
     <>
@@ -396,7 +413,7 @@ export function CharacterComparePanel({
         <div className="card-header">
           <div className="card-title">
             <h2>Character Comparison</h2>
-            <HelpHint text="Read-only comparison of two public characters. Range gain and Gear % are calculated independently per character from its stats and equipment; the shared range settings override in Gear Comparison applies to both sides in Regular mode when enabled, while Ironman mode uses fixed automatic @buffme and job buff settings. Fused selections stay per character. Absolute range values are not directly comparable across different jobs or base stats." />
+            <HelpHint text="Read-only comparison of two public characters. Range gain and Gear % are calculated independently per character from its stats and equipment; the shared range settings override in Gear Comparison applies to both sides in Regular mode when enabled, while Ironman mode uses fixed automatic @buffme and job buff settings. Fused selections stay per character. Absolute range or spell power values are not directly comparable across different jobs or base stats." />
           </div>
           <span className="badge">Read-only comparison</span>
         </div>
@@ -413,8 +430,8 @@ export function CharacterComparePanel({
           />
         </div>
         <p className="sim-meta">
-          Net range and Gear % are separate per-character estimates; they are
-          not a combined power ranking. Stages use equipped boss gear only.
+          Net {metricPhrase} and Gear % are separate per-character estimates; they
+          are not a combined power ranking. Stages use equipped boss gear only.
         </p>
       </section>
 
@@ -433,11 +450,7 @@ export function CharacterComparePanel({
             aria-label="Automatic Ironman range settings"
           >
             <span className="character-compare-auto-range">
-              Ironman automatic: Maple / Monkey Warrior Lv{' '}
-              {IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL} (+
-              {getMapleWarriorBoostPercent(IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL)}%
-              base stats) · Call of the Wild + Empress&apos;s Prayer (×1.144
-              Watt) · automatic individual job weapon attack buff per character
+              {ironmanAutoText}
             </span>
           </div>
         ) : (
@@ -492,6 +505,9 @@ export function CharacterComparePanel({
                 </label>
               ))}
             </div>
+            <span className="gear-range-job-buff">
+              Echo of Hero +4% auto unless Call of the Wild is on
+            </span>
           </div>
         )}
         {!sameStatProfile && (
@@ -612,9 +628,9 @@ export function CharacterComparePanel({
           ))}
         </div>
         <p className="sim-meta">
-          Read-only comparison. Fused selections remain per character. Net range
-          values are calculated separately per character and are not directly
-          comparable across different jobs or base stats.
+          Read-only comparison. Fused selections remain per character. Net{' '}
+          {metricPhrase} values are calculated separately per character and are
+          not directly comparable across different jobs or base stats.
         </p>
       </section>
     </>

@@ -8,7 +8,7 @@ import {
 } from '../data/classes';
 import {
   getCharacterJobOptions,
-  getDefaultCharacterJobId,
+  normalizeCharacterJobId,
 } from '../domain/characterJobs';
 import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
 import {
@@ -52,10 +52,20 @@ export function CharacterPanel({
     character,
   );
   const attackBuffs = getCharacterAttackBuffs(mode, character);
+  const visibleBuffList = isRegular
+    ? attackBuffs.filter(
+        (buff) =>
+          buff.id !== 'call-of-the-wild' && buff.id !== 'empress-prayer',
+      )
+    : attackBuffs;
   const jobOptions = getCharacterJobOptions(character.classKey);
   const selectedJobLabel =
     jobOptions.find((option) => option.id === character.jobId)?.label ?? 'this job';
   const weaponAttackValue = toNum(character.weaponAttack);
+  const magicAttackValue = toNum(character.magicAttack);
+  const attackInputValue = isMagician
+    ? character.magicAttack
+    : character.weaponAttack;
   const weaponAttackLabel = isMagician ? 'Magic attack (Matt)' : 'Weapon attack';
   const attackStatUnit = isMagician ? 'Matt' : 'Watt';
   const masteryValue = toNum(character.masteryPercent);
@@ -63,10 +73,11 @@ export function CharacterPanel({
   const powerPrimaryValue = toNum(character.stats[classDef.powerPrimary]);
   const hasRangeInputs =
     mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
-  const hasSpellPowerInputs = mainStatValue > 0 && weaponAttackValue > 0;
+  const hasSpellPowerInputs =
+    character.stats.int !== '' && character.magicAttack !== '';
   const hasPowerInputs = powerPrimaryValue > 0 && weaponAttackValue > 0;
   const spellPower = isMagician
-    ? calculateMagicianSpellPower(mainStatValue, weaponAttackValue)
+    ? calculateMagicianSpellPower(mainStatValue, magicAttackValue)
     : 0;
 
   const range = calculateDamageRange(
@@ -121,12 +132,38 @@ export function CharacterPanel({
   };
 
   const handleClassChange = (classKey: ClassKey) => {
-    const nextClass = getClassDef(classKey);
-    const weaponId = nextClass.weapons[0].id;
-    updateCharacter({
-      classKey,
-      weaponId,
-      jobId: getDefaultCharacterJobId(classKey, weaponId),
+    if (classKey === character.classKey) return;
+    setState((prev) => {
+      const previous = prev.character;
+      const classSelections = {
+        ...previous.classSelections,
+        [previous.classKey]: {
+          jobId: previous.jobId,
+          weaponId: previous.weaponId,
+        },
+      };
+      const nextClass = getClassDef(classKey);
+      const savedSelection = classSelections[classKey];
+      const weaponId =
+        savedSelection &&
+        nextClass.weapons.some((item) => item.id === savedSelection.weaponId)
+          ? savedSelection.weaponId
+          : nextClass.weapons[0].id;
+      const jobId = normalizeCharacterJobId(
+        classKey,
+        savedSelection?.jobId,
+        weaponId,
+      );
+      return {
+        ...prev,
+        character: withSetupReadiness({
+          ...previous,
+          classKey,
+          weaponId,
+          jobId,
+          classSelections,
+        }),
+      };
     });
   };
 
@@ -257,11 +294,17 @@ export function CharacterPanel({
           <label className="field">
             <span>{weaponAttackLabel}</span>
             <NumInput
-              value={character.weaponAttack}
+              value={attackInputValue}
               min={0}
               step="any"
               placeholder="0"
-              onValueChange={(value) => updateCharacter({ weaponAttack: value })}
+              onValueChange={(value) =>
+                updateCharacter(
+                  isMagician
+                    ? { magicAttack: value }
+                    : { weaponAttack: value },
+                )
+              }
             />
           </label>
 
@@ -293,7 +336,8 @@ export function CharacterPanel({
                     }
                   />
                   <span>
-                    Call of the Wild (+10%, party buff — overrides Echo of Hero)
+                    Call of the Wild (+10% {attackStatUnit}, party buff — overrides
+                    Echo of Hero)
                   </span>
                 </label>
                 <label className="checkbox-label">
@@ -306,35 +350,49 @@ export function CharacterPanel({
                       })
                     }
                   />
-                  <span>Empress&apos;s Prayer (+4%, party buff)</span>
+                  <span>
+                    Empress&apos;s Prayer (+4% {attackStatUnit}, party buff)
+                  </span>
                 </label>
               </div>
             )}
-            <ul
-              className="watk-buff-list"
-              aria-label={
-                isMagician ? 'Active magic attack buffs' : 'Active weapon attack buffs'
-              }
-            >
-              {attackBuffs.length > 0 ? (
-                attackBuffs.map((buff) => (
-                  <li className="watk-buff-item" key={buff.id}>
-                    <span className="watk-buff-item-name">{buff.label}</span>
-                    <strong>
-                      +{formatNumber(buff.percent, 0)}% {attackStatUnit}
-                    </strong>
-                    <small>{buff.source}</small>
+            {(!isRegular || visibleBuffList.length > 0) && (
+              <ul
+                className="watk-buff-list"
+                aria-label={
+                  isMagician
+                    ? 'Active magic attack buffs'
+                    : 'Active weapon attack buffs'
+                }
+              >
+                {visibleBuffList.length > 0 ? (
+                  visibleBuffList.map((buff) => (
+                    <li className="watk-buff-item" key={buff.id}>
+                      <span className="watk-buff-item-name">{buff.label}</span>
+                      <strong>
+                        +{formatNumber(buff.percent, 0)}% {attackStatUnit}
+                      </strong>
+                      <small>{buff.source}</small>
+                    </li>
+                  ))
+                ) : (
+                  <li className="watk-buff-item is-empty">
+                    <span>
+                      No job or personal attack buffs for {selectedJobLabel}
+                    </span>
                   </li>
-                ))
-              ) : (
-                <li className="watk-buff-item is-empty">
-                  <span>No job or personal attack buffs for {selectedJobLabel}</span>
-                </li>
-              )}
-            </ul>
+                )}
+              </ul>
+            )}
             {isRegular && character.hasCallOfTheWild && (
               <p className="hint watk-buff-note">
                 Echo of Hero (+4%) is overridden by Call of the Wild.
+              </p>
+            )}
+            {isRegular && !character.hasCallOfTheWild && (
+              <p className="hint watk-buff-note">
+                Echo of Hero (+4% {attackStatUnit}) applies automatically while Call
+                of the Wild is off.
               </p>
             )}
             <small className="field-note">

@@ -30,7 +30,7 @@ function magicianState(overrides: Partial<AppState['character']> = {}) {
     jobId: 'blaze-wizard',
     weaponId: 'magician-wand',
     stats: { str: '', dex: '', int: 9995, luk: '' },
-    weaponAttack: 100,
+    magicAttack: 100,
     ...overrides,
   };
   return state;
@@ -39,8 +39,8 @@ function magicianState(overrides: Partial<AppState['character']> = {}) {
 describe('RangeQuickCalculatorCard for Magician', () => {
   it('shows spell power and applies the 10,000 INT breakpoint to the quick INT increase', () => {
     const state = magicianState({
-      quickAddAttribute: 10,
-      quickAddWatt: 0,
+      quickAddInt: 10,
+      quickAddMagicAttack: 0,
     });
     render(<Harness mode="ironman" initial={state} />);
 
@@ -60,10 +60,28 @@ describe('RangeQuickCalculatorCard for Magician', () => {
     ).toBeTruthy();
   });
 
+  it('treats explicit zero INT or Matt as valid inputs instead of missing', () => {
+    const state = magicianState({
+      stats: { str: '', dex: '', int: 10_000, luk: '' },
+      magicAttack: 0,
+      quickAddInt: 0,
+      quickAddMagicAttack: 0,
+    });
+    render(<Harness mode="ironman" initial={state} />);
+
+    expect(
+      screen.queryByText(
+        'Enter INT and Magic attack (Matt) in Character above to use this calculator.',
+      ),
+    ).toBeNull();
+    expect(screen.getByText('Current spell power')).toBeTruthy();
+    expect(screen.getAllByText('10,000').length).toBeGreaterThanOrEqual(2);
+  });
+
   it('multiplies pre-buff Matt increase by the active Matt buff multiplier', () => {
     const state = magicianState({
-      quickAddAttribute: 0,
-      quickAddWatt: 10,
+      quickAddInt: 0,
+      quickAddMagicAttack: 10,
     });
     render(<Harness mode="ironman" initial={state} />);
 

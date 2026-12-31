@@ -67,7 +67,7 @@ describe('CharacterPanel weapon attack buffs', () => {
     initial.character.weaponId = 'magician-wand';
     initial.character.jobId = 'blaze-wizard';
     initial.character.stats = { str: '', dex: '', int: 2130, luk: '' };
-    initial.character.weaponAttack = 1441;
+    initial.character.magicAttack = 1441;
     render(<Harness mode="ironman" initial={initial} />);
 
     expect(screen.getByText('Spell power')).toBeTruthy();
@@ -114,6 +114,65 @@ describe('CharacterPanel weapon attack buffs', () => {
     ).toBeTruthy();
   });
 
+  it('keeps Magician Matt separate from physical Weapon attack and restores job/weapon per class', () => {
+    const initial = createDefaultState();
+    initial.character.stats = { str: 100, dex: 400, int: '', luk: 2500 };
+    initial.character.weaponAttack = 600;
+    initial.character.masteryPercent = 95;
+    initial.character.critRate = 90;
+    initial.character.critDamage = 85;
+    render(<Harness mode="ironman" initial={initial} />);
+
+    fireEvent.change(screen.getByLabelText('Base class'), {
+      target: { value: 'magician' },
+    });
+    const mattInput = screen
+      .getByText('Magic attack (Matt)')
+      .closest('label')!
+      .querySelector('input')!;
+    fireEvent.change(mattInput, { target: { value: '1400' } });
+
+    fireEvent.change(screen.getByLabelText('Base class'), {
+      target: { value: 'thief' },
+    });
+    expect((screen.getByLabelText('Job') as HTMLSelectElement).value).toBe(
+      'shadower',
+    );
+    expect((screen.getByLabelText('Weapon') as HTMLSelectElement).value).toBe(
+      'thief-dagger',
+    );
+    const weaponAttackInput = screen
+      .getByText('Weapon attack')
+      .closest('label')!
+      .querySelector('input')!;
+    expect(weaponAttackInput.value).toBe('600');
+    expect(screen.getByText('49,170 - 57,000')).toBeTruthy();
+    expect(screen.getByText('27,900')).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Base class'), {
+      target: { value: 'magician' },
+    });
+    const restoredMattInput = screen
+      .getByText('Magic attack (Matt)')
+      .closest('label')!
+      .querySelector('input')!;
+    expect(restoredMattInput.value).toBe('1,400');
+  });
+
+  it('treats explicit zero INT or Matt as a numeric Spell Power input', () => {
+    const initial = createDefaultState();
+    initial.character.classKey = 'magician';
+    initial.character.weaponId = 'magician-wand';
+    initial.character.jobId = 'blaze-wizard';
+    initial.character.stats = { str: '', dex: '', int: 10_001, luk: '' };
+    initial.character.magicAttack = 0;
+    render(<Harness mode="ironman" initial={initial} />);
+    expect(screen.getByText('10,002')).toBeTruthy();
+    expect(
+      screen.queryByText('Enter INT and Magic attack to calculate Spell Power.'),
+    ).toBeNull();
+  });
+
   it('auto-selects Regular job buffs while keeping party buff checkboxes and Echo fallback', () => {
     const initial = createDefaultState();
     initial.character.classKey = 'bowman';
@@ -133,7 +192,10 @@ describe('CharacterPanel weapon attack buffs', () => {
     fireEvent.click(
       screen.getByRole('checkbox', { name: /Call of the Wild/ }),
     );
-    expect(screen.getByText('Call of the Wild')).toBeTruthy();
+    expect(
+      (screen.getByRole('checkbox', { name: /Call of the Wild/ }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
     expect(screen.queryByText('Echo of Hero')).toBeNull();
     expect(
       screen.getByText('Echo of Hero (+4%) is overridden by Call of the Wild.'),
@@ -143,7 +205,10 @@ describe('CharacterPanel weapon attack buffs', () => {
     fireEvent.click(
       screen.getByRole('checkbox', { name: /Empress's Prayer/ }),
     );
-    expect(screen.getByText("Empress's Prayer")).toBeTruthy();
+    expect(
+      (screen.getByRole('checkbox', { name: /Empress's Prayer/ }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
     expect(screen.getByText(/automatic multiplier ×1\.43\b/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Job'), {

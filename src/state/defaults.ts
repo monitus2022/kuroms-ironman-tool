@@ -86,14 +86,18 @@ export function createDefaultState(): AppState {
       classKey: 'thief',
       jobId: 'shadower',
       weaponId: 'thief-dagger',
+      classSelections: {},
       setupComplete: false,
       stats: { str: '', dex: '', int: '', luk: '' },
       weaponAttack: '',
+      magicAttack: '',
       masteryPercent: '',
       critRate: '',
       critDamage: '',
       quickAddAttribute: '',
       quickAddWatt: '',
+      quickAddInt: '',
+      quickAddMagicAttack: '',
       powerExStr: '',
       powerExDex: '',
       powerExLuk: '',
@@ -211,6 +215,7 @@ export function isCharacterSetupReady(
     | 'jobId'
     | 'stats'
     | 'weaponAttack'
+    | 'magicAttack'
     | 'masteryPercent'
     | 'critRate'
     | 'critDamage'
@@ -222,7 +227,7 @@ export function isCharacterSetupReady(
     return (
       hasJob &&
       toNum(character.stats[classDef.mainStat]) > 0 &&
-      toNum(character.weaponAttack) > 0
+      toNum(character.magicAttack) > 0
     );
   }
   return (
