@@ -1,11 +1,12 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.11`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.0`.
 
-## v3.4.11 (2026-12-31) — Magician SCS Optimizer
+## v3.5.0 (2026-12-31) — Magician SCS Optimizer
 
 - **Magician SCS Optimizer:** SCS Optimizer, SCS Market, Roll Checker, Simulation, and Progression Impact now support Magician using exact Spell Power `S = Total INT + 5 × Matt + max(0, Total INT − 10,000)` for every outcome, including rolls crossing the 10,000 INT breakpoint
 - **Spell Power labels throughout SCS:** Step 1 shows a Matt-to-INT Reference and lets the Quick Roll Calculator use Matt gain; outcome rankings, thresholds, Batch Planner, Advisor, Simulation, and Regular SCS Market show Spell Power/Matt values and labels
+- **Two-tier Matt-to-INT reference:** shows both INT scaling tiers clearly — INT below 10,000 (1 SCS Matt ≈ 5 × multiplier INT, +1 INT = +1 Spell Power) and INT 10,000 or higher (1 SCS Matt ≈ 2.5 × multiplier INT, +1 INT = +2 Spell Power) — with the saved character's current tier highlighted, active Matt buff multiplier, and exact crossing behavior noted
 - **Magician Step 0 onboarding:** Magician can be selected directly in SCS Step 0 with INT and Magic attack (Matt) fields and no Mastery/Crit inputs
 - **Magician job Magic ATT buffs:** Blaze Wizard Final Flame Elemental (+3%) and Battle Mage Dark Aura (+7%) are applied automatically to pre-buff gear Matt in Quick Spell Power, Character Lookup, SCS, and Character Compare; flat +40 / active +10 values remain part of final panel Matt
 - **Scope unchanged for damage:** Magician SCS Progression Impact shows Spell Power only; Calculate DPM (Farming/Boss) remains disabled for Magician because the full damage pipeline is not yet supported

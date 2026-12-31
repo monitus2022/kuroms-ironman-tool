@@ -194,9 +194,12 @@ main_stat_per_scs_watt =
                 ×1.144. Regular mode applies Echo of Hero (+4%, personal buff active by
                 default) or Call of the Wild (+10%, party checkbox that overrides Echo
                 of Hero), plus optional Empress&apos;s Prayer (+4%, party checkbox).
-                For Magician, the same multiplier scales pre-buff Matt increases, and
-                the Matt-to-INT reference is
-                5 × attack buff multiplier ÷ INT weight (1 up to 10,000 INT, 2 above).
+                For Magician, the same multiplier scales pre-buff Matt increases. The
+                Matt-to-INT reference shows both INT scaling tiers side by side with
+                the saved tier highlighted: below 10,000 INT, 1 SCS Matt ≈
+                5 × attack buff multiplier INT and +1 INT = +1 Spell Power; at
+                10,000 INT or higher, 1 SCS Matt ≈ 2.5 × attack buff multiplier INT
+                and +1 INT = +2 Spell Power.
               </li>
               <li>
                 If Farming or Boss has a saved rotation in Calculate DPM mode, DPM scales

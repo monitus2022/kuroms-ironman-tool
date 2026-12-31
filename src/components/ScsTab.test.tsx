@@ -195,8 +195,26 @@ describe('ScsTab', () => {
     expect(heroText()).toContain('10,495 → 10,575 spell power');
     expect(heroText()).toContain('+16 INT / +9 Matt');
     expect(container.textContent).toContain('×1.178');
-    expect(container.textContent).toContain('+1 INT');
-    expect(container.textContent).toContain('+5.89');
+    const ratioTiers = container.querySelectorAll('.scs-ratio-tier');
+    expect(ratioTiers).toHaveLength(2);
+    expect(ratioTiers[0].className).toContain('is-current');
+    expect(ratioTiers[0].textContent).toContain('INT below 10,000');
+    expect(ratioTiers[0].textContent).toContain('1 SCS Matt ≈ 5.89 INT');
+    expect(ratioTiers[0].textContent).toContain('+1 INT = +1 Spell Power');
+    expect(ratioTiers[0].textContent).toContain(
+      '+1 SCS Matt = +5.89 Spell Power',
+    );
+    expect(ratioTiers[0].textContent).toContain('+1 INT ≈ 0.17 Matt');
+    expect(ratioTiers[0].textContent).toContain('Current');
+    expect(ratioTiers[1].className).not.toContain('is-current');
+    expect(ratioTiers[1].textContent).toContain('INT 10,000 or higher');
+    expect(ratioTiers[1].textContent).toContain('1 SCS Matt ≈ 2.95 INT');
+    expect(ratioTiers[1].textContent).toContain('+1 INT = +2 Spell Power');
+    expect(ratioTiers[1].textContent).toContain(
+      '+1 SCS Matt = +5.89 Spell Power',
+    );
+    expect(ratioTiers[1].textContent).toContain('+1 INT ≈ 0.34 Matt');
+    expect(ratioTiers[1].textContent).not.toContain('Current');
     // Farming/boss DPM estimates stay unavailable for Magician.
     expect(
       screen.getAllByText(
@@ -213,6 +231,31 @@ describe('ScsTab', () => {
     expect(screen.getAllByText('Spell Power increase / scroll').length).toBeGreaterThan(0);
     expect(container.textContent).toContain('+INT \\ +Matt');
     expect(screen.queryByText('Average range gain / 10,000 PP')).toBeNull();
+  });
+
+  it('highlights the 10,000+ INT tier in the Matt-to-INT reference', () => {
+    const state = createDefaultState();
+    state.character.setupComplete = true;
+    state.character.classKey = 'magician';
+    state.character.jobId = 'battle-mage';
+    state.character.weaponId = 'magician-wand';
+    state.character.stats = { str: '', dex: '', int: 12000, luk: '' };
+    state.character.magicAttack = 100;
+    state.scs.tier = 3;
+    state.scs.slots = 10;
+
+    const { container } = render(<ScsTab state={state} setState={() => {}} />);
+    const ratioTiers = container.querySelectorAll('.scs-ratio-tier');
+    expect(ratioTiers).toHaveLength(2);
+    expect(ratioTiers[0].className).not.toContain('is-current');
+    expect(ratioTiers[1].className).toContain('is-current');
+    expect(ratioTiers[1].textContent).toContain('INT 10,000 or higher');
+    expect(ratioTiers[1].textContent).toContain('Current');
+    // Battle Mage ×1.22408: below = 5 × 1.22408 = 6.12 INT; above = 3.06 INT.
+    expect(ratioTiers[0].textContent).toContain('1 SCS Matt ≈ 6.12 INT');
+    expect(ratioTiers[1].textContent).toContain('1 SCS Matt ≈ 3.06 INT');
+    expect(ratioTiers[1].textContent).toContain('+1 INT = +2 Spell Power');
+    expect(ratioTiers[1].textContent).toContain('+1 SCS Matt = +6.12 Spell Power');
   });
 
   it('explains manual-only Regular DPM in SCS progression impact', () => {

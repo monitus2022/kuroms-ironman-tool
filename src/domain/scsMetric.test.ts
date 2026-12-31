@@ -194,6 +194,36 @@ describe('SCS metric profile for Magician', () => {
     expect(below!.valuePerMainStat).toBe(1);
     expect(below!.valuePerScsAttack).toBeCloseTo(5 * 1.17832, 9);
     expect(below!.mainStatPerScsAttack).toBeCloseTo(5 * 1.17832, 9);
+    expect(below!.tiers).toHaveLength(2);
+    expect(below!.tiers![0]).toMatchObject({
+      id: 'below-threshold',
+      label: 'INT below 10,000',
+      intWeight: 1,
+      valuePerMainStat: 1,
+      isCurrent: true,
+    });
+    expect(below!.tiers![0].valuePerScsAttack).toBeCloseTo(5 * 1.17832, 9);
+    expect(below!.tiers![0].mainStatPerScsAttack).toBeCloseTo(5 * 1.17832, 9);
+    expect(below!.tiers![0].attackPerMainStat).toBeCloseTo(
+      1 / (5 * 1.17832),
+      9,
+    );
+    expect(below!.tiers![1]).toMatchObject({
+      id: 'at-or-above-threshold',
+      label: 'INT 10,000 or higher',
+      intWeight: 2,
+      valuePerMainStat: 2,
+      isCurrent: false,
+    });
+    expect(below!.tiers![1].valuePerScsAttack).toBeCloseTo(5 * 1.17832, 9);
+    expect(below!.tiers![1].mainStatPerScsAttack).toBeCloseTo(
+      (5 * 1.17832) / 2,
+      9,
+    );
+    expect(below!.tiers![1].attackPerMainStat).toBeCloseTo(
+      2 / (5 * 1.17832),
+      9,
+    );
 
     const above = calculateScsStatReference(
       magicianState({ jobId: 'blaze-wizard', int: 12_000, magicAttack: 1000 }),
@@ -202,6 +232,9 @@ describe('SCS metric profile for Magician', () => {
     expect(above).not.toBeNull();
     expect(above!.valuePerMainStat).toBe(2);
     expect(above!.mainStatPerScsAttack).toBeCloseTo((5 * 1.17832) / 2, 9);
+    expect(above!.tiers).toHaveLength(2);
+    expect(above!.tiers![0].isCurrent).toBe(false);
+    expect(above!.tiers![1].isCurrent).toBe(true);
   });
 
   it('keeps physical outcomes and projections identical to the range helpers', () => {

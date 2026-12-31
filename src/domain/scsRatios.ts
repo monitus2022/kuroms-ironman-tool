@@ -5,12 +5,25 @@ import {
   calculateDamageRange,
   calculateWeaponAttackMultiplier,
   getMagicianIntSpellPowerWeight,
+  MAGICIAN_SPELL_POWER_INT_THRESHOLD,
   sumStats,
   toNum,
 } from './formula';
 import type { SiteMode } from '../siteMode';
 import type { AppState, Mode } from './types';
 import type { WeaponAttackBuffFlags } from './formula';
+
+export interface ScsStatReferenceTier {
+  id: 'below-threshold' | 'at-or-above-threshold';
+  label: string;
+  intWeight: number;
+  valuePerMainStat: number;
+  valuePerScsAttack: number;
+  mainStatPerScsAttack: number;
+  /** How much +1 main stat is worth in attack (SCS Matt/Watt). */
+  attackPerMainStat: number;
+  isCurrent: boolean;
+}
 
 export interface ScsStatReference {
   kind: 'range' | 'spellPower';
@@ -21,6 +34,8 @@ export interface ScsStatReference {
   mainStatPerScsAttack: number;
   valuePerMainStat: number;
   valuePerScsAttack: number;
+  /** Magician only: both INT scaling tiers, with the saved INT tier marked current. */
+  tiers?: ScsStatReferenceTier[];
 }
 
 export function calculateScsStatReference(
@@ -45,6 +60,37 @@ export function calculateScsStatReference(
     );
     const intWeight = getMagicianIntSpellPowerWeight(totalInt);
     const valuePerScsAttack = 5 * attackMultiplier;
+    const thresholdLabel =
+      MAGICIAN_SPELL_POWER_INT_THRESHOLD.toLocaleString('en-US');
+    const makeTier = (
+      id: ScsStatReferenceTier['id'],
+      label: string,
+      tierIntWeight: number,
+    ): ScsStatReferenceTier => {
+      const mainStatPerScsAttack = valuePerScsAttack / tierIntWeight;
+      return {
+        id,
+        label,
+        intWeight: tierIntWeight,
+        valuePerMainStat: tierIntWeight,
+        valuePerScsAttack,
+        mainStatPerScsAttack,
+        attackPerMainStat: 1 / mainStatPerScsAttack,
+        isCurrent: tierIntWeight === intWeight,
+      };
+    };
+    const tiers: ScsStatReferenceTier[] = [
+      makeTier(
+        'below-threshold',
+        `INT below ${thresholdLabel}`,
+        1,
+      ),
+      makeTier(
+        'at-or-above-threshold',
+        `INT ${thresholdLabel} or higher`,
+        2,
+      ),
+    ];
     return {
       kind: 'spellPower',
       metricLabel: 'spell power',
@@ -54,6 +100,7 @@ export function calculateScsStatReference(
       mainStatPerScsAttack: valuePerScsAttack / intWeight,
       valuePerMainStat: intWeight,
       valuePerScsAttack,
+      tiers,
     };
   }
   const reference = calculateWatkStatReference(state, options);

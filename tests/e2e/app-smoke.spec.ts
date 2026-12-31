@@ -218,7 +218,14 @@ test('Magician SCS Optimizer and SCS Market use Spell Power', async ({ page }) =
   await expect(page.locator('.scs-step').filter({ hasText: 'Step 0' })).toHaveCount(0);
 
   await expect(page.getByRole('heading', { name: 'Matt-to-INT Reference' })).toBeVisible();
-  await expect(page.locator('.scs-ratio-hero')).toContainText('5.89 INT');
+  const ratioTiers = page.locator('.scs-ratio-tier');
+  await expect(ratioTiers).toHaveCount(2);
+  await expect(ratioTiers.nth(0)).toContainText('INT below 10,000');
+  await expect(ratioTiers.nth(0)).toContainText('1 SCS Matt ≈ 5.89 INT');
+  await expect(ratioTiers.nth(0)).toContainText('Current');
+  await expect(ratioTiers.nth(1)).toContainText('INT 10,000 or higher');
+  await expect(ratioTiers.nth(1)).toContainText('1 SCS Matt ≈ 2.95 INT');
+  await expect(ratioTiers.nth(1)).not.toContainText('Current');
   await expect(page.locator('.scs-quick-roll-hero')).toContainText('+80 (+0.76%)');
   await expect(page.locator('.scs-quick-roll-hero')).toContainText('spell power');
   await expect(

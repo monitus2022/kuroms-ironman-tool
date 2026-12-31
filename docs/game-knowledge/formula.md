@@ -120,7 +120,7 @@ main_stat_per_SCS_Watt =
 - Because DPM is linear in average range, a saved rotation's marginal DPM gain for either +1 main stat or +1 SCS Watt is:
   `rotation_DPM * marginal_range_gain / current_average_range`.
 - The ratio is an approximate marginal reference; Roll Checker, Advisor, and Scroll Outcomes calculate exact discrete average-range gains for each of the 66 outcomes.
-- **Magician Matt-to-INT reference:** `value per +1 INT = 1` while total INT is below 10,000 and `2` at/above 10,000; `value per +1 SCS Matt = 5 × attack_buff_multiplier`; `INT per 1 SCS Matt = 5 × attack_buff_multiplier / INT_weight`. Roll Checker, Planner, Simulation, and Progression Impact still use exact `S` per outcome and therefore handle rolls crossing the 10,000 INT breakpoint exactly.
+- **Magician Matt-to-INT reference:** `value per +1 INT = 1` while total INT is below 10,000 and `2` at/above 10,000; `value per +1 SCS Matt = 5 × attack_buff_multiplier`; `INT per 1 SCS Matt = 5 × attack_buff_multiplier / INT_weight`. The reference card displays both INT scaling tiers side by side with the saved character's current tier highlighted, including `+1 INT`, `+1 SCS Matt`, and reciprocal `+1 INT ≈ Matt` values and the active attack-buff multiplier. Roll Checker, Planner, Simulation, and Progression Impact still use exact `S` per outcome and therefore handle rolls crossing the 10,000 INT breakpoint exactly.
 
 ## Factors contributing to actual damage dealt per skill cast
 
