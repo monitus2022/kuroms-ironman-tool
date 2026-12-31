@@ -95,12 +95,6 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
           <strong>1 Matt = 2.5 INT</strong>
         </div>
       </div>
-      <p className="sim-meta">
-        Note: This estimate uses only stats visible on the public character card.
-        Extra INT or Matt from job skills, passives, or set bonuses still count
-        in-game but are not available from character search, so they are not
-        included here.
-      </p>
     </section>
   );
 }

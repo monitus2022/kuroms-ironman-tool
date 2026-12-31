@@ -151,16 +151,7 @@ describe('CharacterInfoResult', () => {
     expect(screen.getByText('1 Matt = 5 INT')).toBeTruthy();
     expect(screen.getByText('1 Matt = 2.5 INT')).toBeTruthy();
     expect(screen.queryByRole('columnheader', { name: /LUK/ })).toBeNull();
-    expect(
-      screen.getByText(
-        /This estimate uses only stats visible on the public character card/,
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        /Extra INT or Matt from job skills, passives, or set bonuses still count in-game/,
-      ),
-    ).toBeTruthy();
+    expect(screen.queryByText(/This estimate uses only stats visible/)).toBeNull();
     expect(screen.getByText('Spell power settings')).toBeTruthy();
     expect(screen.getAllByText('Spell power gain').length).toBeGreaterThan(0);
     expect(screen.getByText('Overall Prime %')).toBeTruthy();
