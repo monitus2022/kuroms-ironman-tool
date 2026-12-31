@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "weaponTypes": [
+    {
+      "id": "one-handed-sword",
+      "label": "1H Sword",
+      "itemIdPrefixes": [
+        130
+      ],
+      "multiplier": 4.2,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "one-handed-axe",
+      "label": "1H Axe",
+      "itemIdPrefixes": [
+        131
+      ],
+      "multiplier": 4.2,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "one-handed-blunt",
+      "label": "1H Blunt",
+      "itemIdPrefixes": [
+        132
+      ],
+      "multiplier": 4.2,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "two-handed-sword",
+      "label": "2H Sword",
+      "itemIdPrefixes": [
+        140
+      ],
+      "multiplier": 4.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "two-handed-axe",
+      "label": "2H Axe",
+      "itemIdPrefixes": [
+        141
+      ],
+      "multiplier": 4.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "two-handed-blunt",
+      "label": "2H Blunt",
+      "itemIdPrefixes": [
+        142
+      ],
+      "multiplier": 4.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "spear",
+      "label": "Spear",
+      "itemIdPrefixes": [
+        143
+      ],
+      "multiplier": 5.0,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior",
+        "pirateMelee"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "polearm",
+      "label": "Polearm",
+      "itemIdPrefixes": [
+        144
+      ],
+      "multiplier": 5.0,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "warrior"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "bow",
+      "label": "Bow",
+      "itemIdPrefixes": [
+        145
+      ],
+      "multiplier": 3.4,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "bowman"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "crossbow",
+      "label": "Crossbow",
+      "itemIdPrefixes": [
+        146
+      ],
+      "multiplier": 3.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "bowman"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "claw",
+      "label": "Claw",
+      "itemIdPrefixes": [
+        147
+      ],
+      "multiplier": 3.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "thief"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "dagger",
+      "label": "Dagger",
+      "itemIdPrefixes": [
+        133
+      ],
+      "multiplier": 3.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "thief"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "katara",
+      "label": "Katara",
+      "itemIdPrefixes": [
+        134
+      ],
+      "multiplier": 3.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "thief"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "gun",
+      "label": "Gun",
+      "itemIdPrefixes": [
+        149
+      ],
+      "multiplier": 3.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "pirateRanged"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "knuckle",
+      "label": "Knuckle",
+      "itemIdPrefixes": [
+        148
+      ],
+      "multiplier": 4.8,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "pirateMelee"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "hand-cannon",
+      "label": "Hand Cannon",
+      "itemIdPrefixes": [
+        153
+      ],
+      "multiplier": 3.6,
+      "spellPowerOnly": false,
+      "compatibleClasses": [
+        "pirateRanged"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "wand",
+      "label": "Wand",
+      "itemIdPrefixes": [
+        137
+      ],
+      "multiplier": null,
+      "spellPowerOnly": true,
+      "compatibleClasses": [
+        "magician"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    },
+    {
+      "id": "staff",
+      "label": "Staff",
+      "itemIdPrefixes": [
+        138
+      ],
+      "multiplier": null,
+      "spellPowerOnly": true,
+      "compatibleClasses": [
+        "magician"
+      ],
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-weapon-table"
+      ]
+    }
+  ]
+}

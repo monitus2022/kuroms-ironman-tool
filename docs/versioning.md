@@ -10,6 +10,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.2`.
 - **DPM guidance:** Manual DPM remains primary; Calculate DPM is documented as legacy/best-effort
 - **README cleanup:** condensed the Features table into short one-line highlights
 - **Phase 2 registry design:** added `docs/maintenance/registry-design.md` covering the proposed `data/game/` registries, schemas, API compatibility diagnostics, validation rules, and migration plan
+- **Game registry foundation:** added validated `data/game/` registries for jobs, job labels/order, job buffs/effects, weapon types, equipment slots, support status, sources, and manifest; job catalog, job options, weapon multipliers, slot labels, and job attack buffs now read from those registries
 
 ## v3.5.1 (2026-12-31) — Gear Audit main weapon fix
 

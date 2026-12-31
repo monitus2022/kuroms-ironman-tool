@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "capabilities": [
+    {
+      "id": "manual-dpm",
+      "status": "supported",
+      "subjectType": "all",
+      "subjects": [
+        "all"
+      ],
+      "reason": "Primary DPM workflow",
+      "sourceIds": [
+        "maintainer-decision-dpm"
+      ]
+    },
+    {
+      "id": "calculated-dpm",
+      "status": "legacy",
+      "subjectType": "all",
+      "subjects": [
+        "all"
+      ],
+      "reason": "Best-effort estimate; Magician disabled until full pipeline is supported; not expanded to new systems",
+      "sourceIds": [
+        "maintainer-decision-dpm"
+      ]
+    },
+    {
+      "id": "scs",
+      "status": "supported",
+      "subjectType": "class",
+      "subjects": [
+        "all"
+      ],
+      "reason": "Exact Range for physical classes; exact Spell Power for Magician",
+      "sourceIds": [
+        "repository-game-registry"
+      ]
+    },
+    {
+      "id": "character-lookup",
+      "status": "supported",
+      "subjectType": "class",
+      "subjects": [
+        "all"
+      ],
+      "reason": "Read-only public card lookup and gear audit",
+      "sourceIds": [
+        "repository-game-registry"
+      ]
+    },
+    {
+      "id": "link-skills",
+      "status": "unknown",
+      "subjectType": "class",
+      "subjects": [
+        "all"
+      ],
+      "reason": "Future system; rules not collected",
+      "sourceIds": [
+        "maintainer-decision-registry"
+      ]
+    },
+    {
+      "id": "v-matrix",
+      "status": "unknown",
+      "subjectType": "class",
+      "subjects": [
+        "all"
+      ],
+      "reason": "Future system; rules not collected",
+      "sourceIds": [
+        "maintainer-decision-registry"
+      ]
+    }
+  ]
+}

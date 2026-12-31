@@ -1,41 +1,14 @@
 import { BASE_CLASSES } from './jobCatalog';
+import { getClassJobLineIds } from './gameRegistry';
 import type { ClassKey } from './types';
 
 const JOB_IDS_BY_CLASS: Record<ClassKey, string[]> = {
-  warrior: [
-    'hero',
-    'paladin',
-    'dark-knight',
-    'dawn-warrior',
-    'aran',
-    'demon-slayer',
-  ],
-  magician: [
-    'fp-arch-mage',
-    'il-arch-mage',
-    'bishop',
-    'blaze-wizard',
-    'luminous',
-    'battle-mage',
-  ],
-  bowman: [
-    'bowmaster',
-    'marksman',
-    'pathfinder',
-    'wind-archer',
-    'mercedes',
-    'wild-hunter',
-  ],
-  thief: [
-    'night-lord',
-    'shadower',
-    'dual-blade',
-    'night-walker',
-    'phantom',
-    'xenon',
-  ],
-  pirateMelee: ['buccaneer', 'thunder-breaker', 'shade'],
-  pirateRanged: ['corsair', 'cannoneer', 'mechanic'],
+  warrior: getClassJobLineIds('warrior'),
+  magician: getClassJobLineIds('magician'),
+  bowman: getClassJobLineIds('bowman'),
+  thief: getClassJobLineIds('thief'),
+  pirateMelee: getClassJobLineIds('pirateMelee'),
+  pirateRanged: getClassJobLineIds('pirateRanged'),
 };
 
 export interface CharacterJobOption {

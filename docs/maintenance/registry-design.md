@@ -1,6 +1,6 @@
 # Game Knowledge Registry Design (Phase 2)
 
-Status: design proposal. No calculation or UI behavior changes are part of this step.
+Status: design accepted. Initial Phase 2B slice implemented in v3.5.2: `data/game/` jobs, effects, weapon types, equipment slots, support, sources, manifest, validator, and module migration to those registries without changing calculation behavior.
 
 ## Goal
 
@@ -90,7 +90,7 @@ Player/agent-facing Markdown remains under `docs/game-knowledge/`, with a centra
 }
 ```
 
-Source types: `official-announcement`, `kurodb`, `maintainer-patch-notes`, `kurobot`, `in-game-test`, `community`.
+Source types: `official-announcement`, `kurodb`, `maintainer-patch-notes`, `kurobot`, `in-game-test`, `community`, `repository-data`, `repository-doc`, `maintainer-decision`.
 
 ### `jobs.json`
 
@@ -119,7 +119,6 @@ Preserve current job/class behavior while removing duplicated switch logic.
         "secondary": ["luk"],
         "attack": "matk"
       },
-      "defaultWeaponIds": ["magician-wand", "magician-staff"],
       "status": "confirmed",
       "sourceIds": ["kurodb-job-1212"]
     }
@@ -133,7 +132,8 @@ Preserve current job/class behavior while removing duplicated switch logic.
 
 Notes:
 - `jobLabels` hold advancement labels (`Fighter`, `Crusader`, `Hero`) and base/beginner job labels; job-line labels are the current max-job names.
-- `defaultWeaponIds` should reference weapon type IDs, not item IDs.
+- `defaultWeaponIds` is an optional future field; until My Character weapon lists are migrated, weapon options remain derived by existing class/weapon code.
+- `statProfile: null` with `profilePolicy: "inferred-from-card"` preserves legacy behavior for job lines that currently infer their profile from card stats; fill in a verified profile when confirmed.
 - For existing classes, the initial registry must reproduce the current `jobCatalog.ts` / `characterJobs.ts` / `gearProgression/stats.ts` behavior exactly, including special cases; do not silently “fix” unrelated class profiles during migration.
 
 ### `effects.json`

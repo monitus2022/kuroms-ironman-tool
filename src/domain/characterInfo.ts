@@ -1,4 +1,5 @@
 import { getJobLabel } from './jobCatalog';
+import { GAME_EQUIPMENT_SLOTS } from './gameRegistry';
 
 export const CHARACTER_INFO_API_BASE =
   'https://playkuro.com/api/rankings/card/by-name';
@@ -113,36 +114,9 @@ export interface CharacterInfoCard {
   };
 }
 
-const EQUIPMENT_SLOT_LABELS: Record<string, string> = {
-  weapon: 'Weapon',
-  secondary: 'Secondary',
-  shield: 'Shield',
-  cap: 'Hat',
-  faceAcc: 'Face Accessory',
-  eyeAcc: 'Eye Accessory',
-  earrings: 'Earrings',
-  top: 'Top',
-  bottom: 'Bottom',
-  shoes: 'Shoes',
-  gloves: 'Gloves',
-  cape: 'Cape',
-  pendant: 'Pendant',
-  ring: 'Ring',
-  belt: 'Belt',
-  shoulder: 'Shoulder',
-  pocket: 'Pocket',
-  medal: 'Medal',
-  badge: 'Badge',
-  emblem: 'Emblem',
-  townEmblem: 'Town Emblem',
-  title: 'Title',
-  gem: 'Gem',
-  totem: 'Totem',
-  android: 'Android',
-  heart: 'Heart',
-  saddle: 'Saddle',
-  other: 'Other',
-};
+const EQUIPMENT_SLOT_LABELS: Record<string, string> = Object.fromEntries(
+  GAME_EQUIPMENT_SLOTS.slots.map((slot) => [slot.apiSlot, slot.label]),
+);
 
 const GEAR_STAT_LABELS: Array<[string, string]> = [
   ['str', 'STR'],

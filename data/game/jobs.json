@@ -1,0 +1,1002 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "baseClasses": [
+    {
+      "id": "warrior",
+      "label": "Warrior",
+      "allLabel": "All Warriors",
+      "jobLineIds": [
+        "hero",
+        "paladin",
+        "dark-knight",
+        "dawn-warrior",
+        "aran",
+        "demon-slayer"
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "magician",
+      "label": "Magician",
+      "allLabel": "All Magicians",
+      "jobLineIds": [
+        "fp-arch-mage",
+        "il-arch-mage",
+        "bishop",
+        "blaze-wizard",
+        "luminous",
+        "battle-mage"
+      ],
+      "statProfile": {
+        "primary": "int",
+        "secondary": [
+          "luk"
+        ],
+        "attack": "matk"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "bowman",
+      "label": "Bowman",
+      "allLabel": "All Bowmen",
+      "jobLineIds": [
+        "bowmaster",
+        "marksman",
+        "pathfinder",
+        "wind-archer",
+        "mercedes",
+        "wild-hunter"
+      ],
+      "statProfile": {
+        "primary": "dex",
+        "secondary": [
+          "str"
+        ],
+        "attack": "watk"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "thief",
+      "label": "Thief",
+      "allLabel": "All Thieves",
+      "jobLineIds": [
+        "night-lord",
+        "shadower",
+        "dual-blade",
+        "night-walker",
+        "phantom",
+        "xenon"
+      ],
+      "statProfile": {
+        "primary": "luk",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "pirate",
+      "label": "Pirate",
+      "allLabel": "All Pirates",
+      "jobLineIds": [
+        "buccaneer",
+        "corsair",
+        "cannoneer",
+        "thunder-breaker",
+        "shade",
+        "mechanic"
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    }
+  ],
+  "jobLines": [
+    {
+      "id": "hero",
+      "baseClassId": "warrior",
+      "label": "Hero",
+      "jobIds": [
+        110,
+        111,
+        112
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "paladin",
+      "baseClassId": "warrior",
+      "label": "Paladin",
+      "jobIds": [
+        120,
+        121,
+        122
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "dark-knight",
+      "baseClassId": "warrior",
+      "label": "Dark Knight",
+      "jobIds": [
+        130,
+        131,
+        132
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "dawn-warrior",
+      "baseClassId": "warrior",
+      "label": "Dawn Warrior",
+      "jobIds": [
+        1100,
+        1110,
+        1111,
+        1112
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "aran",
+      "baseClassId": "warrior",
+      "label": "Aran",
+      "jobIds": [
+        2100,
+        2110,
+        2111,
+        2112
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "demon-slayer",
+      "baseClassId": "warrior",
+      "label": "Demon Slayer",
+      "jobIds": [
+        3100,
+        3110,
+        3111,
+        3112
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "fp-arch-mage",
+      "baseClassId": "magician",
+      "label": "F/P Arch Mage",
+      "jobIds": [
+        210,
+        211,
+        212
+      ],
+      "statProfile": {
+        "primary": "int",
+        "secondary": [
+          "luk"
+        ],
+        "attack": "matk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "il-arch-mage",
+      "baseClassId": "magician",
+      "label": "I/L Arch Mage",
+      "jobIds": [
+        220,
+        221,
+        222
+      ],
+      "statProfile": {
+        "primary": "int",
+        "secondary": [
+          "luk"
+        ],
+        "attack": "matk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "bishop",
+      "baseClassId": "magician",
+      "label": "Bishop",
+      "jobIds": [
+        230,
+        231,
+        232
+      ],
+      "statProfile": {
+        "primary": "int",
+        "secondary": [
+          "luk"
+        ],
+        "attack": "matk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "blaze-wizard",
+      "baseClassId": "magician",
+      "label": "Blaze Wizard",
+      "jobIds": [
+        1200,
+        1210,
+        1211,
+        1212
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "luminous",
+      "baseClassId": "magician",
+      "label": "Luminous",
+      "jobIds": [
+        2700,
+        2710,
+        2711,
+        2712
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "battle-mage",
+      "baseClassId": "magician",
+      "label": "Battle Mage",
+      "jobIds": [
+        3200,
+        3210,
+        3211,
+        3212
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "bowmaster",
+      "baseClassId": "bowman",
+      "label": "Bowmaster",
+      "jobIds": [
+        310,
+        311,
+        312
+      ],
+      "statProfile": {
+        "primary": "dex",
+        "secondary": [
+          "str"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "marksman",
+      "baseClassId": "bowman",
+      "label": "Marksman",
+      "jobIds": [
+        320,
+        321,
+        322
+      ],
+      "statProfile": {
+        "primary": "dex",
+        "secondary": [
+          "str"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "pathfinder",
+      "baseClassId": "bowman",
+      "label": "Pathfinder",
+      "jobIds": [
+        330,
+        331,
+        332
+      ],
+      "statProfile": {
+        "primary": "dex",
+        "secondary": [
+          "str"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "wind-archer",
+      "baseClassId": "bowman",
+      "label": "Wind Archer",
+      "jobIds": [
+        1300,
+        1310,
+        1311,
+        1312
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "mercedes",
+      "baseClassId": "bowman",
+      "label": "Mercedes",
+      "jobIds": [
+        2300,
+        2310,
+        2311,
+        2312
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "wild-hunter",
+      "baseClassId": "bowman",
+      "label": "Wild Hunter",
+      "jobIds": [
+        3300,
+        3310,
+        3311,
+        3312
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "night-lord",
+      "baseClassId": "thief",
+      "label": "Night Lord",
+      "jobIds": [
+        410,
+        411,
+        412
+      ],
+      "statProfile": {
+        "primary": "luk",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "shadower",
+      "baseClassId": "thief",
+      "label": "Shadower",
+      "jobIds": [
+        420,
+        421,
+        422
+      ],
+      "statProfile": {
+        "primary": "luk",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "dual-blade",
+      "baseClassId": "thief",
+      "label": "Dual Blade",
+      "jobIds": [
+        430,
+        431,
+        432,
+        433,
+        434
+      ],
+      "statProfile": {
+        "primary": "luk",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "night-walker",
+      "baseClassId": "thief",
+      "label": "Night Walker",
+      "jobIds": [
+        1400,
+        1410,
+        1411,
+        1412
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "phantom",
+      "baseClassId": "thief",
+      "label": "Phantom",
+      "jobIds": [
+        2400,
+        2410,
+        2411,
+        2412
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "xenon",
+      "baseClassId": "thief",
+      "label": "Xenon",
+      "jobIds": [
+        3600,
+        3610,
+        3611,
+        3612
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "buccaneer",
+      "baseClassId": "pirate",
+      "label": "Buccaneer",
+      "jobIds": [
+        510,
+        511,
+        512
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "corsair",
+      "baseClassId": "pirate",
+      "label": "Corsair",
+      "jobIds": [
+        520,
+        521,
+        522
+      ],
+      "statProfile": {
+        "primary": "dex",
+        "secondary": [
+          "str"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "cannoneer",
+      "baseClassId": "pirate",
+      "label": "Cannon Master",
+      "jobIds": [
+        530,
+        531,
+        532
+      ],
+      "statProfile": {
+        "primary": "str",
+        "secondary": [
+          "dex"
+        ],
+        "attack": "watk"
+      },
+      "profilePolicy": "job-line",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "thunder-breaker",
+      "baseClassId": "pirate",
+      "label": "Thunder Breaker",
+      "jobIds": [
+        1500,
+        1510,
+        1511,
+        1512
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "shade",
+      "baseClassId": "pirate",
+      "label": "Shade",
+      "jobIds": [
+        2500,
+        2501,
+        2502,
+        2504
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    },
+    {
+      "id": "mechanic",
+      "baseClassId": "pirate",
+      "label": "Mechanic",
+      "jobIds": [
+        3500,
+        3510,
+        3511,
+        3512
+      ],
+      "statProfile": null,
+      "profilePolicy": "inferred-from-card",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-catalog"
+      ]
+    }
+  ],
+  "jobLabels": [
+    {
+      "jobId": 0,
+      "label": "Beginner"
+    },
+    {
+      "jobId": 100,
+      "label": "Swordsman"
+    },
+    {
+      "jobId": 110,
+      "label": "Fighter"
+    },
+    {
+      "jobId": 111,
+      "label": "Crusader"
+    },
+    {
+      "jobId": 112,
+      "label": "Hero"
+    },
+    {
+      "jobId": 120,
+      "label": "Page"
+    },
+    {
+      "jobId": 121,
+      "label": "White Knight"
+    },
+    {
+      "jobId": 122,
+      "label": "Paladin"
+    },
+    {
+      "jobId": 130,
+      "label": "Spearman"
+    },
+    {
+      "jobId": 131,
+      "label": "Dragon Knight"
+    },
+    {
+      "jobId": 132,
+      "label": "Dark Knight"
+    },
+    {
+      "jobId": 200,
+      "label": "Magician"
+    },
+    {
+      "jobId": 210,
+      "label": "F/P Wizard"
+    },
+    {
+      "jobId": 211,
+      "label": "F/P Mage"
+    },
+    {
+      "jobId": 212,
+      "label": "F/P Arch Mage"
+    },
+    {
+      "jobId": 220,
+      "label": "I/L Wizard"
+    },
+    {
+      "jobId": 221,
+      "label": "I/L Mage"
+    },
+    {
+      "jobId": 222,
+      "label": "I/L Arch Mage"
+    },
+    {
+      "jobId": 230,
+      "label": "Cleric"
+    },
+    {
+      "jobId": 231,
+      "label": "Priest"
+    },
+    {
+      "jobId": 232,
+      "label": "Bishop"
+    },
+    {
+      "jobId": 300,
+      "label": "Archer"
+    },
+    {
+      "jobId": 310,
+      "label": "Hunter"
+    },
+    {
+      "jobId": 311,
+      "label": "Ranger"
+    },
+    {
+      "jobId": 312,
+      "label": "Bowmaster"
+    },
+    {
+      "jobId": 320,
+      "label": "Crossbowman"
+    },
+    {
+      "jobId": 321,
+      "label": "Sniper"
+    },
+    {
+      "jobId": 322,
+      "label": "Marksman"
+    },
+    {
+      "jobId": 400,
+      "label": "Thief"
+    },
+    {
+      "jobId": 410,
+      "label": "Assassin"
+    },
+    {
+      "jobId": 411,
+      "label": "Hermit"
+    },
+    {
+      "jobId": 412,
+      "label": "Night Lord"
+    },
+    {
+      "jobId": 420,
+      "label": "Bandit"
+    },
+    {
+      "jobId": 421,
+      "label": "Chief Bandit"
+    },
+    {
+      "jobId": 422,
+      "label": "Shadower"
+    },
+    {
+      "jobId": 430,
+      "label": "Blade Recruit"
+    },
+    {
+      "jobId": 431,
+      "label": "Blade Acolyte"
+    },
+    {
+      "jobId": 432,
+      "label": "Dual Blade"
+    },
+    {
+      "jobId": 433,
+      "label": "Blade Lord"
+    },
+    {
+      "jobId": 434,
+      "label": "Dual Blade"
+    },
+    {
+      "jobId": 500,
+      "label": "Pirate"
+    },
+    {
+      "jobId": 510,
+      "label": "Brawler"
+    },
+    {
+      "jobId": 511,
+      "label": "Marauder"
+    },
+    {
+      "jobId": 512,
+      "label": "Buccaneer"
+    },
+    {
+      "jobId": 520,
+      "label": "Gunslinger"
+    },
+    {
+      "jobId": 521,
+      "label": "Outlaw"
+    },
+    {
+      "jobId": 522,
+      "label": "Corsair"
+    },
+    {
+      "jobId": 530,
+      "label": "Cannoneer"
+    },
+    {
+      "jobId": 531,
+      "label": "Cannon Trooper"
+    },
+    {
+      "jobId": 532,
+      "label": "Cannon Master"
+    },
+    {
+      "jobId": 1000,
+      "label": "Noblesse"
+    }
+  ],
+  "baseJobs": [
+    {
+      "jobId": 0,
+      "label": "Beginner",
+      "baseClassId": null
+    },
+    {
+      "jobId": 100,
+      "label": "Swordsman",
+      "baseClassId": "warrior"
+    },
+    {
+      "jobId": 200,
+      "label": "Magician",
+      "baseClassId": "magician"
+    },
+    {
+      "jobId": 300,
+      "label": "Archer",
+      "baseClassId": "bowman"
+    },
+    {
+      "jobId": 400,
+      "label": "Thief",
+      "baseClassId": "thief"
+    },
+    {
+      "jobId": 500,
+      "label": "Pirate",
+      "baseClassId": "pirate"
+    },
+    {
+      "jobId": 1000,
+      "label": "Noblesse",
+      "baseClassId": null
+    }
+  ],
+  "classJobOrder": {
+    "warrior": [
+      "hero",
+      "paladin",
+      "dark-knight",
+      "dawn-warrior",
+      "aran",
+      "demon-slayer"
+    ],
+    "magician": [
+      "fp-arch-mage",
+      "il-arch-mage",
+      "bishop",
+      "blaze-wizard",
+      "luminous",
+      "battle-mage"
+    ],
+    "bowman": [
+      "bowmaster",
+      "marksman",
+      "pathfinder",
+      "wind-archer",
+      "mercedes",
+      "wild-hunter"
+    ],
+    "thief": [
+      "night-lord",
+      "shadower",
+      "dual-blade",
+      "night-walker",
+      "phantom",
+      "xenon"
+    ],
+    "pirateMelee": [
+      "buccaneer",
+      "thunder-breaker",
+      "shade"
+    ],
+    "pirateRanged": [
+      "corsair",
+      "cannoneer",
+      "mechanic"
+    ]
+  }
+}

@@ -10,5 +10,8 @@ Practical guides for maintaining the tool as KuroMS changes. Read `AGENTS.md` fi
 | [source-policy.md](source-policy.md) | Recording sources, confidence/status, and resolving conflicts |
 | [registry-design.md](registry-design.md) | Phase 2 plan for codifying jobs, effects, weapon types, equipment slots, and support status |
 | [update-history.md](update-history.md) | Log template for completed update checks |
+| [registry-design.md](registry-design.md) | Phase 2 registry design and migration notes |
+
+Game registry data lives under `data/game/`; see `data/game/README.md` for editing rules.
 
 No private or login-gated chat sources are required. Use public KuroMS announcements, maintainer-provided patch notes, targeted KuroDB records, and verified player tests.

@@ -39,6 +39,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
   - `hyperMarket.ts` — Regular-mode KuroMS Market Hyper 1/2/3 aggregation, PP percentile stats, 15-minute cache/in-flight dedupe, timeout and error handling.
 - `src/components/` — React UI. Large views are split into focused subcomponents where practical (e.g. `CharacterInfoEquipment.tsx`, `CharacterInfoResult.tsx`, `GearAuditTable.tsx`, `RankingsInfographics.tsx`, `RankingsGroupButton.tsx`, the SCS `useScsTabModel`/`useScsBudgetAdvisorModel` + setup/results/deep-dive cards and Budget Advisor view); keep API fetching in domain/data helpers where practical.
 - `src/data/` — typed wrappers over bundled data (`classes.ts`, `mobs.ts`, `experience.ts`, `bosses.ts`).
+- `data/game/` — cross-cutting/API-facing game registries (jobs, job buffs/effects, weapon types, equipment slots, support status, sources); see `data/game/README.md`.
 - `data/curated/` — maintained KuroMS data (item references, gear RNG, sets, fusing, superior items, progression, Hyper job/item IDs, sources). Treat as source of truth with `data/README.md`.
 - `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
 - `src/state/` — persisted `AppState` split into `defaults.ts`, `hydrate.ts`, `hydrateScs.ts`, `lookup.ts`, `migrations.ts`, `storage.ts`, `keys.ts`, `buckets.ts`, `types.ts`; storage key: `kuroms-ironman-tool-state-v18` (see `keys.ts`).

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "sources": [
+    {
+      "id": "repository-job-catalog",
+      "type": "repository-data",
+      "url": "src/domain/jobCatalog.ts",
+      "retrievedAt": "2026-12-31",
+      "notes": "Migration source: existing verified job catalog/job line data in the repository."
+    },
+    {
+      "id": "repository-weapon-table",
+      "type": "repository-data",
+      "url": "docs/game-knowledge/formula.md",
+      "retrievedAt": "2026-12-31",
+      "notes": "Migration source: existing weapon prefix/multiplier table used by gear range basis."
+    },
+    {
+      "id": "repository-equipment-slots",
+      "type": "repository-data",
+      "url": "src/domain/characterInfo.ts",
+      "retrievedAt": "2026-12-31",
+      "notes": "Migration source: existing API equipment slot labels."
+    },
+    {
+      "id": "repository-job-buffs",
+      "type": "repository-data",
+      "url": "src/domain/formula.ts",
+      "retrievedAt": "2026-12-31",
+      "notes": "Migration source: existing automatic individual job attack buffs."
+    },
+    {
+      "id": "repository-game-registry",
+      "type": "repository-data",
+      "url": "docs/maintenance/registry-design.md",
+      "retrievedAt": "2026-12-31",
+      "notes": "Registry migration/design baseline."
+    },
+    {
+      "id": "kurodb-skill-12120007",
+      "type": "kurodb",
+      "url": "https://playkuro.com/database/#skills/12120007",
+      "retrievedAt": "2026-12-31",
+      "notes": "Final Flame Elemental max-level text; KuroDB snapshot 2026-12-23."
+    },
+    {
+      "id": "kurodb-skill-32121017",
+      "type": "kurodb",
+      "url": "https://playkuro.com/database/#skills/32121017",
+      "retrievedAt": "2026-12-31",
+      "notes": "Dark Aura max-level text; KuroDB snapshot 2026-12-23."
+    },
+    {
+      "id": "maintainer-decision-dpm",
+      "type": "maintainer-decision",
+      "url": "docs/maintenance/source-policy.md",
+      "retrievedAt": "2026-12-31",
+      "notes": "Maintainer decision: Manual DPM primary; Calculate DPM legacy/best-effort."
+    },
+    {
+      "id": "maintainer-decision-registry",
+      "type": "maintainer-decision",
+      "url": "docs/maintenance/registry-design.md",
+      "retrievedAt": "2026-12-31",
+      "notes": "Registry design proposal accepted for Phase 2 implementation."
+    }
+  ]
+}

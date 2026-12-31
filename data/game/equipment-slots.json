@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "slots": [
+    {
+      "apiSlot": "weapon",
+      "label": "Weapon",
+      "category": "gear",
+      "canonicalSlot": "weapon",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "secondary",
+      "label": "Secondary",
+      "category": "gear",
+      "canonicalSlot": "secondary",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "shield",
+      "label": "Shield",
+      "category": "gear",
+      "canonicalSlot": "shield",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "cap",
+      "label": "Hat",
+      "category": "gear",
+      "canonicalSlot": "cap",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "faceAcc",
+      "label": "Face Accessory",
+      "category": "gear",
+      "canonicalSlot": "faceAcc",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "eyeAcc",
+      "label": "Eye Accessory",
+      "category": "gear",
+      "canonicalSlot": "eyeAcc",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "earrings",
+      "label": "Earrings",
+      "category": "gear",
+      "canonicalSlot": "earrings",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "top",
+      "label": "Top",
+      "category": "gear",
+      "canonicalSlot": "top",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "bottom",
+      "label": "Bottom",
+      "category": "gear",
+      "canonicalSlot": "bottom",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "shoes",
+      "label": "Shoes",
+      "category": "gear",
+      "canonicalSlot": "shoes",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "gloves",
+      "label": "Gloves",
+      "category": "gear",
+      "canonicalSlot": "gloves",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "cape",
+      "label": "Cape",
+      "category": "gear",
+      "canonicalSlot": "cape",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "pendant",
+      "label": "Pendant",
+      "category": "gear",
+      "canonicalSlot": "pendant",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "ring",
+      "label": "Ring",
+      "category": "gear",
+      "canonicalSlot": "ring",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "belt",
+      "label": "Belt",
+      "category": "gear",
+      "canonicalSlot": "belt",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "shoulder",
+      "label": "Shoulder",
+      "category": "gear",
+      "canonicalSlot": "shoulder",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "pocket",
+      "label": "Pocket",
+      "category": "gear",
+      "canonicalSlot": "pocket",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "medal",
+      "label": "Medal",
+      "category": "gear",
+      "canonicalSlot": "medal",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "badge",
+      "label": "Badge",
+      "category": "gear",
+      "canonicalSlot": "badge",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "emblem",
+      "label": "Emblem",
+      "category": "gear",
+      "canonicalSlot": "emblem",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "townEmblem",
+      "label": "Town Emblem",
+      "category": "gear",
+      "canonicalSlot": "townEmblem",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "title",
+      "label": "Title",
+      "category": "gear",
+      "canonicalSlot": "title",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "gem",
+      "label": "Gem",
+      "category": "gear",
+      "canonicalSlot": "gem",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "totem",
+      "label": "Totem",
+      "category": "gear",
+      "canonicalSlot": "totem",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "android",
+      "label": "Android",
+      "category": "gear",
+      "canonicalSlot": "android",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "heart",
+      "label": "Heart",
+      "category": "gear",
+      "canonicalSlot": "heart",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "saddle",
+      "label": "Saddle",
+      "category": "gear",
+      "canonicalSlot": "saddle",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    },
+    {
+      "apiSlot": "other",
+      "label": "Other",
+      "category": "gear",
+      "canonicalSlot": "other",
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-equipment-slots"
+      ]
+    }
+  ],
+  "unknownSlotPolicy": {
+    "displayFallback": "humanize-api-slot",
+    "calculation": "unsupported",
+    "diagnostic": "unknown-equipment-slot"
+  }
+}
