@@ -357,7 +357,11 @@ export function GearAuditTable({
   ];
   const isMagicianBasis = rangeBasis?.kind === 'magician';
   const gainHeaderLabel = isMagicianBasis ? 'Spell power gain' : 'Range gain';
-  const auditHelpText = `Each row is one equipped gear item, showing only the character's primary stat, secondary stat, and Watt/Matt. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${
+  const auditHelpText = `Each row is one equipped gear item, showing only ${
+    isMagicianBasis
+      ? 'INT and Matt'
+      : "the character's primary stat, secondary stat, and Watt/Matt"
+  }. Each stat cell shows current → prime (gap); hover a stat cell to see its base roll range, or click a prime value to open its component-by-component breakdown. ${
     usesRangeGain
       ? isMagicianBasis
         ? `Spell power gain is the net estimated change in magician base power S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from replacing the current item with the selected prime, including stat losses where current exceeds prime. It uses equipment INT and Matt from the public card, with active lookup attack buffs multiplying equipment Matt; no weapon multiplier or other mage buffs/passives/set bonuses are included. Positive values are upgrades, negative values mean replacing would lose spell power, and only positive net upgrades appear in the remake/buy/fuse suggestions.`

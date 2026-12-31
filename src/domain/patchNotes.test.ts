@@ -44,8 +44,8 @@ describe('patch notes parser', () => {
   it('parses the repository changelog with the current release first', () => {
     const releases = parsePatchNotes(versioningMarkdown);
     expect(releases.length).toBeGreaterThan(10);
-    expect(releases[0].version).toBe('v3.4.7');
-    expect(releases[0].date).toBe('2026-12-30');
+    expect(releases[0].version).toBe('v3.4.8');
+    expect(releases[0].date).toBe('2026-12-31');
     expect(releases[0].items.length).toBeGreaterThan(0);
     expect(
       releases.every((release) =>

@@ -43,8 +43,8 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.4.7';
-const APP_UPDATED = '2026-12-30';
+const APP_VERSION = '3.4.8';
+const APP_UPDATED = '2026-12-31';
 
 interface NavTabDef {
   key: TabKey;

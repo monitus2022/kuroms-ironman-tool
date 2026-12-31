@@ -52,6 +52,10 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
           = Total INT up to 10,000 + 2 × (INT above 10,000) + 5 × Gear Matt
         </code>
       </p>
+      <p className="magician-formula-subtitle">
+        Stats from base INT and gear stats only; job skills, Hyper Stats, and set
+        bonuses are not included.
+      </p>
       <dl className="character-info-range-basis-list">
         <dt>Total INT</dt>
         <dd>

@@ -318,7 +318,6 @@ describe('gear progression prime and audit', () => {
       getGearStatColumns(mageCard).map((column) => [column.key, column.role]),
     ).toEqual([
       ['int', 'primary'],
-      ['luk', 'secondary'],
       ['matk', 'attack'],
     ]);
   });

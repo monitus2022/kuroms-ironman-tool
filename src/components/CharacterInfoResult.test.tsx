@@ -143,8 +143,14 @@ describe('CharacterInfoResult', () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText('KuroMS Custom magician formula')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Stats from base INT and gear stats only; job skills, Hyper Stats, and set bonuses are not included.',
+      ),
+    ).toBeTruthy();
     expect(screen.getByText('1 Matt = 5 INT')).toBeTruthy();
     expect(screen.getByText('1 Matt = 2.5 INT')).toBeTruthy();
+    expect(screen.queryByRole('columnheader', { name: /LUK/ })).toBeNull();
     expect(
       screen.getByText(
         /This estimate uses only stats visible on the public character card/,

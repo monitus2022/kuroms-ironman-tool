@@ -72,11 +72,15 @@ export function statColumnsFromProfile(profile: CharacterStatProfile): GearStatC
       label: GEAR_STAT_LABELS[profile.primary],
       role: 'primary',
     },
-    {
-      key: profile.secondary,
-      label: GEAR_STAT_LABELS[profile.secondary],
-      role: 'secondary',
-    },
+    ...(profile.primary === 'int' && profile.attack === 'matk'
+      ? []
+      : [
+          {
+            key: profile.secondary,
+            label: GEAR_STAT_LABELS[profile.secondary],
+            role: 'secondary' as const,
+          },
+        ]),
     {
       key: profile.attack,
       label: GEAR_STAT_LABELS[profile.attack],
