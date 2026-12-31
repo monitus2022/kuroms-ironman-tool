@@ -12,7 +12,12 @@ import {
   SOUL_SPLITTER_BOSS_DAMAGE,
 } from './calculator';
 import { calculateFarming, estimateHours, estimateKillTimeSeconds } from './farming';
-import { calculateDamageRange, calculatePower, effectiveCritMultiplier } from './formula';
+import {
+  calculateDamageRange,
+  calculateMagicianSpellPower,
+  calculatePower,
+  effectiveCritMultiplier,
+} from './formula';
 import { isHyperSkillEtc, parseMobsCsv } from './mobs';
 import { simulateDpm } from './simulation';
 import type { DamageBonuses, SkillSet, Stats } from './types';
@@ -60,6 +65,14 @@ describe('damage formula', () => {
     expect(Math.abs(result.max - 2_667_607)).toBeLessThanOrEqual(1);
     expect(result.effectiveMasteryPercent).toBe(45);
     expect(result.avg).toBe((result.min + result.max) / 2);
+  });
+
+  it('calculates Magician Spell Power with the 10,000 INT breakpoint', () => {
+    expect(calculateMagicianSpellPower(5000, 500)).toBe(7500);
+    expect(calculateMagicianSpellPower(10000, 0)).toBe(10000);
+    expect(calculateMagicianSpellPower(10001, 0)).toBe(10002);
+    expect(calculateMagicianSpellPower(10050, 686.4)).toBeCloseTo(13532, 6);
+    expect(calculateMagicianSpellPower(2130, 1441)).toBe(9335);
   });
 
   it('calculates Power with off-hand exclusions', () => {

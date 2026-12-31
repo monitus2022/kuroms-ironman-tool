@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.8`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.9`.
+
+## v3.4.9 (2026-12-31) — Magician My Character Spell Power
+
+- **Magician in My Character:** added Magician base class and jobs with INT and Magic attack (Matt) inputs; LUK, STR, DEX, Mastery, and Crit fields are omitted for Magician
+- **Static Spell Power instead of Range:** shows `S = Total INT + 5 × Matt + max(0, Total INT − 10,000)` as a single Spell Power value; physical Range and Power are hidden for Magician
+- **Quick Spell Power Calculator:** adds the entered INT increase directly and multiplies the pre-buff Matt increase by the active Matt buff multiplier, then recalculates Spell Power across the 10,000 INT breakpoint with current, new, and gain values
+- **Scope guards:** SCS Optimizer, SCS Market Comparison, and Calculate DPM show a clear not-yet-available notice for Magician; Magician is excluded from setup onboarding and damage bonuses remain hidden
+- **Docs and tests:** added `docs/magician_testing.md` with the Blaze Wizard testing protocol and updated formula, requirements, user guide, How the calculations work, and regression tests
 
 ## v3.4.8 (2026-12-31) — Magician Gear Audit cleanup
 

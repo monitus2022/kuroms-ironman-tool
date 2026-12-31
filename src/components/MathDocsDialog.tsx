@@ -373,7 +373,7 @@ buffed Gear Matt = equipment Matt × active lookup attack buff multiplier
                   Ironman fixed @buffme or Regular lookup settings)
 
 1 buffed Gear Matt = 5 INT up to 10,000 INT; 2.5 INT above 10,000 INT
-LUK does not contribute to Magician Spell Power and is omitted from Magician Gear Audit columns
+LUK does not contribute to Magician Spell Power and is omitted from Magician Gear Audit columns and My Character stat inputs
 spell power gain = S(selected prime) − S(current item)
 magician gear % uses exact S at base-roll minimum, current, and selected prime
 
@@ -385,6 +385,14 @@ from job skills, passives, or set bonuses are not visible in Character Lookup.`}
               Magician Formula card on Gear Progression shows the same formula with
               the current card&apos;s stat breakdown.
             </p>
+            <pre className="formula-block">{`My Character (final in-game panel values):
+Spell power S = Total INT + 5 × Matt + max(0, Total INT − 10,000)
+Quick Spell Power Calculator:
+  next INT = INT + INT increase
+  next Matt = Matt + pre-buff Matt increase × active attack buff multiplier
+  next S = next INT + 5 × next Matt + max(0, next INT − 10,000)
+
+SCS and Calculate DPM remain unavailable for Magician until the full damage pipeline is confirmed.`}</pre>
             <pre className="formula-block">{`prime stat = base max + Maker crafting max + leveling max + absorption max
              + scrolling max + superior gems + fusion donor bonus
 

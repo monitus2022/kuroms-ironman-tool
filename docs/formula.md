@@ -16,7 +16,7 @@ MapleStory has 5 main classes, each with a different main attribute:
 
 Therefore, the damage formula for any job is based on its main attribute and secondary attribute(s). Other stats are not used in the calculation. For Thieves, both STR and DEX are secondary attributes and both contribute to damage output.
 
-Note: the physical damage-range formula below covers classes that deal physical weapon damage. KuroMS has a customized Magician formula; its publicly confirmed base spell power `S` is documented below and is used for Character Lookup Gear Progression / Overall Prime, while the full final-damage pipeline is not publicly known, so My Character / SCS / DPM calculations still exclude Magician.
+Note: the physical damage-range formula below covers classes that deal physical weapon damage. KuroMS has a customized Magician formula; its publicly confirmed base spell power `S` is documented below and is used by Character Lookup Gear Progression / Overall Prime and by My Character static Spell Power / Quick Spell Power Calculator, while the full final-damage pipeline is not publicly known, so SCS and DPM calculations still exclude Magician.
 
 Jobs in KuroMS are simplified; each job has:
 - 1 single-target bossing skill (ST)
@@ -81,7 +81,7 @@ S = total_INT + 5 * gear_Matt + max(0, total_INT - 10,000)
 - `gear_Matt` is Magic Attack from equipment/buffs, excluding Base INT. In Character Lookup, displayed equipment Matt is multiplied by the active lookup attack-buff multiplier (Call of the Wild, Empress's Prayer, and applicable job attack buffs; Ironman fixed `@buffme` or Regular lookup settings). Other mage Matt buffs, passives, set bonuses, and unlisted sources are not included.
 - At or below 10,000 total INT, each gear Matt is worth 5 INT in `S`. Above 10,000 total INT, each extra INT contributes twice to `S`, so each gear Matt is worth 2.5 INT above the breakpoint.
 - LUK does not contribute to KuroMS Magician spell power and is omitted from Magician Gear Audit stat columns.
-- Character Lookup uses `S` for Magician **Spell power gain**, **Spell power basis**, **Gear %**, and **Overall Prime %**. My Character, SCS, and DPM calculator support for Magician remains excluded until the damage pipeline is finished.
+- Character Lookup uses `S` for Magician **Spell power gain**, **Spell power basis**, **Gear %**, and **Overall Prime %**. My Character supports Magician as a static **Spell power** display using the final panel Total INT and Matt (no weapon multiplier, LUK, Mastery, or Crit), and its **Quick Spell Power Calculator** adds INT directly and adds pre-buff Matt multiplied by the active attack buff multiplier before recomputing exact `S` across the 10,000 INT breakpoint. SCS and DPM calculator support for Magician remains excluded until the damage pipeline is finished.
 
 ### Confirmed base damage conversion (reference; not yet used by the calculator)
 

@@ -19,6 +19,14 @@ describe('character jobs and automatic attack buffs', () => {
       'mercedes',
       'wild-hunter',
     ]);
+    expect(getCharacterJobOptions('magician').map((job) => job.id)).toEqual([
+      'fp-arch-mage',
+      'il-arch-mage',
+      'bishop',
+      'blaze-wizard',
+      'luminous',
+      'battle-mage',
+    ]);
     expect(getCharacterJobOptions('pirateMelee').map((job) => job.id)).toEqual([
       'buccaneer',
       'thunder-breaker',
@@ -32,6 +40,9 @@ describe('character jobs and automatic attack buffs', () => {
   });
 
   it('derives default jobs from class and weapon, and normalizes invalid jobs', () => {
+    expect(getDefaultCharacterJobId('magician', 'magician-wand')).toBe(
+      'fp-arch-mage',
+    );
     expect(getDefaultCharacterJobId('warrior', 'warrior-1h-sword')).toBe('hero');
     expect(getDefaultCharacterJobId('bowman', 'bowman-bow')).toBe('bowmaster');
     expect(getDefaultCharacterJobId('bowman', 'bowman-crossbow')).toBe('marksman');

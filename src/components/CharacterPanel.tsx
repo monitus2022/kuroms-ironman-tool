@@ -14,6 +14,7 @@ import type { AppState, ClassKey, Num, StatKey } from '../domain/types';
 import {
   calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
+  calculateMagicianSpellPower,
   calculatePower,
   getCharacterAttackBuffs,
   toNum,
@@ -40,6 +41,7 @@ export function CharacterPanel({
   const isRegular = mode === 'regular';
   const { character } = state;
   const classDef = getClassDef(character.classKey);
+  const isMagician = classDef.key === 'magician';
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const showPowerExclusions = allowsPowerOffHandExclusions(
     character.classKey,
@@ -54,12 +56,18 @@ export function CharacterPanel({
   const selectedJobLabel =
     jobOptions.find((option) => option.id === character.jobId)?.label ?? 'this job';
   const weaponAttackValue = toNum(character.weaponAttack);
+  const weaponAttackLabel = isMagician ? 'Magic attack (Matt)' : 'Weapon attack';
+  const attackStatUnit = isMagician ? 'Matt' : 'Watt';
   const masteryValue = toNum(character.masteryPercent);
   const mainStatValue = toNum(character.stats[classDef.mainStat]);
   const powerPrimaryValue = toNum(character.stats[classDef.powerPrimary]);
   const hasRangeInputs =
     mainStatValue > 0 && weaponAttackValue > 0 && masteryValue > 0;
+  const hasSpellPowerInputs = mainStatValue > 0 && weaponAttackValue > 0;
   const hasPowerInputs = powerPrimaryValue > 0 && weaponAttackValue > 0;
+  const spellPower = isMagician
+    ? calculateMagicianSpellPower(mainStatValue, weaponAttackValue)
+    : 0;
 
   const range = calculateDamageRange(
     character.stats,
@@ -123,9 +131,10 @@ export function CharacterPanel({
   };
 
   const statOrder: StatKey[] = ['str', 'dex', 'int', 'luk'];
+  const visibleStatKeys: StatKey[] = isMagician ? ['int'] : statOrder;
   const usedStats = new Set<StatKey>([classDef.mainStat, ...classDef.secondaryStats]);
   const isStatBlocked = (statKey: StatKey) =>
-    statKey === 'int' || !usedStats.has(statKey);
+    !isMagician && (statKey === 'int' || !usedStats.has(statKey));
   const statRoleLabel = (statKey: StatKey) => {
     if (statKey === classDef.mainStat) return 'main';
     if (classDef.secondaryStats.includes(statKey)) return 'secondary';
@@ -133,7 +142,7 @@ export function CharacterPanel({
   };
   const maxUsedStat = Math.max(
     1,
-    ...statOrder
+    ...visibleStatKeys
       .filter((statKey) => !isStatBlocked(statKey))
       .map((statKey) => toNum(character.stats[statKey])),
   );
@@ -148,9 +157,13 @@ export function CharacterPanel({
           <span className="badge">Essential stats</span>
           <HelpHint
             text={
-              isRegular
-                ? 'Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range and SCS tools.'
-                : 'Magician is not included because its damage formula is customized/unknown. For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range, SCS tools, and Calculate DPM.'
+              isMagician
+                ? isRegular
+                  ? 'Magician uses INT and Magic attack (Matt) to calculate static Spell Power instead of physical Range. Enter the final in-game panel values after buffs; LUK is not used. Regular party buff checkboxes affect the pre-buff Matt multiplier in the Quick Spell Power Calculator.'
+                  : 'Magician uses INT and Magic attack (Matt) to calculate static Spell Power instead of physical Range. Enter the final in-game panel values after buffs; LUK is not used. Ironman Call of the Wild and Empress\'s Prayer are applied automatically to pre-buff Matt increases in the Quick Spell Power Calculator.'
+                : isRegular
+                  ? 'For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range and SCS tools.'
+                  : 'For Thieves, damage uses LUK main + STR/DEX secondary while Power uses LUK/DEX only. INT and stats not used by the selected class are locked for entry. Enter stats and Weapon attack as shown in the in-game character panel after all active buffs/multipliers. These are the essential stats for Range, SCS tools, and Calculate DPM.'
             }
           />
         </div>
@@ -205,7 +218,7 @@ export function CharacterPanel({
           >
             {classDef.weapons.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} (×{item.multiplier})
+                {isMagician ? item.name : `${item.name} (×${item.multiplier})`}
               </option>
             ))}
           </select>
@@ -214,7 +227,7 @@ export function CharacterPanel({
 
       <div className="character-columns">
         <div className="character-column">
-          {statOrder.map((statKey) => {
+          {visibleStatKeys.map((statKey) => {
             const blocked = isStatBlocked(statKey);
             return (
               <label
@@ -242,7 +255,7 @@ export function CharacterPanel({
 
         <div className="character-column">
           <label className="field">
-            <span>Weapon attack</span>
+            <span>{weaponAttackLabel}</span>
             <NumInput
               value={character.weaponAttack}
               min={0}
@@ -254,12 +267,16 @@ export function CharacterPanel({
 
           <div className="field watk-buff-field">
             <span className="field-label">
-              Weapon attack buffs
+              {isMagician ? 'Magic attack buffs' : 'Weapon attack buffs'}
               <HelpHint
                 text={
-                  isRegular
-                    ? 'Weapon attack buffs combine automatic individual job buffs with mode/personal/party buffs. Individual job buffs apply in both modes: Bowmaster Marksmanship (+25% Weapon ATT passive), Corsair Jolly Roger (+20% Weapon ATT buff), Buccaneer Crossbones (+15% Weapon ATT passive); other jobs have none (max-level values confirmed by kurobot). In Regular mode, Echo of Hero (+4%) is a personal buff everyone has and applies automatically unless Call of the Wild is checked; Call of the Wild (+10% party buff) has higher priority and overrides Echo of Hero, while Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
-                    : 'Weapon attack buffs are set automatically in Ironman mode: the character\'s individual job attack buff when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%) plus Call of the Wild (+10%) and Empress\'s Prayer (+4%), which are always on from @buffme. Echo of Hero is overwritten by Call of the Wild. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                  isMagician
+                    ? isRegular
+                      ? 'Magic attack buffs combine party/personal options and apply to pre-buff Matt increases in the Quick Spell Power Calculator. Echo of Hero (+4%) applies automatically unless Call of the Wild is checked; Call of the Wild (+10% party buff) overrides Echo of Hero, while Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Magic attack input above should already be the final in-game panel Matt after buffs, so these buffs do not change the displayed Spell Power directly.'
+                      : 'Magic attack buffs are set automatically in Ironman mode: Call of the Wild (+10%) and Empress\'s Prayer (+4%) are always on from @buffme, giving ×1.144; Echo of Hero is overwritten by Call of the Wild. Your Magic attack input above should already be the final in-game panel Matt after buffs, so these buffs do not change the displayed Spell Power directly; they multiply pre-buff Matt increases in the Quick Spell Power Calculator.'
+                    : isRegular
+                      ? 'Weapon attack buffs combine automatic individual job buffs with mode/personal/party buffs. Individual job buffs apply in both modes: Bowmaster Marksmanship (+25% Weapon ATT passive), Corsair Jolly Roger (+20% Weapon ATT buff), Buccaneer Crossbones (+15% Weapon ATT passive); other jobs have none (max-level values confirmed by kurobot). In Regular mode, Echo of Hero (+4%) is a personal buff everyone has and applies automatically unless Call of the Wild is checked; Call of the Wild (+10% party buff) has higher priority and overrides Echo of Hero, while Empress\'s Prayer (+4% party buff) stacks separately. Tick Call of the Wild / Empress\'s Prayer only if your party provides them. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
+                      : 'Weapon attack buffs are set automatically in Ironman mode: the character\'s individual job attack buff when applicable (Bowmaster Marksmanship +25%, Corsair Jolly Roger +20%, Buccaneer Crossbones +15%) plus Call of the Wild (+10%) and Empress\'s Prayer (+4%), which are always on from @buffme. Echo of Hero is overwritten by Call of the Wild. Your Weapon attack input above should already be the final in-game panel value after buffs, so these buffs do not change Range directly; they set the multiplier used to convert raw/pre-buff off-hand weapon attack entered in Power exclusions and to scale SCS attack gains.'
                 }
               />
             </span>
@@ -293,12 +310,19 @@ export function CharacterPanel({
                 </label>
               </div>
             )}
-            <ul className="watk-buff-list" aria-label="Active weapon attack buffs">
+            <ul
+              className="watk-buff-list"
+              aria-label={
+                isMagician ? 'Active magic attack buffs' : 'Active weapon attack buffs'
+              }
+            >
               {attackBuffs.length > 0 ? (
                 attackBuffs.map((buff) => (
                   <li className="watk-buff-item" key={buff.id}>
                     <span className="watk-buff-item-name">{buff.label}</span>
-                    <strong>+{formatNumber(buff.percent, 0)}% Watt</strong>
+                    <strong>
+                      +{formatNumber(buff.percent, 0)}% {attackStatUnit}
+                    </strong>
                     <small>{buff.source}</small>
                   </li>
                 ))
@@ -314,83 +338,122 @@ export function CharacterPanel({
               </p>
             )}
             <small className="field-note">
-              Final panel Watt already includes buffs · automatic multiplier ×
-              {formatNumber(weaponAttackMultiplier, 3)} · used for raw off-hand
-              Watt exclusions and SCS gains.
+              {isMagician ? (
+                <>
+                  Final panel Matt already includes buffs · automatic multiplier ×
+                  {formatNumber(weaponAttackMultiplier, 3)} · applied to pre-buff
+                  Matt increases in the Quick Spell Power Calculator.
+                </>
+              ) : (
+                <>
+                  Final panel Watt already includes buffs · automatic multiplier ×
+                  {formatNumber(weaponAttackMultiplier, 3)} · used for raw off-hand
+                  Watt exclusions and SCS gains.
+                </>
+              )}
             </small>
           </div>
 
-          <label className="field">
-            <span className="field-label">
-              Mastery %
-              <HelpHint text="Enter the mastery % shown in game. Effective mastery (×0.9) is applied automatically." />
-            </span>
-            <NumInput
-              value={character.masteryPercent}
-              min={0}
-              max={100}
-              step="any"
-              placeholder="e.g. 50"
-              aria-label="Mastery %"
-              onValueChange={(value) => updateCharacter({ masteryPercent: value })}
-            />
-          </label>
+          {!isMagician && (
+            <>
+              <label className="field">
+                <span className="field-label">
+                  Mastery %
+                  <HelpHint text="Enter the mastery % shown in game. Effective mastery (×0.9) is applied automatically." />
+                </span>
+                <NumInput
+                  value={character.masteryPercent}
+                  min={0}
+                  max={100}
+                  step="any"
+                  placeholder="e.g. 50"
+                  aria-label="Mastery %"
+                  onValueChange={(value) =>
+                    updateCharacter({ masteryPercent: value })
+                  }
+                />
+              </label>
 
-          <label className="field">
-            <span>Crit rate %</span>
-            <NumInput
-              value={character.critRate}
-              min={0}
-              max={100}
-              step="any"
-              placeholder="e.g. 95"
-              onValueChange={(value) => updateCharacter({ critRate: value })}
-            />
-          </label>
+              <label className="field">
+                <span>Crit rate %</span>
+                <NumInput
+                  value={character.critRate}
+                  min={0}
+                  max={100}
+                  step="any"
+                  placeholder="e.g. 95"
+                  onValueChange={(value) =>
+                    updateCharacter({ critRate: value })
+                  }
+                />
+              </label>
 
-          <label className="field">
-            <span>Crit damage %</span>
-            <NumInput
-              value={character.critDamage}
-              min={0}
-              step="any"
-              placeholder="e.g. 85"
-              onValueChange={(value) => updateCharacter({ critDamage: value })}
-            />
-          </label>
+              <label className="field">
+                <span>Crit damage %</span>
+                <NumInput
+                  value={character.critDamage}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 85"
+                  onValueChange={(value) =>
+                    updateCharacter({ critDamage: value })
+                  }
+                />
+              </label>
+            </>
+          )}
         </div>
 
         <div className="character-column character-summary">
-          <div className="summary-row">
-            <span className="summary-label">
-              Range (estimated)
-              <HelpHint text={estimateHint} />
-            </span>
-            <strong>
-              {hasRangeInputs
-                ? `${formatNumber(range.min, 0)} - ${formatNumber(range.max, 0)}`
-                : '—'}
-            </strong>
-            {!hasRangeInputs && (
-              <small className="summary-hint">
-                Enter main stat, Weapon attack, and Mastery % to estimate Range.
-              </small>
-            )}
-          </div>
-          <div className="summary-row">
-            <span className="summary-label">
-              Power (estimated)
-              <HelpHint text={estimateHint} />
-            </span>
-            <strong>{hasPowerInputs ? formatNumber(power, 0) : '—'}</strong>
-            {!hasPowerInputs && (
-              <small className="summary-hint">
-                Enter main stat and Weapon attack to estimate Power.
-              </small>
-            )}
-          </div>
+          {isMagician ? (
+            <div className="summary-row">
+              <span className="summary-label">
+                Spell power
+                <HelpHint text="KuroMS Magician Spell Power S = Total INT + 5 × Matt + max(0, Total INT − 10,000). Uses the final panel INT and Magic attack values entered above; no weapon multiplier, LUK, Mastery, or Crit is used." />
+              </span>
+              <strong>
+                {hasSpellPowerInputs ? formatNumber(spellPower, 0) : '—'}
+              </strong>
+              {!hasSpellPowerInputs && (
+                <small className="summary-hint">
+                  Enter INT and Magic attack to calculate Spell Power.
+                </small>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="summary-row">
+                <span className="summary-label">
+                  Range (estimated)
+                  <HelpHint text={estimateHint} />
+                </span>
+                <strong>
+                  {hasRangeInputs
+                    ? `${formatNumber(range.min, 0)} - ${formatNumber(range.max, 0)}`
+                    : '—'}
+                </strong>
+                {!hasRangeInputs && (
+                  <small className="summary-hint">
+                    Enter main stat, Weapon attack, and Mastery % to estimate Range.
+                  </small>
+                )}
+              </div>
+              <div className="summary-row">
+                <span className="summary-label">
+                  Power (estimated)
+                  <HelpHint text={estimateHint} />
+                </span>
+                <strong>{hasPowerInputs ? formatNumber(power, 0) : '—'}</strong>
+                {!hasPowerInputs && (
+                  <small className="summary-hint">
+                    Enter main stat and Weapon attack to estimate Power.
+                  </small>
+                )}
+              </div>
+            </>
+          )}
           <div className="char-stat-bars" aria-label="Used stat distribution">
-            {statOrder
+            {visibleStatKeys
               .filter((statKey) => !isStatBlocked(statKey))
               .map((statKey) => {
                 const value = toNum(character.stats[statKey]);

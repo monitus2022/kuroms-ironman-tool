@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { isMagicianClassKey } from './data/classes';
 import { BossTab } from './components/BossTab';
 import { CharacterInfoTab, type CharacterInfoLookupRequest } from './components/CharacterInfoTab';
 import { CharacterOnboardingCard } from './components/CharacterOnboardingCard';
@@ -43,7 +44,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.4.8';
+const APP_VERSION = '3.4.9';
 const APP_UPDATED = '2026-12-31';
 
 interface NavTabDef {
@@ -71,6 +72,23 @@ const REGULAR_TABS: NavTabDef[] = [
   { key: 'rankings', label: 'Player Ranking' },
   { key: 'character', label: 'My Character' },
 ];
+
+function MagicianUnsupportedNotice({ tool }: { tool: string }) {
+  return (
+    <section className="card">
+      <div className="card-header">
+        <div className="card-title">
+          <h2>{tool} is not yet available for Magician</h2>
+        </div>
+      </div>
+      <p className="sim-placeholder">
+        My Character supports Magician Spell Power and its Quick Spell Power
+        Calculator, but {tool} still uses the physical weapon formula and remains
+        disabled for Magician until the full Magician damage pipeline is supported.
+      </p>
+    </section>
+  );
+}
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
@@ -121,13 +139,17 @@ export default function App() {
         boss: { ...state.boss, dpmMode: 'manual' as const },
       }
     : state;
+  const isMagicianCharacter = isMagicianClassKey(state.character.classKey);
   const needsCharacterSetup =
     (tab === 'farming' && farmingDpmMode === 'calculate') ||
     (tab === 'boss' && bossDpmMode === 'calculate');
   const characterSetupReady =
     state.character.setupComplete || isCharacterSetupReady(state.character);
   const showCharacterOnboarding =
-    tab !== 'character' && needsCharacterSetup && !characterSetupReady;
+    !isMagicianCharacter &&
+    tab !== 'character' &&
+    needsCharacterSetup &&
+    !characterSetupReady;
   const setFarmingDpmMode = (dpmMode: DpmMode) => {
     setState((prev) => ({
       ...prev,
@@ -518,7 +540,7 @@ export default function App() {
               setState={setState}
               mode={mode}
             />
-            {!isRegular && (
+            {!isRegular && !isMagicianCharacter && (
               <DamageBonusesPanel state={state} setState={setState} />
             )}
           </>
@@ -535,6 +557,7 @@ export default function App() {
               />
             )}
             {!isRegular &&
+              !isMagicianCharacter &&
               farmingDpmMode === 'calculate' &&
               !showCharacterOnboarding && (
                 <CharacterSummaryBar
@@ -553,38 +576,52 @@ export default function App() {
               helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs and Skills. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
               onChange={setBossDpmMode}
             />
-            {bossDpmMode === 'calculate' && !showCharacterOnboarding && (
-              <CharacterSummaryBar
-                state={state}
-                onEdit={() => navigateToTab('character')}
-              />
-            )}
+            {bossDpmMode === 'calculate' &&
+              !isMagicianCharacter &&
+              !showCharacterOnboarding && (
+                <CharacterSummaryBar
+                  state={state}
+                  onEdit={() => navigateToTab('character')}
+                />
+              )}
           </>
         )}
 
-        {tab === 'scs' && state.character.setupComplete && (
-          <CharacterSummaryBar
-            state={state}
-            onEdit={() => navigateToTab('character')}
-          />
-        )}
+        {tab === 'scs' &&
+          !isMagicianCharacter &&
+          state.character.setupComplete && (
+            <CharacterSummaryBar
+              state={state}
+              onEdit={() => navigateToTab('character')}
+            />
+          )}
 
         {tab !== 'character' && (
           <div className="panel-grid">
-            {tab === 'farming' && (
-              <FarmingTab state={effectiveState} setState={setState} />
-            )}
-            {tab === 'boss' && !isRegular && (
-              <BossTab state={effectiveState} setState={setState} />
-            )}
-            {tab === 'scs' && (
-              <ScsTab
-                state={effectiveState}
-                setState={setState}
-                manualOnly={isRegular}
-                mode={mode}
-              />
-            )}
+            {tab === 'farming' &&
+              (isMagicianCharacter && farmingDpmMode === 'calculate' ? (
+                <MagicianUnsupportedNotice tool="Calculate DPM" />
+              ) : (
+                <FarmingTab state={effectiveState} setState={setState} />
+              ))}
+            {tab === 'boss' &&
+              !isRegular &&
+              (isMagicianCharacter && bossDpmMode === 'calculate' ? (
+                <MagicianUnsupportedNotice tool="Calculate DPM" />
+              ) : (
+                <BossTab state={effectiveState} setState={setState} />
+              ))}
+            {tab === 'scs' &&
+              (isMagicianCharacter ? (
+                <MagicianUnsupportedNotice tool="SCS Optimizer" />
+              ) : (
+                <ScsTab
+                  state={effectiveState}
+                  setState={setState}
+                  manualOnly={isRegular}
+                  mode={mode}
+                />
+              ))}
             {tab === 'characterInfo' && (
               <CharacterInfoTab
                 state={state}
@@ -597,9 +634,13 @@ export default function App() {
             {tab === 'rankings' && (
               <RankingsTab mode={mode} onLookupCharacter={openCharacterLookup} />
             )}
-            {tab === 'regulars' && isRegular && (
-              <ForRegularsTab state={effectiveState} setState={setState} />
-            )}
+            {tab === 'regulars' &&
+              isRegular &&
+              (isMagicianCharacter ? (
+                <MagicianUnsupportedNotice tool="SCS Market Comparison" />
+              ) : (
+                <ForRegularsTab state={effectiveState} setState={setState} />
+              ))}
             {tab === 'hyperPrices' && isRegular && <HyperPricesTab />}
           </div>
         )}

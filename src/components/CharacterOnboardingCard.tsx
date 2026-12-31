@@ -100,7 +100,7 @@ export function CharacterOnboardingCard({
                 handleClassChange(event.target.value as ClassKey)
               }
             >
-              {CLASSES.map((item) => (
+              {CLASSES.filter((item) => item.key !== 'magician').map((item) => (
                 <option key={item.key} value={item.key}>
                   {item.name}
                 </option>

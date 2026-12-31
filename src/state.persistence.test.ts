@@ -258,6 +258,24 @@ describe('state persistence and defaults', () => {
         critDamage: 85,
       }),
     ).toBe(true);
+    expect(
+      isCharacterSetupReady({
+        ...character,
+        classKey: 'magician',
+        jobId: 'blaze-wizard',
+        stats: { ...character.stats, int: 2130 },
+        weaponAttack: 1441,
+      }),
+    ).toBe(true);
+    expect(
+      isCharacterSetupReady({
+        ...character,
+        classKey: 'magician',
+        jobId: 'blaze-wizard',
+        stats: { ...character.stats, int: 2130 },
+        weaponAttack: '',
+      }),
+    ).toBe(false);
   });
 
   it('derives character setup completion for older saves and preserves explicit flags', () => {

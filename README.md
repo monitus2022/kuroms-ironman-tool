@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, support damage range, Power, farming yield, and boss kill-time calculations, and (in Regular mode) track Hyper ETC prices in Perfect Pitch.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v3.4.8`**
+**Current version: `v3.4.9`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 
@@ -19,7 +19,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake/fuse suggestions, automatic job attack buffs, mode-aware buff settings (Ironman fixed automatic; Regular controls), Magician Spell Power support with a visible formula card, and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **Player Ranking (Regular)** | Lv 280+ combined Regular/Hardcore/Fallen leaderboard with status/level/class filters, infographics, and character lookup links; no Group Ironman logic. |
-| **My Character** | **Essential stats** including Job (automatic individual job buffs in both modes; Ironman also always applies Call of the Wild + Empress's Prayer; Regular keeps party checkboxes for Call of the Wild / Empress's Prayer and automatic Echo of Hero fallback), optional **Quick Range Calculator** in both modes (above Damage bonuses), optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. |
+| **My Character** | **Essential stats** including Job (automatic individual job buffs in both modes; Ironman also always applies Call of the Wild + Empress's Prayer; Regular keeps party checkboxes for Call of the Wild / Empress's Prayer and automatic Echo of Hero fallback), optional **Quick Range Calculator** for physical classes in both modes (above Damage bonuses), **Magician static Spell Power** and **Quick Spell Power Calculator** using INT and Magic attack (Matt) with the 10,000 INT breakpoint, optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. Magician SCS and Calculate DPM show a not-yet-available notice. |
 | **SCS Market (Regular)** | **Market vs Self-Generation** price comparison against self-generation cost with an SCS tier selector synced with SCS Optimizer; shown only in Regular mode. |
 | **Guides** | Hover the Guides nav button to open Upgrade Priority, How the math works, or Ironman Guide in both modes; Quick Start opens from the header. |
 | **Convenience** | Local auto-save with schema migration, JSON export, responsive light/dark UI, and inline help hints. |
