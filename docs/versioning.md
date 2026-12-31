@@ -5,7 +5,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.4.8`.
 ## v3.4.8 (2026-12-31) — Magician Gear Audit cleanup
 
 - **LUK removed for Magician Gear Progression:** Magician Gear Audit and prime comparison no longer show or compare LUK; only INT and Matt are used for Magician Spell Power
-- **Magician Formula clarity:** added a subtitle to the stat breakdown clarifying that it uses base INT and gear stats only and does not include job skills, Hyper Stats, or set bonuses
+- **Magician Formula clarity:** added a subtitle to the stat breakdown clarifying that it uses base INT and gear stats only and does not include job skills, Hyper Stats, Hyper skills, or set bonuses
 - **Related docs and tests:** updated requirements, formula reference, How the calculations work, and regression tests for the reduced Magician stat columns
 
 ## v3.4.7 (2026-12-30) — Magician Spell Power support in Gear Progression

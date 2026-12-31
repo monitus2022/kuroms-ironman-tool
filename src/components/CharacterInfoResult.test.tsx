@@ -145,7 +145,7 @@ describe('CharacterInfoResult', () => {
     expect(screen.getByText('KuroMS Custom magician formula')).toBeTruthy();
     expect(
       screen.getByText(
-        'Stats from base INT and gear stats only; job skills, Hyper Stats, and set bonuses are not included.',
+        'Stats from base INT and gear stats only; job skills, Hyper Stats, Hyper skills, and set bonuses are not included.',
       ),
     ).toBeTruthy();
     expect(screen.getByText('1 Matt = 5 INT')).toBeTruthy();

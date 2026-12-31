@@ -53,8 +53,8 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
         </code>
       </p>
       <p className="magician-formula-subtitle">
-        Stats from base INT and gear stats only; job skills, Hyper Stats, and set
-        bonuses are not included.
+        Stats from base INT and gear stats only; job skills, Hyper Stats, Hyper
+        skills, and set bonuses are not included.
       </p>
       <dl className="character-info-range-basis-list">
         <dt>Total INT</dt>
