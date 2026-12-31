@@ -1,6 +1,17 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.4.9`.
+Release history for KuroMS Ironman Tool. Current version: `v3.4.10`.
+
+## v3.4.10 (2026-12-31) — Round 4 UX fixes
+
+- **Magician state isolation:** Magic attack (Matt) is stored separately from physical Weapon attack, so trying Magician no longer overwrites a saved physical character; My Character also remembers each base class's last Job and Weapon selection and keeps Magician quick-calculator values separate
+- **Guides menu click fix:** clicking Guides now opens the dropdown reliably instead of closing the hover-opened menu; clicking again, Escape, or outside click closes it
+- **Regular buff consistency:** Regular Character Lookup now applies Echo of Hero (+4%) automatically whenever Call of the Wild is off, matching My Character; Echo is no longer a misleading third checkbox, buff labels include percentages, and My Character no longer repeats checked party buffs as duplicate cards
+- **Narrow table and navigation fixes:** Hyper Prices keeps the Job column and expanded Unit price visible while horizontally scrolling; the main nav wraps to a second row at narrow widths instead of hiding SCS Optimizer; Gear Audit Fuse rows keep donor names visible beside the frozen Slot column
+- **Magician zero inputs:** explicit 0 INT or Matt now calculates Spell Power normally instead of showing the missing-input prompt
+- **Magician comparison wording:** Compare two now uses spell power and Matt wording on Magician comparisons and omits weapon-attack-buff copy for Magician-only comparisons
+- **Copy and help polish:** Quick Start now points to Reset to default at the top of the Character card; Patch Notes hide internal repository paths and maintenance chatter; the Magician Spell Power formula is now on the default Range & stats tab of How the calculations work
+- **Minor polish:** ranking summary uses the Lv 280+ pool denominator correctly, Farming PP / kill shows three decimals, Cannon Master naming is consistent in filters, and the Magician Formula badge capitalizes Magician
 
 ## v3.4.9 (2026-12-31) — Magician My Character Spell Power
 

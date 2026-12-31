@@ -578,9 +578,9 @@ export function RankingsTab({
         <>
           <div className="rankings-summary" aria-live="polite">
             <p>
-              <strong>{formatNumber(pagination.totalItems, 0)}</strong> matching of{' '}
-              <strong>{formatNumber(counts.total, 0)}</strong> Lv{' '}
-              {minLevel}+ {playerNoun}
+              <strong>{formatNumber(pagination.totalItems, 0)}</strong> matching
+              out of <strong>{formatNumber(counts.total, 0)}</strong> Lv 280+{' '}
+              {playerNoun}
             </p>
             <p className="rankings-meta">
               Source: KuroMS public rankings · Pool:{' '}

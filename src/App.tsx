@@ -44,7 +44,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.4.9';
+const APP_VERSION = '3.4.10';
 const APP_UPDATED = '2026-12-31';
 
 interface NavTabDef {
@@ -124,6 +124,12 @@ export default function App() {
   const characterLookupRequestIdRef = useRef(0);
   const guidesMenuRef = useRef<HTMLDivElement>(null);
   const guidesButtonRef = useRef<HTMLButtonElement>(null);
+  const guidesMenuPinnedRef = useRef(false);
+
+  const closeGuidesMenu = () => {
+    guidesMenuPinnedRef.current = false;
+    setGuidesMenuOpen(false);
+  };
 
   const isRegular = mode === 'regular';
   const siteTitle = getSiteTitle(mode);
@@ -221,7 +227,7 @@ export default function App() {
   const switchMode = (nextMode: SiteMode) => {
     if (nextMode === mode) return;
     applyRoute(getDefaultRoute(nextMode), { scroll: true });
-    setGuidesMenuOpen(false);
+    closeGuidesMenu();
   };
 
   const openGuidesMenu = () => {
@@ -236,16 +242,20 @@ export default function App() {
   };
 
   const toggleGuidesMenu = () => {
-    if (guidesMenuOpen) {
-      setGuidesMenuOpen(false);
+    if (guidesMenuOpen && guidesMenuPinnedRef.current) {
+      closeGuidesMenu();
     } else {
       openGuidesMenu();
+      guidesMenuPinnedRef.current = true;
     }
   };
 
   useEffect(() => {
     if (!guidesMenuOpen) return;
-    const closeMenu = () => setGuidesMenuOpen(false);
+    const closeMenu = () => {
+      guidesMenuPinnedRef.current = false;
+      setGuidesMenuOpen(false);
+    };
     const handlePointerDown = (event: MouseEvent) => {
       if (
         event.target instanceof Node &&
@@ -434,7 +444,9 @@ export default function App() {
                 className="nav-guides"
                 ref={guidesMenuRef}
                 onMouseEnter={openGuidesMenu}
-                onMouseLeave={() => setGuidesMenuOpen(false)}
+                onMouseLeave={() => {
+                  if (!guidesMenuPinnedRef.current) setGuidesMenuOpen(false);
+                }}
               >
                 <button
                   ref={guidesButtonRef}
@@ -478,7 +490,7 @@ export default function App() {
                       role="menuitem"
                       className="nav-guides-menu-item"
                       onClick={() => {
-                        setGuidesMenuOpen(false);
+                        closeGuidesMenu();
                         setIronmanGuideOpen(true);
                       }}
                     >
@@ -490,7 +502,7 @@ export default function App() {
                       role="menuitem"
                       className="nav-guides-menu-item"
                       onClick={() => {
-                        setGuidesMenuOpen(false);
+                        closeGuidesMenu();
                         setUpgradePriorityOpen(true);
                       }}
                     >
@@ -502,7 +514,7 @@ export default function App() {
                       role="menuitem"
                       className="nav-guides-menu-item"
                       onClick={() => {
-                        setGuidesMenuOpen(false);
+                        closeGuidesMenu();
                         setDocsOpen(true);
                       }}
                     >

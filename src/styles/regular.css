@@ -212,8 +212,20 @@
   background: var(--surface-row-hover);
 }
 
+.hyper-price-table thead th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--surface-gold-wash);
+  box-shadow: 2px 0 6px var(--shadow-sticky-column);
+}
+
 .hyper-job-cell {
-  background: transparent;
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--panel-alt);
+  box-shadow: 2px 0 6px var(--shadow-sticky-column);
   color: var(--text-strong);
   font-size: 0.79rem;
   font-weight: 800;
@@ -250,6 +262,7 @@
 
 .hyper-price-row.is-empty td,
 .hyper-price-row.is-empty .hyper-job-cell {
+  background: var(--panel-alt);
   color: var(--muted);
 }
 
@@ -302,6 +315,9 @@
 }
 
 .hyper-listings-panel {
+  position: sticky;
+  left: 0.65rem;
+  max-width: calc(100vw - 8rem);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 0.65rem 0.7rem;
@@ -345,6 +361,15 @@
 .hyper-listings-table th,
 .hyper-listings-table td {
   padding: 0.32rem 0.35rem;
+}
+
+.hyper-listings-table th:first-child,
+.hyper-listings-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--panel);
+  box-shadow: 2px 0 6px var(--shadow-sticky-column);
 }
 
 .hyper-listings-table tbody tr:last-child td {

@@ -227,8 +227,15 @@ export function resolveLookupRangeBasis(
   }
 
   const resolvedWeaponMultiplier = weaponMultiplier ?? 1;
-  const effectiveBuffs =
-    options.mode === 'ironman' ? IRONMAN_LOOKUP_WATT_BUFFS : options.buffs;
+  const effectiveBuffs: WeaponAttackBuffFlags =
+    options.mode === 'ironman'
+      ? IRONMAN_LOOKUP_WATT_BUFFS
+      : {
+          ...options.buffs,
+          // Match My Character: Echo of Hero is a personal buff that applies
+          // automatically whenever Call of the Wild is off.
+          hasEchoOfHero: !options.buffs.hasCallOfTheWild,
+        };
   const jobAttackBuff = getJobAttackBuffForCardJob(card.job);
   const watkMultiplier =
     calculateWeaponAttackMultiplier(effectiveBuffs) *

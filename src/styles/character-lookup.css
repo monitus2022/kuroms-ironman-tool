@@ -924,19 +924,31 @@
 }
 
 .gear-fuse-cell {
+  padding-left: 0;
   color: var(--text-body);
   font-size: 0.74rem;
   line-height: 1.35;
 }
 
+.gear-fuse-content {
+  position: sticky;
+  left: calc(112px + 0.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.45rem;
+  width: max-content;
+  max-width: calc(100vw - 11rem);
+}
+
 .gear-fuse-label {
-  margin-right: 0.45rem;
+  margin-right: 0;
   color: var(--text-strong);
   font-weight: 800;
 }
 
 .gear-fuse-bonus {
-  margin-right: 0.45rem;
+  margin-right: 0;
   color: var(--muted);
 }
 

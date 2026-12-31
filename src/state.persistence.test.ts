@@ -228,6 +228,56 @@ describe('state persistence and defaults', () => {
     expect(state.boss.manualDpm).toBe(150_000_000_000);
   });
 
+  it('migrates v3.4.9 Magician weaponAttack into magicAttack without overwriting physical Weapon attack', () => {
+    const defaults = createDefaultState();
+    const legacyMagician = {
+      ...defaults.character,
+      classKey: 'magician',
+      jobId: 'blaze-wizard',
+      weaponId: 'magician-wand',
+      stats: { ...defaults.character.stats, int: 2130 },
+      weaponAttack: 1441,
+      quickAddAttribute: 10,
+      quickAddWatt: 5,
+    };
+    delete (legacyMagician as Record<string, unknown>).magicAttack;
+    delete (legacyMagician as Record<string, unknown>).quickAddInt;
+    delete (legacyMagician as Record<string, unknown>).quickAddMagicAttack;
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        character: legacyMagician,
+      }),
+    });
+    const migratedMagician = loadState().character;
+    expect(migratedMagician.magicAttack).toBe(1441);
+    expect(migratedMagician.weaponAttack).toBe('');
+    expect(migratedMagician.quickAddInt).toBe(10);
+    expect(migratedMagician.quickAddMagicAttack).toBe(5);
+    expect(migratedMagician.quickAddAttribute).toBe('');
+    expect(migratedMagician.quickAddWatt).toBe('');
+
+    const physical = {
+      ...defaults.character,
+      classKey: 'thief',
+      jobId: 'shadower',
+      weaponId: 'thief-dagger',
+      weaponAttack: 600,
+    };
+    delete (physical as Record<string, unknown>).magicAttack;
+    delete (physical as Record<string, unknown>).quickAddInt;
+    delete (physical as Record<string, unknown>).quickAddMagicAttack;
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        character: physical,
+      }),
+    });
+    const migratedPhysical = loadState().character;
+    expect(migratedPhysical.weaponAttack).toBe(600);
+    expect(migratedPhysical.magicAttack).toBe('');
+  });
+
   it('clears legacy Gear / source placeholder names while loading gear buckets', () => {
     const defaults = createDefaultState();
     fakeStorage({
@@ -264,7 +314,7 @@ describe('state persistence and defaults', () => {
         classKey: 'magician',
         jobId: 'blaze-wizard',
         stats: { ...character.stats, int: 2130 },
-        weaponAttack: 1441,
+        magicAttack: 1441,
       }),
     ).toBe(true);
     expect(
@@ -273,7 +323,7 @@ describe('state persistence and defaults', () => {
         classKey: 'magician',
         jobId: 'blaze-wizard',
         stats: { ...character.stats, int: 2130 },
-        weaponAttack: '',
+        magicAttack: '',
       }),
     ).toBe(false);
   });

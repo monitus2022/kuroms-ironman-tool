@@ -142,7 +142,7 @@ describe('CharacterInfoResult', () => {
         /Total INT up to 10,000 \+ 2 × \(INT above 10,000\) \+ 5 × Gear Matt/,
       ),
     ).toBeTruthy();
-    expect(screen.getByText('KuroMS Custom magician formula')).toBeTruthy();
+    expect(screen.getByText('KuroMS Custom Magician formula')).toBeTruthy();
     expect(
       screen.getByText(
         'Stats from base INT and gear stats only; job skills, Hyper Stats, Hyper skills, and set bonuses are not included.',
@@ -189,6 +189,12 @@ describe('CharacterInfoResult', () => {
       />,
     );
     expect(screen.getByLabelText('Maple Warrior or Monkey Warrior level')).toBeTruthy();
-    expect(screen.getByRole('checkbox', { name: 'Call of the Wild' })).toBeTruthy();
+    expect(
+      screen.getByRole('checkbox', { name: 'Call of the Wild (+10%)' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('checkbox', { name: /Echo of Hero/ })).toBeNull();
+    expect(
+      screen.getByText(/Echo of Hero \+4% auto unless Call of the Wild is on/),
+    ).toBeTruthy();
   });
 });

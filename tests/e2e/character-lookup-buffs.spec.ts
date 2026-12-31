@@ -108,9 +108,16 @@ test('Regular Character Lookup keeps manual range settings and shows automatic j
   await expect(
     page.getByLabel('Maple Warrior or Monkey Warrior level'),
   ).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Call of the Wild' })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: "Empress's Prayer" })).toBeVisible();
-  await expect(page.getByRole('checkbox', { name: 'Echo of Hero' })).toBeVisible();
+  await expect(
+    page.getByRole('checkbox', { name: 'Call of the Wild (+10%)' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('checkbox', { name: "Empress's Prayer (+4%)" }),
+  ).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /Echo of Hero/ })).toHaveCount(0);
+  await expect(
+    toolbar.getByText('Echo of Hero +4% auto unless Call of the Wild is on'),
+  ).toBeVisible();
 });
 
 test('Ironman My Character applies individual job attack buffs', async ({ page }) => {

@@ -230,11 +230,15 @@ button {
   margin-bottom: 1rem;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
-  scrollbar-width: none;
+  scrollbar-width: thin;
 }
 
-.app-nav::-webkit-scrollbar {
-  display: none;
+@media (max-width: 1080px) {
+  .app-nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    row-gap: 0.1rem;
+  }
 }
 
 .nav-item {
@@ -291,6 +295,12 @@ button {
 
 .nav-item-personal.active::after {
   background: var(--scs-rank-accent);
+}
+
+@media (max-width: 1080px) {
+  .nav-item-personal {
+    margin-left: 0;
+  }
 }
 
 .tab-tag {

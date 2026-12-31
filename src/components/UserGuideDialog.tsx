@@ -298,7 +298,7 @@ export function UserGuideDialog({
                   <>
                     <li>Enter the essential stats, including Job; Ironman job attack buffs plus Call of the Wild and Empress&apos;s Prayer are automatic</li>
                     <li><strong>Quick Range Calculator</strong> is optional above; Damage bonuses below are optional — required only for Calculate DPM (hidden for Magician)</li>
-                    <li><strong>Reset to default</strong> is at the bottom</li>
+                    <li><strong>Reset to default</strong> is at the top of the Character card</li>
                   </>
                 )}
               </ul>

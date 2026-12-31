@@ -15,9 +15,11 @@ export function CharacterSummaryBar({ state, onEdit }: CharacterSummaryBarProps)
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const mainStat = toNum(character.stats[classDef.mainStat]);
   const weaponAttack = toNum(character.weaponAttack);
+  const magicAttack = toNum(character.magicAttack);
   const masteryPercent = toNum(character.masteryPercent);
   const hasRangeInputs = mainStat > 0 && weaponAttack > 0 && masteryPercent > 0;
-  const hasSpellPowerInputs = mainStat > 0 && weaponAttack > 0;
+  const hasSpellPowerInputs =
+    character.stats.int !== '' && character.magicAttack !== '';
   const range = calculateDamageRange(
     character.stats,
     classDef,
@@ -25,7 +27,7 @@ export function CharacterSummaryBar({ state, onEdit }: CharacterSummaryBarProps)
     weaponAttack,
     masteryPercent,
   );
-  const spellPower = calculateMagicianSpellPower(mainStat, weaponAttack);
+  const spellPower = calculateMagicianSpellPower(mainStat, magicAttack);
 
   return (
     <section className="saved-character-bar" aria-label="Saved character summary">

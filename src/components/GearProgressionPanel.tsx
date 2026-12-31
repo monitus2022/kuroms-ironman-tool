@@ -44,7 +44,7 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
         <div className="card-title">
           <h2 id="magician-formula-title">Magician Formula</h2>
         </div>
-        <span className="badge">KuroMS Custom magician formula</span>
+        <span className="badge">KuroMS Custom Magician formula</span>
       </div>
       <p className="magician-formula-equation">
         <code>S = Total INT + (INT above 10,000) + 5 × Gear Matt</code>

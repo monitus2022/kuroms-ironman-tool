@@ -118,7 +118,7 @@ export const BASE_CLASSES: BaseClassDef[] = [
     jobs: [
       { id: 'buccaneer', label: 'Buccaneer', jobIds: [510, 511, 512] },
       { id: 'corsair', label: 'Corsair', jobIds: [520, 521, 522] },
-      { id: 'cannoneer', label: 'Cannoneer', jobIds: [530, 531, 532] },
+      { id: 'cannoneer', label: 'Cannon Master', jobIds: [530, 531, 532] },
       {
         id: 'thunder-breaker',
         label: 'Thunder Breaker',

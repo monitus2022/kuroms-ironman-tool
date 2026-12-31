@@ -95,7 +95,9 @@ describe('lookup range basis', () => {
       },
     });
     expect(lowerBuff).not.toBeNull();
-    expect(lowerBuff!.primary).toBeCloseTo(175.464, 5);
+    // Regular Lookup now matches My Character: Echo of Hero (+4%) applies
+    // automatically whenever Call of the Wild is off.
+    expect(lowerBuff!.primary).toBeCloseTo(182.48256, 5);
     expect(lowerBuff!.attack).toBeLessThan(weights!.attack);
   });
 
@@ -166,15 +168,15 @@ describe('lookup range basis', () => {
 
     card.stats.int = 10_000; // Lv 10 Maple Warrior (+5%) → 10,500 INT
     const above = resolveLookupRangeBasis(card, { ...options, mapleWarriorLevel: 10 });
-    // 10,500 + 5 × 100 + 500 excess INT = 11,500
+    // 10,500 + 5 × (100 × 1.04 Echo) + 500 excess INT = 11,520
     expect(above.basis?.kind).toBe('magician');
-    expect(above.basis?.spellPower).toBe(11_500);
+    expect(above.basis?.spellPower).toBe(11_520);
     expect(above.basis?.weights.primary).toBe(2);
 
     card.stats.int = 9_500; // +5% → 9,975 INT, below breakpoint
     const below = resolveLookupRangeBasis(card, { ...options, mapleWarriorLevel: 10 });
-    // 9,975 + 5 × 100 = 10,475
-    expect(below.basis?.spellPower).toBe(10_475);
+    // 9,975 + 5 × (100 × 1.04 Echo) = 10,495
+    expect(below.basis?.spellPower).toBe(10_495);
     expect(below.basis?.weights.primary).toBe(1);
   });
 
@@ -291,8 +293,11 @@ describe('lookup range basis', () => {
       regularOptions,
     ).basis!;
     expect(bowmasterRegular.mapleWarriorLevel).toBe(10);
-    expect(bowmasterRegular.watkMultiplier).toBeCloseTo(1.25, 6);
-    expect(bowmasterRegular.activeBuffLabels).toEqual(['Marksmanship']);
+    expect(bowmasterRegular.watkMultiplier).toBeCloseTo(1.25 * 1.04, 6);
+    expect(bowmasterRegular.activeBuffLabels).toEqual([
+      'Marksmanship',
+      'Echo of Hero',
+    ]);
     expect(bowmasterRegular.weights.primary).toBeCloseTo(
       marksmanRegular.weights.primary * 1.25,
       5,
