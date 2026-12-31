@@ -33,6 +33,19 @@ Sources: [Final Flame Elemental](https://playkuro.com/database/#skills/12120007)
 
 No percentage Magic ATT job effects were found for F/P Arch Mage, I/L Arch Mage, Bishop, or Luminous; those jobs have only flat Magic ATT skill/passive values. The flat `+40` / active `+10` are already part of final panel Matt; only the `+3%` / `+7%` percentages multiply pre-buff gear Matt in Quick Spell Power, Character Lookup, and SCS calculations.
 
+## Confirmed percentage INT effects
+
+Checked against KuroDB skill data (snapshot generated `2026-12-23T06:06:34Z`) across all 267 Magician job skills. No Magician job skill or passive directly grants a percentage INT increase (such as `INT +X%`). The only percentage INT effects are all-stat party buffs:
+
+| Job line | Skill | ID | Max level | Effect |
+| --- | --- | --- | ---: | --- |
+| F/P Arch Mage, I/L Arch Mage, Bishop | Maple Warrior | `2121000`, `2221000`, `2321000` | 40 | All stats +20% for 1200 sec (party) |
+| Blaze Wizard | Cygnus Warrior | `12121000` | 40 | All stats +20% for 1200 sec (party) |
+| Luminous | Maple Warrior | `27121009` | 40 | Party base STR/DEX/INT/LUK +20% for 600 sec |
+| Battle Mage | Maple Warrior | `32121007` | 40 | Party base STR/DEX/INT/LUK +20% for 600 sec |
+
+These are temporary party buffs, not passives, and KuroDB describes them as base-stat buffs. They belong to the existing Maple Warrior layer (base stats) rather than a new individual job-attack multiplier on gear/SCS INT.
+
 For SCS, the active attack-buff multiplier combines these job percentages with mode buffs (Ironman `×1.144`; Regular Call/Echo/Empress), giving Blaze Wizard `×1.17832` and Battle Mage `×1.22408` before any Regular party choices. SCS attack is treated as pre-buff gear Matt and each outcome is valued with exact `S = Total INT + 5 × Matt + max(0, Total INT − 10,000)`, including outcomes crossing the 10,000 INT breakpoint. This SCS assumption is used for planning only; full Magician DPM/farming/boss damage remains unverified and Calculate DPM stays unavailable.
 
 ## Previous Blaze Wizard observation
