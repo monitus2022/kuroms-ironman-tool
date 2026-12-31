@@ -11,7 +11,13 @@ export interface Bucket {
   bossOnly?: boolean;
 }
 
-export type ClassKey = 'warrior' | 'bowman' | 'thief' | 'pirateMelee' | 'pirateRanged';
+export type ClassKey =
+  | 'warrior'
+  | 'magician'
+  | 'bowman'
+  | 'thief'
+  | 'pirateMelee'
+  | 'pirateRanged';
 
 export interface WeaponDef {
   id: string;

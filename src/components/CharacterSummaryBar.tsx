@@ -1,5 +1,5 @@
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
-import { calculateDamageRange, toNum } from '../domain/formula';
+import { calculateDamageRange, calculateMagicianSpellPower, toNum } from '../domain/formula';
 import type { AppState } from '../domain/types';
 import { formatNumber } from '../format';
 
@@ -11,13 +11,13 @@ interface CharacterSummaryBarProps {
 export function CharacterSummaryBar({ state, onEdit }: CharacterSummaryBarProps) {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
+  const isMagician = classDef.key === 'magician';
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
+  const mainStat = toNum(character.stats[classDef.mainStat]);
   const weaponAttack = toNum(character.weaponAttack);
   const masteryPercent = toNum(character.masteryPercent);
-  const hasRangeInputs =
-    toNum(character.stats[classDef.mainStat]) > 0 &&
-    weaponAttack > 0 &&
-    masteryPercent > 0;
+  const hasRangeInputs = mainStat > 0 && weaponAttack > 0 && masteryPercent > 0;
+  const hasSpellPowerInputs = mainStat > 0 && weaponAttack > 0;
   const range = calculateDamageRange(
     character.stats,
     classDef,
@@ -25,16 +25,22 @@ export function CharacterSummaryBar({ state, onEdit }: CharacterSummaryBarProps)
     weaponAttack,
     masteryPercent,
   );
+  const spellPower = calculateMagicianSpellPower(mainStat, weaponAttack);
 
   return (
     <section className="saved-character-bar" aria-label="Saved character summary">
       <div className="saved-character-info">
         <span className="saved-character-label">Using saved character</span>
         <span className="saved-character-detail">
-          {classDef.name} · {weapon.name} · Range (estimated){' '}
-          {hasRangeInputs
-            ? `${formatNumber(range.min, 0)} – ${formatNumber(range.max, 0)}`
-            : '—'}
+          {classDef.name} · {weapon.name} ·{' '}
+          {isMagician ? 'Spell power' : 'Range (estimated)'}{' '}
+          {isMagician
+            ? hasSpellPowerInputs
+              ? formatNumber(spellPower, 0)
+              : '—'
+            : hasRangeInputs
+              ? `${formatNumber(range.min, 0)} – ${formatNumber(range.max, 0)}`
+              : '—'}
         </span>
       </div>
       <button type="button" className="edit-character-button" onClick={onEdit}>

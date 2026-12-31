@@ -21,6 +21,20 @@ export const CLASSES: ClassDef[] = [
     ],
   },
   {
+    key: 'magician',
+    name: 'Magician',
+    mainStat: 'int',
+    secondaryStats: [],
+    powerPrimary: 'int',
+    powerSecondary: 'int',
+    // Spell Power does not use a weapon multiplier; Wand/Staff are tracked for
+    // character identity and summary display only.
+    weapons: [
+      { id: 'magician-wand', name: 'Wand', multiplier: 1 },
+      { id: 'magician-staff', name: 'Staff', multiplier: 1 },
+    ],
+  },
+  {
     key: 'bowman',
     name: 'Bowman',
     mainStat: 'dex',
@@ -70,6 +84,10 @@ export const CLASSES: ClassDef[] = [
 
 export function getClassDef(key: ClassKey): ClassDef {
   return CLASSES.find((c) => c.key === key) ?? CLASSES[0];
+}
+
+export function isMagicianClassKey(classKey: ClassKey): boolean {
+  return classKey === 'magician';
 }
 
 export function getWeaponWithMultiplier(classKey: ClassKey, weaponId: string): WeaponDef {

@@ -10,6 +10,14 @@ const JOB_IDS_BY_CLASS: Record<ClassKey, string[]> = {
     'aran',
     'demon-slayer',
   ],
+  magician: [
+    'fp-arch-mage',
+    'il-arch-mage',
+    'bishop',
+    'blaze-wizard',
+    'luminous',
+    'battle-mage',
+  ],
   bowman: [
     'bowmaster',
     'marksman',
@@ -66,6 +74,7 @@ export function getDefaultCharacterJobId(
   if (classKey === 'pirateRanged') {
     return weaponId === 'pirate-hand-cannon' ? 'cannoneer' : 'corsair';
   }
+  if (classKey === 'magician') return 'fp-arch-mage';
   if (classKey === 'warrior') return 'hero';
   return getCharacterJobOptions(classKey)[0]?.id ?? 'hero';
 }

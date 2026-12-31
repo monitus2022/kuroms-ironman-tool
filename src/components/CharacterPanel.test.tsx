@@ -61,6 +61,59 @@ describe('CharacterPanel weapon attack buffs', () => {
     expect(screen.getByText(/automatic multiplier ×1\.43\b/)).toBeTruthy();
   });
 
+  it('shows Magician Spell Power instead of Range and Power, with INT and Matt only', () => {
+    const initial = createDefaultState();
+    initial.character.classKey = 'magician';
+    initial.character.weaponId = 'magician-wand';
+    initial.character.jobId = 'blaze-wizard';
+    initial.character.stats = { str: '', dex: '', int: 2130, luk: '' };
+    initial.character.weaponAttack = 1441;
+    render(<Harness mode="ironman" initial={initial} />);
+
+    expect(screen.getByText('Spell power')).toBeTruthy();
+    expect(screen.getByText('9,335')).toBeTruthy();
+    expect(screen.queryByText('Range (estimated)')).toBeNull();
+    expect(screen.queryByText('Power (estimated)')).toBeNull();
+    expect(screen.getByText('Magic attack (Matt)')).toBeTruthy();
+    expect(screen.getByText('INT (main)')).toBeTruthy();
+    expect(screen.queryByText(/LUK/)).toBeNull();
+    expect(screen.queryByLabelText('Mastery %')).toBeNull();
+    expect(screen.queryByText('Crit rate %')).toBeNull();
+    expect(screen.queryByText('Crit damage %')).toBeNull();
+
+    const buffList = screen.getByLabelText('Active magic attack buffs');
+    expect(buffList.textContent).toContain('Call of the Wild');
+    expect(buffList.textContent).toContain('+10% Matt');
+    expect(buffList.textContent).toContain("Empress's Prayer");
+    expect(buffList.textContent).toContain('+4% Matt');
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    expect(
+      screen.getByText(/Final panel Matt already includes buffs/),
+    ).toBeTruthy();
+  });
+
+  it('selects the Magician defaults when changing base class', () => {
+    render(<Harness mode="regular" />);
+
+    fireEvent.change(screen.getByLabelText('Base class'), {
+      target: { value: 'magician' },
+    });
+    expect((screen.getByLabelText('Job') as HTMLSelectElement).value).toBe(
+      'fp-arch-mage',
+    );
+    expect((screen.getByLabelText('Weapon') as HTMLSelectElement).value).toBe(
+      'magician-wand',
+    );
+    expect(screen.getByText('Magic attack (Matt)')).toBeTruthy();
+    expect(screen.getByText('Magic attack buffs')).toBeTruthy();
+    expect(screen.queryByText('Weapon attack buffs')).toBeNull();
+    expect(
+      screen.getByText(
+        /Final panel Matt already includes buffs · automatic multiplier ×1\.144/,
+      ),
+    ).toBeTruthy();
+  });
+
   it('auto-selects Regular job buffs while keeping party buff checkboxes and Echo fallback', () => {
     const initial = createDefaultState();
     initial.character.classKey = 'bowman';

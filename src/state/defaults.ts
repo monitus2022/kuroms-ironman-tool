@@ -217,8 +217,16 @@ export function isCharacterSetupReady(
   >,
 ): boolean {
   const classDef = getClassDef(character.classKey);
+  const hasJob = character.jobId.trim().length > 0;
+  if (classDef.key === 'magician') {
+    return (
+      hasJob &&
+      toNum(character.stats[classDef.mainStat]) > 0 &&
+      toNum(character.weaponAttack) > 0
+    );
+  }
   return (
-    character.jobId.trim().length > 0 &&
+    hasJob &&
     toNum(character.stats[classDef.mainStat]) > 0 &&
     toNum(character.weaponAttack) > 0 &&
     toNum(character.masteryPercent) > 0 &&

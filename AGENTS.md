@@ -1,6 +1,6 @@
 # AGENTS.md — KuroMS Ironman Tool
 
-This repo is a static React + TypeScript + Vite webapp. Keep changes small, behavior-preserving, and verified. This file is the quick operating guide for coding agents; detailed behavior lives in `docs/requirements.md`, formulas in `docs/formula.md`, data rules in `data/README.md`, and release history in `docs/versioning.md`.
+This repo is a static React + TypeScript + Vite webapp. Keep changes small, behavior-preserving, and verified. This file is the quick operating guide for coding agents; detailed behavior lives in `docs/requirements.md`, formulas in `docs/game-knowledge/formula.md`, data rules in `data/README.md`, and release history in `docs/versioning.md`.
 
 ## Commands
 
@@ -36,7 +36,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 - `data/*.csv` — flat datasets; `experience.csv` and `kuroms_mobs.csv` are used at runtime. `gear_leveling.csv` and `gear_absorption.csv` are legacy reference-only (runtime uses `gear-rng.json`).
 - `src/state/` — persisted `AppState` split into `defaults.ts`, `hydrate.ts`, `hydrateScs.ts`, `lookup.ts`, `migrations.ts`, `storage.ts`, `keys.ts`, `buckets.ts`, `types.ts`; storage key: `kuroms-ironman-tool-state-v18` (see `keys.ts`).
 - `src/styles.css` — entry point importing feature CSS files from `src/styles/` (tokens, base, rankings, shared, components, dialogs, scs, character-lookup, number-input, progression-timeline, patch-notes, character-compare, regular).
-- `docs/` — requirements, formula reference, Kurobot Q&A, player progression, gear RNG notes, user guide, versioning/patch notes, UX reports.
+- `docs/` — app spec and release history at the root (`requirements.md`, `versioning.md`), player-facing guides in `docs/guides/` (`user-guide.md`, `personal_upgrade_priority.md`, `should_you_play_ironman.md`), and game-knowledge references in `docs/game-knowledge/` (formulas, gear RNG, progression, SCS, experience, Kurobot Q&A, Magician testing); UX reports live in `docs/tests/`.
 - `docs/versioning.md` — release history; the in-app Patch Notes dialog parses this file.
 
 ## Data and content rules
@@ -46,7 +46,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 - `data/curated/hyper-items.json` is the manually maintained all-jobs universe for the Regular Hyper price page. After any KuroMS server update that adds, removes, or renames a job or adds, removes, or changes a Hyper ETC item/tier (including newly detected in-game Hyper items), check KuroDB's item index and public job-branch references and update the mapping, each job's `baseClass` category, its `snapshotDate`/`fetchedAt`/`notes`, and `src/data/curatedData.test.ts` before shipping. Never discover jobs from market search results: jobs with no active listings must remain visible.
 - Keep public site/README/docs free of private, NDA, caregiving/medical, or personal details. Do not use betting/gambling terminology.
 - Do not invent passives, set bonuses, or hidden formulas; mark unknown prime/data as unknown rather than guessing.
-- If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/formula.md` for math, `docs/gear_rng.md` or `data/README.md` for gear data, `docs/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.
+- If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/game-knowledge/formula.md` for math, `docs/game-knowledge/gear_rng.md` or `data/README.md` for gear data, `docs/guides/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.
 
 ## Change recipes
 

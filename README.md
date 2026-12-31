@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, support damage range, Power, farming yield, and boss kill-time calculations, and (in Regular mode) track Hyper ETC prices in Perfect Pitch.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v3.4.8`**
+**Current version: `v3.4.9`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 
@@ -19,7 +19,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit/remake/fuse suggestions, automatic job attack buffs, mode-aware buff settings (Ironman fixed automatic; Regular controls), Magician Spell Power support with a visible formula card, and Equipment Stats. |
 | **Ironman Ranking** | Lv 280+ Hardcore/Fallen leaderboard, optional Group Ironman, filters, infographics, and character lookup links. |
 | **Player Ranking (Regular)** | Lv 280+ combined Regular/Hardcore/Fallen leaderboard with status/level/class filters, infographics, and character lookup links; no Group Ironman logic. |
-| **My Character** | **Essential stats** including Job (automatic individual job buffs in both modes; Ironman also always applies Call of the Wild + Empress's Prayer; Regular keeps party checkboxes for Call of the Wild / Empress's Prayer and automatic Echo of Hero fallback), optional **Quick Range Calculator** in both modes (above Damage bonuses), optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. |
+| **My Character** | **Essential stats** including Job (automatic individual job buffs in both modes; Ironman also always applies Call of the Wild + Empress's Prayer; Regular keeps party checkboxes for Call of the Wild / Empress's Prayer and automatic Echo of Hero fallback), optional **Quick Range Calculator** for physical classes in both modes (above Damage bonuses), **Magician static Spell Power** and **Quick Spell Power Calculator** using INT and Magic attack (Matt) with the 10,000 INT breakpoint, optional Power exclusions, and **Damage bonuses** required only for Calculate DPM (Ironman mode). Regular mode hides Damage bonuses only. Magician SCS and Calculate DPM show a not-yet-available notice. |
 | **SCS Market (Regular)** | **Market vs Self-Generation** price comparison against self-generation cost with an SCS tier selector synced with SCS Optimizer; shown only in Regular mode. |
 | **Guides** | Hover the Guides nav button to open Upgrade Priority, How the math works, or Ironman Guide in both modes; Quick Start opens from the header. |
 | **Convenience** | Local auto-save with schema migration, JSON export, responsive light/dark UI, and inline help hints. |
@@ -65,16 +65,25 @@ The app is a static site suitable for Cloudflare Pages:
 
 ## Documentation
 
-- [Damage formula](docs/formula.md) — formulas behind damage range, skill damage, DPM, farming efficiency, Power, and Hyper bonuses
-- [Simulation & validation](docs/simulation.md) — worked example validating the formula against in-game observations
-- [Kurobot Q&A](docs/kurobot_qa.md) — reference notes from KuroMS chatbot answers
-- [SCS optimization notes](docs/scs.md) — background on Superior Chaos Scroll optimization
+### Guides
+- [User guide](docs/guides/user-guide.md) — quick start walkthrough of every tab
+- [Upgrade Priority](docs/guides/personal_upgrade_priority.md) — Lv.40 skills, Hypers, Legion, and Hyper Stat order
+- [Should you play Ironman?](docs/guides/should_you_play_ironman.md) — Ironman overview, pros/cons, and job advice
+
+### Game knowledge
+- [Damage formula](docs/game-knowledge/formula.md) — formulas behind damage range, skill damage, DPM, farming efficiency, Power, Magician Spell Power, and Hyper bonuses
+- [Simulation & validation](docs/game-knowledge/simulation_mt.md) — worked example validating the formula against in-game observations
+- [Kurobot Q&A](docs/game-knowledge/kurobot_qa.md) — reference notes from KuroMS chatbot answers
+- [SCS optimization notes](docs/game-knowledge/scs.md) — background on Superior Chaos Scroll optimization
+- [Gear RNG notes](docs/game-knowledge/gear_rng.md) — scrolling, crafting, leveling, and fusing ranges
+- [Player progression](docs/game-knowledge/player_progression.md) — boss and gear progression path
+- [Magician damage testing](docs/game-knowledge/magician_testing.md) — protocol for verifying the Magician damage pipeline
+- [Experience notes](docs/game-knowledge/experience.md) — source notes and classic v83 experience table
+
+### Project and data
 - [Requirements](docs/requirements.md) — current feature specification
-- [User guide](docs/user-guide.md) — quick start walkthrough of every tab
 - [Versioning](docs/versioning.md) — release history and changelog
-- [Player knowledge brief](docs/player-knowledge.md) — game and player-perspective brief for UI/UX testing
 - [Experience table](data/experience.csv) — Lv 1–300 EXP requirements (Lv 201–279 estimated from the ~7.3% curve; Lv 280–299 exact in-game values)
-- [Experience notes](docs/experience.md) — source notes and classic v83 experience table
 - [Mob data](data/kuroms_mobs.csv) — bundled farming location data
 - [Data directory](data/README.md) — curated gear RNG/fusing/progression datasets, Hyper job/item mapping, and individual item references (no full-database snapshots)
 
