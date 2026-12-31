@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.1`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.2`.
+
+## v3.5.2 (2026-12-31) — Maintenance workflow docs
+
+- **Maintenance playbooks:** added `AGENTS.md`, `CONTRIBUTING.md`, and `docs/maintenance/` covering source/evidence policy, game-update intake, update playbook, change matrix, and an update-history template
+- **Game update intake:** documents public KuroMS announcements, maintainer-provided patch notes for small/non-public patches, targeted KuroDB lookups, Kurobot summaries, and in-game verification rules; no private-chat scraping
+- **Issue templates:** added GitHub forms for game updates/patch notes, data corrections, new content/systems, and bug reports
+- **DPM guidance:** Manual DPM remains primary; Calculate DPM is documented as legacy/best-effort
+- **README cleanup:** condensed the Features table into short one-line highlights
 
 ## v3.5.1 (2026-12-31) — Gear Audit main weapon fix
 

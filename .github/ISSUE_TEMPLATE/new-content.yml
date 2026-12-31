@@ -1,0 +1,52 @@
+name: New content / system
+description: Report a new job, weapon type, equipment type, skill, or game system.
+title: "[New content] "
+body:
+  - type: dropdown
+    id: content_type
+    attributes:
+      label: Content type
+      options:
+        - New job / class
+        - New weapon type
+        - New equipment type / slot / stat
+        - New skill / buff / effect
+        - New game system (Hyper, Link, V Matrix, etc.)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: "e.g. new job / weapon / item / system name"
+    validations:
+      required: true
+  - type: input
+    id: game_id
+    attributes:
+      label: Game ID / prefix (if known)
+      placeholder: "e.g. job ID 1212 / item prefix 145 / skill ID 12120007"
+  - type: textarea
+    id: details
+    attributes:
+      label: Known details
+      description: Stats, effects, requirements, job compatibility, max-level values, or how it relates to existing content.
+      render: markdown
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Announcement link, patch notes, KuroDB page, or in-game observation.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example data / screenshot
+      description: Paste a public character card sample, item/skill description, or screenshot if useful. Remove personal/private information.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything unverified?
+      description: List mechanics that still need in-game testing or maintainer confirmation.

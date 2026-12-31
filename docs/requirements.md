@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v3.5.1
+> **Version:** v3.5.2
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman and Regular players with SCS optimization, farming, boss damage tools, public character-info lookup, and a Regular-mode Hyper ETC price list. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas; persisted character state includes the selected `jobId` and Regular party buff flags `hasCallOfTheWild` / `hasEmpressPrayer`, while legacy `hasEchoOfHero` is ignored and migrated to automatic mode/job buffs).
@@ -359,6 +359,7 @@ Numeric validation applies to all numeric inputs:
 - SCS Budget Advisor includes completion-chance meters and required-PP confidence bars.
 - Top site header (under the tagline) displays the latest version number and update date as a clickable **`v3.4.10 · Updated 2026-12-31` · Patch notes** link (button with dialog semantics). Clicking it opens a **Patch Notes** modal whose body shows the current release notes parsed from `docs/versioning.md` (inline bold/code formatting, nested bullets supported, with each release showing its update date) with a collapsed **Previous releases** section containing the rest of the release history with dates; the modal supports close button, Escape, and backdrop close. The footer no longer displays the version line and uses three centered rows: (1) credit `Site made by IGN: Eclair` followed by the GitHub icon link `GitHub` to `https://github.com/monitus2022/kuroms-ironman-tool` (accessible label `View KuroMS Ironman Tool source on GitHub` in Ironman mode / `View KuroMS Regular Tool source on GitHub` in Regular mode); (2) feedback prompt `Have feedback or a suggestion? Contact` followed by the Discord icon link `nostalgiaday on Discord` to `https://discord.com/users/nostalgiaday` (accessible label `Contact nostalgiaday on Discord`); (3) the Nexon copyright notice. There is no footer Ironman Guide button.
 - Main README links the live website at `https://kuroms-ironman.pages.dev`.
+- **Maintenance workflow documentation:** `AGENTS.md`, `CONTRIBUTING.md`, and `docs/maintenance/` define agent/maintainer rules, source and evidence policy, game-update intake (public KuroMS announcements, maintainer-provided patch notes for non-public small patches, targeted KuroDB records, verified player tests; no private-chat scraping), a change matrix for API/game updates, and the update playbook. GitHub issue templates cover game updates/patch notes, data corrections, new job/weapon/equipment/system content, and bug reports. Manual DPM is documented as the primary workflow and Calculate DPM as legacy/best-effort.
 
 ## Persistence and visual style
 

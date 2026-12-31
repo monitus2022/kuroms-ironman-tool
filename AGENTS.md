@@ -2,6 +2,13 @@
 
 This repo is a static React + TypeScript + Vite webapp. Keep changes small, behavior-preserving, and verified. This file is the quick operating guide for coding agents; detailed behavior lives in `docs/requirements.md`, formulas in `docs/game-knowledge/formula.md`, data rules in `data/README.md`, and release history in `docs/versioning.md`.
 
+## Read first
+
+- Any change: this file, `docs/maintenance/update-playbook.md`, `docs/maintenance/change-matrix.md`, and the relevant `docs/game-knowledge/` / `docs/guides/` files.
+- Game update or patch request: `docs/maintenance/game-update-intake.md`, `docs/maintenance/source-policy.md`, and `docs/game-knowledge/formula.md`.
+- Non-coder / AI-assisted workflow: `CONTRIBUTING.md`.
+- Release or PR work: `docs/versioning.md` and `docs/requirements.md`.
+
 ## Commands
 
 ```bash
@@ -37,6 +44,7 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 - `src/state/` — persisted `AppState` split into `defaults.ts`, `hydrate.ts`, `hydrateScs.ts`, `lookup.ts`, `migrations.ts`, `storage.ts`, `keys.ts`, `buckets.ts`, `types.ts`; storage key: `kuroms-ironman-tool-state-v18` (see `keys.ts`).
 - `src/styles.css` — entry point importing feature CSS files from `src/styles/` (tokens, base, rankings, shared, components, dialogs, scs, character-lookup, number-input, progression-timeline, patch-notes, character-compare, regular).
 - `docs/` — app spec and release history at the root (`requirements.md`, `versioning.md`), player-facing guides in `docs/guides/` (`user-guide.md`, `personal_upgrade_priority.md`, `should_you_play_ironman.md`), and game-knowledge references in `docs/game-knowledge/` (formulas, gear RNG, progression, SCS, experience, Kurobot Q&A, Magician testing); UX reports live in `docs/tests/`.
+- `docs/maintenance/` — agent/maintainer playbooks: update intake, update playbook, change matrix, source/evidence policy, and update-history template.
 - `docs/versioning.md` — release history; the in-app Patch Notes dialog parses this file.
 
 ## Data and content rules
@@ -48,11 +56,24 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 - Do not invent passives, set bonuses, or hidden formulas; mark unknown prime/data as unknown rather than guessing.
 - If behavior/formula/data rules change, update the relevant docs: `docs/requirements.md` for spec/UI behavior, `docs/game-knowledge/formula.md` for math, `docs/game-knowledge/gear_rng.md` or `data/README.md` for gear data, `docs/guides/user-guide.md`/README for user-facing help, and `docs/versioning.md` for release notes when releasing.
 
+## Source hierarchy and game-update intake
+
+- Evidence priority when sources conflict (record the conflict and ask the maintainer rather than silently choosing):
+  1. Reproducible in-game observation or controlled player test with conditions recorded.
+  2. Official public KuroMS announcements and targeted KuroDB records for the named object.
+  3. Maintainer-provided patch notes/text/screenshots.
+  4. Dated Kurobot/KuroMS chat answers (short summary, date, topic — not raw private logs).
+  5. Community/forum reports.
+- When the user asks to "update the tool based on recent update" (or similar), run `docs/maintenance/game-update-intake.md` first. Do not start coding from memory or a partial announcement.
+- Public major-patch source: `https://playkuro.com/forum/announcements`. For small/non-public patches, ask the maintainer to paste patch notes text/screenshots using the intake template. Do not bypass authentication or scrape private/chat sources.
+- Record missing evidence and unverified mechanics explicitly before implementation. Unknown game data must show an unsupported/unknown state, never a guessed fallback.
+- Calculate DPM is legacy/best-effort; Manual DPM is primary. Do not build skill-timing/tester pipelines or expand Calculate DPM into new systems unless the maintainer asks.
+
 ## Change recipes
 
 ### Add or change an input/state field
 1. Update `src/domain/types.ts`.
-2. Add default in `createDefaultState()` in `src/state.ts`.
+2. Add default in `createDefaultState()` in `src/state/defaults.ts`.
 3. Add hydration/normalization fallback for missing legacy values; avoid a new storage key unless the schema change is actually breaking.
 4. Wire UI input and any dependent calculations/selectors.
 5. Add/update state hydration tests and domain calculation tests (`src/state.test.ts`, `src/domain/`).
@@ -65,10 +86,17 @@ Node/npm are not on the default shell PATH in this environment; use `export PATH
 4. Check related consumers (SCS progression, farming rate, simulations, gear audit, rankings) rather than only the immediate screen.
 
 ### KuroMS server update (jobs / Hyper ETC items)
-1. Check KuroDB's current item index for added, removed, or renamed jobs and for changed `Hyper 1/2/3` items or item IDs, then confirm each affected job's base class from public job-branch references.
-2. Update `data/curated/hyper-items.json` with only the minimal job labels, Hyper 1/2/3 item IDs, and `baseClass` category, and refresh `snapshotDate`/`fetchedAt`/`notes`.
-3. Update `src/data/curatedData.test.ts` expectations (count/unique IDs/base classes/sample mappings) and any display label mappings when the job universe changes.
-4. Run `npm run verify`.
+1. Run the intake in `docs/maintenance/game-update-intake.md` and log the source checked in `docs/maintenance/update-history.md`.
+2. Check the public announcement/intake notes for added, removed, or renamed jobs and for changed `Hyper 1/2/3` items or item IDs, then confirm affected job mappings from public job-branch references/KuroDB targeted records.
+3. Update `data/curated/hyper-items.json` with only the minimal job labels, Hyper 1/2/3 item IDs, and `baseClass` category, and refresh `snapshotDate`/`fetchedAt`/`notes`.
+4. Update `src/data/curatedData.test.ts` expectations (count/unique IDs/base classes/sample mappings) and any display label mappings when the job universe changes.
+5. Run `npm run verify`.
+
+### New job, weapon type, equipment type, or system
+1. Run intake first; do not guess IDs, multipliers, stat profiles, or effects.
+2. Use `docs/maintenance/change-matrix.md` to find affected files/tests.
+3. Add synthetic API fixtures and safe unknown/unsupported behavior; verify unknown data does not silently fall back to a guessed value.
+4. Update relevant docs, tests, and release notes; run `npm run verify` and `npm run test:e2e`.
 
 ### API fields / external KuroMS data
 - Public APIs used by the app are under `https://playkuro.com/api/...`. Keep requests cancellable/error-handled; cache public ranking loads for 60s.

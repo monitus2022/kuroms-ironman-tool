@@ -1,0 +1,53 @@
+name: Bug report
+description: Report a broken page, calculation, layout, or interaction.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include mode (Ironman/Regular), tab, and values entered.
+      placeholder: |
+        1. Open ...
+        2. Enter ...
+        3. See ...
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - Ironman
+        - Regular
+        - Both
+        - Not sure
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / device
+      placeholder: "e.g. Chrome desktop / Safari iPhone"
+  - type: input
+    id: version
+    attributes:
+      label: Tool version
+      description: Shown near the top of the page.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / console errors
+      description: Attach screenshots or paste relevant error text. Remove personal/private information.
