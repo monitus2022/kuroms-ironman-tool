@@ -8,6 +8,7 @@ import {
   type WeaponAttackBuffFlags,
 } from './formula';
 import { getGearStatColumns, type GearRangeWeights } from './gearProgression';
+import { ITEM_BY_ID } from './gearProgression/data';
 import type { SiteMode } from '../siteMode';
 
 export const MAPLE_WARRIOR_LEVELS = [10, 20, 30, 40, 50] as const;
@@ -58,6 +59,50 @@ function weaponMultiplierForItemId(itemId: number | null): number | null {
     default:
       return null;
   }
+}
+
+/**
+ * Pick the character's main combat weapon when the public card has duplicate
+ * weapon-slot entries (for example a real equipped weapon plus an Android's
+ * decorative Christmas Tree, which also appears in equipment.gear). Prefer
+ * recognized curated combat gear, then the higher relevant attack stat,
+ * upgrades, item level, and total visible stats. This is independent of card
+ * order so the first cosmetic/decorative weapon cannot set the multiplier.
+ */
+export function selectMainWeapon(
+  card: Pick<CharacterInfoCard, 'equipment'>,
+  attackKey: 'watk' | 'matk' = 'watk',
+): CharacterInfoGearItem | null {
+  const candidates = card.equipment.gear.filter(
+    (item) =>
+      item.slot === 'weapon' &&
+      !item.cosmetic &&
+      item.group.toLowerCase() !== 'cosmetic',
+  );
+  if (candidates.length === 0) return null;
+  const attackOf = (item: CharacterInfoGearItem) =>
+    Number.isFinite(item.stats[attackKey]) ? item.stats[attackKey] : 0;
+  const totalStatsOf = (item: CharacterInfoGearItem) =>
+    Object.values(item.stats).reduce(
+      (sum, value) => sum + (Number.isFinite(value) ? value : 0),
+      0,
+    );
+  return [...candidates].sort((a, b) => {
+    const aRecognized =
+      a.itemId !== null && ITEM_BY_ID.has(String(a.itemId));
+    const bRecognized =
+      b.itemId !== null && ITEM_BY_ID.has(String(b.itemId));
+    if (aRecognized !== bRecognized) return aRecognized ? -1 : 1;
+    const attackDiff = attackOf(b) - attackOf(a);
+    if (attackDiff !== 0) return attackDiff;
+    const upgradeDiff = (b.upgrades ?? 0) - (a.upgrades ?? 0);
+    if (upgradeDiff !== 0) return upgradeDiff;
+    const levelDiff = (b.itemLevel ?? 0) - (a.itemLevel ?? 0);
+    if (levelDiff !== 0) return levelDiff;
+    const statDiff = totalStatsOf(b) - totalStatsOf(a);
+    if (statDiff !== 0) return statDiff;
+    return a.name.localeCompare(b.name);
+  })[0];
 }
 
 function sumItemStats(items: CharacterInfoGearItem[]): Record<string, number> {
@@ -163,7 +208,10 @@ export function resolveLookupRangeBasis(
     return { basis: null, unavailableReason: 'unsupported-job' };
   }
 
-  const weapon = card.equipment.gear.find((item) => item.slot === 'weapon');
+  const weapon = selectMainWeapon(
+    card,
+    isMagician ? 'matk' : 'watk',
+  );
   const weaponMultiplier = weaponMultiplierForItemId(weapon?.itemId ?? null);
   if (!isMagician && !weaponMultiplier) {
     return { basis: null, unavailableReason: 'missing-weapon' };

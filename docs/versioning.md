@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.1`.
+
+## v3.5.1 (2026-12-31) — Gear Audit main weapon fix
+
+- **Correct main weapon multiplier:** Gear Audit, Range Gain Basis, Overall Prime %, Gear Comparison, and Character Lookup now pick the character's real combat weapon when the public card also includes a decorative Android weapon such as Christmas Tree
+- **Duplicate weapon-slot handling:** combat weapons outrank decorative/cosmetic weapon entries by recognized curated gear, relevant attack stat, upgrades, item level, and total stats instead of relying on card order; decorative weapons still contribute their displayed equipment stats
 
 ## v3.5.0 (2026-12-31) — Magician SCS Optimizer
 

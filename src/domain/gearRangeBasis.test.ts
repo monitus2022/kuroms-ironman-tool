@@ -101,6 +101,83 @@ describe('lookup range basis', () => {
     expect(lowerBuff!.attack).toBeLessThan(weights!.attack);
   });
 
+  it('selects the main combat weapon instead of an Android decorative Christmas Tree', () => {
+    const options = {
+      mode: 'ironman' as const,
+      mapleWarriorLevel: 50,
+      buffs: {
+        hasEchoOfHero: false,
+        hasCallOfTheWild: true,
+        hasEmpressPrayer: true,
+      },
+    };
+    const christmasTree = {
+      ...gearItem(1332032, 'Christmas Tree', 'weapon', {
+        watk: 26,
+        matk: 26,
+        avoid: 10,
+      }),
+      position: -11,
+      upgrades: 0,
+      itemLevel: 1,
+    };
+    const fafnirBow = {
+      ...gearItem(1452205, 'Fafnir Wind Chaser', 'weapon', {
+        dex: 100,
+        str: 50,
+        watk: 181,
+      }),
+      position: -11,
+      upgrades: 15,
+      hammers: 2,
+      itemLevel: 10,
+    };
+
+    // Bowman (job 312): bow multiplier 3.4, not Christmas Tree's dagger 3.6.
+    const bowCard = sampleCard(312, 1452205);
+    bowCard.equipment.gear = [christmasTree, fafnirBow];
+    const bowBasis = resolveLookupRangeBasis(bowCard, options).basis!;
+    expect(bowBasis.weaponName).toBe('Fafnir Wind Chaser');
+    expect(bowBasis.weaponMultiplier).toBeCloseTo(3.4, 6);
+
+    // Reversing card order must not change the selected main weapon.
+    bowCard.equipment.gear = [fafnirBow, christmasTree];
+    const reversedBasis = resolveLookupRangeBasis(bowCard, options).basis!;
+    expect(reversedBasis.weaponName).toBe('Fafnir Wind Chaser');
+    expect(reversedBasis.weaponMultiplier).toBeCloseTo(3.4, 6);
+
+    // A newly added combat bow missing from curated references still outranks
+    // the decorative weapon by combat stats, upgrades, and item level.
+    const newBow = {
+      ...gearItem(1459999, 'New Event Bow', 'weapon', {
+        dex: 80,
+        watk: 160,
+      }),
+      upgrades: 10,
+      itemLevel: 20,
+    };
+    bowCard.equipment.gear = [christmasTree, newBow];
+    const newBowBasis = resolveLookupRangeBasis(bowCard, options).basis!;
+    expect(newBowBasis.weaponName).toBe('New Event Bow');
+    expect(newBowBasis.weaponMultiplier).toBeCloseTo(3.4, 6);
+
+    // Magician weapon name also comes from the real weapon, not the Android item.
+    const mageCard = sampleCard(222, 1372177);
+    const fafnirWand = {
+      ...gearItem(1372177, 'Fafnir Mana Taker', 'weapon', {
+        int: 100,
+        matk: 258,
+      }),
+      upgrades: 15,
+      hammers: 2,
+      itemLevel: 10,
+    };
+    mageCard.equipment.gear = [christmasTree, fafnirWand];
+    const mageBasis = resolveLookupRangeBasis(mageCard, options).basis!;
+    expect(mageBasis.kind).toBe('magician');
+    expect(mageBasis.weaponName).toBe('Fafnir Mana Taker');
+  });
+
   it('honors job stat profile and supports the magician spell power basis', () => {
     const options = {
       mode: 'regular' as const,
