@@ -9,6 +9,7 @@ import {
 } from './formula';
 import { getGearStatColumns, type GearRangeWeights } from './gearProgression';
 import { ITEM_BY_ID } from './gearProgression/data';
+import { getWeaponTypeForItemId } from './gameRegistry';
 import type { SiteMode } from '../siteMode';
 
 export const MAPLE_WARRIOR_LEVELS = [10, 20, 30, 40, 50] as const;
@@ -30,36 +31,6 @@ export function getMapleWarriorBoostPercent(level: number): number {
   return normalized / 2;
 }
 
-function weaponMultiplierForItemId(itemId: number | null): number | null {
-  if (itemId === null) return null;
-  const prefix = Math.floor(itemId / 10000);
-  switch (prefix) {
-    case 130:
-    case 131:
-    case 132:
-      return 4.2;
-    case 140:
-    case 141:
-    case 142:
-      return 4.6;
-    case 143:
-    case 144:
-      return 5.0;
-    case 145:
-      return 3.4;
-    case 146:
-    case 147:
-    case 133:
-    case 134:
-    case 149:
-    case 153:
-      return 3.6;
-    case 148:
-      return 4.8;
-    default:
-      return null;
-  }
-}
 
 /**
  * Pick the character's main combat weapon when the public card has duplicate
@@ -212,7 +183,9 @@ export function resolveLookupRangeBasis(
     card,
     isMagician ? 'matk' : 'watk',
   );
-  const weaponMultiplier = weaponMultiplierForItemId(weapon?.itemId ?? null);
+  const weaponType = getWeaponTypeForItemId(weapon?.itemId ?? null);
+  const weaponMultiplier =
+    weaponType && !weaponType.spellPowerOnly ? weaponType.multiplier : null;
   if (!isMagician && !weaponMultiplier) {
     return { basis: null, unavailableReason: 'missing-weapon' };
   }

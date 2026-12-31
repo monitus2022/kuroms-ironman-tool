@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "game": "KuroMS",
+  "registries": {
+    "sources": "sources.json",
+    "jobs": "jobs.json",
+    "effects": "effects.json",
+    "weaponTypes": "weapon-types.json",
+    "equipmentSlots": "equipment-slots.json",
+    "support": "support.json"
+  }
+}

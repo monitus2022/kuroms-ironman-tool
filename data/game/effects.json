@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "effects": [
+    {
+      "id": "marksmanship",
+      "kind": "job-buff",
+      "jobLineId": "bowmaster",
+      "skillId": null,
+      "label": "Marksmanship",
+      "source": "Individual job passive · Bowmaster 3rd job · max level",
+      "effect": {
+        "target": "weaponAttack",
+        "operation": "percent",
+        "value": 25,
+        "appliesTo": "preBuffGearAttack",
+        "scope": "self",
+        "activation": "passive"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-buffs"
+      ]
+    },
+    {
+      "id": "jolly-roger",
+      "kind": "job-buff",
+      "jobLineId": "corsair",
+      "skillId": null,
+      "label": "Jolly Roger",
+      "source": "Individual job buff · Corsair 4th job · max level",
+      "effect": {
+        "target": "weaponAttack",
+        "operation": "percent",
+        "value": 20,
+        "appliesTo": "preBuffGearAttack",
+        "scope": "party",
+        "activation": "active"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-buffs"
+      ]
+    },
+    {
+      "id": "crossbones",
+      "kind": "job-buff",
+      "jobLineId": "buccaneer",
+      "skillId": null,
+      "label": "Crossbones",
+      "source": "Individual job passive · Buccaneer 4th job · max level",
+      "effect": {
+        "target": "weaponAttack",
+        "operation": "percent",
+        "value": 15,
+        "appliesTo": "preBuffGearAttack",
+        "scope": "self",
+        "activation": "passive"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "repository-job-buffs"
+      ]
+    },
+    {
+      "id": "final-flame-elemental",
+      "kind": "job-buff",
+      "jobLineId": "blaze-wizard",
+      "skillId": 12120007,
+      "label": "Final Flame Elemental",
+      "source": "Individual job passive · Blaze Wizard 4th job · max level",
+      "effect": {
+        "target": "magicAttack",
+        "operation": "percent",
+        "value": 3,
+        "appliesTo": "preBuffGearAttack",
+        "scope": "self",
+        "activation": "passive"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "kurodb-skill-12120007",
+        "repository-job-buffs"
+      ]
+    },
+    {
+      "id": "dark-aura",
+      "kind": "job-buff",
+      "jobLineId": "battle-mage",
+      "skillId": 32121017,
+      "label": "Dark Aura",
+      "source": "Individual job passive · Battle Mage 4th job · max level",
+      "effect": {
+        "target": "magicAttack",
+        "operation": "percent",
+        "value": 7,
+        "appliesTo": "preBuffGearAttack",
+        "scope": "self",
+        "activation": "passive"
+      },
+      "status": "confirmed",
+      "sourceIds": [
+        "kurodb-skill-32121017",
+        "repository-job-buffs"
+      ]
+    }
+  ]
+}

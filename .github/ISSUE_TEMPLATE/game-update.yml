@@ -1,0 +1,51 @@
+name: Game update / patch notes
+description: Submit recent KuroMS patch notes or announce a game update for the tool.
+title: "[Game update] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for major patches or small patches. Paste patch notes text/screenshots if the change is not on the public announcements page.
+  - type: input
+    id: patch_date
+    attributes:
+      label: Patch date / channel
+      description: When and where was this posted, if known?
+      placeholder: "e.g. 2026-12-31 · game update / public announcement / maintainer-provided"
+  - type: input
+    id: source_url
+    attributes:
+      label: Announcement or source URL
+      description: Link to the public announcement or relevant source, if available.
+      placeholder: "https://playkuro.com/forum/announcements/..."
+  - type: textarea
+    id: patch_notes
+    attributes:
+      label: Patch notes text
+      description: Paste the full relevant patch notes or attach screenshots in a comment. Do not include account credentials or private chat details.
+      render: markdown
+    validations:
+      required: true
+  - type: checkboxes
+    id: areas
+    attributes:
+      label: Affected areas (if known)
+      options:
+        - label: Jobs / classes
+        - label: Weapons / equipment / items
+        - label: Skills / buffs / Hyper / Link / V Matrix
+        - label: Formula / calculation / SCS
+        - label: Gears / progression / bosses / mobs / drops
+        - label: Not sure
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context
+      description: What changed, which tool areas you think are affected, or what needs verification.
+  - type: checkboxes
+    id: completeness
+    attributes:
+      label: Completeness
+      options:
+        - label: I included all patch notes available to me for this update.
+          required: true

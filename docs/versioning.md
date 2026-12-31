@@ -1,6 +1,18 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.1`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.2`.
+
+## v3.5.2 (2026-12-31) — Maintenance workflow docs
+
+- **Maintenance playbooks:** added `AGENTS.md`, `CONTRIBUTING.md`, and `docs/maintenance/` covering source/evidence policy, game-update intake, update playbook, change matrix, and an update-history template
+- **Game update intake:** documents public KuroMS announcements, maintainer-provided patch notes for small/non-public patches, targeted KuroDB lookups, Kurobot summaries, and in-game verification rules; no private-chat scraping
+- **Issue templates:** added GitHub forms for game updates/patch notes, data corrections, new content/systems, and bug reports
+- **DPM guidance:** Manual DPM remains primary; Calculate DPM is documented as legacy/best-effort
+- **README cleanup:** condensed the Features table into short one-line highlights
+- **Phase 2 registry design:** added `docs/maintenance/registry-design.md` covering the proposed `data/game/` registries, schemas, API compatibility diagnostics, validation rules, and migration plan
+- **Game registry foundation:** added validated `data/game/` registries for jobs, job labels/order, job buffs/effects, weapon types, equipment slots, support status, sources, and manifest; job catalog, job options, weapon multipliers, slot labels, and job attack buffs now read from those registries
+- **API compatibility handling:** unknown jobs, equipment slots, weapon types, and duplicate weapon-slot entries are detected by maintainer/test diagnostics and documented in the maintenance guides rather than shown as website notices
+- **Support matrix and knowledge index:** Calculate DPM availability uses the support registry; added `docs/game-knowledge/README.md` and `data/game/README.md` linking game facts, registries, and maintenance docs
 
 ## v3.5.1 (2026-12-31) — Gear Audit main weapon fix
 

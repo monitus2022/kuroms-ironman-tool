@@ -220,6 +220,7 @@ Empower nearby party members to deal more damage to bosses.
 Party boss damage: +10% for 600 sec.
 
 ---
+
 Q: Which Magician job skills give percentage Magic ATT?
 
 A: Checked on 2026-12-31 against KuroDB skill data (snapshot generated `2026-12-23T06:06:34Z`) across all 267 Magician job skills. Only two skills provide a percentage Magic ATT modifier:
@@ -227,3 +228,15 @@ A: Checked on 2026-12-31 against KuroDB skill data (snapshot generated `2026-12-
 - Battle Mage 4th job **Dark Aura** (`32121017`), max Lv 20: active party aura gives Weapon ATT +10, Magic ATT +10, Weapon DEF +200 for 600 sec; passive gives **your Magic ATT +7%**.
 
 No percentage Magic ATT job effects were found for F/P Arch Mage, I/L Arch Mage, Bishop, or Luminous. The flat +40 and active +10 are panel Matt values; only the +3% / +7% are modeled as attack-buff multipliers on pre-buff gear Matt in My Character Quick Spell Power, Character Lookup, and SCS.
+
+---
+
+Q: Corsair ​⁠⁠⁠⁠⁠‍⁠‍​​​‌‌‍⁠‌​⁠​legion bonus is boosting "summon damage", what skills does it apply to in game? I know that the robots summoned by mechanics are boosted by this bonus
+
+A: Corsair Legion (+1% to +5% Summon Damage, inactive in Abyssal Gauntlet) applies to **all damaging summon attacks** across the game:
+- Standard summons (Bahamut, Ifrit, Elquines, Phoenix, Frostprey, Silver Hawk, Golden Eagle, Octopus/Gaviota, etc.)
+- Server-driven summons (Mechanic robots, Shade Death Mark, elemental/bird server volleys)
+- Cannoneer Anchor / Monkey Militia cannon procs
+- Mercedes Elemental Spirits summon hits
+
+It does not affect regular character attacks or Shadow Partner.

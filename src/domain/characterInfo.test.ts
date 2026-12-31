@@ -6,6 +6,7 @@ import {
   fetchCharacterInfoById,
   formatCharacterPlaytime,
   getAssumedMainStat,
+  getCharacterCardDiagnostics,
   getCharacterJobLabel,
   getEmphasizedStatKeys,
   getEquipmentSlotLabel,
@@ -236,6 +237,83 @@ describe('Character Lookup domain', () => {
     expect(labels.get(spirit)).toBe('Spirit');
     expect(labels.get(symbol)).toBe('Arcane Symbol');
     expect(labels.get(cosmeticPet)).toBe('Pet Equip');
+  });
+
+  it('detects unknown jobs, slots, weapons, and duplicate weapons for maintainers', () => {
+    const baseCard: CharacterInfoCard = {
+      id: 1,
+      name: 'Test',
+      level: 1,
+      exp: null,
+      expToNext: null,
+      expRemaining: null,
+      expPercent: null,
+      maxLevel: 300,
+      job: 422,
+      fame: null,
+      rank: null,
+      guildName: '',
+      mapName: '',
+      created: '',
+      generatedAt: '',
+      stats: { str: 4, dex: 4, int: 4, luk: 100, maxHp: 1, maxMp: 1 },
+      ironman: { mode: null, deaths: null, bossesKilled: null, playtimeMs: null, startDate: '' },
+      grinding: { avgPerDay: null, etaDays: null, lastFullWeekExp: null },
+      equipment: { gear: [], cosmetic: [], pet: [] },
+    };
+    const item = (
+      itemId: number | null,
+      name: string,
+      slot: string,
+      group = 'gear',
+    ) => ({
+      position: 1,
+      itemId,
+      name,
+      slot,
+      slotIndex: null,
+      layer: 'gear',
+      group,
+      cosmetic: false,
+      stats: {},
+      upgrades: null,
+      slotsLeft: null,
+      hammers: null,
+      itemLevel: null,
+      gems: null,
+    });
+    expect(getCharacterCardDiagnostics(baseCard)).toEqual([]);
+    const unknown = getCharacterCardDiagnostics({
+      ...baseCard,
+      job: 999999,
+      equipment: {
+        gear: [
+          item(999999, 'New Weapon', 'weapon'),
+          item(1000000, 'New Slot Item', 'futureSlot'),
+        ],
+        cosmetic: [],
+        pet: [],
+      },
+    });
+    expect(unknown.map((diagnostic) => diagnostic.code)).toEqual([
+      'unknown-job',
+      'unknown-equipment-slot',
+      'unknown-weapon-type',
+    ]);
+    const duplicate = getCharacterCardDiagnostics({
+      ...baseCard,
+      equipment: {
+        gear: [
+          item(1332130, 'Raven Horn Baselard', 'weapon'),
+          item(1332032, 'Christmas Tree', 'weapon'),
+        ],
+        cosmetic: [],
+        pet: [],
+      },
+    });
+    expect(duplicate.map((diagnostic) => diagnostic.code)).toEqual([
+      'duplicate-weapon-slot',
+    ]);
   });
 
   it('filters ignored table stats and orders known stats before extras', () => {

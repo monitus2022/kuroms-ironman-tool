@@ -1,4 +1,5 @@
 import type { CharacterInfoCard } from '../characterInfo';
+import { getJobStatProfileForJob } from '../gameRegistry';
 import {
   DEFAULT_SECONDARY_STAT,
   GEAR_STAT_LABELS,
@@ -17,28 +18,13 @@ export interface CharacterStatProfile {
 }
 
 function profileFromJob(job: number | null): CharacterStatProfile | null {
-  if (job === null || !Number.isFinite(job)) return null;
-  if (job >= 100 && job < 200) {
-    return { primary: 'str', secondary: 'dex', attack: 'watk' };
-  }
-  if (job >= 200 && job < 300) {
-    return { primary: 'int', secondary: 'luk', attack: 'matk' };
-  }
-  if (job >= 300 && job < 400) {
-    return { primary: 'dex', secondary: 'str', attack: 'watk' };
-  }
-  if (job >= 400 && job < 500) {
-    return { primary: 'luk', secondary: 'dex', attack: 'watk' };
-  }
-  if (job >= 520 && job < 530) {
-    // Gunslinger / Outlaw / Corsair
-    return { primary: 'dex', secondary: 'str', attack: 'watk' };
-  }
-  if (job >= 500 && job < 600) {
-    // Brawler / Buccaneer / Cannoneer
-    return { primary: 'str', secondary: 'dex', attack: 'watk' };
-  }
-  return null;
+  const profile = getJobStatProfileForJob(job);
+  if (!profile) return null;
+  return {
+    primary: profile.primary,
+    secondary: profile.secondary[0] ?? profile.primary,
+    attack: profile.attack,
+  };
 }
 
 function primaryStatFromCardStats(card: CharacterInfoCard): GearPrimaryStat {

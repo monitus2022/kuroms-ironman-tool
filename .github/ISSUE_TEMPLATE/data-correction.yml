@@ -1,0 +1,48 @@
+name: Data correction
+description: Report a wrong skill, item, buff, formula, drop rate, label, or stored value.
+title: "[Data correction] "
+body:
+  - type: input
+    id: entity
+    attributes:
+      label: Affected entity
+      description: Item, skill, job, mob, buff, or page name.
+      placeholder: "e.g. Final Flame Elemental (12120007)"
+    validations:
+      required: true
+  - type: input
+    id: game_id
+    attributes:
+      label: Game ID (if known)
+      placeholder: "e.g. skill 12120007 / item 1332225 / job 1212"
+  - type: textarea
+    id: current
+    attributes:
+      label: Current tool value / behavior
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Correct value / behavior
+      render: markdown
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source link or description
+      description: Public announcement, KuroDB page, dated Kurobot answer, patch notes, or in-game observation.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence / test conditions
+      description: Screenshots, observed values, character conditions, or reproduction steps. Do not include personal/private information.
+  - type: input
+    id: date
+    attributes:
+      label: Date / game version
+      placeholder: "e.g. 2026-12-31"
