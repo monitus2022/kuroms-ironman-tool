@@ -285,7 +285,7 @@ The public character-card API can introduce new jobs, weapons, slots, or stat ke
 - `unknown-weapon-type`: weapon item ID/prefix not mapped; disable physical range basis with `missing-weapon`-style reason
 - `duplicate-weapon-slot`: multiple weapon entries; select main combat weapon using registry/quality rules and keep decorative entries in stats only
 
-Every diagnostic gets a synthetic fixture under `src/domain/` or test data (small payloads only). Add/update these fixtures whenever a new API shape appears.
+Every diagnostic gets a synthetic fixture under `src/domain/` or test data (small payloads only). Diagnostics are maintainer/test-facing documentation and checks, not website notices; the public UI only shows the existing safe fallback/unsupported calculation state. Add/update these fixtures and maintenance docs whenever a new API shape appears.
 
 ## Validation and CI
 

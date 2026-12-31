@@ -17,6 +17,8 @@ Common files:
 - `src/components/CharacterComparePanel.tsx` — comparison copy/buff notes
 - `docs/game-knowledge/formula.md`, `docs/requirements.md`, `docs/guides/user-guide.md`, in-app Math/User guide dialogs
 
+Unknown/new API data is detected by domain diagnostics and covered by synthetic tests; maintainers should record the new shape in maintenance docs/registry design rather than adding website warning banners.
+
 Checklist for a new job:
 - Add the job ID to the correct job line/base class and label mapping
 - Confirm stat profile: primary, secondary, attack stat (`watk`/`matk`), and whether special handling exists

@@ -5,7 +5,6 @@ import {
   formatCharacterGeneratedAt,
   formatCharacterPlaytime,
   formatEquipmentStatLabel,
-  getCharacterCardDiagnostics,
   getCharacterJobLabel,
   getEmphasizedStatKeys,
   getEquipmentStatColumns,
@@ -120,10 +119,6 @@ export function CharacterInfoResult({
     }));
   };
   const jobLabel = getCharacterJobLabel(card.job);
-  const diagnostics = useMemo(
-    () => getCharacterCardDiagnostics(card),
-    [card],
-  );
   const showIronmanStats = card.ironman.mode !== null && card.ironman.mode !== 0;
   const expPercent =
     card.expPercent !== null && Number.isFinite(card.expPercent)
@@ -314,30 +309,6 @@ export function CharacterInfoResult({
           {formatCharacterGeneratedAt(card.generatedAt)}
         </p>
       </section>
-
-      {diagnostics.length > 0 && (
-        <section
-          className="card character-info-diagnostics-card"
-          role="status"
-          aria-label="Game data compatibility notices"
-        >
-          <div className="card-header">
-            <div className="card-title">
-              <h2>Data compatibility notices</h2>
-            </div>
-            <span className="badge">
-              {diagnostics.length} notice{diagnostics.length === 1 ? '' : 's'}
-            </span>
-          </div>
-          <ul className="character-info-diagnostics-list">
-            {diagnostics.map((diagnostic) => (
-              <li key={diagnostic.code}>
-                <strong>{diagnostic.title}:</strong> {diagnostic.message}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       <div
         className="character-info-subtabs"

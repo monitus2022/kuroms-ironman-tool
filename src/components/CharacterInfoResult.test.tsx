@@ -164,59 +164,6 @@ describe('CharacterInfoResult', () => {
     ).toBeTruthy();
   });
 
-  it('shows compatibility notices for unknown jobs, slots, and weapon types', () => {
-    const state = createDefaultState();
-    state.characterInfo.showGearProgressionTimeline = false;
-    const gear = (overrides: Record<string, unknown>) => ({
-      position: 1,
-      itemId: 1332130,
-      name: 'Test Weapon',
-      slot: 'weapon',
-      slotIndex: null,
-      layer: 'gear',
-      group: 'gear',
-      cosmetic: false,
-      stats: { luk: 10, watk: 100 },
-      upgrades: 0,
-      slotsLeft: 0,
-      hammers: 0,
-      itemLevel: 1,
-      gems: 0,
-      ...overrides,
-    });
-    render(
-      <CharacterInfoResult
-        card={card({
-          job: 999999,
-          equipment: {
-            gear: [
-              gear({}),
-              gear({ itemId: 999999, name: 'New Weapon' }),
-              gear({
-                itemId: 1000000,
-                name: 'New Slot Item',
-                slot: 'futureSlot',
-              }),
-            ],
-            cosmetic: [],
-            pet: [],
-          },
-        })}
-        state={state}
-        setState={() => {}}
-        mode="ironman"
-      />,
-    );
-    const notices = screen.getByRole('status', {
-      name: 'Game data compatibility notices',
-    });
-    expect(notices).toBeTruthy();
-    expect(notices.textContent).toContain('New or unknown job');
-    expect(notices.textContent).toContain('Unknown equipment slot');
-    expect(notices.textContent).toContain('Multiple weapon-slot items');
-    expect(notices.textContent).toContain('Unknown weapon type');
-  });
-
   it('hides manual Maple/Watt controls in Ironman Gear Audit and keeps them in Regular', () => {
     const state = createDefaultState();
     state.characterInfo.showGearProgressionTimeline = false;
