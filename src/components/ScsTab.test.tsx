@@ -6,11 +6,23 @@ import {
   screen,
   within,
 } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createDefaultState } from '../state';
 import { ScsTab } from './ScsTab';
 
 afterEach(cleanup);
+
+function StatefulScsTab({
+  initial,
+  manualOnly = false,
+}: {
+  initial: ReturnType<typeof createDefaultState>;
+  manualOnly?: boolean;
+}) {
+  const [state, setState] = useState(initial);
+  return <ScsTab state={state} setState={setState} manualOnly={manualOnly} />;
+}
 
 describe('ScsTab', () => {
   it('renders Results and switches to Deep Dive sections', () => {
@@ -137,6 +149,70 @@ describe('ScsTab', () => {
     expect(overBudget?.textContent).toContain(
       'above your 1,000,000 PP budget',
     );
+  });
+
+  it('offers Magician in SCS Step 0 onboarding with INT and Matt fields', () => {
+    const state = createDefaultState();
+    render(<StatefulScsTab initial={state} />);
+    fireEvent.change(screen.getByLabelText('Base class'), {
+      target: { value: 'magician' },
+    });
+    expect((screen.getByLabelText('Job') as HTMLSelectElement).value).toBe(
+      'fp-arch-mage',
+    );
+    expect(screen.getByText('INT (main, required)')).toBeTruthy();
+    expect(
+      screen.getByText('Magic attack (Matt) (final panel, required)'),
+    ).toBeTruthy();
+    expect(screen.queryByText('Weapon attack (final panel, required)')).toBeNull();
+  });
+
+  it('runs Magician SCS in Spell Power and Matt terms across panels', () => {
+    const state = createDefaultState();
+    state.character.setupComplete = true;
+    state.character.classKey = 'magician';
+    state.character.jobId = 'blaze-wizard';
+    state.character.weaponId = 'magician-wand';
+    state.character.stats = { str: '', dex: '', int: 9995, luk: '' };
+    state.character.magicAttack = 100;
+    state.scs.tier = 3;
+    state.scs.slots = 10;
+    state.scs.budget = 1_000_000;
+
+    const { container } = render(<ScsTab state={state} setState={() => {}} />);
+    expect(screen.queryByRole('heading', { name: /not yet available for Magician/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'SCS Optimizer' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Matt-to-INT Reference' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Spell Power increase' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Range increase' })).toBeNull();
+    expect(screen.getByLabelText('Matt gain')).toBeTruthy();
+    expect((screen.getByLabelText('Matt gain') as HTMLSelectElement).value).toBe(
+      '9',
+    );
+    const heroText = () =>
+      container.querySelector('.scs-quick-roll-hero')?.textContent ?? '';
+    expect(heroText()).toContain('+80 (+0.76%)');
+    expect(heroText()).toContain('10,495 → 10,575 spell power');
+    expect(heroText()).toContain('+16 INT / +9 Matt');
+    expect(container.textContent).toContain('×1.178');
+    expect(container.textContent).toContain('+1 INT');
+    expect(container.textContent).toContain('+5.89');
+    // Farming/boss DPM estimates stay unavailable for Magician.
+    expect(
+      screen.getAllByText(
+        /Farming and boss DPM impact are unavailable for Magician/,
+      ).length,
+    ).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Deep Dive' }));
+    expect(
+      screen.getByRole('heading', {
+        name: 'Scroll Combinations Ranked by Spell Power Increase',
+      }),
+    ).toBeTruthy();
+    expect(screen.getAllByText('Spell Power increase / scroll').length).toBeGreaterThan(0);
+    expect(container.textContent).toContain('+INT \\ +Matt');
+    expect(screen.queryByText('Average range gain / 10,000 PP')).toBeNull();
   });
 
   it('explains manual-only Regular DPM in SCS progression impact', () => {

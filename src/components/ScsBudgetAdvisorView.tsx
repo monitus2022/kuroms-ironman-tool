@@ -1,5 +1,5 @@
 import type { ScsBudgetAdvisorModel } from './useScsBudgetAdvisorModel';
-import { formatPp, MAX_PERCENT_HELP } from './useScsBudgetAdvisorModel';
+import { formatPp } from './useScsBudgetAdvisorModel';
 import { HelpHint } from './HelpHint';
 import { NumInput } from './NumInput';
 import { VisualMeter } from './VisualMeter';
@@ -62,6 +62,10 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
     farmingPpHour,
     farmingRateLabel,
     mainStatLabel,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    maxPercentHelp,
     candidates,
     recommendations,
     onUpdate,
@@ -129,7 +133,13 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
       <div className="card-header">
         <div className="card-title">
           <h2>Advanced Policy Explorer</h2>
-          <HelpHint text="Finish gear is the default: it accepts a broader set of rolls and optimizes your fixed cutoff or recommended threshold within budget. Min-Max chase only accepts the Top 1–6 outcomes by range gain and compares range increase and average PP cost for every Top k row. Top N means the N rolls with the largest estimated range gain for your saved character. Range increase is the estimated damage-range gain; actual DPM scales with range and skill multipliers. Total range gain applies the average accepted roll to every slot and recalculates final range, matching SCS Progression Impact. Average PP is typical long-run spend with no budget cap; budget planner values are minimum budgets needed for a chance to finish. Use target, Use recommendation, or Apply Top N applies the selected policy to Active Thresholds." />
+          <HelpHint
+            text={
+              metricLabel === 'spell power'
+                ? `Finish gear is the default: it accepts a broader set of rolls and optimizes your fixed cutoff or recommended threshold within budget. Min-Max chase only accepts the Top 1–6 outcomes by ${metricLabel} gain and compares ${metricLabel} increase and average PP cost for every Top k row. Top N means the N rolls with the largest estimated ${metricLabel} gain for your saved Magician. Spell Power uses S = Total INT + 5 × Matt + max(0, Total INT − 10,000); actual damage/DPM remains unavailable for Magician. Total ${metricLabel} gain applies the average accepted roll to every slot and recalculates final Spell Power, matching SCS Progression Impact. Average PP is typical long-run spend with no budget cap; budget planner values are minimum budgets needed for a chance to finish. Use target, Use recommendation, or Apply Top N applies the selected policy to Active Thresholds.`
+                : `Finish gear is the default: it accepts a broader set of rolls and optimizes your fixed cutoff or recommended threshold within budget. Min-Max chase only accepts the Top 1–6 outcomes by ${metricLabel} gain and compares ${metricLabel} increase and average PP cost for every Top k row. Top N means the N rolls with the largest estimated ${metricLabel} gain for your saved character. ${metricTitle} increase is the estimated damage-range gain; actual DPM scales with range and skill multipliers. Total ${metricLabel} gain applies the average accepted roll to every slot and recalculates final range, matching SCS Progression Impact. Average PP is typical long-run spend with no budget cap; budget planner values are minimum budgets needed for a chance to finish. Use target, Use recommendation, or Apply Top N applies the selected policy to Active Thresholds.`
+            }
+          />
         </div>
         <div className="result-header-actions">
           <button
@@ -138,7 +148,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
             disabled={!showAnyTarget}
             title={
               showMinmax && selectedMinmaxRow
-                ? `Apply Top ${selectedMinmaxRow.rank} by range gain to Active Thresholds and highlight matching outcomes`
+                ? `Apply Top ${selectedMinmaxRow.rank} by ${metricLabel} gain to Active Thresholds and highlight matching outcomes`
                 : fixedMode
                   ? 'Apply the fixed target to Active Thresholds and highlight matching outcomes'
                   : 'Apply the recommended threshold to Active Thresholds and highlight matching outcomes'
@@ -256,7 +266,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
           </div>
           <small className="field-note">
             Finish gear accepts a broader set of rolls. Min-Max chase only accepts
-            Top 1–6 by range gain.
+            Top 1–6 by {metricLabel} gain.
           </small>
         </div>
         {goalIsMinMax && (
@@ -352,7 +362,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
               <label className="field">
                 <span>
                   Minimum % of max (20/10)
-                  <HelpHint text={MAX_PERCENT_HELP} />
+                  <HelpHint text={maxPercentHelp} />
                 </span>
                 <NumInput
                   value={scs.advisorTargetMaxPercent}
@@ -396,7 +406,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
                   >
                     {SCS_ATTACK_VALUES.map((value) => (
                       <option key={value} value={value}>
-                        +{value} Watt
+                        +{value} {attackLabel}
                       </option>
                     ))}
                   </select>
@@ -465,7 +475,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
             </small>
           </div>
           <div className="stat-box">
-            <span>Average total range gain</span>
+            <span>Average total {metricLabel} gain</span>
             <strong>
               +{formatNumber(recommendedCandidate.totalGainValue, 0)} (+
               {formatNumber(recommendedCandidate.totalGainPercent, 2)}%)
@@ -473,7 +483,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
             <small className="stat-sub">
               Avg roll +{formatNumber(recommendedCandidate.estimate.averageAttribute, 2)}{' '}
               {mainStatLabel} / +
-              {formatNumber(recommendedCandidate.estimate.averageAttack, 2)} Watt ·{' '}
+              {formatNumber(recommendedCandidate.estimate.averageAttack, 2)} {attackLabel} ·{' '}
               {formatNumber(recommendedCandidate.averageGainPercent, 2)}% / scroll
             </small>
           </div>
@@ -523,7 +533,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
             </small>
           </div>
           <div className="stat-box">
-            <span>Average total range gain</span>
+            <span>Average total {metricLabel} gain</span>
             <strong>
               +{formatNumber(fixedTargetTotalGain.totalGainValue, 0)} (+
               {formatNumber(fixedTargetTotalGain.totalGainPercent, 2)}%)
@@ -541,7 +551,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
           <div className="result-grid scs-advisor-stats scs-minmax-summary">
             <div className="stat-box accent scs-policy-summary-box">
               <span>Selected Min-Max policy</span>
-              <strong>Top {selectedMinmaxRow.rank} by range gain</strong>
+              <strong>Top {selectedMinmaxRow.rank} by {metricLabel} gain</strong>
               <small className="stat-sub">
                 {selectedMinmaxRow.rank}/66 accepted · cutoff roll +
                 {selectedMinmaxRow.addedOutcome.attribute}/
@@ -586,7 +596,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
               </small>
             </div>
             <div className="stat-box">
-              <span>Average total range gain</span>
+              <span>Average total {metricLabel} gain</span>
               <strong>
                 +{formatNumber(selectedMinmaxRow.totalGainValue, 0)} (+
                 {formatNumber(selectedMinmaxRow.totalGainPercent, 2)}%)
@@ -595,19 +605,21 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
                 Avg accepted roll +
                 {formatNumber(selectedMinmaxRow.estimate.averageAttribute, 2)}{' '}
                 {mainStatLabel} / +
-                {formatNumber(selectedMinmaxRow.estimate.averageAttack, 2)} Watt
+                {formatNumber(selectedMinmaxRow.estimate.averageAttack, 2)} {attackLabel}
                 · {formatNumber(selectedMinmaxRow.averageGainPercent, 2)}% / scroll
               </small>
             </div>
           </div>
           <p className="scs-advisor-explainer">
-            Min-Max chase accepts only the Top 1–{minmaxTopN} outcomes by range gain. Each
-            row shows what you get by accepting every roll down through that rank. Range
-            increase is the estimated damage-range gain; actual DPM scales with range and
-            skill multipliers. Total range increase applies that row&apos;s average
-            accepted roll to every slot and recalculates final range, matching SCS
-            Progression Impact. Average PP uses tier generate/reroll/take-out costs with no
-            budget cap.
+            Min-Max chase accepts only the Top 1–{minmaxTopN} outcomes by {metricLabel} gain. Each
+            row shows what you get by accepting every roll down through that rank.{' '}
+            {metricLabel === 'spell power'
+              ? `Spell Power uses S = Total INT + 5 × Matt + max(0, Total INT − 10,000).`
+              : `${metricTitle} increase is the estimated damage-range gain; actual DPM scales with range and skill multipliers.`}{' '}
+            Total {metricLabel} increase applies that row&apos;s average accepted roll to
+            every slot and recalculates final {metricLabel === 'spell power' ? 'Spell Power' : 'range'},
+            matching SCS Progression Impact. Average PP uses tier generate/reroll/take-out
+            costs with no budget cap.
           </p>
           <div className="table-wrap">
             <table className="scs-advisor-table scs-minmax-table">
@@ -616,12 +628,12 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
                   <th>Rank set</th>
                   <th>Roll added</th>
                   <th className="num">
-                    Range
+                    {metricTitle}
                     <br />
                     increase / scroll
                   </th>
                   <th className="num">
-                    Total range
+                    Total {metricLabel}
                     <br />
                     increase
                   </th>
@@ -674,7 +686,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
                       <td>
                         <span
                           className="scs-roll-chip scs-roll-chip-rank"
-                          title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} Watt`}
+                          title={`+${row.addedOutcome.attribute} ${mainStatLabel} / +${row.addedOutcome.attack} ${attackLabel}`}
                         >
                           +{row.addedOutcome.attribute}/{row.addedOutcome.attack}
                         </span>
@@ -740,7 +752,7 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
               <span
                 key={outcome.id}
                 className={`scs-roll-chip scs-roll-chip-${activePolicyTone ?? 'rank'}`}
-                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} Watt`}
+                title={`+${outcome.attribute} ${mainStatLabel} / +${outcome.attack} ${attackLabel}`}
               >
                 +{outcome.attribute}/{outcome.attack}
               </span>
@@ -790,13 +802,16 @@ export function ScsBudgetAdvisorView({ model }: { model: ScsBudgetAdvisorModel }
                   <th className="num">
                     Average total
                     <br />
-                    range gain
+                    {metricLabel} gain
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {recommendations.map((recommendation) => {
-                  const label = formatScsPolicyCandidate(recommendation.candidate);
+                  const label = formatScsPolicyCandidate(
+                    recommendation.candidate,
+                    metricLabel,
+                  );
                   const selected =
                     recommendation.confidence === scs.advisorConfidence;
                   return (

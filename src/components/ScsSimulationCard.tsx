@@ -1,14 +1,8 @@
 import { useEffect, useId, useState } from 'react';
 import { simulateScs, type ScsSimulationHistogram, type ScsSimulationResult } from '../domain/scsSimulation';
-import type {
-  CharacterState,
-  ClassDef,
-  ScsThresholdMode,
-  ScsTier,
-  WeaponDef,
-} from '../domain/types';
+import type { ScsThresholdMode, ScsTier } from '../domain/types';
+import type { ScsMetricProfile } from '../domain/scsMetric';
 import { formatNumber, formatProbabilityPercent } from '../format';
-import type { SiteMode } from '../siteMode';
 import { HelpHint } from './HelpHint';
 
 interface ScsSimulationCardProps {
@@ -24,11 +18,7 @@ interface ScsSimulationCardProps {
   valueAcceptedOutcomeIds: string[];
   maxPercentThreshold: number;
   maxPercentAcceptedOutcomeIds: string[];
-  character: CharacterState;
-  classDef: ClassDef;
-  weapon: WeaponDef;
-  baselineRange: { min: number; max: number; avg: number };
-  mode?: SiteMode;
+  metric: ScsMetricProfile;
 }
 
 function formatPp(value: number): string {
@@ -132,7 +122,7 @@ function ScsHistogramChart({
           className="sim-chart"
           viewBox={`0 0 ${width} ${height}`}
           role="img"
-          aria-label={`${title} showing the middle 90% range from ${formatValue(data.p5)} to ${formatValue(data.p95)}, median ${formatValue(data.median)}, minimum ${formatValue(data.min)}, maximum ${formatValue(data.max)}`}
+          aria-label={`${title} showing the middle 90% interval from ${formatValue(data.p5)} to ${formatValue(data.p95)}, median ${formatValue(data.median)}, minimum ${formatValue(data.min)}, maximum ${formatValue(data.max)}`}
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -226,11 +216,7 @@ export function ScsSimulationCard({
   valueAcceptedOutcomeIds,
   maxPercentThreshold,
   maxPercentAcceptedOutcomeIds,
-  character,
-  classDef,
-  weapon,
-  baselineRange,
-  mode = 'ironman',
+  metric,
 }: ScsSimulationCardProps) {
   const [simulation, setSimulation] = useState<ScsSimulationResult | null>(null);
   const acceptedIds =
@@ -254,19 +240,7 @@ export function ScsSimulationCard({
     minAttack,
     maxPercentThreshold,
     acceptedKey,
-    classDef.key,
-    weapon.id,
-    character.weaponAttack,
-    character.masteryPercent,
-    character.stats.str,
-    character.stats.dex,
-    character.stats.int,
-    character.stats.luk,
-    character.jobId,
-    character.hasCallOfTheWild,
-    character.hasEmpressPrayer,
-    mode,
-    baselineRange.avg,
+    metric.signature,
   ]);
 
   const runSimulation = () => {
@@ -277,11 +251,7 @@ export function ScsSimulationCard({
         slots,
         budget,
         acceptedOutcomeIds: acceptedIds,
-        character,
-        classDef,
-        weapon,
-        baselineRange,
-        mode,
+        profile: metric,
       }),
     );
   };
@@ -294,7 +264,9 @@ export function ScsSimulationCard({
       <div className="card-header">
         <div className="card-title">
           <h2>SCS Simulation</h2>
-          <HelpHint text="Simulates filling all scroll slots under the selected threshold policy. Each trial pays generate, reroll, and take-out costs, stopping if the budget is insufficient. Cost and range-gain statistics include only completed runs; failed runs spent PP without finishing and are excluded. P5–P95 is the middle 90% of completed runs (leaving out the luckiest and unluckiest 5%). Results update only when you click Run simulation; editing inputs clears the result." />
+          <HelpHint
+            text={`Simulates filling all scroll slots under the selected threshold policy. Each trial pays generate, reroll, and take-out costs, stopping if the budget is insufficient. Cost and ${metric.metricLabel}-gain statistics include only completed runs; failed runs spent PP without finishing and are excluded. P5–P95 is the middle 90% of completed runs (leaving out the luckiest and unluckiest 5%). Results update only when you click Run simulation; editing inputs clears the result.`}
+          />
         </div>
         {simulation && (
           <span className="badge">{simulation.trials} simulated trials</span>
@@ -374,7 +346,9 @@ export function ScsSimulationCard({
               </small>
             </div>
             <div className="stat-box">
-              <span>Average range gain (finished runs)</span>
+              <span>
+                Average {metric.metricLabel} gain (finished runs)
+              </span>
               <strong>{rangeFormat(simulation.rangeGainPercent.mean)}</strong>
               <small className="stat-sub">
                 Middle 90% (P5–P95): {rangeFormat(simulation.rangeGainPercent.p5)} –{' '}
@@ -388,7 +362,7 @@ export function ScsSimulationCard({
               simulation.trials - simulation.completedTrials;
             return (
               <p className="sim-note">
-                Cost and range-gain stats include only the{' '}
+                Cost and {metric.metricLabel}-gain stats include only the{' '}
                 {simulation.completedTrials} runs that finished within budget
                 {failedTrials > 0
                   ? `. ${failedTrials} failed run${failedTrials === 1 ? '' : 's'} spent PP without finishing and are excluded, so these values can be lower than the uncapped average PP in Step 3.`
@@ -406,7 +380,7 @@ export function ScsSimulationCard({
             markerLabel="Budget"
           />
           <ScsHistogramChart
-            title="Final Damage Range Gain Distribution"
+            title={`Final ${metric.metricTitle} Gain Distribution`}
             data={simulation.rangeGainPercent}
             formatValue={rangeFormat}
           />

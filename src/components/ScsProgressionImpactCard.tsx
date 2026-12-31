@@ -29,6 +29,8 @@ interface ScsProgressionImpactCardProps {
   state: AppState;
   slots: number;
   mainStatLabel: string;
+  metricLabel: string;
+  attackLabel: string;
   hasRangeStats: boolean;
   policy: ScsImpactPolicyConfig;
   manualOnly?: boolean;
@@ -46,6 +48,9 @@ function unavailableMessage(
   area: 'farming' | 'boss',
   manualOnly = false,
 ): string {
+  if (reason === 'unsupported') {
+    return 'Damage/DPM estimates are not yet available for Magician.';
+  }
   if (reason === 'manual') {
     if (manualOnly) {
       return area === 'farming'
@@ -81,6 +86,8 @@ export function ScsProgressionImpactCard({
   state,
   slots,
   mainStatLabel,
+  metricLabel,
+  attackLabel,
   hasRangeStats,
   policy,
   manualOnly = false,
@@ -103,12 +110,9 @@ export function ScsProgressionImpactCard({
         )
       : null;
 
-  const rangeGainValue =
-    metrics !== null ? metrics.nextRange.avg - metrics.currentRange.avg : null;
-  const rangeGainPercent =
-    metrics !== null
-      ? percentChange(metrics.currentRange.avg, metrics.nextRange.avg)
-      : null;
+  const gainValue = metrics !== null ? metrics.gainValue : null;
+  const gainPercent = metrics !== null ? metrics.gainPercent : null;
+  const supportsDpmImpact = metrics?.supportsDpmImpact ?? false;
   const farming = metrics
     ? {
         current: metrics.farmingCurrent,
@@ -182,9 +186,11 @@ export function ScsProgressionImpactCard({
           <h2>SCS Progression Impact</h2>
           <HelpHint
             text={
-              manualOnly
-                ? "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot and recalculates estimated character range. Regular mode uses manual DPM only for Farming and has no Boss Calculator, so DPM and kill-time impact cannot be estimated from scrolls. Actual results vary with each individual scroll roll."
-                : "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character range, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when range increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained."
+              metricLabel === 'spell power'
+                ? "Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot and recalculates exact Spell Power S = Total INT + 5 × Matt + max(0, Total INT − 10,000). Farming and boss DPM impact are unavailable for Magician until the full damage formula is supported. Actual results vary with each individual scroll roll."
+                : manualOnly
+                  ? `Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot and recalculates estimated character ${metricLabel}. Regular mode uses manual DPM only for Farming and has no Boss Calculator, so DPM and kill-time impact cannot be estimated from scrolls. Actual results vary with each individual scroll roll.`
+                  : `Uses your Batch Planner selection from Step 2/3 by default — the Top N you selected in Loose mode, or your strict threshold filter in Strict mode — unless a policy is pinned from Deep Dive. Applies that policy's average accepted roll to every scroll slot, then recalculates estimated character ${metricLabel}, overkill-adjusted farming rates, and theoretical boss DPM using saved calculator inputs. Actual results vary with each individual scroll roll. Overkill-adjusted farming DPM simulates whole casts in the rotation, so farming rates move in steps and may stay unchanged even when ${metricLabel} increases. Payback uses the average scroll PP cost divided by the extra PP/hour gained.`
             }
           />
         </div>
@@ -218,7 +224,7 @@ export function ScsProgressionImpactCard({
           <small className="stat-sub">
             {policy.detail ? `${policy.detail} · ` : ''}
             {stats
-              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} Watt · Average total ${formatPp(stats.expectedTotalPp)}`
+              ? `${stats.acceptedCount}/66 accepted · Avg roll +${formatNumber(stats.averageAttribute, 2)} ${mainStatLabel} / +${formatNumber(stats.averageAttack, 2)} ${attackLabel} · Average total ${formatPp(stats.expectedTotalPp)}`
               : 'Select a valid Top N or strict threshold in Batch Planner above.'}
           </small>
           <small className="stat-sub">
@@ -244,8 +250,9 @@ export function ScsProgressionImpactCard({
 
       {!hasRangeStats && (
         <p className="special-rule scs-character-reminder">
-          Enter your character stats and Weapon attack in My Character first to
-          estimate progression impact.
+          {metricLabel === 'spell power'
+            ? 'Enter INT and Magic attack (Matt) in My Character first to estimate progression impact.'
+            : `Enter your character stats and ${attackLabel} in My Character first to estimate progression impact.`}
         </p>
       )}
 
@@ -262,58 +269,79 @@ export function ScsProgressionImpactCard({
         hasProgression &&
         metrics && (
           <>
-            <div className="result-grid scs-impact-stats">
+            <div
+              className={`result-grid scs-impact-stats${
+                supportsDpmImpact ? '' : ' scs-impact-stats-metric-only'
+              }`}
+            >
               <div className="stat-box accent">
-                <span>Estimated range after {slots} slot{slots === 1 ? '' : 's'}</span>
+                <span>
+                  Estimated {metricLabel} after {slots} slot
+                  {slots === 1 ? '' : 's'}
+                </span>
                 <strong>
-                  +{formatNumber(rangeGainValue ?? 0, 0)} (+
-                  {formatNumber(rangeGainPercent ?? 0, 2)}%)
+                  +{formatNumber(gainValue ?? 0, 0)} (+
+                  {formatNumber(gainPercent ?? 0, 2)}%)
                 </strong>
                 <small className="stat-sub">
-                  {formatNumber(metrics.currentRange.avg, 0)} →{' '}
-                  {formatNumber(metrics.nextRange.avg, 0)} average range
+                  {formatNumber(metrics.currentValue, 0)} →{' '}
+                  {formatNumber(metrics.nextValue, 0)}{' '}
+                  {metricLabel === 'spell power'
+                    ? 'spell power'
+                    : 'average range'}
                 </small>
               </div>
-              <div className="stat-box">
-                <span>Farming PP / hour</span>
-                <strong>
-                  {ppDelta !== null
-                    ? ppDelta === 0
-                      ? '0 (0%)'
-                      : `${ppDelta > 0 ? '+' : ''}${formatNumber(ppDelta, 2)}${ppPercentChange !== null ? ` (${ppPercentChange > 0 ? '+' : ''}${formatNumber(ppPercentChange, 2)}%)` : ''}`
-                    : '—'}
-                </strong>
-                <small className="stat-sub">
-                  {farming?.current && farming.next
-                    ? `${formatNumber(farming.current.ppPerHour, 2)} → ${formatNumber(farming.next.ppPerHour, 2)} PP/h · ${farmingUnchanged ? 'Unchanged until a whole-cast overkill threshold is crossed' : farmingHint}`
-                    : farmingHint}
-                </small>
-              </div>
-              <div className="stat-box">
-                <span>Boss kill time saved</span>
-                <strong>
-                  {bossSaveSeconds !== null && bossSaveSeconds > 0
-                    ? formatDurationSeconds(bossSaveSeconds)
-                    : '—'}
-                </strong>
-                <small className="stat-sub">
-                  {boss?.current && boss.next
-                    ? `Boss DPM ${formatNumber(boss.current.dpm, 0)} → ${formatNumber(boss.next.dpm, 0)} (+${formatNumber(percentChange(boss.current.dpm, boss.next.dpm) ?? 0, 2)}%)`
-                    : bossHint}
-                </small>
-              </div>
-              <div className="stat-box">
-                <span>Farming payback</span>
-                <strong>{formatHours(paybackHours)}</strong>
-                <small className="stat-sub">
-                  {paybackHours !== null && ppDelta !== null
-                    ? `${formatPp(stats.expectedTotalPp)} scroll cost ÷ +${formatNumber(ppDelta, 2)} PP/h`
-                    : farming?.current && ppDelta !== null && ppDelta <= 0
-                      ? 'No PP/hour increase to recover the scroll cost'
-                      : 'Requires farming PP/hour data and positive gain'}
-                </small>
-              </div>
+              {supportsDpmImpact && (
+                <>
+                  <div className="stat-box">
+                    <span>Farming PP / hour</span>
+                    <strong>
+                      {ppDelta !== null
+                        ? ppDelta === 0
+                          ? '0 (0%)'
+                          : `${ppDelta > 0 ? '+' : ''}${formatNumber(ppDelta, 2)}${ppPercentChange !== null ? ` (${ppPercentChange > 0 ? '+' : ''}${formatNumber(ppPercentChange, 2)}%)` : ''}`
+                        : '—'}
+                    </strong>
+                    <small className="stat-sub">
+                      {farming?.current && farming.next
+                        ? `${formatNumber(farming.current.ppPerHour, 2)} → ${formatNumber(farming.next.ppPerHour, 2)} PP/h · ${farmingUnchanged ? 'Unchanged until a whole-cast overkill threshold is crossed' : farmingHint}`
+                        : farmingHint}
+                    </small>
+                  </div>
+                  <div className="stat-box">
+                    <span>Boss kill time saved</span>
+                    <strong>
+                      {bossSaveSeconds !== null && bossSaveSeconds > 0
+                        ? formatDurationSeconds(bossSaveSeconds)
+                        : '—'}
+                    </strong>
+                    <small className="stat-sub">
+                      {boss?.current && boss.next
+                        ? `Boss DPM ${formatNumber(boss.current.dpm, 0)} → ${formatNumber(boss.next.dpm, 0)} (+${formatNumber(percentChange(boss.current.dpm, boss.next.dpm) ?? 0, 2)}%)`
+                        : bossHint}
+                    </small>
+                  </div>
+                  <div className="stat-box">
+                    <span>Farming payback</span>
+                    <strong>{formatHours(paybackHours)}</strong>
+                    <small className="stat-sub">
+                      {paybackHours !== null && ppDelta !== null
+                        ? `${formatPp(stats.expectedTotalPp)} scroll cost ÷ +${formatNumber(ppDelta, 2)} PP/h`
+                        : farming?.current && ppDelta !== null && ppDelta <= 0
+                          ? 'No PP/hour increase to recover the scroll cost'
+                          : 'Requires farming PP/hour data and positive gain'}
+                    </small>
+                  </div>
+                </>
+              )}
             </div>
+
+            {!supportsDpmImpact && (
+              <p className="sim-meta">
+                Farming and boss DPM impact are unavailable for Magician until the
+                full Magician damage formula is supported.
+              </p>
+            )}
 
             {bossLimitCrossed && boss?.current && boss.next && (
               <p className="scs-impact-note scs-impact-milestone-note">
@@ -346,12 +374,20 @@ export function ScsProgressionImpactCard({
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Estimated range (average)</td>
-                    <td className="num">{formatNumber(metrics.currentRange.avg, 0)}</td>
-                    <td className="num">{formatNumber(metrics.nextRange.avg, 0)}</td>
+                    <td>
+                      {metricLabel === 'spell power'
+                        ? 'Estimated spell power'
+                        : 'Estimated range (average)'}
+                    </td>
                     <td className="num">
-                      +{formatNumber(rangeGainValue ?? 0, 0)} (+
-                      {formatNumber(rangeGainPercent ?? 0, 2)}%)
+                      {formatNumber(metrics.currentValue, 0)}
+                    </td>
+                    <td className="num">
+                      {formatNumber(metrics.nextValue, 0)}
+                    </td>
+                    <td className="num">
+                      +{formatNumber(gainValue ?? 0, 0)} (+
+                      {formatNumber(gainPercent ?? 0, 2)}%)
                     </td>
                   </tr>
                   {farming?.current && farming.next && (

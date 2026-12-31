@@ -10,6 +10,8 @@ export function ScsValueThresholdOptionsCard({ model }: { model: ScsTabModel }) 
     thresholdOptions,
     budget,
     mainStatLabel,
+    metricLabel,
+    attackLabel,
   } = model;
 
   return (
@@ -30,10 +32,10 @@ export function ScsValueThresholdOptionsCard({ model }: { model: ScsTabModel }) 
           <table className="scs-options-table">
             <thead>
               <tr>
-                <th>Minimum roll (+stat/+Watt)</th>
+                <th>Minimum roll (+stat/+{attackLabel})</th>
                 <th className="num">Accept chance</th>
-                <th className="num">Avg accepted roll (+stat/+Watt)</th>
-                <th className="num">Avg range +% / scroll</th>
+                <th className="num">Avg accepted roll (+stat/+{attackLabel})</th>
+                <th className="num">Avg {metricLabel} +% / scroll</th>
                 <th className="num">Avg PP / scroll</th>
                 <th className="num">Avg PP total</th>
               </tr>
@@ -52,7 +54,7 @@ export function ScsValueThresholdOptionsCard({ model }: { model: ScsTabModel }) 
                 return (
                   <tr key={`${option.minAttribute}/${option.minAttack}`} className={className}>
                     <td>
-                      +{option.minAttribute} {mainStatLabel} / +{option.minAttack} Watt
+                      +{option.minAttribute} {mainStatLabel} / +{option.minAttack} {attackLabel}
                     </td>
                     <td className="num">{formatProbabilityPercent(option.probability)}</td>
                     <td className="num">

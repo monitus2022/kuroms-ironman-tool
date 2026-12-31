@@ -287,7 +287,7 @@ export function UserGuideDialog({
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
-                <li>Magician uses INT and Magic attack (Matt) to show static <strong>Spell Power</strong> and calculate resulting Spell Power in the <strong>Quick Spell Power Calculator</strong>; SCS and Calculate DPM remain unavailable for Magician</li>
+                <li>Magician uses INT and Magic attack (Matt) to show static <strong>Spell Power</strong>, SCS Optimizer value in Spell Power terms, and resulting Spell Power in the <strong>Quick Spell Power Calculator</strong>; Calculate DPM remains unavailable for Magician</li>
                 {isRegular ? (
                   <>
                     <li>Enter the essential stats, including Job; individual job buffs are automatic in both modes, while Regular party buffs stay as checkboxes</li>

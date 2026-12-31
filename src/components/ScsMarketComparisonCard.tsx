@@ -20,6 +20,8 @@ interface ScsMarketComparisonCardProps {
   scs: ScsState;
   slots: number;
   mainStatLabel: string;
+  metricLabel: string;
+  attackLabel: string;
   outcomes: ScsOutcomeWithGain[];
   hasRangeStats: boolean;
   farmingPpHour: number;
@@ -47,6 +49,8 @@ export function ScsMarketComparisonCard({
   scs,
   slots,
   mainStatLabel,
+  metricLabel,
+  attackLabel,
   outcomes,
   hasRangeStats,
   farmingPpHour,
@@ -176,7 +180,7 @@ export function ScsMarketComparisonCard({
           >
             {SCS_ATTACK_VALUES.map((value) => (
               <option key={value} value={value}>
-                +{value} Watt
+                +{value} {attackLabel}
               </option>
             ))}
           </select>
@@ -211,11 +215,11 @@ export function ScsMarketComparisonCard({
             {formatNullableNumber(selfGenEstimate.expectedRolls)} average rolls
           </small>
           <small className="stat-sub">
-            {slotLabel}: {formatPp(selfGenTotal)} · range gain {atLeastGainText}
+            {slotLabel}: {formatPp(selfGenTotal)} · {metricLabel} gain {atLeastGainText}
           </small>
           <small className="stat-sub">
             Avg accepted +{formatNumber(selfGenEstimate.averageAttribute, 2)}{' '}
-            {mainStatLabel} / +{formatNumber(selfGenEstimate.averageAttack, 2)} Watt
+            {mainStatLabel} / +{formatNumber(selfGenEstimate.averageAttack, 2)} {attackLabel}
           </small>
         </div>
         <div className={`stat-box ${differenceClass}`.trim()}>

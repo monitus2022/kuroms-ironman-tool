@@ -218,3 +218,12 @@ Soul Splitter (Shade, Pirate):
 [Master Level : 1]
 Empower nearby party members to deal more damage to bosses.
 Party boss damage: +10% for 600 sec.
+
+---
+Q: Which Magician job skills give percentage Magic ATT?
+
+A: Checked on 2026-12-31 against KuroDB skill data (snapshot generated `2026-12-23T06:06:34Z`) across all 267 Magician job skills. Only two skills provide a percentage Magic ATT modifier:
+- Blaze Wizard 4th job **Final Flame Elemental** (`12120007`), max Lv 10: passive **Magic ATT +3%, Magic ATT +40**.
+- Battle Mage 4th job **Dark Aura** (`32121017`), max Lv 20: active party aura gives Weapon ATT +10, Magic ATT +10, Weapon DEF +200 for 600 sec; passive gives **your Magic ATT +7%**.
+
+No percentage Magic ATT job effects were found for F/P Arch Mage, I/L Arch Mage, Bishop, or Luminous. The flat +40 and active +10 are panel Matt values; only the +3% / +7% are modeled as attack-buff multipliers on pre-buff gear Matt in My Character Quick Spell Power, Character Lookup, and SCS.

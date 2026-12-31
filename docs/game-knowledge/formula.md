@@ -16,7 +16,7 @@ MapleStory has 5 main classes, each with a different main attribute:
 
 Therefore, the damage formula for any job is based on its main attribute and secondary attribute(s). Other stats are not used in the calculation. For Thieves, both STR and DEX are secondary attributes and both contribute to damage output.
 
-Note: the physical damage-range formula below covers classes that deal physical weapon damage. KuroMS has a customized Magician formula; its publicly confirmed base spell power `S` is documented below and is used by Character Lookup Gear Progression / Overall Prime and by My Character static Spell Power / Quick Spell Power Calculator, while the full final-damage pipeline is not publicly known, so SCS and DPM calculations still exclude Magician.
+Note: the physical damage-range formula below covers classes that deal physical weapon damage. KuroMS has a customized Magician formula; its publicly confirmed base spell power `S` is documented below and is used by Character Lookup Gear Progression / Overall Prime, My Character static Spell Power / Quick Spell Power Calculator, and the SCS Optimizer / SCS Market. The full final-damage pipeline is not publicly known, so Magician DPM/farming/boss damage calculations remain excluded.
 
 Jobs in KuroMS are simplified; each job has:
 - 1 single-target bossing skill (ST)
@@ -69,7 +69,7 @@ damage_avg = (damage_max + damage_min) / 2
 From the formula, a minimum and maximum value of base damage can be calculated for a character based on its stat. The average value of damage can be used in further steps to calculate actual damage dealt using other multipliers.
 
 
-## Magician Base Spell Power (Gear Progression only)
+## Magician Base Spell Power (Gear Progression, My Character, and SCS)
 
 KuroMS uses a customized Magician formula. The publicly confirmed base power `S` is:
 
@@ -81,7 +81,9 @@ S = total_INT + 5 * gear_Matt + max(0, total_INT - 10,000)
 - `gear_Matt` is Magic Attack from equipment/buffs, excluding Base INT. In Character Lookup, displayed equipment Matt is multiplied by the active lookup attack-buff multiplier (Call of the Wild, Empress's Prayer, and applicable job attack buffs; Ironman fixed `@buffme` or Regular lookup settings; Echo of Hero applies automatically whenever Call of the Wild is off). Other mage Matt buffs, passives, set bonuses, and unlisted sources are not included.
 - At or below 10,000 total INT, each gear Matt is worth 5 INT in `S`. Above 10,000 total INT, each extra INT contributes twice to `S`, so each gear Matt is worth 2.5 INT above the breakpoint.
 - LUK does not contribute to KuroMS Magician spell power and is omitted from Magician Gear Audit stat columns.
-- Character Lookup uses `S` for Magician **Spell power gain**, **Spell power basis**, **Gear %**, and **Overall Prime %**. My Character supports Magician as a static **Spell power** display using the final panel Total INT and Matt (no weapon multiplier, LUK, Mastery, or Crit), and its **Quick Spell Power Calculator** adds INT directly and adds pre-buff Matt multiplied by the active attack buff multiplier before recomputing exact `S` across the 10,000 INT breakpoint. SCS and DPM calculator support for Magician remains excluded until the damage pipeline is finished.
+- Character Lookup uses `S` for Magician **Spell power gain**, **Spell power basis**, **Gear %**, and **Overall Prime %**. My Character supports Magician as a static **Spell power** display using the final panel Total INT and Matt (no weapon multiplier, LUK, Mastery, or Crit), and its **Quick Spell Power Calculator** adds INT directly and adds pre-buff Matt multiplied by the active attack buff multiplier before recomputing exact `S` across the 10,000 INT breakpoint.
+- **SCS Optimizer / SCS Market for Magician:** for each scroll outcome, `next_INT = Total INT + attribute` and `next_Matt = Matt + attack × active_attack_buff_multiplier`, then gain is `S(next_INT, next_Matt) − S(Total INT, Matt)` using exact `S` for every outcome (including the 10,000 INT breakpoint). Multi-slot projections apply the average accepted roll to every slot and recompute exact `S`. SCS attack is treated as pre-buff gear Matt, so the same active attack-buff multiplier applies (including Blaze Wizard `Final Flame Elemental` +3% and Battle Mage `Dark Aura` +7%). The Matt-to-INT reference uses value per +1 INT (`1` up to 10,000, `2` at/above 10,000) and value per +1 SCS Matt (`5 × multiplier`). All SCS labels, outcome rankings, thresholds, planner, Roll Checker, Simulation, Progression Impact, and Regular SCS Market use Spell Power/Matt; Magician DPM/farming/boss impact remains unavailable until the full damage pipeline is supported.
+- **Magician percentage Magic ATT job buffs (max level):** Blaze Wizard 4th job `Final Flame Elemental` (`12120007`) grants passive Magic ATT +3% and flat +40; Battle Mage 4th job `Dark Aura` (`32121017`) grants active party flat Weapon ATT +10 / Magic ATT +10 / Weapon DEF +200 for 600 sec and passive Magic ATT +7%. No percentage Magic ATT job effects were found for F/P Arch Mage, I/L Arch Mage, Bishop, or Luminous. Flat +40 / active +10 values already belong in final panel Matt; only the +3% / +7% percentages are modeled as active multipliers on pre-buff gear Matt.
 
 ### Confirmed base damage conversion (reference; not yet used by the calculator)
 
@@ -118,6 +120,7 @@ main_stat_per_SCS_Watt =
 - Because DPM is linear in average range, a saved rotation's marginal DPM gain for either +1 main stat or +1 SCS Watt is:
   `rotation_DPM * marginal_range_gain / current_average_range`.
 - The ratio is an approximate marginal reference; Roll Checker, Advisor, and Scroll Outcomes calculate exact discrete average-range gains for each of the 66 outcomes.
+- **Magician Matt-to-INT reference:** `value per +1 INT = 1` while total INT is below 10,000 and `2` at/above 10,000; `value per +1 SCS Matt = 5 × attack_buff_multiplier`; `INT per 1 SCS Matt = 5 × attack_buff_multiplier / INT_weight`. Roll Checker, Planner, Simulation, and Progression Impact still use exact `S` per outcome and therefore handle rolls crossing the 10,000 INT breakpoint exactly.
 
 ## Factors contributing to actual damage dealt per skill cast
 
@@ -181,11 +184,13 @@ The batch SCS generator auto-rerolls with the same generate/reroll/take-out cost
 Some buffs do not add flat stats/attack; they scale existing stats or weapon attack. The order matters when calculating total stats and weapon attack for the damage formula.
 
 - **Maple Warrior and Monkey Warrior:** scale only base AP stats in principle. For Monkey Warrior (+25% all stat at Lv.50), due to server implementation, certain non-equipment stat bonuses are folded into the base-stat field and are also scaled in the stat window: gear set bonuses, Hyper Stats/passives, Legion blocks, Link Skills, Guild Skills, Citizenship, Princess No Effect, Couple buffs, and weekday Badge bonus. Regular worn gear, class passives, and active stat buffs (e.g. Maple Magic) are excluded.
-Weapon attack buffs are selected automatically from mode and job, plus optional Regular party buff checkboxes on My Character:
-- **Individual job attack buffs (apply in both Ironman and Regular modes; max-level values confirmed from kurobot; auto-selected from Job):**
-  - **Bowmaster:** Marksmanship (3rd job passive, +25% Weapon ATT)
-  - **Corsair:** Jolly Roger (4th job buff, +20% Weapon ATT)
-  - **Buccaneer:** Crossbones (4th job passive, +15% Weapon ATT)
+Attack buffs are selected automatically from mode and job, plus optional Regular party buff checkboxes on My Character:
+- **Individual job attack buffs (apply in both Ironman and Regular modes; auto-selected from Job):**
+  - **Bowmaster:** Marksmanship (3rd job passive, +25% Weapon ATT; max level, confirmed from kurobot)
+  - **Corsair:** Jolly Roger (4th job buff, +20% Weapon ATT; max level, confirmed from kurobot)
+  - **Buccaneer:** Crossbones (4th job passive, +15% Weapon ATT; max level, confirmed from kurobot)
+  - **Blaze Wizard:** Final Flame Elemental (4th job passive, +3% Magic ATT; max level, KuroDB skill `12120007`); flat +40 is already part of panel Matt
+  - **Battle Mage:** Dark Aura (4th job passive, +7% Magic ATT; max level, KuroDB skill `32121017`); active flat +10 is already part of panel Matt
   - Other jobs have no individual job attack buff.
 - **Ironman mode:** the individual job attack buff when applicable, plus Call of the Wild (+10% Watt) and Empress's Prayer (+4% Watt), which are always on for every job; Call × Empress = `1.04 * 1.10 = 1.144` (×1.144). Echo of Hero is overwritten by Call of the Wild (no checkbox offered).
 - **Regular mode personal and party buffs:**
@@ -194,7 +199,7 @@ Weapon attack buffs are selected automatically from mode and job, plus optional 
   - **Empress's Prayer (+4% Watt)** is a party buff checkbox that stacks separately with Echo of Hero or Call of the Wild.
   - Party checkboxes default checked; uncheck ones your party does not provide. Regular with Call unchecked gets Echo of Hero +4% (not ×1), with Call checked gets Call of the Wild +10% instead.
 - Character Lookup also applies the automatic individual job attack buff from the public card's job in both modes. Ironman Lookup uses fixed automatic settings (Maple / Monkey Warrior Lv 50 and Call of the Wild + Empress's Prayer, with no manual controls); Regular Lookup keeps its separate, independent Maple / Monkey Warrior and attack-buff controls (Call of the Wild and Empress's Prayer checkboxes; Echo of Hero applies automatically whenever Call of the Wild is off) for public cards; neither reads My Character's saved inputs.
-- Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment Watt and receives these same Watt multipliers, following the scaling order above (with the same Blessing/projectile exceptions).
+- Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment Watt and receives these same Watt multipliers, following the scaling order above (with the same Blessing/projectile exceptions). For Magician, SCS Matt is treated as pre-buff gear Matt and receives the active attack-buff multiplier (including applicable Magician job buffs); the multiplier also applies to equipment Matt in Character Lookup.
 
 In the damage formula, total stat and total weapon attack are multiplied together (`stat * Watt`), so +1% total stat and +1% total Watt give the same relative increase in damage. However, gear Watt is scaled further by the % Watt buffs above, making Watt on gear worth more than its raw value.
 

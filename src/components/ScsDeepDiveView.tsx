@@ -9,13 +9,14 @@ import { ScsValueThresholdOptionsCard } from './ScsValueThresholdOptionsCard';
 
 export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
   const {
-    character,
     scs,
     gridNotice,
     setGridNotice,
-    classDef,
-    weapon,
-    baselineRange,
+    metric,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    maxPercentHelp,
     slots,
     minAttribute,
     minAttack,
@@ -58,6 +59,9 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
 
       <RollCheckerCard
         mainStatLabel={mainStatLabel}
+        metricLabel={metricLabel}
+        metricTitle={metricTitle}
+        attackLabel={attackLabel}
         checkedAttribute={rollCheckAttribute}
         checkedAttack={rollCheckAttack}
         hasRangeStats={hasRangeStats}
@@ -134,11 +138,7 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
             valueAcceptedOutcomeIds={valueAcceptedOutcomeIds}
             maxPercentThreshold={maxPercentThreshold}
             maxPercentAcceptedOutcomeIds={maxPercentAcceptedOutcomeIds}
-            character={character}
-            classDef={classDef}
-            weapon={weapon}
-            baselineRange={baselineRange}
-            mode={model.mode}
+            metric={metric}
           />
         </div>
       </section>
@@ -166,6 +166,10 @@ export function ScsDeepDiveView({ model }: { model: ScsTabModel }) {
             farmingRateLabel={farmingRateLabel}
             hasRangeStats={hasRangeStats}
             mainStatLabel={mainStatLabel}
+            metricLabel={metricLabel}
+            metricTitle={metricTitle}
+            attackLabel={attackLabel}
+            maxPercentHelp={maxPercentHelp}
             outcomes={rankedOutcomes}
             candidates={policyCandidates}
             recommendations={advisorRecommendations}

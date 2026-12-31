@@ -4,12 +4,71 @@ import {
   calculateCharacterWeaponAttackMultiplier,
   calculateDamageRange,
   calculateWeaponAttackMultiplier,
+  getMagicianIntSpellPowerWeight,
   sumStats,
   toNum,
 } from './formula';
 import type { SiteMode } from '../siteMode';
 import type { AppState, Mode } from './types';
 import type { WeaponAttackBuffFlags } from './formula';
+
+export interface ScsStatReference {
+  kind: 'range' | 'spellPower';
+  metricLabel: string;
+  metricTitle: string;
+  attackLabel: 'Watt' | 'Matt';
+  attackMultiplier: number;
+  mainStatPerScsAttack: number;
+  valuePerMainStat: number;
+  valuePerScsAttack: number;
+}
+
+export function calculateScsStatReference(
+  state: AppState,
+  options: { buffFlags?: WeaponAttackBuffFlags; mode?: SiteMode } = {},
+): ScsStatReference | null {
+  const { character } = state;
+  const classDef = getClassDef(character.classKey);
+  if (classDef.key === 'magician') {
+    const totalInt = toNum(character.stats.int);
+    const gearMatt = toNum(character.magicAttack);
+    if (
+      character.stats.int === '' ||
+      character.magicAttack === '' ||
+      !(totalInt > 0 || gearMatt > 0)
+    ) {
+      return null;
+    }
+    const attackMultiplier = calculateCharacterWeaponAttackMultiplier(
+      options.mode ?? 'ironman',
+      character,
+    );
+    const intWeight = getMagicianIntSpellPowerWeight(totalInt);
+    const valuePerScsAttack = 5 * attackMultiplier;
+    return {
+      kind: 'spellPower',
+      metricLabel: 'spell power',
+      metricTitle: 'Spell Power',
+      attackLabel: 'Matt',
+      attackMultiplier,
+      mainStatPerScsAttack: valuePerScsAttack / intWeight,
+      valuePerMainStat: intWeight,
+      valuePerScsAttack,
+    };
+  }
+  const reference = calculateWatkStatReference(state, options);
+  if (!reference) return null;
+  return {
+    kind: 'range',
+    metricLabel: 'range',
+    metricTitle: 'Range',
+    attackLabel: 'Watt',
+    attackMultiplier: reference.watkMultiplier,
+    mainStatPerScsAttack: reference.mainStatPerScsWatk,
+    valuePerMainStat: reference.rangePerMainStat,
+    valuePerScsAttack: reference.rangePerScsWatk,
+  };
+}
 
 export interface WatkStatReference {
   mainStatPerScsWatk: number;

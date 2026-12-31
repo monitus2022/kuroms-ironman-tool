@@ -29,6 +29,8 @@ export function ForRegularsTab({
         scs={model.scs}
         slots={model.slots}
         mainStatLabel={model.mainStatLabel}
+        metricLabel={model.metricLabel}
+        attackLabel={model.attackLabel}
         outcomes={model.rankedOutcomes}
         hasRangeStats={model.hasRangeStats}
         farmingPpHour={model.farmingPpHour}

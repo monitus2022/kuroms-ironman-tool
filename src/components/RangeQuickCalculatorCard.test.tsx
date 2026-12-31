@@ -56,7 +56,7 @@ describe('RangeQuickCalculatorCard for Magician', () => {
     expect(screen.getByText('Spell power gain')).toBeTruthy();
     expect(screen.getByText('+15 (+0.14%)')).toBeTruthy();
     expect(
-      screen.getByText(/Active Matt buff multiplier ×1\.144/),
+      screen.getByText(/Active Matt buff multiplier ×1\.178/),
     ).toBeTruthy();
   });
 
@@ -78,7 +78,7 @@ describe('RangeQuickCalculatorCard for Magician', () => {
     expect(screen.getAllByText('10,000').length).toBeGreaterThanOrEqual(2);
   });
 
-  it('multiplies pre-buff Matt increase by the active Matt buff multiplier', () => {
+  it('multiplies pre-buff Matt increase by the active Matt buff multiplier including Blaze Wizard Final Flame Elemental', () => {
     const state = magicianState({
       quickAddInt: 0,
       quickAddMagicAttack: 10,
@@ -86,11 +86,11 @@ describe('RangeQuickCalculatorCard for Magician', () => {
     render(<Harness mode="ironman" initial={state} />);
 
     expect(
-      screen.getByText(/converts \+10 Matt into \+11\.44 panel Matt/),
+      screen.getByText(/converts \+10 Matt into \+11\.78 panel Matt/),
     ).toBeTruthy();
     expect(screen.getByText('10,495')).toBeTruthy();
-    expect(screen.getByText('10,552')).toBeTruthy();
-    expect(screen.getByText('+57 (+0.55%)')).toBeTruthy();
-    expect(screen.getByText('Adds 11.44 panel Matt')).toBeTruthy();
+    expect(screen.getByText('10,554')).toBeTruthy();
+    expect(screen.getByText('+59 (+0.56%)')).toBeTruthy();
+    expect(screen.getByText('Adds 11.78 panel Matt')).toBeTruthy();
   });
 });

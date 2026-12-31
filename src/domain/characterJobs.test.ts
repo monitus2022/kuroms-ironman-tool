@@ -98,6 +98,69 @@ describe('character jobs and automatic attack buffs', () => {
     ).toBeCloseTo(1.3156, 6);
   });
 
+  it('applies Magician percentage Magic ATT job buffs to the active attack multiplier', () => {
+    expect(
+      getCharacterAttackBuffs('ironman', {
+        jobId: 'blaze-wizard',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Final Flame Elemental', 3],
+      ['Call of the Wild', 10],
+      ["Empress's Prayer", 4],
+    ]);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', {
+        jobId: 'blaze-wizard',
+      }),
+    ).toBeCloseTo(1.144 * 1.03, 6);
+    expect(
+      getCharacterAttackBuffs('ironman', {
+        jobId: 'battle-mage',
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Dark Aura', 7],
+      ['Call of the Wild', 10],
+      ["Empress's Prayer", 4],
+    ]);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', {
+        jobId: 'battle-mage',
+      }),
+    ).toBeCloseTo(1.144 * 1.07, 6);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('ironman', {
+        jobId: 'fp-arch-mage',
+      }),
+    ).toBeCloseTo(1.144, 6);
+
+    expect(
+      getCharacterAttackBuffs('regular', {
+        jobId: 'blaze-wizard',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }).map((buff) => [buff.label, buff.percent]),
+    ).toEqual([
+      ['Final Flame Elemental', 3],
+      ['Echo of Hero', 4],
+    ]);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('regular', {
+        jobId: 'blaze-wizard',
+        hasCallOfTheWild: false,
+        hasEmpressPrayer: false,
+      }),
+    ).toBeCloseTo(1.03 * 1.04, 6);
+    expect(
+      calculateCharacterWeaponAttackMultiplier('regular', {
+        jobId: 'battle-mage',
+        hasCallOfTheWild: true,
+        hasEmpressPrayer: true,
+      }),
+    ).toBeCloseTo(1.07 * 1.1 * 1.04, 6);
+  });
+
   it('applies Regular individual job buffs and personal Echo of Hero, with Call overriding Echo', () => {
     expect(
       getCharacterAttackBuffs('regular', {

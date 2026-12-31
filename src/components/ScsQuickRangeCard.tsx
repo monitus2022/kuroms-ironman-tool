@@ -2,8 +2,6 @@ import { useState } from 'react';
 import {
   SCS_ATTACK_VALUES,
   SCS_ATTRIBUTE_VALUES,
-  calculateProjectedScsRange,
-  calculateScsOutcomeRangeGain,
   estimateScsThreshold,
   outcomeId,
 } from '../domain/scs';
@@ -15,45 +13,24 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
   const [attribute, setAttribute] = useState(16);
   const [attack, setAttack] = useState(9);
   const {
-    character,
-    classDef,
-    weapon,
-    baselineRange,
+    metric,
+    metricLabel,
+    metricTitle,
+    attackLabel,
     hasRangeStats,
     mainStatLabel,
     scs,
     slots,
     budget,
-    mode,
   } = model;
 
   const outcome = { id: outcomeId(attribute, attack), attribute, attack };
-  const outcomeResult = hasRangeStats
-    ? calculateScsOutcomeRangeGain(
-        character,
-        classDef,
-        weapon,
-        outcome,
-        baselineRange,
-        mode,
-      )
-    : null;
-  const rangeGain = outcomeResult
-    ? outcomeResult.newRange.avg - baselineRange.avg
-    : null;
-  const rangeGainPercent = outcomeResult?.rangeGainPercent ?? null;
+  const outcomeResult = hasRangeStats ? metric.valueForOutcome(outcome) : null;
+  const gain = outcomeResult?.gain ?? null;
+  const gainPercent = outcomeResult?.gainPercent ?? null;
   const projection =
     hasRangeStats && slots > 0
-      ? calculateProjectedScsRange(
-          character,
-          classDef,
-          weapon,
-          baselineRange,
-          attribute,
-          attack,
-          slots,
-          mode,
-        )
+      ? metric.project(attribute, attack, slots)
       : null;
   const estimate = estimateScsThreshold(scs.tier, attribute, attack, slots);
   const expectedPerScrollPp = estimate.expectedPerScrollPp;
@@ -69,7 +46,13 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
       <div className="card-header">
         <div className="card-title">
           <h2>Quick Roll Calculator</h2>
-          <HelpHint text="Pick one possible SCS roll to see its exact range increase on your saved character and the average self-generation PP for this roll or better using the SCS tier and scroll slots selected on the left. 'This roll or better' accepts any outcome with at least this much main stat and Watt. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers." />
+          <HelpHint
+            text={
+              metricLabel === 'spell power'
+                ? `Pick one possible SCS roll to see its exact spell power increase on your saved Magician and the average self-generation PP for this roll or better using the SCS tier and scroll slots selected on the left. 'This roll or better' accepts any outcome with at least this much INT and Matt. Spell Power uses S = Total INT + 5 × Matt + max(0, Total INT − 10,000), with SCS Matt added as pre-buff gear Matt multiplied by your active attack buff multiplier.`
+                : "Pick one possible SCS roll to see its exact range increase on your saved character and the average self-generation PP for this roll or better using the SCS tier and scroll slots selected on the left. 'This roll or better' accepts any outcome with at least this much main stat and Watt. Range increase is estimated damage-range gain; actual DPM scales with range and skill multipliers."
+            }
+          />
         </div>
       </div>
 
@@ -88,14 +71,14 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
           </select>
         </label>
         <label className="field">
-          <span>Watt gain</span>
+          <span>{attackLabel} gain</span>
           <select
             value={attack}
             onChange={(event) => setAttack(Number(event.target.value))}
           >
             {SCS_ATTACK_VALUES.map((value) => (
               <option key={value} value={value}>
-                +{value} Watt
+                +{value} {attackLabel}
               </option>
             ))}
           </select>
@@ -104,21 +87,25 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
 
       {!hasRangeStats || outcomeResult === null ? (
         <p className="sim-placeholder">
-          Enter main stat, Weapon attack, and Mastery % in My Character to see
-          range increase and estimate PP for this roll.
+          {metricLabel === 'spell power'
+            ? 'Enter INT and Magic attack (Matt) in My Character to see spell power increase and estimate PP for this roll.'
+            : `Enter main stat, ${metric.attackInputLabel}, and Mastery % in My Character to see range increase and estimate PP for this roll.`}
         </p>
       ) : (
         <div className="scs-quick-roll-result">
           <div className="scs-quick-roll-hero">
-            <span>Range increase / scroll</span>
+            <span>{metricTitle} increase / scroll</span>
             <strong>
-              +{formatNumber(rangeGain ?? 0, 0)}{' '}
-              <small>(+{formatPercent(rangeGainPercent ?? 0, 2)})</small>
+              +{formatNumber(gain ?? 0, 0)}{' '}
+              <small>(+{formatPercent(gainPercent ?? 0, 2)})</small>
             </strong>
             <small>
-              {formatNumber(baselineRange.avg, 0)} →{' '}
-              {formatNumber(outcomeResult.newRange.avg, 0)} average range for +
-              {attribute} {mainStatLabel} / +{attack} Watt
+              {formatNumber(metric.currentValue, 0)} →{' '}
+              {formatNumber(outcomeResult.value, 0)}{' '}
+              {metricLabel === 'spell power'
+                ? 'spell power'
+                : 'average range'}{' '}
+              for +{attribute} {mainStatLabel} / +{attack} {attackLabel}
             </small>
           </div>
 
@@ -131,8 +118,8 @@ export function ScsQuickRangeCard({ model }: { model: ScsTabModel }) {
               </span>
               <strong>
                 {projection
-                  ? `+${formatNumber(projection.rangeGainValue, 0)} (+${formatPercent(
-                      projection.rangeGainPercent,
+                  ? `+${formatNumber(projection.gainValue, 0)} (+${formatPercent(
+                      projection.gainPercent,
                       2,
                     )})`
                   : '—'}

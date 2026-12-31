@@ -195,6 +195,64 @@ test('SCS Step 0 onboarding saves once and disappears', async ({ page }) => {
   await expect(page.locator('.scs-step').filter({ hasText: 'Step 0' })).toHaveCount(0);
 });
 
+test('Magician SCS Optimizer and SCS Market use Spell Power', async ({ page }) => {
+  await page.goto('/ironman/scs');
+  const card = page.locator('.character-onboarding-card');
+  await card.getByLabel('Base class', { exact: true }).selectOption('magician');
+  await expect(card.getByLabel('Job', { exact: true })).toHaveValue('fp-arch-mage');
+  await card.getByLabel('Job', { exact: true }).selectOption('blaze-wizard');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'INT (main, required)' })
+    .locator('input')
+    .fill('9995');
+  await card
+    .locator('label.field')
+    .filter({ hasText: 'Magic attack (Matt) (final panel, required)' })
+    .locator('input')
+    .fill('100');
+  await expect(
+    card.locator('label.field').filter({ hasText: 'Mastery % (required)' }),
+  ).toHaveCount(0);
+  await page.getByRole('button', { name: 'Save character & continue' }).click();
+  await expect(page.locator('.scs-step').filter({ hasText: 'Step 0' })).toHaveCount(0);
+
+  await expect(page.getByRole('heading', { name: 'Matt-to-INT Reference' })).toBeVisible();
+  await expect(page.locator('.scs-ratio-hero')).toContainText('5.89 INT');
+  await expect(page.locator('.scs-quick-roll-hero')).toContainText('+80 (+0.76%)');
+  await expect(page.locator('.scs-quick-roll-hero')).toContainText('spell power');
+  await expect(
+    page.getByRole('button', { name: 'Spell Power increase', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Range increase', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.locator('.scs-impact-card')).toContainText(
+    'Farming and boss DPM impact are unavailable for Magician',
+  );
+
+  await page.getByRole('button', { name: 'Show Deep Dive' }).click();
+  await expect(
+    page.getByRole('heading', {
+      name: 'Scroll Combinations Ranked by Spell Power Increase',
+    }),
+  ).toBeVisible();
+  await expect(page.locator('.roll-checker-card')).toContainText('Spell Power');
+
+  await page.getByRole('button', { name: 'Regular', exact: true }).click();
+  await expect(page).toHaveURL(/\/regular\/scs$/);
+  await page
+    .getByRole('button', { name: 'SCS Market Comparison', exact: true })
+    .click();
+  await expect(
+    page.getByRole('heading', { name: 'SCS Market Comparison', level: 2 }),
+  ).toBeVisible();
+  const marketCard = page.locator('.scs-market-card');
+  await expect(marketCard).toContainText('spell power gain');
+  await expect(marketCard.getByRole('option', { name: '+9 Matt', exact: true })).toHaveCount(1);
+  await expect(marketCard).not.toContainText('Watt');
+});
+
 test('Legion bonus input updates, displays, persists, and survives reload', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'My Character', exact: true }).click();

@@ -23,6 +23,10 @@ export function ScsResultsView({
     rankedOutcomes,
     updateScs,
     mainStatLabel,
+    metricLabel,
+    metricTitle,
+    attackLabel,
+    supportsDpmImpact,
     projectAverageRollRange,
     impactPolicyConfig,
     clearPinnedImpactPolicy,
@@ -34,9 +38,14 @@ export function ScsResultsView({
         step={2}
         title="Select path: Loose vs Strict"
         description="Choose how the generator filters SCS: Loose (default) or Strict."
-        helpText="Loose (Top N by range gain) keeps the best combinations for your saved character, derives the generator floor from their lowest main stat and Watt, and leaves by-products to be discarded by hand. Strict threshold scrolls every generated scroll passing a rectangular min main stat / Watt filter, which can exclude comparable off-corner rolls such as 20/9 under a 16/10 filter."
+        helpText={`Loose (Top N by ${metricLabel} gain) keeps the best combinations for your saved character, derives the generator floor from their lowest main stat and ${attackLabel}, and leaves by-products to be discarded by hand. Strict threshold scrolls every generated scroll passing a rectangular min main stat / ${attackLabel} filter, which can exclude comparable off-corner rolls such as 20/9 under a 16/10 filter.`}
       >
-        <ScsPathSelectorCard scs={scs} onUpdate={updateScs} />
+        <ScsPathSelectorCard
+          scs={scs}
+          metricLabel={metricLabel}
+          attackLabel={attackLabel}
+          onUpdate={updateScs}
+        />
       </ScsStep>
 
       <ScsStep
@@ -53,6 +62,9 @@ export function ScsResultsView({
             budget={budget}
             hasRangeStats={hasRangeStats}
             mainStatLabel={mainStatLabel}
+            attackLabel={attackLabel}
+            metricLabel={metricLabel}
+            metricTitle={metricTitle}
             outcomes={rankedOutcomes}
             projectTotalRangeGain={projectAverageRollRange}
             onUpdate={updateScs}
@@ -64,15 +76,19 @@ export function ScsResultsView({
         step={4}
         title="Review progression impact"
         description={
-          manualOnly
-            ? 'See how the current planner policy changes estimated range. Farming and boss impact are unavailable in Regular mode because Farming uses manual DPM only and Boss Calculator is hidden.'
-            : 'See how the current planner policy changes estimated range, farming rates, boss kill time, and farming payback.'
+          !supportsDpmImpact
+            ? `See how the current planner policy changes estimated ${metricLabel}. Farming and boss DPM impact are unavailable for Magician until the full Magician damage formula is supported.`
+            : manualOnly
+              ? `See how the current planner policy changes estimated ${metricLabel}. Farming and boss impact are unavailable in Regular mode because Farming uses manual DPM only and Boss Calculator is hidden.`
+              : `See how the current planner policy changes estimated ${metricLabel}, farming rates, boss kill time, and farming payback.`
         }
       >
         <ScsProgressionImpactCard
           state={state}
           slots={slots}
           mainStatLabel={mainStatLabel}
+          metricLabel={metricLabel}
+          attackLabel={attackLabel}
           hasRangeStats={hasRangeStats}
           policy={impactPolicyConfig}
           manualOnly={manualOnly}

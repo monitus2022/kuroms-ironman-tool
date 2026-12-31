@@ -1,4 +1,5 @@
 import { MOBS } from '../data/mobs';
+import { toNum } from './formula';
 import { getClassDef, getWeaponWithMultiplier } from '../data/classes';
 import {
   calculateDpm,
@@ -6,8 +7,7 @@ import {
   estimateOverkillAdjustedDpm,
 } from './calculator';
 import { calculateFarming, estimateKillTimeSeconds } from './farming';
-import { calculateDamageRange, toNum, type RangeResult } from './formula';
-import { calculateProjectedScsRange } from './scs';
+import { createScsMetricProfile, type ScsMetricProfile } from './scsMetric';
 import type { SiteMode } from '../siteMode';
 import type { AppState } from './types';
 
@@ -30,13 +30,20 @@ export interface ScsBossSnapshot {
   killTimeSeconds: number | null;
 }
 
-export type ScsProgressionUnavailableReason = 'manual' | 'missing';
+export type ScsProgressionUnavailableReason = 'manual' | 'missing' | 'unsupported';
 
 export interface ScsProgressionMetrics {
-  currentRange: RangeResult;
-  nextRange: RangeResult;
+  metricKind: ScsMetricProfile['kind'];
+  metricLabel: string;
+  metricTitle: string;
+  attackLabel: 'Watt' | 'Matt';
+  supportsDpmImpact: boolean;
+  currentValue: number;
+  nextValue: number;
+  gainValue: number;
+  gainPercent: number;
   addedMainStat: number;
-  addedWeaponAttack: number;
+  addedAttackValue: number;
   farmingCurrent: ScsFarmingSnapshot | null;
   farmingNext: ScsFarmingSnapshot | null;
   farmingUnavailableReason: ScsProgressionUnavailableReason | null;
@@ -136,32 +143,38 @@ export function calculateScsProgressionMetrics(
   const { character } = state;
   const classDef = getClassDef(character.classKey);
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
-  const currentRange = calculateDamageRange(
-    character.stats,
-    classDef,
-    weapon.multiplier,
-    toNum(character.weaponAttack),
-    toNum(character.masteryPercent),
-  );
-  const projection = calculateProjectedScsRange(
-    character,
-    classDef,
-    weapon,
-    currentRange,
-    averageAttribute,
-    averageAttack,
-    slots,
-    mode,
-  );
-  const { nextRange, addedMainStat, addedWeaponAttack } = projection;
+  const profile = createScsMetricProfile(character, classDef, weapon, mode);
+  const projection = profile.project(averageAttribute, averageAttack, slots);
+
+  if (!profile.supportsDpmImpact) {
+    return {
+      metricKind: profile.kind,
+      metricLabel: profile.metricLabel,
+      metricTitle: profile.metricTitle,
+      attackLabel: profile.attackLabel,
+      supportsDpmImpact: false,
+      currentValue: projection.currentValue,
+      nextValue: projection.nextValue,
+      gainValue: projection.gainValue,
+      gainPercent: projection.gainPercent,
+      addedMainStat: projection.addedMainStat,
+      addedAttackValue: projection.addedAttackValue,
+      farmingCurrent: null,
+      farmingNext: null,
+      farmingUnavailableReason: 'unsupported',
+      bossCurrent: null,
+      bossNext: null,
+      bossUnavailableReason: 'unsupported',
+    };
+  }
 
   const farmingCurrent =
     state.farming.dpmMode === 'calculate'
-      ? farmingSnapshot(state, currentRange.avg)
+      ? farmingSnapshot(state, projection.currentValue)
       : null;
   const farmingNext =
     farmingCurrent !== null
-      ? farmingSnapshot(state, nextRange.avg)
+      ? farmingSnapshot(state, projection.nextValue)
       : null;
   const farmingUnavailableReason: ScsProgressionUnavailableReason | null =
     farmingCurrent !== null
@@ -172,10 +185,10 @@ export function calculateScsProgressionMetrics(
 
   const bossCurrent =
     state.boss.dpmMode === 'calculate'
-      ? bossSnapshot(state, currentRange.avg)
+      ? bossSnapshot(state, projection.currentValue)
       : null;
   const bossNext =
-    bossCurrent !== null ? bossSnapshot(state, nextRange.avg) : null;
+    bossCurrent !== null ? bossSnapshot(state, projection.nextValue) : null;
   const bossUnavailableReason: ScsProgressionUnavailableReason | null =
     bossCurrent !== null
       ? null
@@ -184,10 +197,17 @@ export function calculateScsProgressionMetrics(
         : 'missing';
 
   return {
-    currentRange,
-    nextRange,
-    addedMainStat,
-    addedWeaponAttack,
+    metricKind: profile.kind,
+    metricLabel: profile.metricLabel,
+    metricTitle: profile.metricTitle,
+    attackLabel: profile.attackLabel,
+    supportsDpmImpact: true,
+    currentValue: projection.currentValue,
+    nextValue: projection.nextValue,
+    gainValue: projection.gainValue,
+    gainPercent: projection.gainPercent,
+    addedMainStat: projection.addedMainStat,
+    addedAttackValue: projection.addedAttackValue,
     farmingCurrent,
     farmingNext,
     farmingUnavailableReason,

@@ -1,16 +1,7 @@
-import {
-  calculateCharacterWeaponAttackMultiplier,
-  calculateDamageRange,
-  toNum,
-} from './formula';
 import type { SiteMode } from '../siteMode';
 import { SCS_TIERS } from './scs';
-import type {
-  CharacterState,
-  ClassDef,
-  ScsTier,
-  WeaponDef,
-} from './types';
+import type { ScsMetricProfile } from './scsMetric';
+import type { CharacterState, ScsTier } from './types';
 
 export interface ScsSimulationHistogramBin {
   start: number;
@@ -42,10 +33,9 @@ export interface ScsSimulationInput {
   /** 0 means no budget limit. */
   budget: number;
   acceptedOutcomeIds: string[];
-  character: CharacterState;
-  classDef: ClassDef;
-  weapon: WeaponDef;
-  baselineRange: { min: number; max: number; avg: number };
+  profile: ScsMetricProfile;
+  /** Optional retained for callers that still pass saved character context. */
+  character?: CharacterState;
   mode?: SiteMode;
 }
 
@@ -150,10 +140,6 @@ export function simulateScs(
   );
   const rng = createRng(options.seed ?? DEFAULT_SEED);
   const config = SCS_TIERS[input.tier];
-  const watkMultiplier = calculateCharacterWeaponAttackMultiplier(
-    input.mode ?? 'ironman',
-    input.character,
-  );
   const binCount = options.binCount ?? DEFAULT_BIN_COUNT;
   const costs: number[] = [];
   const rangeGains: number[] = [];
@@ -202,25 +188,8 @@ export function simulateScs(
 
     if (!completed) continue;
     costs.push(cost);
-    const nextStats = {
-      ...input.character.stats,
-      [input.classDef.mainStat]:
-        toNum(input.character.stats[input.classDef.mainStat]) + totalAttribute,
-    };
-    const nextWeaponAttack =
-      toNum(input.character.weaponAttack) + totalAttack * watkMultiplier;
-    const newRange = calculateDamageRange(
-      nextStats,
-      input.classDef,
-      input.weapon.multiplier,
-      nextWeaponAttack,
-      toNum(input.character.masteryPercent),
-    );
-    rangeGains.push(
-      input.baselineRange.avg > 0
-        ? (newRange.avg / input.baselineRange.avg - 1) * 100
-        : 0,
-    );
+    const projection = input.profile.project(totalAttribute, totalAttack, 1);
+    rangeGains.push(projection.gainPercent);
   }
 
   return {

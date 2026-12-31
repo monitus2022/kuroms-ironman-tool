@@ -17,15 +17,18 @@ interface CharacterOnboardingCardProps {
   state: AppState;
   setState: Dispatch<SetStateAction<AppState>>;
   badgeLabel: string;
+  allowMagician?: boolean;
 }
 
 export function CharacterOnboardingCard({
   state,
   setState,
   badgeLabel,
+  allowMagician = false,
 }: CharacterOnboardingCardProps) {
   const { character } = state;
   const classDef = getClassDef(character.classKey);
+  const isMagician = classDef.key === 'magician';
   const weapon = getWeaponWithMultiplier(character.classKey, character.weaponId);
   const isReady = isCharacterSetupReady(character);
 
@@ -56,9 +59,11 @@ export function CharacterOnboardingCard({
 
   const statOrder: StatKey[] = ['str', 'dex', 'int', 'luk'];
   const usedStats = new Set<StatKey>([classDef.mainStat, ...classDef.secondaryStats]);
-  const visibleStats = statOrder.filter(
-    (statKey) => statKey !== 'int' && usedStats.has(statKey),
-  );
+  const visibleStats = isMagician
+    ? (['int'] as StatKey[])
+    : statOrder.filter(
+        (statKey) => statKey !== 'int' && usedStats.has(statKey),
+      );
   const statRoleLabel = (statKey: StatKey) => {
     if (statKey === classDef.mainStat) return 'main';
     if (classDef.secondaryStats.includes(statKey)) return 'secondary';
@@ -100,7 +105,9 @@ export function CharacterOnboardingCard({
                 handleClassChange(event.target.value as ClassKey)
               }
             >
-              {CLASSES.filter((item) => item.key !== 'magician').map((item) => (
+              {CLASSES.filter(
+                (item) => allowMagician || item.key !== 'magician',
+              ).map((item) => (
                 <option key={item.key} value={item.key}>
                   {item.name}
                 </option>
@@ -134,7 +141,7 @@ export function CharacterOnboardingCard({
             >
               {classDef.weapons.map((item) => (
                 <option key={item.id} value={item.id}>
-                  {item.name} (×{item.multiplier})
+                  {isMagician ? item.name : `${item.name} (×${item.multiplier})`}
                 </option>
               ))}
             </select>
@@ -157,59 +164,75 @@ export function CharacterOnboardingCard({
           ))}
 
           <label className="field">
-            <span>Weapon attack (final panel, required)</span>
+            <span>
+              {isMagician
+                ? 'Magic attack (Matt) (final panel, required)'
+                : 'Weapon attack (final panel, required)'}
+            </span>
             <NumInput
-              value={character.weaponAttack}
+              value={isMagician ? character.magicAttack : character.weaponAttack}
               min={0}
               step="any"
-              placeholder="e.g. 600"
-              onValueChange={(value) => updateCharacter({ weaponAttack: value })}
-            />
-          </label>
-
-          <label className="field">
-            <span>Mastery % (required)</span>
-            <NumInput
-              value={character.masteryPercent}
-              min={0}
-              max={100}
-              step="any"
-              placeholder="e.g. 50"
-              aria-label="Mastery %"
-              aria-describedby="onboarding-mastery-note"
+              placeholder={isMagician ? 'e.g. 1500' : 'e.g. 600'}
               onValueChange={(value) =>
-                updateCharacter({ masteryPercent: value })
-              }
-            />
-            <small id="onboarding-mastery-note" className="field-note">
-              Enter panel Mastery %; effective mastery ×0.9 is applied automatically.
-            </small>
-          </label>
-
-          <label className="field">
-            <span>Crit rate % (required)</span>
-            <NumInput
-              value={character.critRate}
-              min={0}
-              max={100}
-              step="any"
-              placeholder="e.g. 90"
-              onValueChange={(value) => updateCharacter({ critRate: value })}
-            />
-          </label>
-
-          <label className="field">
-            <span>Crit damage % (required)</span>
-            <NumInput
-              value={character.critDamage}
-              min={0}
-              step="any"
-              placeholder="e.g. 85"
-              onValueChange={(value) =>
-                updateCharacter({ critDamage: value })
+                updateCharacter(
+                  isMagician
+                    ? { magicAttack: value }
+                    : { weaponAttack: value },
+                )
               }
             />
           </label>
+
+          {!isMagician && (
+            <>
+              <label className="field">
+                <span>Mastery % (required)</span>
+                <NumInput
+                  value={character.masteryPercent}
+                  min={0}
+                  max={100}
+                  step="any"
+                  placeholder="e.g. 50"
+                  aria-label="Mastery %"
+                  aria-describedby="onboarding-mastery-note"
+                  onValueChange={(value) =>
+                    updateCharacter({ masteryPercent: value })
+                  }
+                />
+                <small id="onboarding-mastery-note" className="field-note">
+                  Enter panel Mastery %; effective mastery ×0.9 is applied automatically.
+                </small>
+              </label>
+
+              <label className="field">
+                <span>Crit rate % (required)</span>
+                <NumInput
+                  value={character.critRate}
+                  min={0}
+                  max={100}
+                  step="any"
+                  placeholder="e.g. 90"
+                  onValueChange={(value) =>
+                    updateCharacter({ critRate: value })
+                  }
+                />
+              </label>
+
+              <label className="field">
+                <span>Crit damage % (required)</span>
+                <NumInput
+                  value={character.critDamage}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 85"
+                  onValueChange={(value) =>
+                    updateCharacter({ critDamage: value })
+                  }
+                />
+              </label>
+            </>
+          )}
         </div>
 
         <div className="character-onboarding-footer">
@@ -221,8 +244,12 @@ export function CharacterOnboardingCard({
             }
           >
             {isReady
-              ? 'Ready to save. Weapon attack buffs follow your job and mode automatically; other values and Power exclusions can be edited later in My Character.'
-              : 'Enter main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % to continue. Weapon attack buffs follow your job and mode automatically, and Power exclusions are in My Character.'}
+              ? isMagician
+                ? 'Ready to save. Magician Spell Power uses final panel INT and Magic attack; other values can be edited later in My Character.'
+                : 'Ready to save. Weapon attack buffs follow your job and mode automatically; other values and Power exclusions can be edited later in My Character.'
+              : isMagician
+                ? 'Enter INT and Magic attack (Matt) to continue. Magician buffs and Spell Power can be edited later in My Character.'
+                : 'Enter main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % to continue. Weapon attack buffs follow your job and mode automatically, and Power exclusions are in My Character.'}
           </p>
           <button
             type="submit"

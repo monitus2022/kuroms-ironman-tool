@@ -12,6 +12,7 @@ import {
   buildScsPolicyCandidates,
 } from './scsAdvisor';
 import { calculateScsProgressionMetrics } from './scsProgression';
+import { createScsMetricProfile } from './scsMetric';
 
 function configureProgressionState() {
   const state = createDefaultState();
@@ -50,8 +51,8 @@ describe('SCS progression metrics', () => {
     const state = configureProgressionState();
     const metrics = calculateScsProgressionMetrics(state, 18.5, 9.5, 10);
     expect(metrics.addedMainStat).toBeCloseTo(185, 6);
-    expect(metrics.addedWeaponAttack).toBeCloseTo(9.5 * 10 * 1.144, 6);
-    expect(metrics.nextRange.avg).toBeGreaterThan(metrics.currentRange.avg);
+    expect(metrics.addedAttackValue).toBeCloseTo(9.5 * 10 * 1.144, 6);
+    expect(metrics.nextValue).toBeGreaterThan(metrics.currentValue);
     expect(metrics.farmingCurrent).not.toBeNull();
     expect(metrics.farmingNext).not.toBeNull();
     expect(metrics.farmingNext!.dpm).toBeGreaterThan(metrics.farmingCurrent!.dpm);
@@ -122,9 +123,9 @@ describe('SCS progression metrics', () => {
       perfect.estimate.averageAttack,
       10,
     );
-    const projectedGain = metrics.nextRange.avg - metrics.currentRange.avg;
+    const projectedGain = metrics.nextValue - metrics.currentValue;
     const projectedPercent =
-      (metrics.nextRange.avg / metrics.currentRange.avg - 1) * 100;
+      (metrics.nextValue / metrics.currentValue - 1) * 100;
     expect(perfect.totalGainValue).toBeCloseTo(projectedGain, 6);
     expect(perfect.totalGainPercent).toBeCloseTo(projectedPercent, 6);
     expect(perfect.totalGainValue).not.toBeCloseTo(
@@ -135,6 +136,65 @@ describe('SCS progression metrics', () => {
     const rows = buildScsMinmaxRows(outcomes, 3, 10, 1, projectTotalGain);
     expect(rows[0].totalGainValue).toBeCloseTo(projectedGain, 6);
     expect(rows[0].totalGainPercent).toBeCloseTo(projectedPercent, 6);
+  });
+
+  it('keeps Magician progression Spell Power-only and matches planner totals', () => {
+    const state = createDefaultState();
+    state.character.classKey = 'magician';
+    state.character.jobId = 'blaze-wizard';
+    state.character.weaponId = 'magician-wand';
+    state.character.stats = { str: '', dex: '', int: 9995, luk: '' };
+    state.character.magicAttack = 100;
+    state.farming.dpmMode = 'calculate';
+    state.boss.dpmMode = 'calculate';
+
+    const metrics = calculateScsProgressionMetrics(state, 18.5, 9.5, 10);
+    expect(metrics.metricKind).toBe('spellPower');
+    expect(metrics.metricLabel).toBe('spell power');
+    expect(metrics.metricTitle).toBe('Spell Power');
+    expect(metrics.attackLabel).toBe('Matt');
+    expect(metrics.supportsDpmImpact).toBe(false);
+    expect(metrics.currentValue).toBeCloseTo(10_495, 9);
+    expect(metrics.nextValue).toBeCloseTo(11_419.702, 9);
+    expect(metrics.gainValue).toBeCloseTo(924.702, 9);
+    expect(metrics.addedMainStat).toBeCloseTo(185, 9);
+    expect(metrics.addedAttackValue).toBeCloseTo(9.5 * 10 * 1.17832, 9);
+    expect(metrics.farmingCurrent).toBeNull();
+    expect(metrics.farmingNext).toBeNull();
+    expect(metrics.farmingUnavailableReason).toBe('unsupported');
+    expect(metrics.bossCurrent).toBeNull();
+    expect(metrics.bossNext).toBeNull();
+    expect(metrics.bossUnavailableReason).toBe('unsupported');
+
+    const classDef = getClassDef('magician');
+    const weapon = getWeaponWithMultiplier('magician', 'magician-wand');
+    const profile = createScsMetricProfile(
+      state.character,
+      classDef,
+      weapon,
+      'ironman',
+    );
+    const outcomes = allScsOutcomes().map((outcome) => {
+      const result = profile.valueForOutcome(outcome);
+      return {
+        ...outcome,
+        rangeGain: result.gain,
+        rangeGainPercent: result.gainPercent,
+      };
+    });
+    const projectTotalGain = (averageAttribute: number, averageAttack: number) => {
+      const projection = profile.project(averageAttribute, averageAttack, 10);
+      return {
+        totalGainValue: projection.gainValue,
+        totalGainPercent: projection.gainPercent,
+      };
+    };
+    const candidates = buildScsPolicyCandidates(outcomes, 3, 10, projectTotalGain);
+    const perfect = candidates.find((candidate) => candidate.acceptedCount === 1)!;
+    expect(perfect.totalGainValue).toBeCloseTo(984.16, 9);
+    const sameAverage = projectTotalGain(18.5, 9.5);
+    expect(sameAverage.totalGainValue).toBeCloseTo(metrics.gainValue, 9);
+    expect(sameAverage.totalGainPercent).toBeCloseTo(metrics.gainPercent, 9);
   });
 
   it('marks manual calculator modes as unavailable', () => {
