@@ -609,6 +609,13 @@
   }
 }
 
+.magician-formula-subtitle {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.45;
+}
+
 .magician-formula-equation {
   margin: 0.65rem 0 0;
   border: 1px solid var(--border);

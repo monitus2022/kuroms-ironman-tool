@@ -62,7 +62,11 @@ export function RangeBasisCard({
         <>
           <dl className="character-info-range-basis-list">
             <dt>Base stats</dt>
-            <dd>{formatStatList(basis.baseStats)}</dd>
+            <dd>
+              {isMagician
+                ? `INT ${formatNumber(basis.baseStats.int, 2)}`
+                : formatStatList(basis.baseStats)}
+            </dd>
 
             <dt>Maple / Monkey Warrior</dt>
             <dd>
@@ -71,27 +75,37 @@ export function RangeBasisCard({
             </dd>
 
             <dt>Boosted base stats</dt>
-            <dd>{formatStatList(basis.boostedBaseStats)}</dd>
+            <dd>
+              {isMagician
+                ? `INT ${formatNumber(basis.boostedBaseStats.int, 2)}`
+                : formatStatList(basis.boostedBaseStats)}
+            </dd>
 
             <dt>Equipment stats</dt>
             <dd>
-              {formatStatList({
-                str: basis.equipmentStats.str ?? 0,
-                dex: basis.equipmentStats.dex ?? 0,
-                int: basis.equipmentStats.int ?? 0,
-                luk: basis.equipmentStats.luk ?? 0,
-              })}{' '}
-              · {basis.attackKey === 'watk' ? 'Watt' : 'Matt'}{' '}
-              {formatNumber(basis.gearAttack, 2)}
+              {isMagician ? (
+                <>
+                  INT {formatNumber(basis.equipmentStats.int ?? 0, 2)} · Matt{' '}
+                  {formatNumber(basis.gearAttack, 2)}
+                </>
+              ) : (
+                <>
+                  {formatStatList({
+                    str: basis.equipmentStats.str ?? 0,
+                    dex: basis.equipmentStats.dex ?? 0,
+                    int: basis.equipmentStats.int ?? 0,
+                    luk: basis.equipmentStats.luk ?? 0,
+                  })}{' '}
+                  · Watt {formatNumber(basis.gearAttack, 2)}
+                </>
+              )}
             </dd>
 
             {isMagician ? (
               <>
                 <dt>Total stats used</dt>
                 <dd>
-                  INT {formatNumber(basis.mainStat, 2)} (spell power main stat) ·
-                  LUK {formatNumber(basis.secondaryStat, 2)} (not used by spell
-                  power)
+                  INT {formatNumber(basis.mainStat, 2)} (spell power main stat)
                 </dd>
 
                 <dt>Gear Matt + buffs</dt>

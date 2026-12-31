@@ -26,7 +26,7 @@ export function calculateCharacterGearPrime(
     (column) => column.role === 'secondary',
   )?.key;
   const attackKey = statColumns.find((column) => column.role === 'attack')?.key;
-  if (!primaryKey || !secondaryKey || !attackKey) return null;
+  if (!primaryKey || !attackKey) return null;
 
   let deltaPrimary = 0;
   let deltaSecondary = 0;

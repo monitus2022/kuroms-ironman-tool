@@ -373,7 +373,7 @@ buffed Gear Matt = equipment Matt × active lookup attack buff multiplier
                   Ironman fixed @buffme or Regular lookup settings)
 
 1 buffed Gear Matt = 5 INT up to 10,000 INT; 2.5 INT above 10,000 INT
-LUK does not contribute to Magician Spell Power
+LUK does not contribute to Magician Spell Power and is omitted from Magician Gear Audit columns
 spell power gain = S(selected prime) − S(current item)
 magician gear % uses exact S at base-roll minimum, current, and selected prime
 

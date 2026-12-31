@@ -52,6 +52,10 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
           = Total INT up to 10,000 + 2 × (INT above 10,000) + 5 × Gear Matt
         </code>
       </p>
+      <p className="magician-formula-subtitle">
+        Stats from base INT and gear stats only; job skills, Hyper Stats, Hyper
+        skills, and set bonuses are not included.
+      </p>
       <dl className="character-info-range-basis-list">
         <dt>Total INT</dt>
         <dd>
@@ -91,12 +95,6 @@ function MagicianFormulaCard({ basis }: { basis: LookupRangeBasisDetails }) {
           <strong>1 Matt = 2.5 INT</strong>
         </div>
       </div>
-      <p className="sim-meta">
-        Note: This estimate uses only stats visible on the public character card.
-        Extra INT or Matt from job skills, passives, or set bonuses still count
-        in-game but are not available from character search, so they are not
-        included here.
-      </p>
     </section>
   );
 }

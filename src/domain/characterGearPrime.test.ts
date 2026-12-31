@@ -94,13 +94,12 @@ describe('character overall gear prime', () => {
   it('compares current and full-prime magician spell power including the 10,000 INT breakpoint', () => {
     const mageColumns: GearStatColumn[] = [
       { key: 'int', label: 'INT', role: 'primary' },
-      { key: 'luk', label: 'LUK', role: 'secondary' },
       { key: 'matk', label: 'Matt', role: 'attack' },
     ];
     const mageBasis = {
       kind: 'magician',
       mainStat: 9_950,
-      secondaryStat: 100,
+      secondaryStat: 0,
       gearAttack: 100,
       watkMultiplier: 1.144,
       spellPower: 9_950 + 5 * 100,

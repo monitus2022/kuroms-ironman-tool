@@ -80,7 +80,7 @@ S = total_INT + 5 * gear_Matt + max(0, total_INT - 10,000)
 - `total_INT` is total INT including Maple / Monkey Warrior boosted base stats and equipment INT.
 - `gear_Matt` is Magic Attack from equipment/buffs, excluding Base INT. In Character Lookup, displayed equipment Matt is multiplied by the active lookup attack-buff multiplier (Call of the Wild, Empress's Prayer, and applicable job attack buffs; Ironman fixed `@buffme` or Regular lookup settings). Other mage Matt buffs, passives, set bonuses, and unlisted sources are not included.
 - At or below 10,000 total INT, each gear Matt is worth 5 INT in `S`. Above 10,000 total INT, each extra INT contributes twice to `S`, so each gear Matt is worth 2.5 INT above the breakpoint.
-- LUK does not contribute to KuroMS Magician spell power, so its Gear Progression weight is 0.
+- LUK does not contribute to KuroMS Magician spell power and is omitted from Magician Gear Audit stat columns.
 - Character Lookup uses `S` for Magician **Spell power gain**, **Spell power basis**, **Gear %**, and **Overall Prime %**. My Character, SCS, and DPM calculator support for Magician remains excluded until the damage pipeline is finished.
 
 ### Confirmed base damage conversion (reference; not yet used by the calculator)
