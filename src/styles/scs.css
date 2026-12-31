@@ -1288,6 +1288,13 @@
   top: 0;
   z-index: 1;
   background: var(--panel);
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.scs-rank-table th.scs-rank-header-metric,
+.scs-rank-table th.scs-rank-header-percent {
+  white-space: nowrap;
 }
 
 .scs-rank-table th.scs-rank-header-rank {

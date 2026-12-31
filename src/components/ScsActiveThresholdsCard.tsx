@@ -163,9 +163,23 @@ export function ScsActiveThresholdsCard({ model }: { model: ScsTabModel }) {
                 <tr>
                   <th className="scs-rank-header-rank">Rank</th>
                   <th className="scs-rank-header-value">Roll</th>
-                  <th className="num">{metricTitle} increase</th>
+                  <th
+                    className="num scs-rank-header-metric"
+                    title={`${metricTitle} increase`}
+                  >
+                    {metricTitle}
+                    <br />
+                    increase
+                  </th>
                   <th className="num">% increase</th>
-                  <th className="num scs-rank-header-percent">% of max (20/10)</th>
+                  <th
+                    className="num scs-rank-header-percent"
+                    title="% of max (20/10)"
+                  >
+                    % of max
+                    <br />
+                    (20/10)
+                  </th>
                 </tr>
               </thead>
               <tbody>

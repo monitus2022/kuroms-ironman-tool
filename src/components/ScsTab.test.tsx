@@ -230,6 +230,17 @@ describe('ScsTab', () => {
     ).toBeTruthy();
     expect(screen.getAllByText('Spell Power increase / scroll').length).toBeGreaterThan(0);
     expect(container.textContent).toContain('+INT \\ +Matt');
+    const rankHeaders = Array.from(
+      container.querySelectorAll('.scs-rank-table thead th'),
+    ).map((header) => header.innerHTML);
+    expect(rankHeaders[2]).toContain('<br>');
+    expect(rankHeaders[4]).toContain('<br>');
+    expect(
+      screen.getByRole('columnheader', { name: /Spell Power/ }),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('columnheader', { name: /% of max/ }),
+    ).toBeTruthy();
     expect(screen.queryByText('Average range gain / 10,000 PP')).toBeNull();
   });
 
