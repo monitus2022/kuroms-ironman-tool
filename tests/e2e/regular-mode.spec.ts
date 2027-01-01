@@ -90,9 +90,9 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
     page.getByRole('button', { name: 'Ironman Ranking', exact: true }),
   ).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'For Regulars', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Boss Calculator', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Bossing', exact: true })).toHaveCount(0);
   await expect(
-    page.getByRole('button', { name: 'Boss Calculator (Beta)', exact: true }),
+    page.getByRole('button', { name: 'Bossing (Beta)', exact: true }),
   ).toHaveCount(0);
   const regularNavItems = page.locator('.app-nav .nav-item');
   await expect(regularNavItems.nth(0)).toHaveText('SCS Optimizer');
@@ -266,7 +266,7 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Ironman Ranking', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Hyper Prices', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Boss Calculator', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Bossing', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
   await expect(

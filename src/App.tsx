@@ -58,7 +58,7 @@ interface NavTabDef {
 const IRONMAN_TABS: NavTabDef[] = [
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
-  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss' },
+  { key: 'boss', label: 'Bossing', navLabel: 'Bossing' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
   { key: 'character', label: 'My Character' },

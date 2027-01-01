@@ -9,11 +9,11 @@ The app is an SCS-first static webapp for KuroMS Ironman and Regular players wit
 
 The app uses **URL-based mode routing** with no separate home page:
 
-- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/boss`, `/ironman/character-lookup`, `/ironman/rankings`, `/ironman/character`
+- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/bossing`, `/ironman/character-lookup`, `/ironman/rankings`, `/ironman/character`
 - **Regular routes:** `/regular/hyper-prices`, `/regular/scs-market`, `/regular/scs`, `/regular/farming`, `/regular/character-lookup`, `/regular/rankings`, `/regular/character`
 - `/ironman` redirects to `/ironman/scs`; `/regular` redirects to `/regular/scs` (SCS Optimizer, avoiding a KuroMS Market request on every Regular landing).
 - `/` redirects to the last-used mode's default page from `localStorage` (`kuroms-tool-site-mode`, default Ironman) so returning visitors stay in the same mode.
-- Direct mode URLs override the stored preference and update it. Invalid or cross-mode nested routes (e.g. `/regular/boss` or `/ironman/hyper-prices`) fall back to that mode's default page; unknown paths fall back to the last-used mode's default page.
+- Direct mode URLs override the stored preference and update it. Invalid or cross-mode nested routes (e.g. `/regular/boss` or `/ironman/hyper-prices`) fall back to that mode's default page; unknown paths fall back to the last-used mode's default page. The legacy `/ironman/boss` path redirects to `/ironman/bossing`.
 - Tab changes and the header mode switch update history via `pushState` (no full page reload) and keep the URL in sync; browser Back/Forward, refresh, and direct links restore the exact mode/tab. Existing tab navigation behavior is preserved, except reloads now stay on the current tab URL.
 
 The header right side has a top-right **Ironman | Regular** mode switch, a direct **Quick Start** button, and an icon-only theme toggle. Switching modes navigates to the other mode's default URL, closes the Guides menu, and scrolls to the top. The site title, browser document title, subtitle, navigation items, Guides menu, and Quick Start shortcuts follow the current route's mode.
@@ -22,7 +22,7 @@ The header right side has a top-right **Ironman | Regular** mode switch, a direc
 
 1. **SCS Optimizer** (default)
 2. **Farming Calculator**
-3. **Boss Calculator**
+3. **Bossing** (Boss Calculator)
 4. **Character Lookup** (includes Gear Audit with **Current view**, **Check Prime for each stage**, and **Equipment Stats** tabs)
 5. **Ironman Ranking**
 6. **My Character**
@@ -37,7 +37,7 @@ The header right side has a top-right **Ironman | Regular** mode switch, a direc
 6. **Player Ranking** (Regular mode only; Regular, Hardcore, and Fallen Lv 280+ leaderboard)
 7. **My Character**
 
-The Regular-only SCS Market Comparison and Player Ranking pages are hidden in Ironman mode; **Boss Calculator** and **Ironman Ranking** are hidden in Regular mode, and the Ironman Guide **New to Ironman?** callout is omitted from Quick Start in Regular mode (the Ironman Guide remains available from the **Guides** menu in both modes). The primary destinations sit in a horizontal top navigation bar below the header with a **Guides** hover menu before My Character (right-aligned with a blue accent). Active nav items use bold text and a colored bottom underline. Farming, Boss, and Character Lookup remain secondary tools in Ironman mode; **SCS Optimizer is the first tab and default landing page in both modes**, so Regular mode does not call the KuroMS Market API until the user opens Hyper Prices.
+The Regular-only SCS Market Comparison and Player Ranking pages are hidden in Ironman mode; **Bossing** and **Ironman Ranking** are hidden in Regular mode, and the Ironman Guide **New to Ironman?** callout is omitted from Quick Start in Regular mode (the Ironman Guide remains available from the **Guides** menu in both modes). The primary destinations sit in a horizontal top navigation bar below the header with a **Guides** hover menu before My Character (right-aligned with a blue accent). Active nav items use bold text and a colored bottom underline. Farming, Bossing, and Character Lookup remain secondary tools in Ironman mode; **SCS Optimizer is the first tab and default landing page in both modes**, so Regular mode does not call the KuroMS Market API until the user opens Hyper Prices.
 
 ### First-time character onboarding
 - A **Set up your character first** card appears as **Step 0** of SCS Optimizer and at the top of Farming/Boss when they are in Calculate DPM mode while required character inputs are missing and setup is not complete. Step 0 stays visible while entering SCS fields and disappears after clicking **Save character & continue** (or after My Character setup is complete), when the saved-character summary bar replaces it. My Character auto-marks setup ready once main stat, Weapon attack, Mastery %, Crit rate %, and Crit damage % are all filled; for Magician, setup is ready once Job, INT, and Magic attack (Matt) are filled. SCS Step 0 accepts Magician and shows only the INT and Magic attack (Matt) fields for it.

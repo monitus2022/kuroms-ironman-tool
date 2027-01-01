@@ -6,6 +6,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.7`.
 
 - **Gollux note wording:** updated the Full Progression Path note to say Gollux clears are not shown in the character info page on the KuroMS website, avoiding technical API wording
 - **Layout tweak:** moved the Overall Prime % panel between the Full Progression Path and Gear Audit so hiding/showing the path visibly shifts the sections below
+- **Bossing tab:** renamed the Ironman **Boss** navigation tab to **Bossing**, moved its canonical URL to `/ironman/bossing`, and kept `/ironman/boss` redirecting to the new path
 
 ## v3.5.6 (2027-01-02) — Consolidated Gear Audit tabs
 

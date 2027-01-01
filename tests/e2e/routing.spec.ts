@@ -127,6 +127,10 @@ test('invalid or cross-mode nested routes fall back to that mode default page', 
     page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
   ).toBeVisible();
 
+  await page.goto('/ironman/boss');
+  await expect(page).toHaveURL(/\/ironman\/bossing$/);
+  await expect(page.getByRole('heading', { name: 'Boss', exact: true })).toBeVisible();
+
   await page.goto('/ironman/hyper-prices');
   await expect(page).toHaveURL(/\/ironman\/scs$/);
   await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();

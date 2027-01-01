@@ -15,10 +15,15 @@ export interface ResolvedAppLocation {
 const IRONMAN_ROUTE_TABS: Record<string, TabKey> = {
   scs: 'scs',
   farming: 'farming',
-  boss: 'boss',
+  bossing: 'boss',
   'character-lookup': 'characterInfo',
   rankings: 'rankings',
   character: 'character',
+};
+
+// Legacy path kept as a redirect alias so existing /ironman/boss bookmarks work.
+const IRONMAN_LEGACY_ROUTE_TABS: Record<string, TabKey> = {
+  boss: 'boss',
 };
 
 const REGULAR_ROUTE_TABS: Record<string, TabKey> = {
@@ -104,9 +109,20 @@ export function resolveAppLocation(
       const route: AppRoute = { mode: prefixMode, tab };
       return withCanonicalPath(
         route,
-        `/${prefixMode}/${tabSegment}`,
+        getRoutePath(prefixMode, tab) ?? `/${prefixMode}/${tabSegment}`,
         pathname,
       );
+    }
+    if (prefixMode === 'ironman') {
+      const legacyTab = IRONMAN_LEGACY_ROUTE_TABS[tabSegment];
+      if (legacyTab) {
+        const route: AppRoute = { mode: 'ironman', tab: legacyTab };
+        return withCanonicalPath(
+          route,
+          getRoutePath('ironman', legacyTab) as string,
+          pathname,
+        );
+      }
     }
     return withCanonicalPath(
       getDefaultRoute(prefixMode),

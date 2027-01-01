@@ -108,7 +108,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
   for (const name of [
     'SCS Optimizer',
     'Farming Calculator',
-    'Boss Calculator',
+    'Bossing',
     'Character Lookup',
     'Ironman Ranking',
     'Guides',
@@ -473,7 +473,8 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
+  await page.getByRole('button', { name: 'Bossing', exact: true }).click();
+  await expect(page).toHaveURL(/\/ironman\/bossing$/);
   const bossIcon = page.locator('.boss-icon-banner .mob-select-icon');
   await expect(bossIcon).toHaveAttribute('src', '/mob-icons/1210102.png');
   await expectImageLoaded(bossIcon);

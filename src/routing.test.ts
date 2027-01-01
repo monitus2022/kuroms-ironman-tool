@@ -10,7 +10,7 @@ describe('app routing', () => {
   it('maps every Ironman and Regular tab to a unique canonical path', () => {
     expect(getRoutePath('ironman', 'scs')).toBe('/ironman/scs');
     expect(getRoutePath('ironman', 'farming')).toBe('/ironman/farming');
-    expect(getRoutePath('ironman', 'boss')).toBe('/ironman/boss');
+    expect(getRoutePath('ironman', 'boss')).toBe('/ironman/bossing');
     expect(getRoutePath('ironman', 'characterInfo')).toBe(
       '/ironman/character-lookup',
     );
@@ -31,6 +31,19 @@ describe('app routing', () => {
     expect(getRoutePath('regular', 'rankings')).toBe('/regular/rankings');
     expect(getRoutePath('regular', 'character')).toBe('/regular/character');
     expect(getRoutePath('regular', 'boss')).toBeNull();
+  });
+
+  it('resolves the canonical Bossing path and redirects the legacy Boss URL', () => {
+    expect(resolveAppLocation('/ironman/bossing', 'regular')).toEqual({
+      route: { mode: 'ironman', tab: 'boss' },
+      canonicalPath: '/ironman/bossing',
+      needsReplace: false,
+    });
+    expect(resolveAppLocation('/ironman/boss', 'regular')).toEqual({
+      route: { mode: 'ironman', tab: 'boss' },
+      canonicalPath: '/ironman/bossing',
+      needsReplace: true,
+    });
   });
 
   it('resolves valid mode paths without rewriting the URL', () => {
