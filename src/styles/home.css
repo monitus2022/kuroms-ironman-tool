@@ -10,61 +10,67 @@
   line-height: 1.5;
 }
 
-.home-tools-section {
+.home-groups {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 1rem;
 }
 
-.home-section-heading h2 {
-  margin: 0;
-  color: var(--text-strong);
-  font-size: 1.15rem;
-}
-
-.home-section-heading p {
-  margin: 0.15rem 0 0;
+.home-group-description {
+  margin: -0.15rem 0 0.45rem;
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
+  line-height: 1.4;
 }
 
-.home-tool-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 0.85rem;
-}
-
-.home-tool-card {
+.home-tool-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+}
+
+.home-tool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.home-tool-row:first-child {
+  border-top: 0;
+}
+
+.home-tool-main {
   min-width: 0;
 }
 
-.home-tool-card-head {
+.home-tool-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 0.4rem;
 }
 
-.home-tool-card-head h3 {
-  margin: 0;
+.home-tool-heading strong {
   color: var(--text-strong);
-  font-size: 0.98rem;
+  font-size: 0.88rem;
 }
 
-.home-tool-card p {
-  margin: 0;
-  flex: 1 1 auto;
+.home-tool-main p {
+  margin: 0.2rem 0 0;
   color: var(--text-body);
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.76rem;
+  line-height: 1.4;
 }
 
 .home-tool-button {
-  align-self: flex-start;
+  flex: 0 0 auto;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.76rem;
 }
 
 .home-scope-badge.is-ironman {
@@ -106,4 +112,11 @@
 .home-link-grid span {
   color: var(--muted);
   font-size: 0.74rem;
+}
+
+@media (max-width: 620px) {
+  .home-tool-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
