@@ -569,9 +569,7 @@ export function GearProgressionPanel({
           </ol>
         </div>
         <p className="gear-timeline-history-note">
-          Boss clear markers use public character boss history as confirmation
-          only; equipped gear still determines the progression stage. Gollux
-          clears are not reported by the API, so Gollux stays unconfirmed.
+          Gollux clears are not reported by the API, so Gollux stays unconfirmed.
         </p>
       </section>
 
