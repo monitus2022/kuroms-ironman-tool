@@ -393,52 +393,6 @@ export function GearProgressionPanel({
       </section>
       </div>
 
-      <section className="card gear-prime-panel" aria-labelledby="gear-prime-title">
-        <div className="card-header">
-          <div className="card-title">
-            <h2 id="gear-prime-title">Overall Prime %</h2>
-            <HelpHint text={primeHelpText} />
-          </div>
-        </div>
-        {overallPrime ? (
-          <div className="gear-prime-panel-body">
-            <div className="gear-prime-panel-score">
-              <strong>{formatPercent(overallPrime.percent, 1)}</strong>
-              <span>
-                current / full-prime estimated{' '}
-                {isMagicianBasis ? 'spell power' : 'range'}
-              </span>
-            </div>
-            <div className="gear-prime-panel-ranges">
-              <div className="stat-box">
-                <span>
-                  {`Estimated current ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
-                </span>
-                <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
-              </div>
-              <div className="stat-box">
-                <span>
-                  {`Estimated full-prime ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
-                </span>
-                <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
-              </div>
-              {overallPrime.unknownItemCount > 0 && (
-                <div className="stat-box">
-                  <span>Prime unknown</span>
-                  <strong>{overallPrime.unknownItemCount}</strong>
-                </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <p className="sim-placeholder">
-            {rangeBasis
-              ? 'No recognized gear prime values to compare.'
-              : unavailableReasonMessage ?? 'Gain basis unavailable.'}
-          </p>
-        )}
-      </section>
-
       <section
         className="card gear-timeline-card"
         id="gear-progression-timeline"
@@ -571,6 +525,52 @@ export function GearProgressionPanel({
         <p className="gear-timeline-history-note">
           Note: Gollux clears are not shown in the character info page on the KuroMS website, so Gollux stays unconfirmed.
         </p>
+      </section>
+
+      <section className="card gear-prime-panel" aria-labelledby="gear-prime-title">
+        <div className="card-header">
+          <div className="card-title">
+            <h2 id="gear-prime-title">Overall Prime %</h2>
+            <HelpHint text={primeHelpText} />
+          </div>
+        </div>
+        {overallPrime ? (
+          <div className="gear-prime-panel-body">
+            <div className="gear-prime-panel-score">
+              <strong>{formatPercent(overallPrime.percent, 1)}</strong>
+              <span>
+                current / full-prime estimated{' '}
+                {isMagicianBasis ? 'spell power' : 'range'}
+              </span>
+            </div>
+            <div className="gear-prime-panel-ranges">
+              <div className="stat-box">
+                <span>
+                  {`Estimated current ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
+                </span>
+                <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
+              </div>
+              <div className="stat-box">
+                <span>
+                  {`Estimated full-prime ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
+                </span>
+                <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
+              </div>
+              {overallPrime.unknownItemCount > 0 && (
+                <div className="stat-box">
+                  <span>Prime unknown</span>
+                  <strong>{overallPrime.unknownItemCount}</strong>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="sim-placeholder">
+            {rangeBasis
+              ? 'No recognized gear prime values to compare.'
+              : unavailableReasonMessage ?? 'Gain basis unavailable.'}
+          </p>
+        )}
       </section>
 
       <GearAuditTable
