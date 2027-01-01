@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.5`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
+
+## v3.5.6 (2027-01-02) — Consolidated Gear Audit tabs
+
+- **Gear Audit tabs:** moved **Equipment Stats** into Gear Audit as the third tab alongside **Current view** and **Check Prime for each stage**, removing the separate top-level Gear Progression / Equipment Stats switcher
+- **Equipment Stats view:** keeps the Equipment & Item Stats table, totals warning, collapsed no-stat cosmetic/pet lists, and the Range Gain Basis / Spell Power Basis card below Gear Audit
 
 ## v3.5.5 (2027-01-02) — Gear Audit prime stages and Farming KPM mode
 

@@ -505,3 +505,13 @@
   color: var(--text-body);
   font-weight: 700;
 }
+
+.gear-audit-subview-header {
+  margin-bottom: 0.5rem;
+}
+
+.gear-audit-subview-header h3 {
+  margin: 0;
+  color: var(--text-strong);
+  font-size: 0.98rem;
+}

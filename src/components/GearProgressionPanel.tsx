@@ -564,6 +564,8 @@ export function GearProgressionPanel({
         onRangeBuffChange={onRangeBuffChange}
         mapleWarriorLevel={mapleWarriorLevel}
         onMapleWarriorLevelChange={onMapleWarriorLevelChange}
+        card={card}
+        rangeBasisUnavailableReason={rangeBasisUnavailableReason}
       />
     </>
   );

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { CharacterInfoCard } from '../domain/characterInfo';
 import { createDefaultState } from '../state';
@@ -162,6 +162,47 @@ describe('CharacterInfoResult', () => {
         /Call of the Wild \+ Empress's Prayer \(×1\.144 Matt\)/,
       ),
     ).toBeTruthy();
+  });
+
+  it('shows Equipment Stats as a Gear Audit tab without separate top-level view tabs', () => {
+    const state = createDefaultState();
+    state.characterInfo.showGearProgressionTimeline = false;
+    render(
+      <CharacterInfoResult
+        card={card({
+          equipment: {
+            gear: [
+              {
+                position: -10,
+                itemId: 1092089,
+                name: 'Empress Mage Shield',
+                slot: 'shield',
+                slotIndex: null,
+                layer: 'gear',
+                group: 'gear',
+                cosmetic: false,
+                stats: { int: 50, luk: 50, matk: 100 },
+                upgrades: 0,
+                slotsLeft: 0,
+                hammers: 0,
+                itemLevel: 140,
+                gems: 0,
+              },
+            ],
+            cosmetic: [],
+            pet: [],
+          },
+        })}
+        state={state}
+        setState={() => {}}
+        mode="ironman"
+      />,
+    );
+    expect(screen.queryByRole('tab', { name: 'Gear Progression' })).toBeNull();
+    const equipmentTab = screen.getByRole('tab', { name: 'Equipment Stats' });
+    fireEvent.click(equipmentTab);
+    expect(screen.getByRole('heading', { name: 'Equipment & Item Stats' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Range Gain Basis' })).toBeTruthy();
   });
 
   it('hides manual Maple/Watt controls in Ironman Gear Audit and keeps them in Regular', () => {

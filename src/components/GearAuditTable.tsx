@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import type { CharacterInfoCard } from '../domain/characterInfo';
 import type {
   AuditedGearItem,
   GearAuditStat,
@@ -11,13 +12,16 @@ import {
   IRONMAN_LOOKUP_MAPLE_WARRIOR_LEVEL,
   MAPLE_WARRIOR_LEVELS,
   type LookupRangeBasisDetails,
+  type LookupRangeBasisUnavailableReason,
 } from '../domain/gearRangeBasis';
 import type { SiteMode } from '../siteMode';
 import { formatNumber, formatPercent } from '../format';
+import { EquipmentStatsView } from './EquipmentStatsView';
 import { GearPrimeStagesTable } from './GearPrimeStagesTable';
 import { GearScrollBadge } from './GearScrollBadge';
 import { HelpHint } from './HelpHint';
 import { PrimeBreakdownButton } from './PrimeBreakdownButton';
+import { RangeBasisCard } from './RangeBasisCard';
 import { useStickyTableHeader } from './useStickyTableHeader';
 
 export type RangeBuffKey =
@@ -327,6 +331,8 @@ export function GearAuditTable({
   onRangeBuffChange,
   mapleWarriorLevel,
   onMapleWarriorLevelChange,
+  card,
+  rangeBasisUnavailableReason,
 }: {
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
@@ -340,6 +346,8 @@ export function GearAuditTable({
   onRangeBuffChange: (buff: RangeBuffKey, checked: boolean) => void;
   mapleWarriorLevel: number;
   onMapleWarriorLevelChange: (level: number) => void;
+  card: CharacterInfoCard;
+  rangeBasisUnavailableReason?: LookupRangeBasisUnavailableReason | null;
 }) {
   const isIronman = mode === 'ironman';
   const autoMapleLevel =
@@ -367,8 +375,10 @@ export function GearAuditTable({
         ? `Spell power gain is the net estimated change in magician base power S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from replacing the current item with the selected prime, including stat losses where current exceeds prime. It uses equipment INT and Matt from the public card, with active lookup attack buffs multiplying equipment Matt; no weapon multiplier or other mage buffs/passives/set bonuses are included. Positive values are upgrades, negative values mean replacing would lose spell power, and only positive net upgrades appear in the remake/buy/fuse suggestions.`
         : `Range gain is the net estimated maximum range change from replacing the current item with the selected prime, including stat losses where current exceeds prime. Positive values are upgrades, negative values mean replacing would lose range, and only positive net upgrades appear in the remake/buy/fuse suggestions. It uses the looked-up character's boosted base stats + equipment stats sum, gear attack with active lookup Watt buffs plus the automatic individual job weapon attack buff, and equipped weapon multiplier (no mastery assumption). Ironman uses fixed @buffme values; Regular keeps lookup controls.`
       : `Gain estimate could not be generated for this character; currently the Raw gap column shows the net unweighted stat change from replacing current stats with prime, and only positive net changes drive the suggestions.`
-  } Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net ${gainHeaderLabel} before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Use the Check Prime for each stage toggle for cumulative max main stat and attack at each stage (Clean → Crafted with crafting/gems → Pre-scroll with leveling/absorption → Post-scroll with scrolling → Fused), without secondary stats. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`;
-  const [activeView, setActiveView] = useState<'current' | 'stages'>('current');
+  } Unfused fusible items also show a second Fuse line under the item row with the fusion donor's stat bonus and its own gain; this action is ranked separately in the suggestions list, while table sorting keeps the Fuse line bundled with its item. Gear % normalizes the weighted current stats between the absolute base-roll minimum (0%) and the selected prime (100%), clamped to 0-100%; 100% means current weighted stats meet or exceed prime, so check net ${gainHeaderLabel} before replacing. Use the Sort by control above the table or click any column header to sort; click the same header again or use the direction button to reverse. Prime combines base roll max, Maker crafting max (advanced gems + Production Stimulator for Maker-crafted gear), leveling max, absorption max, scrolling max, superior gems, and the fused donor bonus when Fused is checked. Use the Check Prime for each stage toggle for cumulative max main stat and attack at each stage (Clean → Crafted with crafting/gems → Pre-scroll with leveling/absorption → Post-scroll with scrolling → Fused), without secondary stats. Use the Equipment Stats toggle for the equipment and item stat table plus Range Gain Basis. Fused is auto-checked for fusible items when the current item's Watt/Matt is higher than its unfused prime attack (other stats are ignored); manual toggles override that default. Current stats come from the public character card and are item-only.`;
+  const [activeView, setActiveView] = useState<
+    'current' | 'stages' | 'equipment'
+  >('current');
   const [sort, setSort] = useState<GearSortState | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
 
@@ -448,6 +458,7 @@ export function GearAuditTable({
   }, [stickyOverlay]);
 
   return (
+    <>
     <section className="card">
       <div className="card-header">
         <div className="card-title">
@@ -478,11 +489,22 @@ export function GearAuditTable({
             >
               Check Prime for each stage
             </button>
+            <button
+              type="button"
+              role="tab"
+              className="gear-audit-view-tab"
+              aria-selected={activeView === 'equipment'}
+              onClick={() => setActiveView('equipment')}
+            >
+              Equipment Stats
+            </button>
           </div>
           <span className="badge">{items.length} gear pieces</span>
         </div>
       </div>
-      {activeView === 'stages' ? (
+      {activeView === 'equipment' ? (
+        <EquipmentStatsView card={card} />
+      ) : activeView === 'stages' ? (
         <GearPrimeStagesTable items={items} statColumns={statColumns} />
       ) : (
         <>
@@ -792,5 +814,12 @@ export function GearAuditTable({
         </>
       )}
     </section>
+    {activeView === 'equipment' && (
+      <RangeBasisCard
+        basis={rangeBasis}
+        unavailableReason={rangeBasisUnavailableReason ?? null}
+      />
+    )}
+    </>
   );
 }

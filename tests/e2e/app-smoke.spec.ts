@@ -509,6 +509,12 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(page.getByRole('heading', { name: 'EclairFarron', level: 2 })).toBeVisible();
   expect(cardRequests).toBe(1);
   await expect(page.getByRole('heading', { name: 'Gear Audit' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Gear Progression' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Current view' })).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: 'Check Prime for each stage' }),
+  ).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Equipment Stats' })).toBeVisible();
   const primePanel = page.locator('.gear-prime-panel');
   await expect(primePanel).toBeVisible();
   await expect(primePanel).toContainText('Overall Prime %');
