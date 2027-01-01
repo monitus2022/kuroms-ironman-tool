@@ -8072,40 +8072,6 @@
       "wzSource": "Character.wz"
     },
     {
-      "itemId": "1532098",
-      "name": "Fafnir Lost Cannon",
-      "category": "Weapon",
-      "reqLevel": 150,
-      "reqJob": 16,
-      "tuc": 13,
-      "reqStats": {
-        "str": null,
-        "dex": null,
-        "int": null,
-        "luk": null
-      },
-      "baseStats": {
-        "str": 40,
-        "dex": 40,
-        "int": 0,
-        "luk": 0,
-        "hp": 0,
-        "mp": 0,
-        "watk": 184,
-        "matk": 0,
-        "wdef": 121,
-        "mdef": 0,
-        "acc": 120,
-        "avoid": 0,
-        "speed": 0,
-        "jump": 0
-      },
-      "attributeRoll": 4,
-      "attackRoll": 5,
-      "description": "",
-      "wzSource": "Character.wz"
-    },
-    {
       "baseStats": {
         "acc": 0,
         "avoid": 0,

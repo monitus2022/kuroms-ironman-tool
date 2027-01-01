@@ -142,7 +142,7 @@ damage_per_skill = damage_avg * skill_damage * (1 + FD%) * (1 + FD-hyper3 %) * (
 - FD%: include but not exclusive of:
   - Hyper 2 global FD: scales linearly with level, `2%` per level, max `20%` at level 10
   - Hyper Stat global FD: scales linearly with level, `1%` per level, max `10%` at level 10
-  - Legion bonus — Wild Hunter: Final Damage scales linearly with Legion level, `1%` per level, max `5%` at Lv 5
+  - Legion bonus — Wild Hunter: Final Damage scales linearly with Legion level, `1%` per level, max `5%` at Lv 5 (full job bonus table and priority order: [legion_bonuses.md](legion_bonuses.md))
   - Recognized global Final Damage passives/buffs entered in the single **Skill multipliers** list: Combat Orders, Soul Link, Cross Surge, Elemental Drain, OOPArts Code, Hidden Peace, or rows named Final Damage / Global Final Damage / Class FD (added to the FD% pool in the calculator; the UI stays one list)
   - Event item like Hyperburn title, `20%` default `0%` (editable)
   - Guild skill, `2%`
@@ -203,6 +203,12 @@ Attack buffs are selected automatically from mode and job, plus optional Regular
 - Weapon attack added by Superior Chaos Scrolls (SCS) counts as equipment Watt and receives these same Watt multipliers, following the scaling order above (with the same Blessing/projectile exceptions). For Magician, SCS Matt is treated as pre-buff gear Matt and receives the active attack-buff multiplier (including applicable Magician job buffs); the multiplier also applies to equipment Matt in Character Lookup.
 
 In the damage formula, total stat and total weapon attack are multiplied together (`stat * Watt`), so +1% total stat and +1% total Watt give the same relative increase in damage. However, gear Watt is scaled further by the % Watt buffs above, making Watt on gear worth more than its raw value.
+
+## Legion bonuses
+
+KuroMS has one job-specific Legion bonus per job (future jobs may add more), max Lv 5, leveled with Legion Blocks from Scrapyard mobs. Bonuses scale linearly except Dawn Warrior HP (non-linear). The full job table, utility effects, cooldown-reduction precision note, and H3 FMA/Xenon evaluation are in [legion_bonuses.md](legion_bonuses.md).
+
+For damage formulas, Wild Hunter's +5% Final Damage joins the additive Final Damage pool. Other Legion bonuses such as Shade Crit Damage, Night Lord Crit Rate, Xenon All Stats, Mercedes Cooldown Reduction, and generic main-stat bonuses are applied outside the basic range formula (or in the relevant calculation step when supported). The current My Character damage-bonus calculator only models Wild Hunter Final Damage unless another bonus is explicitly added.
 
 ## Damage Per Minute (DPM) calculation
 

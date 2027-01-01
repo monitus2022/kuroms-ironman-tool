@@ -1,6 +1,14 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.2`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.3`.
+
+## v3.5.3 (2027-01-01) — Legion bonus reference and upgraded priority guide
+
+- **Full Legion bonus reference:** added `docs/game-knowledge/legion_bonuses.md` covering the one-bonus-per-job system, max Lv 5 linear scaling (except Dawn Warrior HP), Legion Blocks from Scrapyard mobs, all job bonuses including Night Lord Crit Rate +5% and Shade Crit Damage +5%, and utility effects
+- **Updated Legion priority order:** Wild Hunter > Shade / Night Lord (crit damage/rate) > Xenon > Mercedes > generic main stat > situational utility, with farming-only cases where Mercedes CDR can overtake Xenon
+- **Mercedes CDR evaluation:** documented the H3 FMA 10s → 9.5s cooldown math from the meter example (about +0.6% to +0.9% farming DPM at 17% H3 share) and comparison against Xenon +50 all stats
+- **Guide and help updates:** website Upgrade Priority guide now shows the revised order and notes; How the math works and Legion bonus help mention the full bonus scope (Wild Hunter remains the only modeled Legion input in Calculate DPM)
+- **Curated Hand Cannon data correction:** removed the unobtainable `1532098` Fafnir Lost Cannon reference stub from the CRA set and related curated data; kept the live `149`-band Hand Cannons (`1492717` Shark Tooth Supernova, `1492785` Fafnir Lost Cannon, `1492812` Royal Von Leon Siege Gun, `1492815` AbsoLab Blast Cannon) after KuroMS confirmed the `149` entries are the playable in-game Hand Cannons and `1532xxx` entries are unobtainable reference stubs
 
 ## v3.5.2 (2026-12-31) — Maintenance workflow docs
 

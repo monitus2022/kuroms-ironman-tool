@@ -11,6 +11,7 @@ Maintenance workflow: `AGENTS.md`, `docs/maintenance/update-playbook.md`, `docs/
 | Damage range, crit, Final Damage, Boss/Normal Damage | [formula.md](formula.md) | `src/domain/formula.ts`, `src/domain/calculator.ts` |
 | Magician Spell Power and percentage job buffs | [formula.md](formula.md), [magician_testing.md](magician_testing.md) | `data/game/effects.json`, `src/domain/formula.ts`, `src/domain/scsMetric.ts` |
 | Job percentages / INT effects / Kurobot answers | [kurobot_qa.md](kurobot_qa.md), [magician_testing.md](magician_testing.md) | `data/game/effects.json`, `data/game/support.json` |
+| Legion bonuses (all jobs, max levels, priority) | [legion_bonuses.md](legion_bonuses.md) | [personal_upgrade_priority.md](../guides/personal_upgrade_priority.md), `src/domain/calculator.ts` (Wild Hunter FD) |
 | Simulation validation example | [simulation_mt.md](simulation_mt.md) | `src/domain/calculator.ts` / tests |
 | Experience table and rates | [experience.md](experience.md) | `data/experience.csv`, `src/domain/experience.ts` |
 | SCS mechanics, thresholds, market math | [scs.md](scs.md) | `src/domain/scs*.ts`, `src/components/Scs*` |

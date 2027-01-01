@@ -463,6 +463,17 @@ describe('gear progression prime and audit', () => {
     );
   });
 
+  it('uses live 149-band Hand Cannons and ignores the removed 1532098 stub', () => {
+    expect(getGearItemPrimeValues('1532098', 'str')).toBeNull();
+    for (const itemId of ['1492717', '1492785', '1492812', '1492815']) {
+      expect(getGearItemPrimeValues(itemId, 'str')).not.toBeNull();
+    }
+    expect(getGearItemPrimeValues('1492717', 'str')?.fusible).toBe(true);
+    expect(getGearItemPrimeValues('1492785', 'str')?.fusible).toBe(true);
+    expect(getGearItemPrimeValues('1492815', 'str')?.fusible).toBe(true);
+    expect(getGearItemPrimeValues('1492812', 'str')?.fusible).toBe(false);
+  });
+
   it('computes an unfused fusible item fusion suggestion from current stats', () => {
     const report = buildGearProgressionReport(
       cardWithGear([

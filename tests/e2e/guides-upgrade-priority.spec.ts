@@ -55,6 +55,12 @@ for (const mode of ['ironman', 'regular'] as const) {
       'at 50% Crit Rate and 100% Crit Damage, expected Crit multiplier is 1 + 0.50 × 1.00 = 1.50',
     );
     await expect(dialog).toContainText('Raising the lower % gives the bigger gain.');
+    await expect(dialog).toContainText(
+      'Wild Hunter (Final Damage +5%)',
+    );
+    await expect(dialog).toContainText(
+      'Mercedes (Cooldown Reduction +5%)',
+    );
     await expect(dialog).toContainText('Mechanics may want Corsair (Summoning Damage)');
     await expect(dialog).not.toContainText('docs/guides/personal_upgrade_priority.md');
 

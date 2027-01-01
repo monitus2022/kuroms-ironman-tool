@@ -3,7 +3,7 @@
 A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superior Chaos Scroll (SCS) rolls, check whether to keep a roll, reference Watt-to-stat tradeoffs, support damage range, Power, farming yield, and boss kill-time calculations, and (in Regular mode) track Hyper ETC prices in Perfect Pitch.
 
 **Live website:** [kuroms-ironman.pages.dev](https://kuroms-ironman.pages.dev)  
-**Current version: `v3.5.2`**
+**Current version: `v3.5.3`**
 
 ![KuroMS Ironman Tool promotional graphic](assets/promo/kuroms-tool-promo.webp)
 
@@ -67,6 +67,7 @@ The app is a static site suitable for Cloudflare Pages:
 ### Guides
 - [User guide](docs/guides/user-guide.md) — quick start walkthrough of every tab
 - [Upgrade Priority](docs/guides/personal_upgrade_priority.md) — Lv.40 skills, Hypers, Legion, and Hyper Stat order
+- [Legion bonuses](docs/game-knowledge/legion_bonuses.md) — job-specific Legion bonuses, max levels, and priority evaluation
 - [Should you play Ironman?](docs/guides/should_you_play_ironman.md) — Ironman overview, pros/cons, and job advice
 
 ### Game knowledge

@@ -174,7 +174,7 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
           <div className="card-header">
             <div className="card-title">
               <h2>Legion bonuses</h2>
-              <HelpHint text="Wild Hunter Legion bonus gives +1% Final Damage per level, up to Lv 5 (+5%). It is added to the main Final Damage % pool alongside Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, Gear Final Damage, and other global FD sources — it is not a separate multiplier. All Legion bonuses scale linearly to their max at Lv 5." />
+              <HelpHint text="Wild Hunter Legion bonus gives +1% Final Damage per level, up to Lv 5 (+5%). It is added to the main Final Damage % pool alongside Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, Gear Final Damage, and other global FD sources — it is not a separate multiplier. Legion bonuses scale linearly to max at Lv 5 except Dawn Warrior HP, which uses a non-linear curve. This calculator currently models Wild Hunter Final Damage only." />
             </div>
           </div>
           <div className="level-bonus-list">
