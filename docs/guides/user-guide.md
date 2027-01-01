@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Use the top-right **Ironman / Regular** switch to change the tool mode. Each mode has shareable URLs (`/ironman/...` and `/regular/...`); `/ironman` and `/regular` open their default pages, and `/` returns to the last-used mode. Use the header sun/moon icon to switch themes. The header **Guides** menu contains **Upgrade Priority**, **How the math works**, and **Ironman Guide**; Quick Start is a direct header button. In Ironman mode Quick Start includes the **New to Ironman?** callout. Use the top navigation bar to switch tools. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
+Use the top-right **Ironman / Regular** switch to change the tool mode. Each mode has shareable URLs (`/ironman/...` and `/regular/...`); `/ironman` and `/regular` open their default pages, and `/` returns to the last-used mode. Unknown or invalid paths show a simple **Page not found** page with links back to SCS Optimizer, Ironman, and Regular. Use the header sun/moon icon to switch themes. The header **Guides** menu contains **Upgrade Priority**, **How the math works**, and **Ironman Guide**; Quick Start is a direct header button. In Ironman mode Quick Start includes the **New to Ironman?** callout. Use the top navigation bar to switch tools. Quick Start cards jump directly to each tool; formulas and assumptions live in **How the math works**.
 
 ## SCS flow
 

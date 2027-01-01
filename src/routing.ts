@@ -10,6 +10,7 @@ export interface ResolvedAppLocation {
   route: AppRoute;
   canonicalPath: string;
   needsReplace: boolean;
+  notFound?: boolean;
 }
 
 const IRONMAN_ROUTE_TABS: Record<string, TabKey> = {
@@ -69,10 +70,10 @@ function withCanonicalPath(
 }
 
 /**
- * Resolve an app pathname to a mode + tab route. `/` and unknown paths fall
- * back to the stored mode's default page (or Ironman when no preference is
- * available). Mode prefixes with a missing/invalid tab fall back to that
- * mode's default page.
+ * Resolve an app pathname to a mode + tab route. `/`, mode roots, and
+ * trailing-slash variants redirect to canonical pages; legacy `/ironman/boss`
+ * redirects to `/ironman/bossing`. Truly unknown paths or invalid tabs show
+ * the in-app 404 page while preserving the attempted URL and mode context.
  */
 export function resolveAppLocation(
   pathname: string,
@@ -124,17 +125,19 @@ export function resolveAppLocation(
         );
       }
     }
-    return withCanonicalPath(
-      getDefaultRoute(prefixMode),
-      getDefaultPath(prefixMode),
-      pathname,
-    );
+    return {
+      route: getDefaultRoute(prefixMode),
+      canonicalPath: normalized,
+      needsReplace: false,
+      notFound: true,
+    };
   }
 
   const fallback = prefixMode ?? fallbackMode;
-  return withCanonicalPath(
-    getDefaultRoute(fallback),
-    getDefaultPath(fallback),
-    pathname,
-  );
+  return {
+    route: getDefaultRoute(fallback),
+    canonicalPath: normalized,
+    needsReplace: false,
+    notFound: true,
+  };
 }

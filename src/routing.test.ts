@@ -98,26 +98,30 @@ describe('app routing', () => {
     });
   });
 
-  it('falls back to the mode default for invalid paths and unknown routes', () => {
+  it('shows the 404 page for invalid paths and unknown routes while preserving the URL', () => {
     expect(resolveAppLocation('/regular/boss', 'ironman')).toEqual({
       route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/scs',
-      needsReplace: true,
+      canonicalPath: '/regular/boss',
+      needsReplace: false,
+      notFound: true,
     });
     expect(resolveAppLocation('/ironman/hyper-prices', 'regular')).toEqual({
       route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/scs',
-      needsReplace: true,
+      canonicalPath: '/ironman/hyper-prices',
+      needsReplace: false,
+      notFound: true,
     });
     expect(resolveAppLocation('/unknown/path', 'ironman')).toEqual({
       route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/scs',
-      needsReplace: true,
+      canonicalPath: '/unknown/path',
+      needsReplace: false,
+      notFound: true,
     });
     expect(resolveAppLocation('/unknown/path', 'regular')).toEqual({
       route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/scs',
-      needsReplace: true,
+      canonicalPath: '/unknown/path',
+      needsReplace: false,
+      notFound: true,
     });
   });
 });

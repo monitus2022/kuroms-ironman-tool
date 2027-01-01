@@ -13,6 +13,7 @@ import { ForRegularsTab } from './components/ForRegularsTab';
 import { HyperPricesTab } from './components/HyperPricesTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { MathDocsDialog } from './components/MathDocsDialog';
+import { NotFoundPage } from './components/NotFoundPage';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
 import { RankingsTab } from './components/RankingsTab';
@@ -107,6 +108,11 @@ export default function App() {
     }
     return resolved.route;
   });
+  const [notFound, setNotFound] = useState(
+    () =>
+      resolveAppLocation(window.location.pathname, readStoredSiteMode())
+        .notFound === true,
+  );
   const mode = route.mode;
   const tab = route.tab;
   const [docsOpen, setDocsOpen] = useState(false);
@@ -186,8 +192,8 @@ export default function App() {
 
   useEffect(() => {
     saveSiteMode(mode);
-    document.title = siteTitle;
-  }, [mode, siteTitle]);
+    document.title = notFound ? `Page not found — ${siteTitle}` : siteTitle;
+  }, [mode, siteTitle, notFound]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -203,6 +209,7 @@ export default function App() {
         );
       }
       setRoute(resolved.route);
+      setNotFound(resolved.notFound === true);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
@@ -222,6 +229,7 @@ export default function App() {
       window.history.pushState(window.history.state, '', nextPath);
     }
     setRoute(nextRoute);
+    setNotFound(false);
     if (options?.scroll) window.scrollTo(0, 0);
   };
 
@@ -430,12 +438,12 @@ export default function App() {
               type="button"
               className={[
                 'nav-item',
-                tab === item.key ? 'active' : '',
+                !notFound && tab === item.key ? 'active' : '',
                 item.key === 'character' ? 'nav-item-personal' : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
-              aria-current={tab === item.key ? 'page' : undefined}
+              aria-current={!notFound && tab === item.key ? 'page' : undefined}
               aria-label={item.tag ? `${item.label} (${item.tag})` : item.label}
               onClick={() => navigateToTab(item.key)}
             >
@@ -537,6 +545,15 @@ export default function App() {
       </nav>
 
       <main className="workspace">
+        {notFound ? (
+          <NotFoundPage
+            mode={mode}
+            path={window.location.pathname}
+            onNavigate={navigateToTab}
+            onSwitchMode={switchMode}
+          />
+        ) : (
+          <>
         {showCharacterOnboarding && (
           <CharacterOnboardingCard
             state={state}
@@ -666,6 +683,8 @@ export default function App() {
             )}
             {tab === 'hyperPrices' && isRegular && <HyperPricesTab />}
           </div>
+        )}
+          </>
         )}
       </main>
 

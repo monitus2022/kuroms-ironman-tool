@@ -116,12 +116,18 @@ test('mode switch, tabs, reload, and browser history keep URLs in sync', async (
   await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
 });
 
-test('invalid or cross-mode nested routes fall back to that mode default page', async ({
+test('invalid or cross-mode nested routes show the 404 page', async ({
   page,
 }) => {
   await mockEmptyMarket(page);
 
   await page.goto('/regular/boss');
+  await expect(page).toHaveURL(/\/regular\/boss$/);
+  await expect(
+    page.getByRole('heading', { name: 'Page not found', level: 2 }),
+  ).toBeVisible();
+  await expect(page.locator('.not-found-path')).toContainText('/regular/boss');
+  await page.getByRole('button', { name: 'Go to SCS Optimizer' }).click();
   await expect(page).toHaveURL(/\/regular\/scs$/);
   await expect(
     page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
@@ -132,8 +138,19 @@ test('invalid or cross-mode nested routes fall back to that mode default page', 
   await expect(page.getByRole('heading', { name: 'Boss', exact: true })).toBeVisible();
 
   await page.goto('/ironman/hyper-prices');
-  await expect(page).toHaveURL(/\/ironman\/scs$/);
-  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/ironman\/hyper-prices$/);
+  await expect(
+    page.getByRole('heading', { name: 'Page not found', level: 2 }),
+  ).toBeVisible();
+  await expect(page.locator('.not-found-path')).toContainText(
+    '/ironman/hyper-prices',
+  );
+
+  await page.goto('/unknown/path');
+  await expect(page).toHaveURL(/\/unknown\/path$/);
+  await expect(
+    page.getByRole('heading', { name: 'Page not found', level: 2 }),
+  ).toBeVisible();
 
   await page.goto('/ironman/farming/');
   await expect(page).toHaveURL(/\/ironman\/farming$/);
