@@ -528,6 +528,32 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await page.keyboard.press('Escape');
   await expect(popover).toBeHidden();
 
+  await page.getByRole('tab', { name: 'Prime stages' }).click();
+  const stagesTable = page.locator('.gear-prime-stages-table').first();
+  await expect(stagesTable).toBeVisible();
+  for (const name of ['Clean', 'Crafted', 'Pre-scroll', 'Post-scroll', 'Fused']) {
+    await expect(
+      stagesTable.getByRole('columnheader', { name: new RegExp(name) }),
+    ).toBeVisible();
+  }
+  const ravenStageRow = stagesTable
+    .locator('tbody tr')
+    .filter({ hasText: 'Raven Horn Baselard' });
+  await expect(ravenStageRow.locator('td.gear-stage-cell')).toHaveCount(5);
+  await expect(ravenStageRow).toContainText('Maker crafting');
+  await expect(ravenStageRow).toContainText('Leveling');
+  await expect(ravenStageRow).toContainText('Scrolling');
+  await expect(ravenStageRow).toContainText('Fusion donor bonus');
+  await expect(ravenStageRow.locator('td.gear-stage-cell').nth(4)).toContainText('LUK');
+  const shieldStageRow = stagesTable
+    .locator('tbody tr')
+    .filter({ hasText: 'Empress Thief Shield' });
+  await expect(shieldStageRow.locator('td.gear-stage-cell').nth(4)).toHaveText('—');
+
+  await page.getByRole('tab', { name: 'Current view' }).click();
+  await expect(
+    page.locator('.gear-audit-table tbody tr').first(),
+  ).toContainText('Raven Horn Baselard');
   await page.getByRole('tab', { name: /Equipment Stats/ }).click();
   await expect(page.getByRole('heading', { name: 'Equipment & Item Stats' })).toBeVisible();
   const equipmentCompleteRow = page

@@ -12,6 +12,7 @@ import {
 import { calculateMagicianSpellPower } from '../formula';
 import { baseRange } from './rules';
 import { getGearItemPrimeValues } from './prime';
+import { buildGearPrimeStages } from './primeStages';
 import {
   buildNonBossLevelMilestones,
   buildProgressionTimeline,
@@ -174,6 +175,7 @@ export function auditGearItem(
       percentileUnfused: null,
       percentileFused: null,
       currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
+      primeStages: null,
     };
   }
   const primeValues = getGearItemPrimeValues(itemId, characterMainStat);
@@ -298,7 +300,22 @@ export function auditGearItem(
       rangeGain,
     };
   }
+  const primaryColumn = statColumns.find((column) => column.role === 'primary');
   const attackColumn = statColumns.find((column) => column.role === 'attack');
+  const primeStages =
+    primaryColumn && attackColumn
+      ? buildGearPrimeStages(
+          primeValues?.breakdowns.unfused[primaryColumn.key] ?? null,
+          primeValues?.breakdowns.unfused[attackColumn.key] ?? null,
+          fusible
+            ? (primeValues?.breakdowns.fused?.[primaryColumn.key] ?? null)
+            : null,
+          fusible
+            ? (primeValues?.breakdowns.fused?.[attackColumn.key] ?? null)
+            : null,
+          fusible,
+        )
+      : null;
   const attackStat = stats.find((stat) => stat.key === attackColumn?.key);
   const autoFused =
     fusible &&
@@ -333,6 +350,7 @@ export function auditGearItem(
     ),
     percentileFused: gearPercentile(stats, true, statColumns, rangeWeights),
     currentSummary: formatCurrentSummary(gearItem.stats, statColumns),
+    primeStages,
   };
 }
 

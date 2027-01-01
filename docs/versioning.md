@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.4`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.5`.
+
+## v3.5.5 (2027-01-02) — Gear Audit prime stages view
+
+- **Prime stages tab:** added an advanced Gear Audit view showing cumulative max main stat and attack after each stage — Clean, Crafted (+ crafting + superior gems), Pre-scroll (+ leveling + absorption), Post-scroll (+ scrolling), and Fused (+ fusion) — with per-stage bonus breakdowns and always-final fused prime for fusible items
+- **Scope:** main stat and attack only, no secondary stats or character comparison; the current Gear Audit view and controls are unchanged
 
 ## v3.5.4 (2027-01-01) — Concise Legion bonus guidance
 

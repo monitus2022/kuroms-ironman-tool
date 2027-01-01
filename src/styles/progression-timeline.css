@@ -376,3 +376,118 @@
 
 
 /* Patch notes dialog */
+
+.gear-audit-view-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.65rem;
+  padding: 0.2rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-alt);
+}
+
+.gear-audit-view-tab {
+  border: 0;
+  border-radius: 7px;
+  padding: 0.32rem 0.65rem;
+  background: transparent;
+  color: var(--text-body);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.gear-audit-view-tab:hover {
+  color: var(--accent-dark);
+}
+
+.gear-audit-view-tab[aria-selected='true'] {
+  background: var(--panel);
+  color: var(--accent-dark);
+  box-shadow: 0 1px 4px var(--shadow-sticky-column);
+}
+
+.gear-audit-view-tab:focus-visible {
+  outline: 2px solid var(--focus-ring-strong);
+  outline-offset: 1px;
+}
+
+.gear-prime-stages-note {
+  margin: 0 0 0.55rem;
+  color: var(--muted);
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
+.gear-prime-stages-table {
+  min-width: 1120px;
+}
+
+.gear-prime-stages-table thead th {
+  padding: 0.38rem 0.5rem;
+  vertical-align: bottom;
+}
+
+.gear-stage-header {
+  text-align: right;
+}
+
+.gear-stage-header .gear-stage-header-label {
+  display: block;
+  color: var(--text-body);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.gear-stage-header .gear-stage-header-legend {
+  display: block;
+  margin-top: 0.05rem;
+  color: var(--muted);
+  font-size: 0.58rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.gear-stage-cell {
+  min-width: 165px;
+  white-space: normal;
+  vertical-align: top;
+  text-align: right;
+}
+
+.gear-stage-total {
+  color: var(--text-primary);
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.gear-stage-parts {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.08rem;
+  margin: 0.18rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gear-stage-parts li {
+  color: var(--muted);
+  font-size: 0.64rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.gear-stage-parts li > span {
+  margin-right: 0.2rem;
+}
+
+.gear-stage-parts strong {
+  color: var(--text-body);
+  font-weight: 700;
+}
