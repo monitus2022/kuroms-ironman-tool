@@ -10,7 +10,6 @@ export interface ResolvedAppLocation {
   route: AppRoute;
   canonicalPath: string;
   needsReplace: boolean;
-  notFound?: boolean;
 }
 
 const IRONMAN_ROUTE_TABS: Record<string, TabKey> = {
@@ -42,6 +41,7 @@ function routeTabsForMode(mode: SiteMode): Record<string, TabKey> {
 }
 
 export function getRoutePath(mode: SiteMode, tab: TabKey): string | null {
+  if (tab === 'home') return '/';
   const match = Object.entries(routeTabsForMode(mode)).find(
     ([, routeTab]) => routeTab === tab,
   );
@@ -70,10 +70,10 @@ function withCanonicalPath(
 }
 
 /**
- * Resolve an app pathname to a mode + tab route. `/`, mode roots, and
- * trailing-slash variants redirect to canonical pages; legacy `/ironman/boss`
- * redirects to `/ironman/bossing`. Truly unknown paths or invalid tabs show
- * the in-app 404 page while preserving the attempted URL and mode context.
+ * Resolve an app pathname to a mode + tab route. `/` is the shared home page;
+ * mode roots and trailing-slash variants redirect to canonical pages; legacy
+ * `/ironman/boss` redirects to `/ironman/bossing`. Unknown paths and invalid
+ * tabs redirect to the home page while preserving the inferred mode context.
  */
 export function resolveAppLocation(
   pathname: string,
@@ -83,11 +83,11 @@ export function resolveAppLocation(
   const segments = normalized.split('/').filter(Boolean);
 
   if (segments.length === 0) {
-    return withCanonicalPath(
-      getDefaultRoute(fallbackMode),
-      getDefaultPath(fallbackMode),
-      pathname,
-    );
+    return {
+      route: { mode: fallbackMode, tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: pathname !== '/',
+    };
   }
 
   const [modeSegment, tabSegment, ...rest] = segments;
@@ -126,18 +126,16 @@ export function resolveAppLocation(
       }
     }
     return {
-      route: getDefaultRoute(prefixMode),
-      canonicalPath: normalized,
-      needsReplace: false,
-      notFound: true,
+      route: { mode: prefixMode, tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: normalized !== '/',
     };
   }
 
   const fallback = prefixMode ?? fallbackMode;
   return {
-    route: getDefaultRoute(fallback),
-    canonicalPath: normalized,
-    needsReplace: false,
-    notFound: true,
+    route: { mode: fallback, tab: 'home' },
+    canonicalPath: '/',
+    needsReplace: normalized !== '/',
   };
 }

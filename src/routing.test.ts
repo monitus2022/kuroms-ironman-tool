@@ -8,6 +8,7 @@ import {
 
 describe('app routing', () => {
   it('maps every Ironman and Regular tab to a unique canonical path', () => {
+    expect(getRoutePath('ironman', 'home')).toBe('/');
     expect(getRoutePath('ironman', 'scs')).toBe('/ironman/scs');
     expect(getRoutePath('ironman', 'farming')).toBe('/ironman/farming');
     expect(getRoutePath('ironman', 'boss')).toBe('/ironman/bossing');
@@ -19,6 +20,7 @@ describe('app routing', () => {
     expect(getRoutePath('ironman', 'hyperPrices')).toBeNull();
     expect(getRoutePath('ironman', 'regulars')).toBeNull();
 
+    expect(getRoutePath('regular', 'home')).toBe('/');
     expect(getRoutePath('regular', 'hyperPrices')).toBe(
       '/regular/hyper-prices',
     );
@@ -82,14 +84,14 @@ describe('app routing', () => {
       needsReplace: true,
     });
     expect(resolveAppLocation('/', 'ironman')).toEqual({
-      route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/scs',
-      needsReplace: true,
+      route: { mode: 'ironman', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: false,
     });
     expect(resolveAppLocation('/', 'regular')).toEqual({
-      route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/scs',
-      needsReplace: true,
+      route: { mode: 'regular', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: false,
     });
     expect(resolveAppLocation('/regular/farming/', 'ironman')).toEqual({
       route: { mode: 'regular', tab: 'farming' },
@@ -98,30 +100,26 @@ describe('app routing', () => {
     });
   });
 
-  it('shows the 404 page for invalid paths and unknown routes while preserving the URL', () => {
+  it('redirects invalid paths and unknown routes to the home page', () => {
     expect(resolveAppLocation('/regular/boss', 'ironman')).toEqual({
-      route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/boss',
-      needsReplace: false,
-      notFound: true,
+      route: { mode: 'regular', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: true,
     });
     expect(resolveAppLocation('/ironman/hyper-prices', 'regular')).toEqual({
-      route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/hyper-prices',
-      needsReplace: false,
-      notFound: true,
+      route: { mode: 'ironman', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: true,
     });
     expect(resolveAppLocation('/unknown/path', 'ironman')).toEqual({
-      route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/unknown/path',
-      needsReplace: false,
-      notFound: true,
+      route: { mode: 'ironman', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: true,
     });
     expect(resolveAppLocation('/unknown/path', 'regular')).toEqual({
-      route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/unknown/path',
-      needsReplace: false,
-      notFound: true,
+      route: { mode: 'regular', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: true,
     });
   });
 });
