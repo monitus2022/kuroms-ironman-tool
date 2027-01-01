@@ -386,7 +386,10 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               groups CRA, and derives Completed / Current / Next / Future states from
               equipped boss gear only. Each stage also lists its recommended non-boss
               progression items with equipped checks matched against the entered IGN&apos;s
-              gear.
+              gear. When the public card includes boss clear history, mapped clears add
+              supporting Cleared badges and an Already cleared note for the recommended
+              next boss; this is confirmation only and gear still sets the stage.
+              KuroMS&apos;s API does not report Gollux clears, so Gollux stays unconfirmed.
             </p>
             <h4 className="math-docs-subheading">Magician Spell Power</h4>
             <pre className="formula-block">{`magician spell power:

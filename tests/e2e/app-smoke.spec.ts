@@ -43,6 +43,24 @@ const minimalCharacterCard = {
     etaDays: 27,
     lastFullWeekExp: 81_071_152_700_547,
   },
+  history: {
+    bosses: [
+      {
+        type: 'CYGNUS',
+        clears: 4,
+        firstClear: '2026-12-19',
+        lastClear: '2027-01-01',
+        bestMs: 33827,
+      },
+      {
+        type: 'ARKARIUM',
+        clears: 2,
+        firstClear: '2026-12-19',
+        lastClear: '2026-12-26',
+        bestMs: 108604,
+      },
+    ],
+  },
   equipment: {
     gear: [
       {
@@ -517,6 +535,13 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     page.getByRole('tab', { name: 'Check Prime for each stage' }),
   ).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Equipment Stats' })).toBeVisible();
+  await expect(page.locator('.gear-progression-summary')).toContainText(
+    'Already cleared on this character',
+  );
+  await expect(page.locator('.gear-timeline-card')).toContainText('Cleared');
+  await expect(page.locator('.gear-timeline-history-note')).toContainText(
+    'Gollux',
+  );
   const primePanel = page.locator('.gear-prime-panel');
   await expect(primePanel).toBeVisible();
   await expect(primePanel).toContainText('Overall Prime %');

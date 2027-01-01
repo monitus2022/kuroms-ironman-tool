@@ -515,3 +515,30 @@
   color: var(--text-strong);
   font-size: 0.98rem;
 }
+
+.gear-timeline-clears {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.gear-cleared-badge {
+  border-color: var(--border-success, var(--border-badge));
+  background: var(--surface-badge);
+  color: var(--text-positive);
+  cursor: help;
+}
+
+.gear-next-boss-cleared {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--text-positive) !important;
+}
+
+.gear-timeline-history-note {
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}

@@ -9,6 +9,7 @@ import {
   SETS_BY_ITEM_ID,
   type NonBossProgressionEntry,
 } from './data';
+import { getBossClearRecords } from './bossHistory';
 import { getGearItemName } from './prime';
 import type {
   DetectedGearStage,
@@ -209,6 +210,10 @@ export function buildProgressionTimeline(
   stage: DetectedGearStage,
   card: CharacterInfoCard,
 ): ProgressionTimelineNode[] {
+  const clearRecords = getBossClearRecords(card);
+  const craBossIds = PROGRESSION_BOSSES.filter((boss) =>
+    CRA_GROUP_BOSS_ORDERS.has(boss.order),
+  ).map((boss) => boss.id);
   const nodes: ProgressionTimelineNode[] = [
     {
       id: 'blackgate-gear',
@@ -223,6 +228,9 @@ export function buildProgressionTimeline(
     if (CRA_GROUP_BOSS_ORDERS.has(boss.order)) {
       if (!insertedCra) {
         insertedCra = true;
+        const craClears = craBossIds
+          .map((bossId) => clearRecords.get(bossId))
+          .filter((clear): clear is NonNullable<typeof clear> => Boolean(clear));
         nodes.push({
           id: CRA_GROUP_ID,
           name: 'Chaos Root Abyss',
@@ -230,6 +238,7 @@ export function buildProgressionTimeline(
           status: 'future',
           upcoming: false,
           bosses: CRA_GROUP_BOSS_NAMES,
+          ...(craClears.length > 0 ? { bossClears: craClears } : {}),
         });
       }
       continue;
@@ -237,6 +246,7 @@ export function buildProgressionTimeline(
     const keyDrops = boss.keyItemIds
       .map(getGearItemName)
       .filter((name) => !name.startsWith('Item '));
+    const clear = clearRecords.get(boss.id);
     nodes.push({
       id: boss.id,
       name: boss.name,
@@ -244,6 +254,7 @@ export function buildProgressionTimeline(
       status: 'future',
       upcoming: boss.upcoming === true,
       ...(keyDrops.length > 0 ? { keyDrops } : {}),
+      ...(clear ? { bossClears: [clear] } : {}),
     });
   }
 

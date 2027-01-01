@@ -133,6 +133,95 @@ describe('gear progression stage and timeline', () => {
     ).toBeUndefined();
   });
 
+  it('maps boss clear history as supporting confirmation without changing gear stage', () => {
+    const baseCard = cardWithGear([
+      gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {
+        str: 35,
+        luk: 35,
+        watk: 10,
+      }),
+    ]);
+    const report = buildGearProgressionReport({
+      ...baseCard,
+      bossHistory: [
+        {
+          type: 'CHAOS_ZAKUM',
+          clears: 2,
+          firstClear: '2026-12-27',
+          lastClear: '2026-12-28',
+          bestMs: 18049,
+        },
+        {
+          type: 'CHAOS_HORNTAIL',
+          clears: 3,
+          firstClear: '2026-12-27',
+          lastClear: '2026-12-29',
+          bestMs: 45062,
+        },
+        {
+          type: 'CHAOS_CRIMSON_QUEEN',
+          clears: 1,
+          firstClear: '2026-12-21',
+          lastClear: '2026-12-21',
+          bestMs: 446466,
+        },
+        {
+          type: 'GOLLUX',
+          clears: 4,
+          firstClear: '2026-12-20',
+          lastClear: '2026-12-26',
+          bestMs: 987654,
+        },
+        {
+          type: 'CWKPQ',
+          clears: 15,
+          firstClear: '2026-12-19',
+          lastClear: '2027-01-01',
+          bestMs: 251054,
+        },
+        {
+          type: 'FUTURE_UNKNOWN_BOSS',
+          clears: 5,
+          firstClear: '2027-01-01',
+          lastClear: '2027-01-01',
+          bestMs: null,
+        },
+      ],
+    });
+    expect(report.stage.order).toBe(3);
+    expect(report.nextBoss?.name).toBe('Chaos Horntail');
+    expect(report.nextBoss?.clear).toMatchObject({
+      bossId: 'chaos-horntail',
+      bossName: 'Chaos Horntail',
+      clears: 3,
+      firstClear: '2026-12-27',
+      lastClear: '2026-12-29',
+      bestMs: 45062,
+    });
+    expect(
+      report.timeline.find((node) => node.id === 'chaos-horntail')?.bossClears,
+    ).toMatchObject([
+      {
+        bossId: 'chaos-horntail',
+        clears: 3,
+      },
+    ]);
+    expect(
+      report.timeline
+        .find((node) => node.id === 'chaos-root-abyss')
+        ?.bossClears?.map((clear) => clear.bossId),
+    ).toEqual(['crimson-queen']);
+    expect(
+      report.timeline.find((node) => node.id === 'gollux')?.bossClears?.[0]
+        ?.clears,
+    ).toBe(4);
+    expect(
+      report.timeline.some((node) =>
+        node.bossClears?.some((clear) => clear.apiType === 'FUTURE_UNKNOWN_BOSS'),
+      ),
+    ).toBe(false);
+  });
+
   it('names crafting materials in boss key-drop tooltips', () => {
     const report = buildGearProgressionReport(cardWithGear([]));
     expect(getGearItemName('4001843')).toBe('Extraordinary Energy Core (Grade S)');

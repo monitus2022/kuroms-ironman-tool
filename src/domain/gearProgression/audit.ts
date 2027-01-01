@@ -11,6 +11,7 @@ import {
 } from './stats';
 import { calculateMagicianSpellPower } from '../formula';
 import { baseRange } from './rules';
+import { getBossClearRecords } from './bossHistory';
 import { getGearItemPrimeValues } from './prime';
 import { buildGearPrimeStages } from './primeStages';
 import {
@@ -360,7 +361,11 @@ export function buildGearProgressionReport(
   const profile = characterStatProfile(card);
   const statColumns = statColumnsFromProfile(profile);
   const stage = detectGearStage(card);
-  const recommendedBosses = getNextBossRecommendations(stage);
+  const clearRecords = getBossClearRecords(card);
+  const recommendedBosses = getNextBossRecommendations(stage).map((boss) => ({
+    ...boss,
+    clear: clearRecords.get(boss.id) ?? null,
+  }));
   const nextBoss = recommendedBosses[0] ?? null;
   const timeline = buildProgressionTimeline(stage, card);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);

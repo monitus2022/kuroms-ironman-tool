@@ -42,11 +42,23 @@ export interface DetectedGearStage {
   craMissing?: string[];
 }
 
+export interface ProgressionBossClear {
+  bossId: string;
+  bossName: string;
+  apiType: string;
+  clears: number;
+  firstClear: string;
+  lastClear: string;
+  bestMs: number | null;
+}
+
 export interface NextBossRecommendation {
   id: string;
   name: string;
   order: number;
   keyItemIds: string[];
+  /** Present when the public card boss history confirms this boss was cleared. */
+  clear?: ProgressionBossClear | null;
 }
 
 export type ProgressionTimelineStatus =
@@ -81,6 +93,8 @@ export interface ProgressionTimelineNode {
   nonBossItems?: ProgressionNonBossItem[];
   nextBosses?: string[];
   keyDrops?: string[];
+  /** Confirmed clear history for this boss node or the cleared CRA group bosses. */
+  bossClears?: ProgressionBossClear[];
 }
 
 export interface GearAuditStat {
