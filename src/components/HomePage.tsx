@@ -66,7 +66,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'Character Lookup',
         scope: 'both',
         description:
-          'Review a public character's gear progression, gear audit, and equipment stats.',
+          'Review public character gear progression, gear audit, and equipment stats.',
         tab: 'characterInfo',
       },
       {
