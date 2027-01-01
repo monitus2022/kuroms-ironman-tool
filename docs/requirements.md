@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v3.5.7
+> **Version:** v3.6.0
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman and Regular players with SCS optimization, farming, boss damage tools, public character-info lookup, and a Regular-mode Hyper ETC price list. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas; persisted character state includes the selected `jobId` and Regular party buff flags `hasCallOfTheWild` / `hasEmpressPrayer`, while legacy `hasEchoOfHero` is ignored and migrated to automatic mode/job buffs).

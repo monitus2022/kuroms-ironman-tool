@@ -1,8 +1,8 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.7`.
+Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
 
-## v3.5.7 (2027-01-02) — Clearer Gollux history wording
+## v3.6.0 (2027-01-02) — Clearer Gollux history wording
 
 - **Gollux note wording:** updated the Full Progression Path note to say Gollux clears are not shown in the character info page on the KuroMS website, avoiding technical API wording
 - **Layout tweak:** moved the Overall Prime % panel between the Full Progression Path and Gear Audit so hiding/showing the path visibly shifts the sections below
