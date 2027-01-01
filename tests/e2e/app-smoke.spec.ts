@@ -391,6 +391,7 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await page.getByRole('button', { name: 'Let me input KPM', exact: true }).click();
   const kpmInput = page.getByLabel('Kills per minute (KPM)');
   await expect(kpmInput).toBeVisible();
+  await expect(kpmInput).toHaveValue('');
   await expect(page.locator('.manual-dpm-panel')).toContainText('Kuro Widget');
   await expect(page.locator('.manual-dpm-panel')).toContainText(
     'F9 to toggle on',
@@ -543,7 +544,7 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await page.keyboard.press('Escape');
   await expect(popover).toBeHidden();
 
-  await page.getByRole('tab', { name: 'Prime stages' }).click();
+  await page.getByRole('tab', { name: 'Check Prime for each stage' }).click();
   const stagesTable = page.locator('.gear-prime-stages-table').first();
   await expect(stagesTable).toBeVisible();
   for (const name of ['Clean', 'Crafted', 'Pre-scroll', 'Post-scroll', 'Fused']) {

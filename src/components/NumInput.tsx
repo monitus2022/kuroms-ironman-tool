@@ -76,8 +76,9 @@ export function NumInput({
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingCaretRef = useRef<number | null>(null);
+  const normalizedValue: Num = value ?? '';
   const [draft, setDraft] = useState(() =>
-    value === '' ? '' : String(value),
+    normalizedValue === '' ? '' : String(normalizedValue),
   );
   const [hint, setHint] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -85,8 +86,9 @@ export function NumInput({
 
   useEffect(() => {
     setDraft((previous) => {
-      if (value === '') return previous === '' ? previous : '';
-      const next = String(value);
+      const nextValue: Num = value ?? '';
+      if (nextValue === '') return previous === '' ? previous : '';
+      const next = String(nextValue);
       if (previous !== '' && Number(previous) === Number(next)) return previous;
       return next;
     });

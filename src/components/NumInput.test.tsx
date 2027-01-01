@@ -38,6 +38,18 @@ function LargeNumberHarness({ integerOnly = false }: { integerOnly?: boolean }) 
 }
 
 describe('NumInput', () => {
+  it('renders an empty field instead of undefined when no value exists', () => {
+    render(
+      <NumInput
+        aria-label="Missing value"
+        value={undefined as unknown as Num}
+        onValueChange={() => {}}
+      />,
+    );
+    const input = screen.getByLabelText('Missing value') as HTMLInputElement;
+    expect(input.value).toBe('');
+  });
+
   it('rejects out-of-range input and clamps it on blur', () => {
     render(<NumInputHarness />);
     const input = screen.getByLabelText('Test value') as HTMLInputElement;

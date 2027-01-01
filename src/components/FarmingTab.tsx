@@ -464,7 +464,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
               <span className="manual-dpm-input-row">
                 <NumInput
                   aria-label="Kills per minute (KPM)"
-                  value={farming.manualKpm}
+                  value={farming.manualKpm ?? ''}
                   min={0}
                   step="any"
                   placeholder="e.g. 100"

@@ -4,8 +4,8 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.5`.
 
 ## v3.5.5 (2027-01-02) — Gear Audit prime stages and Farming KPM mode
 
-- **Prime stages tab:** added an advanced Gear Audit view showing cumulative max main stat and attack after each stage — Clean, Crafted (+ crafting + superior gems), Pre-scroll (+ leveling + absorption), Post-scroll (+ scrolling), and Fused (+ fusion) — with per-stage bonus breakdowns and always-final fused prime for fusible items
-- **Gear Audit polish:** moved the larger Current view / Prime stages toggle to the top right and top-aligned stage rows so final stat totals line up across the row
+- **Check Prime for each stage tab:** added an advanced Gear Audit view showing cumulative max main stat and attack after each stage — Clean, Crafted (+ crafting + superior gems), Pre-scroll (+ leveling + absorption), Post-scroll (+ scrolling), and Fused (+ fusion) — with per-stage bonus breakdowns and always-final fused prime for fusible items
+- **Gear Audit polish:** moved the larger Current view / Check Prime for each stage toggle to the top right and top-aligned stage rows so final stat totals line up across the row
 - **Farming KPM mode:** added **Let me input KPM** to Farming in both Ironman and Regular modes, with a Kuro Widget (F9 → Progress → Start tracking) hint; KPM directly drives kills/hour, EXP/hour, PP/hour, ETC drops, target time, leveling, and saved farming rates
 - **Hyper Prices cleanup:** removed the long methodology paragraph above the table; the HelpHint keeps the details
 - **Scope:** prime stages show main stat and attack only, no secondary stats or character comparison; the current Gear Audit view and controls are unchanged
