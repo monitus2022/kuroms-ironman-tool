@@ -293,7 +293,10 @@ main_stat_per_scs_watt =
               <li>Hyper Stat Final / Normal / Boss Damage: 1% per Lv, 10% max each.</li>
               <li>
                 Legion bonuses: Wild Hunter Final Damage: 1% per Lv, max Lv 5 (+5%). It is added
-                to the additive Final Damage pool, not multiplied separately.
+                to the additive Final Damage pool, not multiplied separately. Other job Legion
+                bonuses include Shade Crit Damage (+5%), Night Lord Crit Rate (+5%), Xenon All
+                Stats (+50), and Mercedes Cooldown Reduction (+5%); see the Upgrade Priority
+                guide for the recommended order.
               </li>
             </ul>
           </section>

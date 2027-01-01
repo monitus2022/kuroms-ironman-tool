@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v3.5.2
+> **Version:** v3.5.3
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman and Regular players with SCS optimization, farming, boss damage tools, public character-info lookup, and a Regular-mode Hyper ETC price list. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas; persisted character state includes the selected `jobId` and Regular party buff flags `hasCallOfTheWild` / `hasEmpressPrayer`, while legacy `hasEchoOfHero` is ignored and migrated to automatic mode/job buffs).
@@ -157,7 +157,7 @@ Defaults:
 - Hyper 2: Reinforce Lv 10, Bossrush Lv 10
 - Hyper 3: Extra Lines Lv 10, Final Damage Lv 10
 - Hyper Stat: Final Damage Lv 10, Normal Damage Lv 10, Boss Damage Lv 10
-- Legion bonuses: **Wild Hunter Final Damage** Lv 0 default, max Lv 5; scales linearly `1%` per Lv to `5%` Final Damage at Lv 5 and is added to the main additive Final Damage % pool (not a separate multiplier)
+- Legion bonuses: **Wild Hunter Final Damage** Lv 0 default, max Lv 5; scales linearly `1%` per Lv to `5%` Final Damage at Lv 5 and is added to the main additive Final Damage % pool (not a separate multiplier). Full job-specific Legion bonus details (max Lv 5, linear except Dawn Warrior HP) are documented in `docs/game-knowledge/legion_bonuses.md`; My Character currently models Wild Hunter Final Damage only.
 - Buffs & passives: Kuro's Blessing always active `+5%` Boss Damage (read-only); Soul Splitter checkbox default on (`hasSoulSplitter = true`) and `+10%` Boss Damage while checked; both affect Boss mode only and are not added to Farming
 - Guild skill: Final Damage `2%`, Normal Damage `12%`, Boss Damage `2%`
 - Gear: one `0%` item in each damage group with an empty name showing the `Source name` placeholder (legacy literal `Gear / source` placeholders clear on load); gear/skill rows use unique per-row accessible labels
@@ -178,7 +178,7 @@ Hyper skill behavior:
 - Hyper 3 Extra Lines: adds an extra damage line to active skills except the Hyper 3 FMA itself, scaling linearly from `0%` to `20%` at Lv 10.
 - Hyper 3 Final Damage: `1%` per Lv, `10%` max; applies to active skills except the Hyper 3 FMA itself.
 - Hyper Stat Final/Normal/Boss Damage: `1%` per Lv, `10%` max each. Normal is used in Farming; Boss is used in the Boss Calculator.
-- Legion bonuses scale linearly from Lv 0 to Lv 5. Wild Hunter gives Final Damage `1%` per Lv, `5%` max; it joins the additive Final Damage % pool with Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, and Gear Final Damage (confirmed additive by Kurobot, `(100 + totalFD%) / 100`). Skill-specific riders such as Hyper 1 Reinforce, Hyper 3 buff/Epic Adventure, and dedicated class/debuff effects remain separate multiplicative steps.
+- Legion bonuses scale linearly from Lv 0 to Lv 5, except Dawn Warrior HP (non-linear). Wild Hunter gives Final Damage `1%` per Lv, `5%` max; it joins the additive Final Damage % pool with Hyper 2 Reinforce, Hyper Stat Final Damage, Guild Final Damage, and Gear Final Damage (confirmed additive by Kurobot, `(100 + totalFD%) / 100`). Skill-specific riders such as Hyper 1 Reinforce, Hyper 3 buff/Epic Adventure, and dedicated class/debuff effects remain separate multiplicative steps. Full job-specific details are in `docs/game-knowledge/legion_bonuses.md`; the Upgrade Priority guide order is Wild Hunter > Shade / Night Lord (crit damage/rate) > Xenon > Mercedes > generic main stat > situational utility.
 - Hyper 3 also provides the FMA skill.
 
 ### Gear defaults and examples
