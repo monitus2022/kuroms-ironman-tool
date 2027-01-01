@@ -393,52 +393,6 @@ export function GearProgressionPanel({
       </section>
       </div>
 
-      <section className="card gear-prime-panel" aria-labelledby="gear-prime-title">
-        <div className="card-header">
-          <div className="card-title">
-            <h2 id="gear-prime-title">Overall Prime %</h2>
-            <HelpHint text={primeHelpText} />
-          </div>
-        </div>
-        {overallPrime ? (
-          <div className="gear-prime-panel-body">
-            <div className="gear-prime-panel-score">
-              <strong>{formatPercent(overallPrime.percent, 1)}</strong>
-              <span>
-                current / full-prime estimated{' '}
-                {isMagicianBasis ? 'spell power' : 'range'}
-              </span>
-            </div>
-            <div className="gear-prime-panel-ranges">
-              <div className="stat-box">
-                <span>
-                  {`Estimated current ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
-                </span>
-                <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
-              </div>
-              <div className="stat-box">
-                <span>
-                  {`Estimated full-prime ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
-                </span>
-                <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
-              </div>
-              {overallPrime.unknownItemCount > 0 && (
-                <div className="stat-box">
-                  <span>Prime unknown</span>
-                  <strong>{overallPrime.unknownItemCount}</strong>
-                </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <p className="sim-placeholder">
-            {rangeBasis
-              ? 'No recognized gear prime values to compare.'
-              : unavailableReasonMessage ?? 'Gain basis unavailable.'}
-          </p>
-        )}
-      </section>
-
       <section
         className="card gear-timeline-card"
         id="gear-progression-timeline"
@@ -448,7 +402,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not reported by the API and stay unconfirmed." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not shown in the character info page on the KuroMS website and stay unconfirmed." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -569,8 +523,54 @@ export function GearProgressionPanel({
           </ol>
         </div>
         <p className="gear-timeline-history-note">
-          Note: Gollux clears are not reported by the API, so Gollux stays unconfirmed.
+          Note: Gollux clears are not shown in the character info page on the KuroMS website, so Gollux stays unconfirmed.
         </p>
+      </section>
+
+      <section className="card gear-prime-panel" aria-labelledby="gear-prime-title">
+        <div className="card-header">
+          <div className="card-title">
+            <h2 id="gear-prime-title">Overall Prime %</h2>
+            <HelpHint text={primeHelpText} />
+          </div>
+        </div>
+        {overallPrime ? (
+          <div className="gear-prime-panel-body">
+            <div className="gear-prime-panel-score">
+              <strong>{formatPercent(overallPrime.percent, 1)}</strong>
+              <span>
+                current / full-prime estimated{' '}
+                {isMagicianBasis ? 'spell power' : 'range'}
+              </span>
+            </div>
+            <div className="gear-prime-panel-ranges">
+              <div className="stat-box">
+                <span>
+                  {`Estimated current ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
+                </span>
+                <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
+              </div>
+              <div className="stat-box">
+                <span>
+                  {`Estimated full-prime ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
+                </span>
+                <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
+              </div>
+              {overallPrime.unknownItemCount > 0 && (
+                <div className="stat-box">
+                  <span>Prime unknown</span>
+                  <strong>{overallPrime.unknownItemCount}</strong>
+                </div>
+              )}
+            </div>
+          </div>
+        ) : (
+          <p className="sim-placeholder">
+            {rangeBasis
+              ? 'No recognized gear prime values to compare.'
+              : unavailableReasonMessage ?? 'Gain basis unavailable.'}
+          </p>
+        )}
       </section>
 
       <GearAuditTable

@@ -8,9 +8,10 @@ import {
 
 describe('app routing', () => {
   it('maps every Ironman and Regular tab to a unique canonical path', () => {
+    expect(getRoutePath('ironman', 'home')).toBe('/');
     expect(getRoutePath('ironman', 'scs')).toBe('/ironman/scs');
     expect(getRoutePath('ironman', 'farming')).toBe('/ironman/farming');
-    expect(getRoutePath('ironman', 'boss')).toBe('/ironman/boss');
+    expect(getRoutePath('ironman', 'boss')).toBe('/ironman/bossing');
     expect(getRoutePath('ironman', 'characterInfo')).toBe(
       '/ironman/character-lookup',
     );
@@ -19,6 +20,7 @@ describe('app routing', () => {
     expect(getRoutePath('ironman', 'hyperPrices')).toBeNull();
     expect(getRoutePath('ironman', 'regulars')).toBeNull();
 
+    expect(getRoutePath('regular', 'home')).toBe('/');
     expect(getRoutePath('regular', 'hyperPrices')).toBe(
       '/regular/hyper-prices',
     );
@@ -31,6 +33,19 @@ describe('app routing', () => {
     expect(getRoutePath('regular', 'rankings')).toBe('/regular/rankings');
     expect(getRoutePath('regular', 'character')).toBe('/regular/character');
     expect(getRoutePath('regular', 'boss')).toBeNull();
+  });
+
+  it('resolves the canonical Bossing path and redirects the legacy Boss URL', () => {
+    expect(resolveAppLocation('/ironman/bossing', 'regular')).toEqual({
+      route: { mode: 'ironman', tab: 'boss' },
+      canonicalPath: '/ironman/bossing',
+      needsReplace: false,
+    });
+    expect(resolveAppLocation('/ironman/boss', 'regular')).toEqual({
+      route: { mode: 'ironman', tab: 'boss' },
+      canonicalPath: '/ironman/bossing',
+      needsReplace: true,
+    });
   });
 
   it('resolves valid mode paths without rewriting the URL', () => {
@@ -69,14 +84,14 @@ describe('app routing', () => {
       needsReplace: true,
     });
     expect(resolveAppLocation('/', 'ironman')).toEqual({
-      route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/scs',
-      needsReplace: true,
+      route: { mode: 'ironman', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: false,
     });
     expect(resolveAppLocation('/', 'regular')).toEqual({
-      route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/scs',
-      needsReplace: true,
+      route: { mode: 'regular', tab: 'home' },
+      canonicalPath: '/',
+      needsReplace: false,
     });
     expect(resolveAppLocation('/regular/farming/', 'ironman')).toEqual({
       route: { mode: 'regular', tab: 'farming' },
@@ -85,25 +100,25 @@ describe('app routing', () => {
     });
   });
 
-  it('falls back to the mode default for invalid paths and unknown routes', () => {
+  it('redirects invalid paths and unknown routes to the home page', () => {
     expect(resolveAppLocation('/regular/boss', 'ironman')).toEqual({
-      route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/scs',
+      route: { mode: 'regular', tab: 'home' },
+      canonicalPath: '/',
       needsReplace: true,
     });
     expect(resolveAppLocation('/ironman/hyper-prices', 'regular')).toEqual({
-      route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/scs',
+      route: { mode: 'ironman', tab: 'home' },
+      canonicalPath: '/',
       needsReplace: true,
     });
     expect(resolveAppLocation('/unknown/path', 'ironman')).toEqual({
-      route: { mode: 'ironman', tab: 'scs' },
-      canonicalPath: '/ironman/scs',
+      route: { mode: 'ironman', tab: 'home' },
+      canonicalPath: '/',
       needsReplace: true,
     });
     expect(resolveAppLocation('/unknown/path', 'regular')).toEqual({
-      route: { mode: 'regular', tab: 'scs' },
-      canonicalPath: '/regular/scs',
+      route: { mode: 'regular', tab: 'home' },
+      canonicalPath: '/',
       needsReplace: true,
     });
   });

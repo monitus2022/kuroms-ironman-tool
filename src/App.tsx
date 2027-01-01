@@ -12,6 +12,7 @@ import { FarmingTab } from './components/FarmingTab';
 import { ForRegularsTab } from './components/ForRegularsTab';
 import { HyperPricesTab } from './components/HyperPricesTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
+import { HomePage } from './components/HomePage';
 import { MathDocsDialog } from './components/MathDocsDialog';
 import { PatchNotesDialog } from './components/PatchNotesDialog';
 import { RangeQuickCalculatorCard } from './components/RangeQuickCalculatorCard';
@@ -45,7 +46,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.5.6';
+const APP_VERSION = '3.6.0';
 const APP_UPDATED = '2027-01-02';
 
 interface NavTabDef {
@@ -56,15 +57,17 @@ interface NavTabDef {
 }
 
 const IRONMAN_TABS: NavTabDef[] = [
+  { key: 'home', label: 'Home' },
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
-  { key: 'boss', label: 'Boss Calculator', navLabel: 'Boss' },
+  { key: 'boss', label: 'Bossing', navLabel: 'Bossing' },
   { key: 'characterInfo', label: 'Character Lookup' },
   { key: 'rankings', label: 'Ironman Ranking' },
   { key: 'character', label: 'My Character' },
 ];
 
 const REGULAR_TABS: NavTabDef[] = [
+  { key: 'home', label: 'Home' },
   { key: 'scs', label: 'SCS Optimizer' },
   { key: 'regulars', label: 'SCS Market Comparison', navLabel: 'SCS Market' },
   { key: 'hyperPrices', label: 'Hyper Prices' },
@@ -537,6 +540,15 @@ export default function App() {
       </nav>
 
       <main className="workspace">
+        {tab === 'home' && (
+          <HomePage
+            mode={mode}
+            onNavigate={(nextMode, nextTab) =>
+              applyRoute({ mode: nextMode, tab: nextTab }, { scroll: true })
+            }
+          />
+        )}
+
         {showCharacterOnboarding && (
           <CharacterOnboardingCard
             state={state}
@@ -626,7 +638,7 @@ export default function App() {
           />
         )}
 
-        {tab !== 'character' && (
+        {tab !== 'character' && tab !== 'home' && (
           <div className="panel-grid">
             {tab === 'farming' &&
               (!calculatedDpmSupported && farmingDpmMode === 'calculate' ? (

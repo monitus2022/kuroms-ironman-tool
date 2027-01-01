@@ -102,13 +102,14 @@ const minimalCharacterCard = {
 };
 
 test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Quick Roll Calculator' })).toBeVisible();
   for (const name of [
+    'Home',
     'SCS Optimizer',
     'Farming Calculator',
-    'Boss Calculator',
+    'Bossing',
     'Character Lookup',
     'Ironman Ranking',
     'Guides',
@@ -174,7 +175,7 @@ test('navigates main tabs, guides, themed dialogs, and patch notes', async ({ pa
 });
 
 test('SCS Step 0 onboarding saves once and disappears', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   const step0 = page.locator('.scs-step').filter({ hasText: 'Step 0' });
   await expect(step0).toBeVisible();
   const card = page.locator('.character-onboarding-card');
@@ -279,7 +280,7 @@ test('Magician SCS Optimizer and SCS Market use Spell Power', async ({ page }) =
 });
 
 test('Legion bonus input updates, displays, persists, and survives reload', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   const legionInput = page.getByLabel('Wild Hunter Legion Final Damage level');
   await expect(legionInput).toHaveValue('0');
@@ -299,7 +300,7 @@ test('Legion bonus input updates, displays, persists, and survives reload', asyn
 });
 
 test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
   await page.getByRole('button', { name: 'Let me input my DPM', exact: true }).click();
   await page.getByLabel('Manual DPM (from game)').fill('5000000000');
@@ -426,7 +427,7 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
 });
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await expect(page.getByRole('heading', { name: 'Batch SCS Planner' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Scroll Outcome Matrix' })).toBeVisible();
   await expect(page.locator('.scs-outcome-cell.accepted-rank')).toHaveCount(10);
@@ -473,7 +474,8 @@ test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Compare Two Thresholds' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Active Thresholds' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Boss Calculator', exact: true }).click();
+  await page.getByRole('button', { name: 'Bossing', exact: true }).click();
+  await expect(page).toHaveURL(/\/ironman\/bossing$/);
   const bossIcon = page.locator('.boss-icon-banner .mob-select-icon');
   await expect(bossIcon).toHaveAttribute('src', '/mob-icons/1210102.png');
   await expectImageLoaded(bossIcon);
@@ -520,7 +522,7 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     await route.fulfill({ status: 404, body: 'Portrait not available.' });
   });
 
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await page.getByRole('button', { name: 'Character Lookup', exact: true }).click();
   const igName = page.locator('input[placeholder="e.g. EclairFarron"]');
   await igName.fill('EclairFarron');
@@ -619,6 +621,6 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
 });
 
 test('Cloudflare Web Analytics beacon stays disabled on localhost', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await expect(page.locator('script[src*="cloudflareinsights.com"]')).toHaveCount(0);
 });

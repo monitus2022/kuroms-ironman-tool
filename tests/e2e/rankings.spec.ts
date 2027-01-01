@@ -104,7 +104,7 @@ test('Rankings keeps Group Ironman off by default, loads on toggle, and shows gr
     );
   });
 
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await page.getByRole('button', { name: 'Ironman Ranking', exact: true }).click();
   await expect(page.getByText('SoloOne')).toBeVisible();
   await expect(page.getByText('GroupOne')).toHaveCount(0);
@@ -187,7 +187,7 @@ test('Rankings solo-only load makes zero group requests', async ({ page }) => {
     );
   });
 
-  await page.goto('/');
+  await page.goto('/ironman/scs');
   await page.getByRole('button', { name: 'Ironman Ranking', exact: true }).click();
   await expect(page.getByText('SoloOne')).toBeVisible();
   expect(requested.some((path) => path.includes('group'))).toBe(false);

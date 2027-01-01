@@ -1,6 +1,13 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
+Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
+
+## v3.6.0 (2027-01-02) — Home page, Bossing tab, and progression polish
+
+- **Gollux note wording:** updated the Full Progression Path note to say Gollux clears are not shown in the character info page on the KuroMS website, avoiding technical API wording
+- **Layout tweak:** moved the Overall Prime % panel between the Full Progression Path and Gear Audit so hiding/showing the path visibly shifts the sections below
+- **Bossing tab:** renamed the Ironman **Boss** navigation tab to **Bossing**, moved its canonical URL to `/ironman/bossing`, and kept `/ironman/boss` redirecting to the new path
+- **Home page:** `/` is now a shared Home page with short descriptions grouped by purpose (Plan & Calculate, Lookup & Rankings, Market & Prices), plus links to the KuroMS website and database; Home is also in the nav. Unknown paths and invalid/cross-mode routes redirect to Home; mode roots, trailing slashes, and legacy `/ironman/boss` keep their redirects
 
 ## v3.5.6 (2027-01-02) — Consolidated Gear Audit tabs
 
@@ -9,7 +16,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
 - **Farming mob icon:** centered the selected mob icon in the Farming Location panel instead of only above the mob selector
 - **Overall Prime % labels:** removed the top-right badge and renamed the current/full-prime range boxes with `(gear only)`
 - **Full Progression Path:** removed the Lv 250 / Lv 270 level-milestone row
-- **Boss clear confirmation:** parses public card `history.bosses` and adds supporting **Cleared** badges on timeline bosses/CRA bosses plus an **Already cleared on this character** note for a recommended next boss; gear stage remains primary and missing/unknown history is treated as unknown. Gollux is mapped but noted as unconfirmed because KuroMS's API does not report Gollux clears
+- **Boss clear confirmation:** parses public card `history.bosses` and adds supporting **Cleared** badges on timeline bosses/CRA bosses plus an **Already cleared on this character** note for a recommended next boss; gear stage remains primary and missing/unknown history is treated as unknown. Gollux is mapped but noted as unconfirmed because Gollux clears are not shown in the character info page on the KuroMS website
 
 ## v3.5.5 (2027-01-02) — Gear Audit prime stages and Farming KPM mode
 

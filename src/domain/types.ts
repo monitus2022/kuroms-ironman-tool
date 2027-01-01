@@ -220,6 +220,7 @@ export interface AppState {
 }
 
 export type TabKey =
+  | 'home'
   | 'farming'
   | 'boss'
   | 'scs'

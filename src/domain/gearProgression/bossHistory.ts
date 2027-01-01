@@ -12,8 +12,8 @@ const API_BOSS_TYPE_TO_PROGRESSION_ID: Record<string, string> = {
   VONLEON: 'von-leon',
   CYGNUS: 'cygnus',
   ARKARIUM: 'arkarium',
-  // Gollux is mapped for completeness, but the current API omits Gollux
-  // clears from `history.bosses` even when the character has cleared it.
+  // Gollux is mapped for completeness, but the KuroMS character info page
+  // does not show Gollux clears even when the character has cleared it.
   GOLLUX: 'gollux',
   MAGNUS_HARD: 'magnus',
   CHAOS_CRIMSON_QUEEN: 'crimson-queen',

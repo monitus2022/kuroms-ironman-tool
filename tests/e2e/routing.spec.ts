@@ -37,8 +37,9 @@ test('direct mode URLs, roots, and root redirects resolve to canonical pages', a
   await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
 
   await page.goto('/');
-  await expect(page).toHaveURL(/\/ironman\/scs$/);
-  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'KuroMS Toolkit', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
 
   await page.goto('/regular/scs-market');
   await expect(page).toHaveURL(/\/regular\/scs-market$/);
@@ -47,11 +48,24 @@ test('direct mode URLs, roots, and root redirects resolve to canonical pages', a
   ).toBeVisible();
 
   await page.goto('/');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'KuroMS Toolkit', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
+
+  const homeLinks = page.locator('.home-link-grid a');
+  await expect(homeLinks.filter({ hasText: 'KuroMS Website' })).toHaveAttribute(
+    'href',
+    'https://playkuro.com/',
+  );
+  await expect(homeLinks.filter({ hasText: 'KuroMS Database' })).toHaveAttribute(
+    'href',
+    'https://playkuro.com/database/',
+  );
+  await page.getByRole('button', { name: 'Open SCS Optimizer' }).click();
   await expect(page).toHaveURL(/\/regular\/scs$/);
   await expect(
     page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
 });
 
 test('mode switch, tabs, reload, and browser history keep URLs in sync', async ({
@@ -116,20 +130,28 @@ test('mode switch, tabs, reload, and browser history keep URLs in sync', async (
   await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
 });
 
-test('invalid or cross-mode nested routes fall back to that mode default page', async ({
+test('invalid or cross-mode nested routes redirect to the home page', async ({
   page,
 }) => {
   await mockEmptyMarket(page);
 
   await page.goto('/regular/boss');
-  await expect(page).toHaveURL(/\/regular\/scs$/);
-  await expect(
-    page.getByRole('heading', { name: 'SCS Optimizer', level: 2 }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'KuroMS Toolkit', level: 2 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'KuroMS Regular Tool', level: 1 })).toBeVisible();
+
+  await page.goto('/ironman/boss');
+  await expect(page).toHaveURL(/\/ironman\/bossing$/);
+  await expect(page.getByRole('heading', { name: 'Boss', exact: true })).toBeVisible();
 
   await page.goto('/ironman/hyper-prices');
-  await expect(page).toHaveURL(/\/ironman\/scs$/);
-  await expect(page.getByRole('heading', { name: 'SCS Optimizer', level: 2 })).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'KuroMS Ironman Tool', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'KuroMS Toolkit', level: 2 })).toBeVisible();
+
+  await page.goto('/unknown/path');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading', { name: 'KuroMS Toolkit', level: 2 })).toBeVisible();
 
   await page.goto('/ironman/farming/');
   await expect(page).toHaveURL(/\/ironman\/farming$/);
