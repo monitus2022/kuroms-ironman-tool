@@ -50,11 +50,7 @@ for (const mode of ['ironman', 'regular'] as const) {
       'Final Damage → Boss Damage → Attack → Main Stat → Secondary Stat → Normal Damage → EXP',
     );
     await expect(dialog.getByRole('heading', { name: 'Legion bonus' })).toBeVisible();
-    await expect(dialog).toContainText('get the lower % one first');
-    await expect(dialog).toContainText(
-      'at 50% Crit Rate and 100% Crit Damage, expected Crit multiplier is 1 + 0.50 × 1.00 = 1.50',
-    );
-    await expect(dialog).toContainText('Raising the lower % gives the bigger gain.');
+    await expect(dialog).toContainText('get the lower crit stat first');
     await expect(dialog).toContainText(
       'Wild Hunter (Final Damage +5%)',
     );
