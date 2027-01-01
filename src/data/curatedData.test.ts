@@ -137,20 +137,17 @@ describe('curated data integrity', () => {
     }
   });
 
-  it('uses canonical 153 Hand Cannon items without duplicate 149 gun-stat entries', () => {
-    const duplicateIds = ['1492717', '1492785', '1492812', '1492815'];
-    for (const itemId of duplicateIds) {
-      expect(itemIds.has(itemId), `duplicate item ${itemId} should be removed`).toBe(false);
-      expect(allSetItemIds.has(itemId), `duplicate item ${itemId} should not be in gear sets`).toBe(
-        false,
+  it('keeps live 149-band Hand Cannons and excludes unobtainable 1532xxx stubs', () => {
+    for (const itemId of ['1492717', '1492785', '1492812', '1492815']) {
+      expect(itemIds.has(itemId), `live Hand Cannon ${itemId} missing from references`).toBe(true);
+      expect(allSetItemIds.has(itemId), `live Hand Cannon ${itemId} missing from gear sets`).toBe(
+        true,
       );
     }
     for (const itemId of ['1532018', '1532098', '1532131', '1532151']) {
-      expect(itemIds.has(itemId), `canonical Hand Cannon ${itemId} missing from references`).toBe(
-        true,
-      );
-      expect(allSetItemIds.has(itemId), `canonical Hand Cannon ${itemId} missing from gear sets`).toBe(
-        true,
+      expect(itemIds.has(itemId), `unobtainable stub ${itemId} should be removed`).toBe(false);
+      expect(allSetItemIds.has(itemId), `unobtainable stub ${itemId} should not be in gear sets`).toBe(
+        false,
       );
     }
   });

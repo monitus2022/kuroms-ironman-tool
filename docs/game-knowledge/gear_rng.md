@@ -198,4 +198,5 @@ Superior gear (Dominator Pendant, Superior Gollux, Tyrant Belts, Eternal Rings, 
   - Tyrant set -> AbsoLab set
   - Fafnir set -> AbsoLab set
 - Nothing beyond AbsoLab is known yet.
+- Hand Cannon item IDs: KuroMS maps Cannoneer Hand Cannons into the `149` Gun weapon band for v83 compatibility. The live playable Hand Cannons use `14927xx` / `14928xx` IDs (for example `1492717` Shark Tooth Supernova, `1492785` Fafnir Lost Cannon, `1492812` Royal Von Leon Siege Gun, and `1492815` AbsoLab Blast Cannon) and intentionally carry Gun-band stats. The `1532xxx` entries in KuroDB/WZ are unobtainable reference stubs (except `1532144`, used only as a statless starter NX cannon cover); do not add those stubs to curated progression, RNG, or fusion data.
 - Fusing has no RNG by itself, but it uses crafted + fused gear from previous stage, so it has stacked layer of RNG
