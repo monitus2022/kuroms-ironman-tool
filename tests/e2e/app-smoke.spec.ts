@@ -43,6 +43,24 @@ const minimalCharacterCard = {
     etaDays: 27,
     lastFullWeekExp: 81_071_152_700_547,
   },
+  history: {
+    bosses: [
+      {
+        type: 'CYGNUS',
+        clears: 4,
+        firstClear: '2026-12-19',
+        lastClear: '2027-01-01',
+        bestMs: 33827,
+      },
+      {
+        type: 'ARKARIUM',
+        clears: 2,
+        firstClear: '2026-12-19',
+        lastClear: '2026-12-26',
+        bestMs: 108604,
+      },
+    ],
+  },
   equipment: {
     gear: [
       {
@@ -307,15 +325,17 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expectImageLoaded(hyperIcon);
 
   const mobIconBox = await mobIcon.boundingBox();
+  const farmingCardBox = await page.locator('.farming-location-card').boundingBox();
   const mobSelectBox = await page.locator('.farming-location-card select').first().boundingBox();
   const mobHpBox = await page.locator('.farming-mob-hp .stat-box').boundingBox();
   expect(mobIconBox).not.toBeNull();
+  expect(farmingCardBox).not.toBeNull();
   expect(mobSelectBox).not.toBeNull();
   expect(mobHpBox).not.toBeNull();
   expect(mobIconBox!.y + mobIconBox!.height).toBeLessThanOrEqual(mobSelectBox!.y);
   expect(
     Math.abs(
-      mobIconBox!.x + mobIconBox!.width / 2 - (mobSelectBox!.x + mobSelectBox!.width / 2),
+      mobIconBox!.x + mobIconBox!.width / 2 - (farmingCardBox!.x + farmingCardBox!.width / 2),
     ),
   ).toBeLessThan(2);
   expect(mobIconBox!.width).toBeGreaterThanOrEqual(90);
@@ -509,12 +529,26 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(page.getByRole('heading', { name: 'EclairFarron', level: 2 })).toBeVisible();
   expect(cardRequests).toBe(1);
   await expect(page.getByRole('heading', { name: 'Gear Audit' })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Gear Progression' })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Current view' })).toBeVisible();
+  await expect(
+    page.getByRole('tab', { name: 'Check Prime for each stage' }),
+  ).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Equipment Stats' })).toBeVisible();
+  await expect(page.locator('.gear-progression-summary')).toContainText(
+    'Already cleared on this character',
+  );
+  await expect(page.locator('.gear-timeline-card')).toContainText('Cleared');
+  await expect(page.locator('.gear-timeline-history-note')).toContainText(
+    'Gollux',
+  );
   const primePanel = page.locator('.gear-prime-panel');
   await expect(primePanel).toBeVisible();
   await expect(primePanel).toContainText('Overall Prime %');
   await expect(primePanel.locator('.gear-prime-panel-score strong')).toContainText('%');
-  await expect(primePanel).toContainText('Estimated current max range');
-  await expect(primePanel).toContainText('Estimated full-prime max range');
+  await expect(primePanel).toContainText('Estimated current max range (gear only)');
+  await expect(primePanel).toContainText('Estimated full-prime max range (gear only)');
+  await expect(primePanel).not.toContainText('Gear-based estimate');
   await expect(page.locator('.gear-progression-summary')).not.toContainText(
     'Overall Prime %',
   );

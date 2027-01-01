@@ -257,7 +257,7 @@ export function CharacterInfoTab({
         <div className="card-header">
           <div className="card-title">
             <h2>Character Lookup</h2>
-            <HelpHint text="Looks up a public KuroMS character card by IGN for Equipment Stats and Gear Progression, or compares two public characters by gear slot in Compare two mode. This page is read-only and never changes your saved My Character stats or calculator results. The last successfully loaded single IGN is remembered in this browser." />
+            <HelpHint text="Looks up a public KuroMS character card by IGN for Gear Progression and Gear Audit (including Equipment Stats), or compares two public characters by gear slot in Compare two mode. This page is read-only and never changes your saved My Character stats or calculator results. The last successfully loaded single IGN is remembered in this browser." />
           </div>
           <span className="badge">KuroMS Lookup</span>
         </div>

@@ -1,6 +1,15 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.5`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
+
+## v3.5.6 (2027-01-02) — Consolidated Gear Audit tabs
+
+- **Gear Audit tabs:** moved **Equipment Stats** into Gear Audit as the third tab alongside **Current view** and **Check Prime for each stage**, removing the separate top-level Gear Progression / Equipment Stats switcher
+- **Equipment Stats view:** keeps the Equipment & Item Stats table, totals warning, collapsed no-stat cosmetic/pet lists, and the Range Gain Basis / Spell Power Basis card below Gear Audit
+- **Farming mob icon:** centered the selected mob icon in the Farming Location panel instead of only above the mob selector
+- **Overall Prime % labels:** removed the top-right badge and renamed the current/full-prime range boxes with `(gear only)`
+- **Full Progression Path:** removed the Lv 250 / Lv 270 level-milestone row
+- **Boss clear confirmation:** parses public card `history.bosses` and adds supporting **Cleared** badges on timeline bosses/CRA bosses plus an **Already cleared on this character** note for a recommended next boss; gear stage remains primary and missing/unknown history is treated as unknown. Gollux is mapped but noted as unconfirmed because KuroMS's API does not report Gollux clears
 
 ## v3.5.5 (2027-01-02) — Gear Audit prime stages and Farming KPM mode
 

@@ -5,6 +5,7 @@ import {
   getGearItemName,
   type AuditedGearItem,
   type GearFusionSuggestion,
+  type ProgressionBossClear,
   type ProgressionTimelineNode,
   type GearRangeWeights,
 } from '../domain/gearProgression';
@@ -21,7 +22,12 @@ import {
 } from '../domain/gearComparison';
 import { calculateCharacterGearPrime } from '../domain/characterGearPrime';
 import { MAGICIAN_SPELL_POWER_INT_THRESHOLD } from '../domain/formula';
-import { formatNumber, formatPercent, formatShortNumber } from '../format';
+import {
+  formatDurationSeconds,
+  formatNumber,
+  formatPercent,
+  formatShortNumber,
+} from '../format';
 import { HelpHint } from './HelpHint';
 import { GearAuditTable, type RangeBuffKey } from './GearAuditTable';
 
@@ -117,6 +123,16 @@ function timelineMarker(node: ProgressionTimelineNode): string {
   if (node.status === 'current') return '●';
   if (node.status === 'next') return '→';
   return '○';
+}
+
+function bossClearTitle(clear: ProgressionBossClear): string {
+  const parts = [`Cleared ${formatNumber(clear.clears, 0)}×`];
+  if (clear.firstClear) parts.push(`first ${clear.firstClear}`);
+  if (clear.lastClear) parts.push(`last ${clear.lastClear}`);
+  if (clear.bestMs !== null) {
+    parts.push(`best ${formatDurationSeconds(clear.bestMs / 1000)}`);
+  }
+  return parts.join(' · ');
 }
 
 interface GearProgressionPanelProps {
@@ -236,6 +252,9 @@ export function GearProgressionPanel({
         .filter((name) => !name.startsWith('Item '))
         .slice(0, 5)
     : [];
+  const recommendedBossClears = report.recommendedBosses
+    .map((boss) => boss.clear)
+    .filter((clear): clear is ProgressionBossClear => Boolean(clear));
 
   return (
     <>
@@ -294,6 +313,17 @@ export function GearProgressionPanel({
                     : 'Next progression boss'
                   : 'No further boss in the progression list'}
             </small>
+            {recommendedBossClears.length > 0 && (
+              <small className="stat-sub gear-next-boss-cleared">
+                Already cleared on this character:{' '}
+                {recommendedBossClears
+                  .map(
+                    (clear) =>
+                      `${clear.bossName} ×${formatNumber(clear.clears, 0)}`,
+                  )
+                  .join(' · ')}
+              </small>
+            )}
           </div>
           <div className="stat-box">
             <span>Gear pieces checked</span>
@@ -369,7 +399,6 @@ export function GearProgressionPanel({
             <h2 id="gear-prime-title">Overall Prime %</h2>
             <HelpHint text={primeHelpText} />
           </div>
-          {overallPrime && <span className="badge">Gear-based estimate</span>}
         </div>
         {overallPrime ? (
           <div className="gear-prime-panel-body">
@@ -383,14 +412,13 @@ export function GearProgressionPanel({
             <div className="gear-prime-panel-ranges">
               <div className="stat-box">
                 <span>
-                  Estimated current {isMagicianBasis ? 'spell power' : 'max range'}
+                  {`Estimated current ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
                 </span>
                 <strong>{formatShortNumber(overallPrime.currentMaxRange)}</strong>
               </div>
               <div className="stat-box">
                 <span>
-                  Estimated full-prime{' '}
-                  {isMagicianBasis ? 'spell power' : 'max range'}
+                  {`Estimated full-prime ${isMagicianBasis ? 'spell power' : 'max range'} (gear only)`}
                 </span>
                 <strong>{formatShortNumber(overallPrime.primeMaxRange)}</strong>
               </div>
@@ -420,7 +448,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear, and Lv 250 and Lv 270 milestone items appear below the path. Statuses reflect equipped boss gear only, not boss clears." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not reported by the API and stay unconfirmed." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -458,6 +486,21 @@ export function GearProgressionPanel({
                     <span className="gear-mini-badge gear-upcoming-badge">
                       Upcoming
                     </span>
+                  )}
+                  {node.bossClears && node.bossClears.length > 0 && (
+                    <div className="gear-timeline-clears">
+                      {node.bossClears.map((clear) => (
+                        <span
+                          key={clear.bossId}
+                          className="gear-mini-badge gear-cleared-badge"
+                          title={bossClearTitle(clear)}
+                        >
+                          {node.kind === 'group'
+                            ? `✓ ${clear.bossName} ×${formatNumber(clear.clears, 0)}`
+                            : `Cleared ×${formatNumber(clear.clears, 0)}`}
+                        </span>
+                      ))}
+                    </div>
                   )}
                   {node.kind === 'group' && node.bosses && (
                     <span className="gear-timeline-sub">
@@ -525,30 +568,9 @@ export function GearProgressionPanel({
             ))}
           </ol>
         </div>
-        {report.nonBossLevelMilestones.length > 0 && (
-          <div className="gear-timeline-level-milestones">
-            <span className="gear-timeline-nonboss-label">
-              Level milestones
-            </span>
-            <ul
-              className="gear-timeline-pieces gear-timeline-nonboss-list"
-              aria-label="Level milestone non-boss progression items"
-            >
-              {report.nonBossLevelMilestones.map((item) => (
-                <li
-                  key={item.itemId}
-                  className={item.equipped ? 'is-equipped' : 'is-missing'}
-                  title={`${item.name}: ${item.equipped ? 'equipped' : 'not equipped'} · ${item.obtainedBy}`}
-                >
-                  <span aria-hidden="true">
-                    {item.equipped ? '✓' : '○'}
-                  </span>{' '}
-                  {item.name} ({item.timingLabel})
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <p className="gear-timeline-history-note">
+          Note: Gollux clears are not reported by the API, so Gollux stays unconfirmed.
+        </p>
       </section>
 
       <GearAuditTable
@@ -564,6 +586,8 @@ export function GearProgressionPanel({
         onRangeBuffChange={onRangeBuffChange}
         mapleWarriorLevel={mapleWarriorLevel}
         onMapleWarriorLevelChange={onMapleWarriorLevelChange}
+        card={card}
+        rangeBasisUnavailableReason={rangeBasisUnavailableReason}
       />
     </>
   );

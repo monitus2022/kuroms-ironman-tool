@@ -53,6 +53,26 @@ function minimalPayload() {
       etaDays: 27,
       lastFullWeekExp: 81_071_152_700_547,
     },
+    history: {
+      bosses: [
+        {
+          type: 'CHAOS_ZAKUM',
+          clears: 2,
+          firstClear: '2026-12-27',
+          lastClear: '2026-12-28',
+          bestMs: 18049,
+        },
+        {
+          type: 'GOLLUX',
+          clears: 3,
+          firstClear: '2026-12-20',
+          lastClear: '2026-12-25',
+          bestMs: 123456,
+        },
+        { type: '', clears: 1, firstClear: '', lastClear: '', bestMs: null },
+        { type: 'UNKNOWN', clears: 0, firstClear: '', lastClear: '', bestMs: null },
+      ],
+    },
     equipment: {
       gear: [
         {
@@ -100,6 +120,22 @@ describe('Character Lookup domain', () => {
     expect(card.job).toBe(422);
     expect(card.stats.luk).toBe(1478);
     expect(card.ironman.bossesKilled).toBe(104);
+    expect(card.bossHistory).toEqual([
+      {
+        type: 'CHAOS_ZAKUM',
+        clears: 2,
+        firstClear: '2026-12-27',
+        lastClear: '2026-12-28',
+        bestMs: 18049,
+      },
+      {
+        type: 'GOLLUX',
+        clears: 3,
+        firstClear: '2026-12-20',
+        lastClear: '2026-12-25',
+        bestMs: 123456,
+      },
+    ]);
     expect(card.equipment.gear).toHaveLength(1);
     expect(card.equipment.gear[0]).toMatchObject({
       name: 'Raven Horn Baselard',

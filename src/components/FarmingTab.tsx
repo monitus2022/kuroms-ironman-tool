@@ -237,18 +237,21 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           <span className="badge">Mob &amp; rates</span>
         </div>
 
+        <div className="farming-mob-icon-banner">
+          <MobIcon
+            mobId={isCustom ? CUSTOM_MOB_ICON_ID : selectedMob?.mobId ?? CUSTOM_MOB_ICON_ID}
+            name={
+              isCustom
+                ? farming.customMobName.trim() || 'Custom mob'
+                : selectedMob?.name ?? 'Mob'
+            }
+          />
+        </div>
+
         <div className={`farming-mob-top-row${isCustom ? ' is-custom' : ''}`}>
           <label className="field farming-mob-select-field">
             <span>Mob</span>
-            <div className="mob-select-control mob-select-above">
-              <MobIcon
-                mobId={isCustom ? CUSTOM_MOB_ICON_ID : selectedMob?.mobId ?? CUSTOM_MOB_ICON_ID}
-                name={
-                  isCustom
-                    ? farming.customMobName.trim() || 'Custom mob'
-                    : selectedMob?.name ?? 'Mob'
-                }
-              />
+            <div className="mob-select-control">
               <select
                 value={isCustom ? 'custom' : farming.mobId}
                 onChange={(event) => {

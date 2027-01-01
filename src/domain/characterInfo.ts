@@ -76,6 +76,14 @@ export function getIncompleteGearScrollProgress(
   return { used, total, left };
 }
 
+export interface CharacterBossClear {
+  type: string;
+  clears: number;
+  firstClear: string;
+  lastClear: string;
+  bestMs: number | null;
+}
+
 export interface CharacterInfoCard {
   id: number | null;
   name: string;
@@ -117,6 +125,8 @@ export interface CharacterInfoCard {
     cosmetic: CharacterInfoGearItem[];
     pet: CharacterInfoGearItem[];
   };
+  /** Per-boss clear history from the public card; Gollux is not reported by the API. */
+  bossHistory?: CharacterBossClear[];
 }
 
 const EQUIPMENT_SLOT_LABELS: Record<string, string> = Object.fromEntries(
@@ -426,6 +436,23 @@ function normalizeGearItems(value: unknown): CharacterInfoGearItem[] {
     }));
 }
 
+function normalizeBossHistory(value: unknown): CharacterBossClear[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(
+      (entry): entry is Record<string, unknown> =>
+        Boolean(entry) && typeof entry === 'object' && !Array.isArray(entry),
+    )
+    .map((entry) => ({
+      type: asString(entry.type),
+      clears: asFiniteNumber(entry.clears) ?? 0,
+      firstClear: asString(entry.firstClear),
+      lastClear: asString(entry.lastClear),
+      bestMs: asFiniteNumber(entry.bestMs),
+    }))
+    .filter((entry) => entry.type !== '' && entry.clears > 0);
+}
+
 function normalizeCharacterInfoPayload(raw: unknown): CharacterInfoCard {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new CharacterInfoLookupError(
@@ -457,6 +484,10 @@ function normalizeCharacterInfoPayload(raw: unknown): CharacterInfoCard {
   const equipment =
     data.equipment && typeof data.equipment === 'object'
       ? (data.equipment as Record<string, unknown>)
+      : {};
+  const history =
+    data.history && typeof data.history === 'object'
+      ? (data.history as Record<string, unknown>)
       : {};
 
   return {
@@ -500,6 +531,7 @@ function normalizeCharacterInfoPayload(raw: unknown): CharacterInfoCard {
       cosmetic: normalizeGearItems(equipment.cosmetic),
       pet: normalizeGearItems(equipment.pet),
     },
+    bossHistory: normalizeBossHistory(history.bosses),
   };
 }
 
