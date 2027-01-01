@@ -448,7 +448,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not reported by the API and stay unconfirmed." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not shown in the character info page on the KuroMS website and stay unconfirmed." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -569,7 +569,7 @@ export function GearProgressionPanel({
           </ol>
         </div>
         <p className="gear-timeline-history-note">
-          Note: Gollux clears are not reported by the API, so Gollux stays unconfirmed.
+          Note: Gollux clears are not shown in the character info page on the KuroMS website, so Gollux stays unconfirmed.
         </p>
       </section>
 

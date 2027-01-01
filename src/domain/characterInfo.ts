@@ -125,7 +125,7 @@ export interface CharacterInfoCard {
     cosmetic: CharacterInfoGearItem[];
     pet: CharacterInfoGearItem[];
   };
-  /** Per-boss clear history from the public card; Gollux is not reported by the API. */
+  /** Per-boss clear history from the public card; Gollux is not shown in the KuroMS character info page. */
   bossHistory?: CharacterBossClear[];
 }
 

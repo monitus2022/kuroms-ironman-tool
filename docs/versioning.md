@@ -1,6 +1,10 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
+Release history for KuroMS Ironman Tool. Current version: `v3.5.7`.
+
+## v3.5.7 (2027-01-02) — Clearer Gollux history wording
+
+- **Gollux note wording:** updated the Full Progression Path note to say Gollux clears are not shown in the character info page on the KuroMS website, avoiding technical API wording
 
 ## v3.5.6 (2027-01-02) — Consolidated Gear Audit tabs
 
@@ -9,7 +13,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
 - **Farming mob icon:** centered the selected mob icon in the Farming Location panel instead of only above the mob selector
 - **Overall Prime % labels:** removed the top-right badge and renamed the current/full-prime range boxes with `(gear only)`
 - **Full Progression Path:** removed the Lv 250 / Lv 270 level-milestone row
-- **Boss clear confirmation:** parses public card `history.bosses` and adds supporting **Cleared** badges on timeline bosses/CRA bosses plus an **Already cleared on this character** note for a recommended next boss; gear stage remains primary and missing/unknown history is treated as unknown. Gollux is mapped but noted as unconfirmed because KuroMS's API does not report Gollux clears
+- **Boss clear confirmation:** parses public card `history.bosses` and adds supporting **Cleared** badges on timeline bosses/CRA bosses plus an **Already cleared on this character** note for a recommended next boss; gear stage remains primary and missing/unknown history is treated as unknown. Gollux is mapped but noted as unconfirmed because Gollux clears are not shown in the character info page on the KuroMS website
 
 ## v3.5.5 (2027-01-02) — Gear Audit prime stages and Farming KPM mode
 
