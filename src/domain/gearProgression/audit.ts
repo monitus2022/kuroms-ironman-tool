@@ -14,7 +14,6 @@ import { baseRange } from './rules';
 import { getGearItemPrimeValues } from './prime';
 import { buildGearPrimeStages } from './primeStages';
 import {
-  buildNonBossLevelMilestones,
   buildProgressionTimeline,
   detectGearStage,
   getNextBossRecommendations,
@@ -364,7 +363,6 @@ export function buildGearProgressionReport(
   const recommendedBosses = getNextBossRecommendations(stage);
   const nextBoss = recommendedBosses[0] ?? null;
   const timeline = buildProgressionTimeline(stage, card);
-  const nonBossLevelMilestones = buildNonBossLevelMilestones(card);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
   const items = card.equipment.gear.map((gearItem) =>
     auditGearItem(
@@ -389,7 +387,6 @@ export function buildGearProgressionReport(
     nextBoss,
     recommendedBosses,
     timeline,
-    nonBossLevelMilestones,
     statColumns,
     rangeWeights,
     items,

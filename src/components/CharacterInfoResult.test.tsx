@@ -155,8 +155,8 @@ describe('CharacterInfoResult', () => {
     expect(screen.getByText('Spell power settings')).toBeTruthy();
     expect(screen.getAllByText('Spell power gain').length).toBeGreaterThan(0);
     expect(screen.getByText('Overall Prime %')).toBeTruthy();
-    expect(screen.getByText('Estimated current spell power')).toBeTruthy();
-    expect(screen.getByText('Estimated full-prime spell power')).toBeTruthy();
+    expect(screen.getByText('Estimated current spell power (gear only)')).toBeTruthy();
+    expect(screen.getByText('Estimated full-prime spell power (gear only)')).toBeTruthy();
     expect(
       screen.getByText(
         /Call of the Wild \+ Empress's Prayer \(×1\.144 Matt\)/,

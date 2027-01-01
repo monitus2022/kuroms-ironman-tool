@@ -131,17 +131,6 @@ describe('gear progression stage and timeline', () => {
     expect(
       report.timeline.find((node) => node.id === 'damien')?.nonBossItems,
     ).toBeUndefined();
-
-    expect(
-      report.nonBossLevelMilestones.map((item) => [
-        item.name,
-        item.timingLabel,
-        item.equipped,
-      ]),
-    ).toEqual([
-      ['Do or Die', 'Lv 250', true],
-      ['Go West', 'Lv 270', false],
-    ]);
   });
 
   it('names crafting materials in boss key-drop tooltips', () => {

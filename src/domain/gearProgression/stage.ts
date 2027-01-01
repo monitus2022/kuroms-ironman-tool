@@ -200,15 +200,6 @@ function toNonBossItem(
   };
 }
 
-export function buildNonBossLevelMilestones(
-  card: CharacterInfoCard,
-): ProgressionNonBossItem[] {
-  const equippedIds = equippedItemIds(card);
-  return NON_BOSS_PROGRESSION.filter((entry) => entry.timelineNodeId === null).map(
-    (entry) => toNonBossItem(entry, equippedIds),
-  );
-}
-
 /**
  * Build the full opt-in gear progression timeline from the curated boss data.
  * Pink Bean is skipped, CRA is one grouped node, and statuses reflect the

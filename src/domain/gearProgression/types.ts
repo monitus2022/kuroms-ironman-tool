@@ -141,7 +141,6 @@ export interface GearProgressionReport {
   nextBoss: NextBossRecommendation | null;
   recommendedBosses: NextBossRecommendation[];
   timeline: ProgressionTimelineNode[];
-  nonBossLevelMilestones: ProgressionNonBossItem[];
   statColumns: GearStatColumn[];
   rangeWeights: GearRangeWeights | null;
   items: AuditedGearItem[];

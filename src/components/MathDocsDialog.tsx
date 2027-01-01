@@ -386,7 +386,7 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               groups CRA, and derives Completed / Current / Next / Future states from
               equipped boss gear only. Each stage also lists its recommended non-boss
               progression items with equipped checks matched against the entered IGN&apos;s
-              gear; Lv 250 and Lv 270 milestone items appear below the path.
+              gear.
             </p>
             <h4 className="math-docs-subheading">Magician Spell Power</h4>
             <pre className="formula-block">{`magician spell power:

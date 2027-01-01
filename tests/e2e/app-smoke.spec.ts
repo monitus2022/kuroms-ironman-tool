@@ -307,15 +307,17 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
   await expectImageLoaded(hyperIcon);
 
   const mobIconBox = await mobIcon.boundingBox();
+  const farmingCardBox = await page.locator('.farming-location-card').boundingBox();
   const mobSelectBox = await page.locator('.farming-location-card select').first().boundingBox();
   const mobHpBox = await page.locator('.farming-mob-hp .stat-box').boundingBox();
   expect(mobIconBox).not.toBeNull();
+  expect(farmingCardBox).not.toBeNull();
   expect(mobSelectBox).not.toBeNull();
   expect(mobHpBox).not.toBeNull();
   expect(mobIconBox!.y + mobIconBox!.height).toBeLessThanOrEqual(mobSelectBox!.y);
   expect(
     Math.abs(
-      mobIconBox!.x + mobIconBox!.width / 2 - (mobSelectBox!.x + mobSelectBox!.width / 2),
+      mobIconBox!.x + mobIconBox!.width / 2 - (farmingCardBox!.x + farmingCardBox!.width / 2),
     ),
   ).toBeLessThan(2);
   expect(mobIconBox!.width).toBeGreaterThanOrEqual(90);
@@ -519,8 +521,9 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(primePanel).toBeVisible();
   await expect(primePanel).toContainText('Overall Prime %');
   await expect(primePanel.locator('.gear-prime-panel-score strong')).toContainText('%');
-  await expect(primePanel).toContainText('Estimated current max range');
-  await expect(primePanel).toContainText('Estimated full-prime max range');
+  await expect(primePanel).toContainText('Estimated current max range (gear only)');
+  await expect(primePanel).toContainText('Estimated full-prime max range (gear only)');
+  await expect(primePanel).not.toContainText('Gear-based estimate');
   await expect(page.locator('.gear-progression-summary')).not.toContainText(
     'Overall Prime %',
   );

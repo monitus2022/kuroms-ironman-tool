@@ -6,6 +6,9 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.6`.
 
 - **Gear Audit tabs:** moved **Equipment Stats** into Gear Audit as the third tab alongside **Current view** and **Check Prime for each stage**, removing the separate top-level Gear Progression / Equipment Stats switcher
 - **Equipment Stats view:** keeps the Equipment & Item Stats table, totals warning, collapsed no-stat cosmetic/pet lists, and the Range Gain Basis / Spell Power Basis card below Gear Audit
+- **Farming mob icon:** centered the selected mob icon in the Farming Location panel instead of only above the mob selector
+- **Overall Prime % labels:** removed the top-right badge and renamed the current/full-prime range boxes with `(gear only)`
+- **Full Progression Path:** removed the Lv 250 / Lv 270 level-milestone row
 
 ## v3.5.5 (2027-01-02) — Gear Audit prime stages and Farming KPM mode
 
