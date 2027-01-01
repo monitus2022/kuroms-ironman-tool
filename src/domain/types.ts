@@ -112,11 +112,12 @@ export type TargetMetric = 'exp' | 'pp' | 'etc';
 
 export type DpmMode = 'calculate' | 'manual';
 export type BossHpScale = 1 | 2 | 3 | 4 | 5 | 6;
-export type FarmingDpmMode = DpmMode;
+export type FarmingDpmMode = DpmMode | 'kpm';
 
 export interface FarmingTabState {
   dpmMode: FarmingDpmMode;
   manualDpm: Num;
+  manualKpm: Num;
   skills: SkillSet;
   mobId: string;
   customMobName: string;

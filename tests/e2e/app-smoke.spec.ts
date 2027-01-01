@@ -387,6 +387,22 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
     'src',
     '/etc-icons/hyper.svg',
   );
+
+  await page.getByRole('button', { name: 'Let me input KPM', exact: true }).click();
+  const kpmInput = page.getByLabel('Kills per minute (KPM)');
+  await expect(kpmInput).toBeVisible();
+  await expect(kpmInput).toHaveValue('');
+  await expect(page.locator('.manual-dpm-panel')).toContainText('Kuro Widget');
+  await expect(page.locator('.manual-dpm-panel')).toContainText(
+    'F9 to toggle on',
+  );
+  await expect(page.locator('.manual-dpm-panel')).toContainText('Start tracking');
+  await kpmInput.fill('120');
+  const resultsCard = page.locator('.results-card').first();
+  await expect(resultsCard).toContainText('Manual KPM');
+  await expect(resultsCard).toContainText('Kills / min (manual KPM)');
+  await expect(resultsCard).toContainText(/Kills \/ min \(manual KPM\)\s*120/);
+  await expect(resultsCard).toContainText('7,200');
 });
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {
@@ -528,6 +544,32 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await page.keyboard.press('Escape');
   await expect(popover).toBeHidden();
 
+  await page.getByRole('tab', { name: 'Check Prime for each stage' }).click();
+  const stagesTable = page.locator('.gear-prime-stages-table').first();
+  await expect(stagesTable).toBeVisible();
+  for (const name of ['Clean', 'Crafted', 'Pre-scroll', 'Post-scroll', 'Fused']) {
+    await expect(
+      stagesTable.getByRole('columnheader', { name: new RegExp(name) }),
+    ).toBeVisible();
+  }
+  const ravenStageRow = stagesTable
+    .locator('tbody tr')
+    .filter({ hasText: 'Raven Horn Baselard' });
+  await expect(ravenStageRow.locator('td.gear-stage-cell')).toHaveCount(5);
+  await expect(ravenStageRow).toContainText('Maker crafting');
+  await expect(ravenStageRow).toContainText('Leveling');
+  await expect(ravenStageRow).toContainText('Scrolling');
+  await expect(ravenStageRow).toContainText('Fusion donor bonus');
+  await expect(ravenStageRow.locator('td.gear-stage-cell').nth(4)).toContainText('LUK');
+  const shieldStageRow = stagesTable
+    .locator('tbody tr')
+    .filter({ hasText: 'Empress Thief Shield' });
+  await expect(shieldStageRow.locator('td.gear-stage-cell').nth(4)).toHaveText('—');
+
+  await page.getByRole('tab', { name: 'Current view' }).click();
+  await expect(
+    page.locator('.gear-audit-table tbody tr').first(),
+  ).toContainText('Raven Horn Baselard');
   await page.getByRole('tab', { name: /Equipment Stats/ }).click();
   await expect(page.getByRole('heading', { name: 'Equipment & Item Stats' })).toBeVisible();
   const equipmentCompleteRow = page

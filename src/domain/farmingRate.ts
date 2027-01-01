@@ -5,7 +5,7 @@ import {
   calculateMultipliers,
   estimateOverkillAdjustedDpm,
 } from './calculator';
-import { calculateFarming } from './farming';
+import { calculateFarming, calculateFarmingFromKpm } from './farming';
 import { calculateDamageRange, toNum } from './formula';
 import type { AppState } from './types';
 
@@ -13,6 +13,7 @@ export type SavedFarmingRateBasis =
   | 'overkill-adjusted'
   | 'theoretical'
   | 'manual'
+  | 'manual-kpm'
   | 'unavailable';
 
 export interface SavedFarmingRate {
@@ -30,6 +31,8 @@ function basisLabel(basis: SavedFarmingRateBasis): string {
       return 'theoretical';
     case 'manual':
       return 'manual DPM';
+    case 'manual-kpm':
+      return 'manual KPM';
     default:
       return 'unavailable';
   }
@@ -74,8 +77,9 @@ export function getSavedFarmingRate(state: AppState): SavedFarmingRate {
   const mobHp = isCustom ? toNum(farming.customMobHp) : selectedMob.hp;
   const noPp = !isCustom && selectedMob.location === 'Lionheart Castle';
   const isManual = farming.dpmMode === 'manual';
+  const isKpm = farming.dpmMode === 'kpm';
   const overkill =
-    !isManual && mobHp > 0 && dpm.totalDpm > 0
+    !isManual && !isKpm && mobHp > 0 && dpm.totalDpm > 0
       ? estimateOverkillAdjustedDpm(dpm, multipliers, mobHp)
       : null;
   const effectiveDpm = isManual
@@ -87,26 +91,38 @@ export function getSavedFarmingRate(state: AppState): SavedFarmingRate {
     1,
     Math.floor(toNum(farming.hyperEtcJobCount) || 1),
   );
-  const farm = calculateFarming(
-    effectiveDpm,
-    mobHp,
-    toNum(farming.expRate),
-    toNum(farming.ppRate),
-    toNum(farming.etcRate),
-    drops,
-    { noPp, hyperEtcJobCount },
-  );
+  const farm = isKpm
+    ? calculateFarmingFromKpm(
+        toNum(farming.manualKpm),
+        mobHp,
+        toNum(farming.expRate),
+        toNum(farming.ppRate),
+        toNum(farming.etcRate),
+        drops,
+        { noPp, hyperEtcJobCount },
+      )
+    : calculateFarming(
+        effectiveDpm,
+        mobHp,
+        toNum(farming.expRate),
+        toNum(farming.ppRate),
+        toNum(farming.etcRate),
+        drops,
+        { noPp, hyperEtcJobCount },
+      );
   const hasRate =
     Number.isFinite(farm.ppPerHour) &&
     Number.isFinite(farm.expPerHour) &&
     (farm.ppPerHour > 0 || farm.expPerHour > 0);
   const basis: SavedFarmingRateBasis = !hasRate
     ? 'unavailable'
-    : isManual
-      ? 'manual'
-      : overkill
-        ? 'overkill-adjusted'
-        : 'theoretical';
+    : isKpm
+      ? 'manual-kpm'
+      : isManual
+        ? 'manual'
+        : overkill
+          ? 'overkill-adjusted'
+          : 'theoretical';
 
   return {
     ppPerHour: hasRate && farm.ppPerHour > 0 ? farm.ppPerHour : 0,

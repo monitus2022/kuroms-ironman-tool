@@ -237,11 +237,20 @@ export function hydrateCurrentState(parsed: StoredPartialState): AppState {
     farming: {
       ...defaults.farming,
       ...(parsed.farming ?? {}),
-      dpmMode: parsed.farming?.dpmMode === 'calculate' ? 'calculate' : 'manual',
+      dpmMode:
+        parsed.farming?.dpmMode === 'calculate'
+          ? 'calculate'
+          : parsed.farming?.dpmMode === 'kpm'
+            ? 'kpm'
+            : 'manual',
       manualDpm:
         parsed.farming?.manualDpm === '' || typeof parsed.farming?.manualDpm === 'number'
           ? parsed.farming.manualDpm
           : defaults.farming.manualDpm,
+      manualKpm:
+        parsed.farming?.manualKpm === '' || typeof parsed.farming?.manualKpm === 'number'
+          ? parsed.farming.manualKpm
+          : defaults.farming.manualKpm,
       skills: normalizeSkillSet(parsed.farming?.skills, defaults.farming.skills),
       hyperEtcJobCount:
         parsed.farming?.hyperEtcJobCount === ''

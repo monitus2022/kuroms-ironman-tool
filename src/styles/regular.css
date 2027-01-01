@@ -178,13 +178,6 @@
   font-size: 0.74rem !important;
 }
 
-.hyper-methodology {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.74rem;
-  line-height: 1.45;
-}
-
 .hyper-table-wrap {
   margin-top: 0.55rem;
   border: 1px solid var(--border);

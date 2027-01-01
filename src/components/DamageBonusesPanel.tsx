@@ -45,11 +45,11 @@ export function DamageBonusesPanel({ state, setState }: DamageBonusesPanelProps)
         <div className="card-title">
           <h2>Damage bonuses</h2>
           <span className="badge">Optional</span>
-          <HelpHint text="These inputs are optional and required only for Calculate DPM (automatic DPM in Farming and Boss). Manual DPM input, SCS range estimates, and SCS Market do not use these damage bonuses." />
+          <HelpHint text="These inputs are optional and required only for Calculate DPM (automatic DPM in Farming and Boss). Manual DPM/KPM input, SCS range estimates, and SCS Market do not use these damage bonuses." />
         </div>
         <p>
           Optional — required only for Calculate DPM. Skip these when using
-          manual DPM input or SCS range tools.
+          manual DPM/KPM input or SCS range tools.
         </p>
       </section>
 

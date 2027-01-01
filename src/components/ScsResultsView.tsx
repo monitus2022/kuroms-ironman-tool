@@ -79,7 +79,7 @@ export function ScsResultsView({
           !supportsDpmImpact
             ? `See how the current planner policy changes estimated ${metricLabel}. Farming and boss DPM impact are unavailable for Magician until the full Magician damage formula is supported.`
             : manualOnly
-              ? `See how the current planner policy changes estimated ${metricLabel}. Farming and boss impact are unavailable in Regular mode because Farming uses manual DPM only and Boss Calculator is hidden.`
+              ? `See how the current planner policy changes estimated ${metricLabel}. Farming and boss impact are unavailable in Regular mode because Farming uses manual DPM/KPM only and Boss Calculator is hidden.`
               : `See how the current planner policy changes estimated ${metricLabel}, farming rates, boss kill time, and farming payback.`
         }
       >

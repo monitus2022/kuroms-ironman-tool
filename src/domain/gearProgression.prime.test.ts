@@ -603,4 +603,120 @@ describe('gear progression prime and audit', () => {
     expect(watk?.primeUnfused).toBe(139);
     expect(watk?.gapUnfused).toBe(129);
   });
+
+  it('builds cumulative main stat and attack prime stages for gear audit', () => {
+    const prime = getGearItemPrimeValues('1332225', 'luk')!;
+    const luk = prime.breakdowns.unfused.luk!;
+    const watk = prime.breakdowns.unfused.watk!;
+    const value = (
+      breakdown: typeof luk,
+      key: (typeof luk.components)[number]['key'],
+    ) => breakdown.components.find((component) => component.key === key)?.value ?? 0;
+    const columns = getGearStatColumns(cardWithGear([]));
+    const audit = auditGearItem(
+      gearItem(1332225, 'Fafnir Damascus', 'weapon', {
+        dex: 40,
+        luk: 300,
+        watk: 300,
+      }),
+      'luk',
+      'Weapon',
+      columns,
+    );
+    const stages = audit.primeStages!;
+    expect(stages.map((stage) => stage.key)).toEqual([
+      'clean',
+      'crafted',
+      'preScroll',
+      'postScroll',
+      'fused',
+    ]);
+    expect(stages.map((stage) => stage.label)).toEqual([
+      'Clean',
+      'Crafted',
+      'Pre-scroll',
+      'Post-scroll',
+      'Fused',
+    ]);
+
+    const [clean, crafted, preScroll, postScroll, fused] = stages;
+    expect(clean.primaryValue).toBe(value(luk, 'base'));
+    expect(clean.attackValue).toBe(value(watk, 'base'));
+    expect(crafted.primaryValue).toBe(
+      value(luk, 'base') +
+        value(luk, 'crafting') +
+        value(luk, 'superiorGems'),
+    );
+    expect(crafted.attackValue).toBe(
+      value(watk, 'base') +
+        value(watk, 'crafting') +
+        value(watk, 'superiorGems'),
+    );
+    expect(preScroll.primaryValue).toBe(
+      crafted.primaryValue! + value(luk, 'leveling') + value(luk, 'absorption'),
+    );
+    expect(preScroll.attackValue).toBe(
+      crafted.attackValue! + value(watk, 'leveling') + value(watk, 'absorption'),
+    );
+    expect(postScroll.primaryValue).toBe(
+      preScroll.primaryValue! + value(luk, 'scrolling'),
+    );
+    expect(postScroll.attackValue).toBe(
+      preScroll.attackValue! + value(watk, 'scrolling'),
+    );
+    expect(fused.primaryValue).toBe(prime.fused!.luk);
+    expect(fused.attackValue).toBe(prime.fused!.watk);
+
+    expect(crafted.components.map((component) => component.key)).toEqual([
+      'crafting',
+      'superiorGems',
+    ]);
+    expect(preScroll.components.map((component) => component.key)).toEqual([
+      'leveling',
+      'absorption',
+    ]);
+    expect(postScroll.components.map((component) => component.key)).toEqual([
+      'scrolling',
+    ]);
+    expect(fused.components.map((component) => component.key)).toEqual([
+      'fusion',
+    ]);
+  });
+
+  it('leaves the fused stage empty for non-fusible items and uses magician INT/Matt columns', () => {
+    const helmetColumns = getGearStatColumns(cardWithGear([]));
+    const helmet = auditGearItem(
+      gearItem(1003112, 'Chaos Zakum Helmet', 'cap', {
+        str: 35,
+        luk: 35,
+        watk: 10,
+        matk: 10,
+      }),
+      'luk',
+      'Hat',
+      helmetColumns,
+    );
+    const fused = helmet.primeStages!.find((stage) => stage.key === 'fused')!;
+    expect(fused.primaryValue).toBeNull();
+    expect(fused.attackValue).toBeNull();
+    expect(fused.components).toEqual([]);
+
+    const mageColumns = getGearStatColumns({ ...cardWithGear([]), job: 222 });
+    const magePrime = getGearItemPrimeValues('1092089', 'int')!;
+    const mage = auditGearItem(
+      gearItem(1092089, 'Empress Mage Shield', 'shield', {
+        int: 100,
+        luk: 100,
+        matk: 100,
+      }),
+      'int',
+      'Shield',
+      mageColumns,
+    );
+    const postScroll = mage.primeStages!.find(
+      (stage) => stage.key === 'postScroll',
+    )!;
+    expect(postScroll.primaryValue).toBe(magePrime.unfused.int);
+    expect(postScroll.attackValue).toBe(magePrime.unfused.matk);
+  });
 });

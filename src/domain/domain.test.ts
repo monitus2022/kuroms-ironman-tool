@@ -11,7 +11,12 @@ import {
   mtSignatureTargets,
   SOUL_SPLITTER_BOSS_DAMAGE,
 } from './calculator';
-import { calculateFarming, estimateHours, estimateKillTimeSeconds } from './farming';
+import {
+  calculateFarming,
+  calculateFarmingFromKpm,
+  estimateHours,
+  estimateKillTimeSeconds,
+} from './farming';
 import {
   calculateDamageRange,
   calculateMagicianSpellPower,
@@ -613,6 +618,25 @@ describe('farming calculations', () => {
     expect(result.expPerHour).toBeCloseTo(cappedKillsPerHour * (100 / 15) * 2, 6);
     expect(result.ppPerHour).toBeCloseTo(cappedKillsPerHour * (100 / 1e8) * 2, 6);
     expect(result.etcPerHour[0].perHour).toBeCloseTo(cappedKillsPerHour * 0.1 * 2, 6);
+  });
+
+  it('calculates farming yields directly from manual KPM', () => {
+    const result = calculateFarmingFromKpm(
+      100,
+      1_500_000_000,
+      2,
+      3,
+      4,
+      [{ etcName: 'ETC', dropRate: 0.1 }],
+    );
+    expect(result.kpm).toBe(100);
+    expect(result.killsPerHour).toBe(6_000);
+    expect(result.expPerHour).toBeCloseTo(6_000 * 100_000_000 * 2, 6);
+    expect(result.ppPerHour).toBeCloseTo(6_000 * 15 * 3, 6);
+    expect(result.etcPerHour[0].perHour).toBeCloseTo(6_000 * 0.1 * 4, 6);
+    expect(calculateFarmingFromKpm(0, 1_000, 1, 1, 1, []).kpm).toBe(0);
+    expect(calculateFarmingFromKpm(-5, 1_000, 1, 1, 1, []).kpm).toBe(0);
+    expect(calculateFarmingFromKpm(2000, 1_000, 1, 1, 1, []).kpm).toBe(999);
   });
 
   it('applies rate multipliers', () => {

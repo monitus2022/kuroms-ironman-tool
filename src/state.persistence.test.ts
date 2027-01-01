@@ -113,6 +113,24 @@ describe('state persistence and defaults', () => {
     expect(loadState().characterInfo.ign).toBe('');
   });
 
+  it('preserves saved manual KPM farming mode and value', () => {
+    const defaults = createDefaultState();
+    expect(defaults.farming.manualKpm).toBe('');
+    fakeStorage({
+      [V18_KEY]: JSON.stringify({
+        ...defaults,
+        farming: {
+          ...defaults.farming,
+          dpmMode: 'kpm',
+          manualKpm: 120,
+        },
+      }),
+    });
+    const state = loadState();
+    expect(state.farming.dpmMode).toBe('kpm');
+    expect(state.farming.manualKpm).toBe(120);
+  });
+
   it('loads v15 state preserving empty gear lists, manual DPM, buff checkboxes, and SCS state', () => {
     const defaults = createDefaultState();
     fakeStorage({

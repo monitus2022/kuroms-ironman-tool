@@ -33,6 +33,17 @@ describe('saved farming rate for SCS planning', () => {
     expect(rate.label).toBe('overkill-adjusted');
   });
 
+  it('uses manual KPM when farming is in KPM mode', () => {
+    const state = configureFarmingState();
+    state.farming.dpmMode = 'kpm';
+    state.farming.manualKpm = 100;
+    const rate = getSavedFarmingRate(state);
+    expect(rate.basis).toBe('manual-kpm');
+    expect(rate.label).toBe('manual KPM');
+    expect(rate.expPerHour).toBeCloseTo(100 * 60 * (1_000_000 / 15), 6);
+    expect(rate.ppPerHour).toBeGreaterThan(0);
+  });
+
   it('falls back to manual DPM and reports unavailable rate when inputs are missing', () => {
     const state = configureFarmingState();
     state.farming.dpmMode = 'manual';

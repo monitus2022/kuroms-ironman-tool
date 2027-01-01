@@ -176,13 +176,16 @@ test('Regular mode shows Hyper prices for all jobs and persists across reloads',
   await expect(quickStart.getByRole('button', { name: 'Open SCS Market' })).toBeVisible();
   await page.getByRole('button', { name: 'Close user guide' }).click();
 
+  await expect(page.locator('.hyper-methodology')).toHaveCount(0);
   await page.getByRole('button', { name: 'Farming Calculator', exact: true }).click();
-  await expect(page.getByRole('region', { name: 'Farming mode' })).toHaveCount(0);
-  await expect(page.locator('.dpm-mode-bar')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Farming mode' })).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Calculate DPM', exact: true }),
   ).toHaveCount(0);
   await expect(page.getByLabel('Manual DPM (from game)')).toBeVisible();
+  await page.getByRole('button', { name: 'Let me input KPM', exact: true }).click();
+  await expect(page.getByLabel('Kills per minute (KPM)')).toBeVisible();
+  await expect(page.locator('.manual-dpm-panel')).toContainText('Kuro Widget');
 
   await page.getByRole('button', { name: 'My Character', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Character', level: 2 })).toBeVisible();

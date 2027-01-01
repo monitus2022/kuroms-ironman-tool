@@ -133,6 +133,7 @@ export function createDefaultState(): AppState {
     farming: {
       dpmMode: 'manual',
       manualDpm: '',
+      manualKpm: '',
       skills: defaultFarmingSkills(),
       mobId: MOBS[1]?.id ?? MOBS[0]?.id ?? 'custom',
       customMobName: '',

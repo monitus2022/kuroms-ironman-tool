@@ -133,6 +133,7 @@ export interface AuditedGearItem {
   percentileUnfused: number | null;
   percentileFused: number | null;
   currentSummary: string;
+  primeStages?: GearPrimeStage[] | null;
 }
 
 export interface GearProgressionReport {
@@ -169,6 +170,31 @@ export interface GearPrimeBreakdown {
   mode: 'unfused' | 'fused';
   total: number;
   components: GearPrimeComponent[];
+}
+
+export type GearPrimeStageKey =
+  | 'clean'
+  | 'crafted'
+  | 'preScroll'
+  | 'postScroll'
+  | 'fused';
+
+export interface GearPrimeStageComponent {
+  key: GearPrimeComponentKey;
+  label: string;
+  primaryValue: number;
+  attackValue: number;
+  primaryDetail: string | null;
+  attackDetail: string | null;
+}
+
+export interface GearPrimeStage {
+  key: GearPrimeStageKey;
+  label: string;
+  legend: string;
+  primaryValue: number | null;
+  attackValue: number | null;
+  components: GearPrimeStageComponent[];
 }
 
 export interface PrimeValues {
