@@ -200,10 +200,10 @@ export function UserGuideDialog({
                 <span className="guide-card-open" aria-hidden="true">Open →</span>
               </div>
               <ul>
-                <li>Pick mob → enter DPM → see EXP/PP/ETC per hour</li>
+                <li>Pick mob → enter DPM or KPM → see EXP/PP/ETC per hour</li>
                 {isRegular ? (
                   <>
-                    <li>Manual DPM only in Regular mode (party skills vary)</li>
+                    <li>Manual DPM or KPM only in Regular mode (party skills vary)</li>
                     <li>Check target time and leveling projection</li>
                   </>
                 ) : (

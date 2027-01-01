@@ -19,7 +19,7 @@ import { RankingsTab } from './components/RankingsTab';
 import { UpgradePriorityGuideDialog } from './components/UpgradePriorityGuideDialog';
 import { UserGuideDialog } from './components/UserGuideDialog';
 import { ScsTab } from './components/ScsTab';
-import type { AppState, DpmMode, TabKey } from './domain/types';
+import type { AppState, DpmMode, FarmingDpmMode, TabKey } from './domain/types';
 import {
   createDefaultState,
   isCharacterSetupReady,
@@ -135,14 +135,17 @@ export default function App() {
   const isRegular = mode === 'regular';
   const siteTitle = getSiteTitle(mode);
   const tabs = isRegular ? REGULAR_TABS : IRONMAN_TABS;
-  // Regular mode uses manual DPM only for Farming and has no Boss tab; keep the
-  // user's Ironman DPM mode preference untouched in saved state.
-  const farmingDpmMode: DpmMode = isRegular ? 'manual' : state.farming.dpmMode;
+  // Regular mode does not calculate DPM, but supports manual DPM and manual KPM.
+  const regularFarmingMode: FarmingDpmMode =
+    state.farming.dpmMode === 'kpm' ? 'kpm' : 'manual';
+  const farmingDpmMode: FarmingDpmMode = isRegular
+    ? regularFarmingMode
+    : state.farming.dpmMode;
   const bossDpmMode: DpmMode = isRegular ? 'manual' : state.boss.dpmMode;
   const effectiveState = isRegular
     ? {
         ...state,
-        farming: { ...state.farming, dpmMode: 'manual' as const },
+        farming: { ...state.farming, dpmMode: regularFarmingMode },
         boss: { ...state.boss, dpmMode: 'manual' as const },
       }
     : state;
@@ -159,7 +162,7 @@ export default function App() {
     tab !== 'character' &&
     needsCharacterSetup &&
     !characterSetupReady;
-  const setFarmingDpmMode = (dpmMode: DpmMode) => {
+  const setFarmingDpmMode = (dpmMode: FarmingDpmMode) => {
     setState((prev) => ({
       ...prev,
       farming: { ...prev.farming, dpmMode },
@@ -563,14 +566,28 @@ export default function App() {
 
         {tab === 'farming' && (
           <>
-            {!isRegular && (
-              <DpmModeBar
-                label="Farming mode"
-                mode={farmingDpmMode}
-                helpText={'"Let me input my DPM" (default) uses the total DPM you enter from the game and hides character inputs. Calculate DPM uses your saved My Character stats and bonuses with the skills below.'}
-                onChange={setFarmingDpmMode}
-              />
-            )}
+            <DpmModeBar
+              label="Farming mode"
+              mode={farmingDpmMode}
+              helpText={
+                isRegular
+                  ? '"Let me input my DPM" uses the total DPM you enter from the game. "Let me input KPM" uses kills per minute from Kuro Widget (F9 to toggle on) → Progress → Start tracking. Regular mode does not calculate DPM.'
+                  : '"Let me input my DPM" uses the total DPM you enter from the game. Calculate DPM uses your saved My Character stats and bonuses with the skills below. "Let me input KPM" uses kills per minute from Kuro Widget (F9 to toggle on) → Progress → Start tracking.'
+              }
+              choices={
+                isRegular
+                  ? [
+                      { value: 'manual', label: 'Let me input my DPM' },
+                      { value: 'kpm', label: 'Let me input KPM' },
+                    ]
+                  : [
+                      { value: 'manual', label: 'Let me input my DPM' },
+                      { value: 'calculate', label: 'Calculate DPM' },
+                      { value: 'kpm', label: 'Let me input KPM' },
+                    ]
+              }
+              onChange={setFarmingDpmMode}
+            />
             {!isRegular &&
               !isMagicianCharacter &&
               farmingDpmMode === 'calculate' &&

@@ -454,31 +454,33 @@ export function GearAuditTable({
           <h2>Gear Audit</h2>
           <HelpHint text={auditHelpText} />
         </div>
-        <span className="badge">{items.length} gear pieces</span>
-      </div>
-      <div
-        className="gear-audit-view-tabs"
-        role="tablist"
-        aria-label="Gear Audit view"
-      >
-        <button
-          type="button"
-          role="tab"
-          className="gear-audit-view-tab"
-          aria-selected={activeView === 'current'}
-          onClick={() => setActiveView('current')}
-        >
-          Current view
-        </button>
-        <button
-          type="button"
-          role="tab"
-          className="gear-audit-view-tab"
-          aria-selected={activeView === 'stages'}
-          onClick={() => setActiveView('stages')}
-        >
-          Prime stages
-        </button>
+        <div className="gear-audit-header-right">
+          <div
+            className="gear-audit-view-tabs"
+            role="tablist"
+            aria-label="Gear Audit view"
+          >
+            <button
+              type="button"
+              role="tab"
+              className="gear-audit-view-tab"
+              aria-selected={activeView === 'current'}
+              onClick={() => setActiveView('current')}
+            >
+              Current view
+            </button>
+            <button
+              type="button"
+              role="tab"
+              className="gear-audit-view-tab"
+              aria-selected={activeView === 'stages'}
+              onClick={() => setActiveView('stages')}
+            >
+              Prime stages
+            </button>
+          </div>
+          <span className="badge">{items.length} gear pieces</span>
+        </div>
       </div>
       {activeView === 'stages' ? (
         <GearPrimeStagesTable items={items} statColumns={statColumns} />

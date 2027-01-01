@@ -23,8 +23,8 @@ export interface FarmingOptions {
   hyperEtcJobCount?: number;
 }
 
-export function calculateFarming(
-  dpm: number,
+function buildFarmingResult(
+  rawKpm: number,
   mobHp: number,
   expRate: number,
   ppRate: number,
@@ -32,8 +32,7 @@ export function calculateFarming(
   drops: MobDrop[],
   options: FarmingOptions = {},
 ): FarmingResult {
-  const rawKpm = mobHp > 0 ? dpm / mobHp : 0;
-  const kpm = Math.min(rawKpm, KPM_SOFT_CAP);
+  const kpm = Math.min(Math.max(0, rawKpm), KPM_SOFT_CAP);
   const killsPerHour = kpm * 60;
   const expPerKill = mobHp / 15;
   const ppPerKill = options.noPp ? 0 : mobHp / 1e8;
@@ -63,6 +62,48 @@ export function calculateFarming(
       };
     }),
   };
+}
+
+export function calculateFarming(
+  dpm: number,
+  mobHp: number,
+  expRate: number,
+  ppRate: number,
+  etcRate: number,
+  drops: MobDrop[],
+  options: FarmingOptions = {},
+): FarmingResult {
+  const rawKpm = mobHp > 0 ? dpm / mobHp : 0;
+  return buildFarmingResult(
+    rawKpm,
+    mobHp,
+    expRate,
+    ppRate,
+    etcRate,
+    drops,
+    options,
+  );
+}
+
+export function calculateFarmingFromKpm(
+  kpm: number,
+  mobHp: number,
+  expRate: number,
+  ppRate: number,
+  etcRate: number,
+  drops: MobDrop[],
+  options: FarmingOptions = {},
+): FarmingResult {
+  const rawKpm = Number.isFinite(kpm) && kpm > 0 ? kpm : 0;
+  return buildFarmingResult(
+    rawKpm,
+    mobHp,
+    expRate,
+    ppRate,
+    etcRate,
+    drops,
+    options,
+  );
 }
 
 export function estimateHours(targetAmount: number, perHour: number): number | null {

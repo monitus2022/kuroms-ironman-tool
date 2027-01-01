@@ -208,5 +208,11 @@ describe('SCS progression metrics', () => {
     expect(metrics.bossCurrent).toBeNull();
     expect(metrics.bossNext).toBeNull();
     expect(metrics.bossUnavailableReason).toBe('manual');
+
+    state.farming.dpmMode = 'kpm';
+    state.farming.manualKpm = 100;
+    const kpmMetrics = calculateScsProgressionMetrics(state, 18, 9, 10);
+    expect(kpmMetrics.farmingCurrent).toBeNull();
+    expect(kpmMetrics.farmingUnavailableReason).toBe('manual');
   });
 });

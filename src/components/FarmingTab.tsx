@@ -11,7 +11,11 @@ import {
   calculateDpm,
   estimateOverkillAdjustedDpm,
 } from '../domain/calculator';
-import { calculateFarming, estimateHours } from '../domain/farming';
+import {
+  calculateFarming,
+  calculateFarmingFromKpm,
+  estimateHours,
+} from '../domain/farming';
 import { calculateDamageRange, toNum } from '../domain/formula';
 import type { AppState, TargetMetric } from '../domain/types';
 import {
@@ -58,8 +62,11 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     character.critDamage,
   );
   const dpm = calculateDpm(range.avg, farming.skills, multipliers, 'farming');
-  const isQuickFarming = farming.dpmMode === 'manual';
-  const effectiveDpm = isQuickFarming ? toNum(farming.manualDpm) : dpm.totalDpm;
+  const isCalculate = farming.dpmMode === 'calculate';
+  const isManualDpm = farming.dpmMode === 'manual';
+  const isKpm = farming.dpmMode === 'kpm';
+  const manualKpm = Math.max(0, toNum(farming.manualKpm));
+  const effectiveDpm = isManualDpm ? toNum(farming.manualDpm) : dpm.totalDpm;
 
   const selectedMob = MOBS.find((mob) => mob.id === farming.mobId) ?? null;
   const isCustom = farming.mobId === 'custom' || !selectedMob;
@@ -81,18 +88,28 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     1,
     Math.floor(toNum(farming.hyperEtcJobCount) || 1),
   );
-  const farm = calculateFarming(
-    effectiveDpm,
-    mobHp,
-    toNum(farming.expRate),
-    toNum(farming.ppRate),
-    toNum(farming.etcRate),
-    drops,
-    { noPp, hyperEtcJobCount },
-  );
+  const farm = isKpm
+    ? calculateFarmingFromKpm(
+        manualKpm,
+        mobHp,
+        toNum(farming.expRate),
+        toNum(farming.ppRate),
+        toNum(farming.etcRate),
+        drops,
+        { noPp, hyperEtcJobCount },
+      )
+    : calculateFarming(
+        effectiveDpm,
+        mobHp,
+        toNum(farming.expRate),
+        toNum(farming.ppRate),
+        toNum(farming.etcRate),
+        drops,
+        { noPp, hyperEtcJobCount },
+      );
   const overkill = estimateOverkillAdjustedDpm(dpm, multipliers, mobHp);
   const overkillHintText =
-    "Estimated farming rates after overkill waste. Simulates the repeating cast rotation in cast order against mob HP, assuming every skill hits its maximum target count and maps are saturated. Each cast's per-target damage includes the Hyper 3 extra line for non-FMA skills; a killing cast only contributes the mob's remaining HP, so excess damage is wasted. Adjusted DPM = sum(theoretical DPM × that skill's rotation efficiency). Uses average range and expected crit; manual DPM mode uses in-game DPM and skips this estimate.";
+    "Estimated farming rates after overkill waste. Simulates the repeating cast rotation in cast order against mob HP, assuming every skill hits its maximum target count and maps are saturated. Each cast's per-target damage includes the Hyper 3 extra line for non-FMA skills; a killing cast only contributes the mob's remaining HP, so excess damage is wasted. Adjusted DPM = sum(theoretical DPM × that skill's rotation efficiency). Uses average range and expected crit; manual DPM and manual KPM modes skip this estimate.";
   const adjustedFarm = calculateFarming(
     overkill.adjustedDpm,
     mobHp,
@@ -107,13 +124,15 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     setState((prev) => ({ ...prev, farming: { ...prev.farming, ...patch } }));
   };
 
-  const showOverkillEstimate = !isQuickFarming && mobHp > 0 && dpm.totalDpm > 0;
+  const showOverkillEstimate = isCalculate && mobHp > 0 && dpm.totalDpm > 0;
   const targetFarm = showOverkillEstimate ? adjustedFarm : farm;
   const targetRateBasis = showOverkillEstimate
     ? 'overkill-adjusted'
-    : isQuickFarming
-      ? 'manual DPM'
-      : 'theoretical';
+    : isKpm
+      ? 'manual KPM'
+      : isManualDpm
+        ? 'manual DPM'
+        : 'theoretical';
   const safeDropIndex = Math.min(
     Math.max(farming.targetDropIndex, 0),
     Math.max(drops.length - 1, 0),
@@ -130,19 +149,23 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
     : farm.expPerHour;
   const levelingExpBasis = showOverkillEstimate
     ? 'Overkill-adjusted EXP / hour'
-    : isQuickFarming
-      ? 'Theoretical EXP / hour (manual DPM)'
-      : 'Theoretical EXP / hour';
+    : isKpm
+      ? 'EXP / hour (manual KPM)'
+      : isManualDpm
+        ? 'Theoretical EXP / hour (manual DPM)'
+        : 'Theoretical EXP / hour';
   const theoreticalStatStack = (
     <div className="stat-stack">
       <div className="stat-box accent">
-        <span>Total DPM{isQuickFarming ? ' (manual)' : ''}</span>
-        <strong>{formatNumber(effectiveDpm, 0)}</strong>
+        <span>{isKpm ? 'Kills / min (manual KPM)' : `Total DPM${isManualDpm ? ' (manual)' : ''}`}</span>
+        <strong>{formatNumber(isKpm ? farm.kpm : effectiveDpm, isKpm ? 2 : 0)}</strong>
       </div>
-      <div className="stat-box">
-        <span>Kills / min (soft cap 999)</span>
-        <strong>{formatNumber(farm.kpm, 2)}</strong>
-      </div>
+      {!isKpm && (
+        <div className="stat-box">
+          <span>Kills / min (soft cap 999)</span>
+          <strong>{formatNumber(farm.kpm, 2)}</strong>
+        </div>
+      )}
       <div className="stat-box">
         <span>Kills / hour</span>
         <strong>{formatNumber(farm.killsPerHour, 0)}</strong>
@@ -196,7 +219,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
 
   return (
     <div className="tab-content">
-      {!isQuickFarming && (
+      {isCalculate && (
         <SkillEditor
           mode="farming"
           skills={farming.skills}
@@ -416,12 +439,13 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
             <HelpHint text="Kills per minute are soft-capped at 999 because the server cannot spawn mobs fast enough for faster kill rates. Hourly EXP, PP, and ETC yields use the capped kill rate." />
           </div>
           <div className="result-header-actions">
-            {isQuickFarming && <span className="badge">Manual DPM</span>}
+            {isManualDpm && <span className="badge">Manual DPM</span>}
+            {isKpm && <span className="badge">Manual KPM</span>}
             <span className="badge">Per hour</span>
           </div>
         </div>
 
-        {isQuickFarming && (
+        {isManualDpm && (
           <div className="manual-dpm-panel">
             <ManualDpmField
               value={farming.manualDpm}
@@ -433,7 +457,30 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
           </div>
         )}
 
-        {!isQuickFarming && (
+        {isKpm && (
+          <div className="manual-dpm-panel">
+            <label className="field manual-dpm-field">
+              <span>Kills per minute (KPM)</span>
+              <span className="manual-dpm-input-row">
+                <NumInput
+                  aria-label="Kills per minute (KPM)"
+                  value={farming.manualKpm}
+                  min={0}
+                  step="any"
+                  placeholder="e.g. 100"
+                  onValueChange={(value) => updateFarming({ manualKpm: value })}
+                />
+              </span>
+            </label>
+            <p className="hint">
+              Use <strong>Kuro Widget</strong> (<code>F9</code> to toggle on) →{' '}
+              <strong>Progress</strong> → <strong>Start tracking</strong> to
+              observe the stat.
+            </p>
+          </div>
+        )}
+
+        {isCalculate && (
           <>
             <h3 className="results-section-title">DPM by skill</h3>
             <DpmContributionChart
@@ -639,7 +686,7 @@ export function FarmingTab({ state, setState }: FarmingTabProps) {
         onChange={(patch) => updateFarming(patch)}
       />
 
-      {!isQuickFarming && (
+      {isCalculate && (
           <section className="card sim-card">
             <DpmDistributionCard
               label="Total DPM"

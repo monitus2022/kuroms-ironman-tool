@@ -387,6 +387,21 @@ test('Farming scales Hyper ETC drops by job variants and keeps ETC rate', async 
     'src',
     '/etc-icons/hyper.svg',
   );
+
+  await page.getByRole('button', { name: 'Let me input KPM', exact: true }).click();
+  const kpmInput = page.getByLabel('Kills per minute (KPM)');
+  await expect(kpmInput).toBeVisible();
+  await expect(page.locator('.manual-dpm-panel')).toContainText('Kuro Widget');
+  await expect(page.locator('.manual-dpm-panel')).toContainText(
+    'F9 to toggle on',
+  );
+  await expect(page.locator('.manual-dpm-panel')).toContainText('Start tracking');
+  await kpmInput.fill('120');
+  const resultsCard = page.locator('.results-card').first();
+  await expect(resultsCard).toContainText('Manual KPM');
+  await expect(resultsCard).toContainText('Kills / min (manual KPM)');
+  await expect(resultsCard).toContainText(/Kills \/ min \(manual KPM\)\s*120/);
+  await expect(resultsCard).toContainText('7,200');
 });
 
 test('SCS Deep Dive and Boss manual DPM smoke paths render', async ({ page }) => {

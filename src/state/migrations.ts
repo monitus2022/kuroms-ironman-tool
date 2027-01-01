@@ -146,11 +146,20 @@ export function migrateLegacyState(legacy: LegacyState, fromV2: boolean): AppSta
     farming: {
       ...defaults.farming,
       ...farmingRest,
-      dpmMode: farmingRest.dpmMode === 'calculate' ? 'calculate' : 'manual',
+      dpmMode:
+        farmingRest.dpmMode === 'calculate'
+          ? 'calculate'
+          : farmingRest.dpmMode === 'kpm'
+            ? 'kpm'
+            : 'manual',
       manualDpm:
         farmingRest.manualDpm === '' || typeof farmingRest.manualDpm === 'number'
           ? farmingRest.manualDpm
           : defaults.farming.manualDpm,
+      manualKpm:
+        farmingRest.manualKpm === '' || typeof farmingRest.manualKpm === 'number'
+          ? farmingRest.manualKpm
+          : defaults.farming.manualKpm,
       skills: normalizeSkillSet(legacyFarming.skills, defaults.farming.skills),
       ...(shouldMoveLegacyDefaultMob ? { mobId: defaults.farming.mobId } : {}),
     },

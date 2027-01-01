@@ -283,7 +283,7 @@ describe('ScsTab', () => {
     render(<ScsTab state={state} setState={() => {}} manualOnly />);
     expect(
       screen.getAllByText(
-        /Regular mode uses manual DPM only; farming DPM impact cannot be estimated from scrolls/,
+        /Regular mode uses manual DPM\/KPM only; farming DPM impact cannot be estimated from scrolls/,
       ).length,
     ).toBeGreaterThan(0);
     expect(

@@ -179,7 +179,7 @@ export function calculateScsProgressionMetrics(
   const farmingUnavailableReason: ScsProgressionUnavailableReason | null =
     farmingCurrent !== null
       ? null
-      : state.farming.dpmMode === 'manual'
+      : state.farming.dpmMode === 'manual' || state.farming.dpmMode === 'kpm'
         ? 'manual'
         : 'missing';
 

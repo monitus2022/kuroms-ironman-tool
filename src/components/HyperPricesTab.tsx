@@ -333,13 +333,6 @@ export function HyperPricesTab() {
             </p>
           </div>
 
-          <p className="hyper-methodology">
-            Typical price is the median of active PP listings; duplicate
-            same-shop rows at the same price are combined. Maximum is the
-            highest active listing. Category is the job&apos;s base class.
-            Default order is Category (Warrior → Pirate), then job order.
-          </p>
-
           {visibleRows.length === 0 ? (
             <p className="hyper-empty">
               No jobs match

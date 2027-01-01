@@ -136,7 +136,7 @@ export function ScsMarketComparisonCard({
       <div className="card-header">
         <div className="card-title">
           <h2>Market vs Self-Generation</h2>
-          <HelpHint text="Compare tradable Superior Chaos Scroll market prices in PP with the average self-generation cost of rolling for this scroll or better. Choose the SCS tier (synced with the SCS Optimizer), the minimum scroll attribute and attack, and enter a market price per scroll in PP. Outcomes meeting at least the selected attribute and attack count as this roll or better; the break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator PP/hour (manual DPM in Regular mode)." />
+          <HelpHint text="Compare tradable Superior Chaos Scroll market prices in PP with the average self-generation cost of rolling for this scroll or better. Choose the SCS tier (synced with the SCS Optimizer), the minimum scroll attribute and attack, and enter a market price per scroll in PP. Outcomes meeting at least the selected attribute and attack count as this roll or better; the break-even buying price is that average self-generation cost. Farming time uses the saved Farming Calculator PP/hour (manual DPM/KPM in Regular mode)." />
         </div>
         <span className="badge">PP market</span>
       </div>
