@@ -2,7 +2,7 @@
   "version": 1,
   "sourceId": "kurodb-item-pages",
   "snapshotDate": "2026-12-23",
-  "fetchedAt": "2026-12-26",
+  "fetchedAt": "2027-01-01",
   "statRollConvention": "Symmetric half-width rolls: attributeRoll applies to str/dex/int/luk; attackRoll applies to watk/matk. min = base - roll, max = base + roll. 0 = fixed; missing/null = not yet populated. baseStats stores KuroDB midpoint values.",
   "items": [
     {
@@ -7928,7 +7928,7 @@
       "wzSource": "Character.wz"
     },
     {
-      "itemId": "1492717",
+      "itemId": "1532018",
       "name": "Shark Tooth Supernova",
       "category": "Weapon",
       "reqLevel": 140,
@@ -7947,9 +7947,9 @@
         "luk": 0,
         "hp": 0,
         "mp": 0,
-        "watk": 127,
+        "watk": 154,
         "matk": 0,
-        "wdef": 0,
+        "wdef": 101,
         "mdef": 0,
         "acc": 100,
         "avoid": 0,
@@ -7958,117 +7958,7 @@
       },
       "attributeRoll": 2,
       "attackRoll": 5,
-      "description": "Ringed with the teeth of a deep-sea horror. Every shot leaves a bite mark. Boss Damage: +10% Final Damage: +5%",
-      "wzSource": "Character.wz"
-    },
-    {
-      "itemId": "1492785",
-      "name": "Fafnir Lost Cannon",
-      "category": "Weapon",
-      "reqLevel": 150,
-      "reqJob": 16,
-      "tuc": 13,
-      "reqStats": {
-        "str": null,
-        "dex": null,
-        "int": null,
-        "luk": null
-      },
-      "baseStats": {
-        "str": 40,
-        "dex": 40,
-        "int": 0,
-        "luk": 0,
-        "hp": 0,
-        "mp": 0,
-        "watk": 157,
-        "matk": 0,
-        "wdef": 0,
-        "mdef": 0,
-        "acc": 120,
-        "avoid": 0,
-        "speed": 0,
-        "jump": 0
-      },
-      "attributeRoll": 4,
-      "attackRoll": 5,
-      "description": "",
-      "wzSource": "Character.wz"
-    },
-    {
-      "itemId": "1492812",
-      "name": "Royal Von Leon Siege Gun",
-      "category": "Weapon",
-      "reqLevel": 130,
-      "reqJob": 16,
-      "tuc": 10,
-      "reqStats": {
-        "str": null,
-        "dex": null,
-        "int": null,
-        "luk": null
-      },
-      "baseStats": {
-        "str": 10,
-        "dex": 16,
-        "int": 0,
-        "luk": 0,
-        "hp": 0,
-        "mp": 0,
-        "watk": 117,
-        "matk": 0,
-        "wdef": 0,
-        "mdef": 0,
-        "acc": 0,
-        "avoid": 0,
-        "speed": 0,
-        "jump": 0
-      },
-      "statRolls": {
-        "str": 1,
-        "dex": 2,
-        "int": 0,
-        "luk": 0,
-        "watk": 5,
-        "matk": 0
-      },
-      "attributeRoll": 2,
-      "attackRoll": 5,
-      "description": "Boss Damage: +8% Final Damage: +2%",
-      "wzSource": "Character.wz"
-    },
-    {
-      "itemId": "1492815",
-      "name": "AbsoLab Blast Cannon",
-      "category": "Weapon",
-      "reqLevel": 160,
-      "reqJob": 16,
-      "tuc": 13,
-      "reqStats": {
-        "str": null,
-        "dex": null,
-        "int": null,
-        "luk": null
-      },
-      "baseStats": {
-        "str": 60,
-        "dex": 60,
-        "int": 0,
-        "luk": 0,
-        "hp": 0,
-        "mp": 0,
-        "watk": 187,
-        "matk": 0,
-        "wdef": 0,
-        "mdef": 0,
-        "acc": 140,
-        "avoid": 0,
-        "speed": 0,
-        "jump": 0
-      },
-      "attributeRoll": 5,
-      "attackRoll": 5,
-      "description": "",
+      "description": "Boss Damage: +10% Final Damage: +5%",
       "wzSource": "Character.wz"
     },
     {
@@ -8101,6 +7991,82 @@
         "jump": 0
       },
       "attributeRoll": 4,
+      "attackRoll": 5,
+      "description": "",
+      "wzSource": "Character.wz"
+    },
+    {
+      "itemId": "1532131",
+      "name": "Royal Von Leon Siege Gun",
+      "category": "Weapon",
+      "reqLevel": 130,
+      "reqJob": 16,
+      "tuc": 10,
+      "reqStats": {
+        "str": null,
+        "dex": null,
+        "int": null,
+        "luk": null
+      },
+      "baseStats": {
+        "str": 16,
+        "dex": 10,
+        "int": 0,
+        "luk": 0,
+        "hp": 0,
+        "mp": 0,
+        "watk": 144,
+        "matk": 0,
+        "wdef": 120,
+        "mdef": 0,
+        "acc": 0,
+        "avoid": 0,
+        "speed": 0,
+        "jump": 0
+      },
+      "statRolls": {
+        "str": 2,
+        "dex": 1,
+        "int": 0,
+        "luk": 0,
+        "watk": 5,
+        "matk": 0
+      },
+      "attributeRoll": 2,
+      "attackRoll": 5,
+      "description": "Boss Damage: +8% Final Damage: +2%",
+      "wzSource": "Character.wz"
+    },
+    {
+      "itemId": "1532151",
+      "name": "AbsoLab Blast Cannon",
+      "category": "Weapon",
+      "reqLevel": 160,
+      "reqJob": 16,
+      "tuc": 13,
+      "reqStats": {
+        "str": null,
+        "dex": null,
+        "int": null,
+        "luk": null
+      },
+      "baseStats": {
+        "str": 60,
+        "dex": 60,
+        "int": 0,
+        "luk": 0,
+        "hp": 0,
+        "mp": 0,
+        "watk": 214,
+        "matk": 0,
+        "wdef": 160,
+        "mdef": 0,
+        "acc": 140,
+        "avoid": 0,
+        "speed": 0,
+        "jump": 0
+      },
+      "attributeRoll": 5,
       "attackRoll": 5,
       "description": "",
       "wzSource": "Character.wz"

@@ -463,6 +463,31 @@ describe('gear progression prime and audit', () => {
     );
   });
 
+  it('matches Hand Cannon donors across fusion chains by 153 weapon class', () => {
+    expect(getGearItemPrimeValues('1492785', 'str')).toBeNull();
+
+    const empressCannon = getGearItemPrimeValues('1532018', 'str');
+    expect(empressCannon?.fusible).toBe(true);
+    expect(empressCannon?.donor).toEqual({
+      itemId: '1532131',
+      name: 'Royal Von Leon Siege Gun',
+    });
+
+    const craCannon = getGearItemPrimeValues('1532098', 'str');
+    expect(craCannon?.fusible).toBe(true);
+    expect(craCannon?.donor).toEqual({
+      itemId: '1532018',
+      name: 'Shark Tooth Supernova',
+    });
+
+    const absolabCannon = getGearItemPrimeValues('1532151', 'str');
+    expect(absolabCannon?.fusible).toBe(true);
+    expect(absolabCannon?.donor).toEqual({
+      itemId: '1532098',
+      name: 'Fafnir Lost Cannon',
+    });
+  });
+
   it('computes an unfused fusible item fusion suggestion from current stats', () => {
     const report = buildGearProgressionReport(
       cardWithGear([

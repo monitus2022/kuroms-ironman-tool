@@ -8,6 +8,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.5.3`.
 - **Updated Legion priority order:** Wild Hunter > Shade / Night Lord (crit damage/rate) > Xenon > Mercedes > generic main stat > situational utility, with farming-only cases where Mercedes CDR can overtake Xenon
 - **Mercedes CDR evaluation:** documented the H3 FMA 10s → 9.5s cooldown math from the meter example (about +0.6% to +0.9% farming DPM at 17% H3 share) and comparison against Xenon +50 all stats
 - **Guide and help updates:** website Upgrade Priority guide now shows the revised order and notes; How the math works and Legion bonus help mention the full bonus scope (Wild Hunter remains the only modeled Legion input in Calculate DPM)
+- **Curated Hand Cannon data cleanup:** removed duplicate 149-prefixed gun-stat entries from the CRA and other progression sets; `fusing.json`, `gearset_items.json`, `gear-rng.json`, `item-references.json`, and `superior-items.json` now use the canonical 153-prefixed Hand Cannons (Royal Von Leon Siege Gun `1532131`, Shark Tooth Supernova `1532018`, Fafnir Lost Cannon `1532098`, AbsoLab Blast Cannon `1532151`), fixing Hand Cannon fusion class matching
 
 ## v3.5.2 (2026-12-31) — Maintenance workflow docs
 

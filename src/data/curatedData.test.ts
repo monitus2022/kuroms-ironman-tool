@@ -137,6 +137,24 @@ describe('curated data integrity', () => {
     }
   });
 
+  it('uses canonical 153 Hand Cannon items without duplicate 149 gun-stat entries', () => {
+    const duplicateIds = ['1492717', '1492785', '1492812', '1492815'];
+    for (const itemId of duplicateIds) {
+      expect(itemIds.has(itemId), `duplicate item ${itemId} should be removed`).toBe(false);
+      expect(allSetItemIds.has(itemId), `duplicate item ${itemId} should not be in gear sets`).toBe(
+        false,
+      );
+    }
+    for (const itemId of ['1532018', '1532098', '1532131', '1532151']) {
+      expect(itemIds.has(itemId), `canonical Hand Cannon ${itemId} missing from references`).toBe(
+        true,
+      );
+      expect(allSetItemIds.has(itemId), `canonical Hand Cannon ${itemId} missing from gear sets`).toBe(
+        true,
+      );
+    }
+  });
+
   it('keeps the all-jobs Hyper item ID mapping complete and unique', () => {
     expect(hyperJobs).toHaveLength(40);
     expect(new Set(hyperJobs.map((entry) => entry.jobId)).size).toBe(40);
