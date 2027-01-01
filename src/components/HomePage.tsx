@@ -20,14 +20,14 @@ const HOME_GROUPS: HomeGroup[] = [
   {
     id: 'plan',
     title: 'Plan & Calculate',
-    description: 'Plan scrolls, configure your character, and estimate farming or bossing results.',
+    description: 'Plan scrolls and calculate farming or bossing results.',
     tools: [
       {
         id: 'scs',
         title: 'SCS Optimizer',
         scope: 'both',
         description:
-          'Plan Superior Chaos Scrolls with the Quick Roll Calculator, threshold and batch planner, progression impact, simulation, and Deep Dive.',
+          'Plan Superior Chaos Scrolls and check whether to keep each roll.',
         tab: 'scs',
       },
       {
@@ -35,7 +35,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'My Character',
         scope: 'both',
         description:
-          'Enter final-panel stats and attack buffs for Range/Power or Magician Spell Power, SCS tools, and Calculate DPM.',
+          'Enter final-panel stats and attack buffs for Range, Spell Power, SCS, and DPM tools.',
         tab: 'character',
       },
       {
@@ -43,7 +43,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'Farming Calculator',
         scope: 'both',
         description:
-          'Estimate EXP, PP, and ETC drops per hour from manual DPM/KPM or Calculate DPM, with overkill comparison, target time, and leveling projection.',
+          'Estimate farming EXP, PP, and ETC drops per hour.',
         tab: 'farming',
       },
       {
@@ -51,7 +51,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'Bossing',
         scope: 'ironman',
         description:
-          'Pick a boss preset, choose HP scaling, and compare manual or calculated DPM against the boss time limit.',
+          'Estimate boss kill time and compare it with the time limit.',
         tab: 'boss',
       },
     ],
@@ -59,14 +59,14 @@ const HOME_GROUPS: HomeGroup[] = [
   {
     id: 'lookup',
     title: 'Lookup & Rankings',
-    description: 'Inspect public characters, plan gear upgrades, and compare leaderboards.',
+    description: 'Inspect public characters and compare leaderboards.',
     tools: [
       {
         id: 'characterInfo',
         title: 'Character Lookup',
         scope: 'both',
         description:
-          'Read-only public card lookup with Full Progression Path, Gear Audit, Check Prime for each stage, Equipment Stats, and Overall Prime %.',
+          'Review a public character's gear progression, gear audit, and equipment stats.',
         tab: 'characterInfo',
       },
       {
@@ -74,7 +74,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'Ironman Ranking',
         scope: 'ironman',
         description:
-          'Combined Hardcore, Fallen, and optional Group Ironman leaderboard with filters and infographics.',
+          'Browse Ironman leaderboards, filters, and infographics.',
         tab: 'rankings',
       },
       {
@@ -82,7 +82,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'Player Ranking',
         scope: 'regular',
         description:
-          'Combined Regular, Hardcore, and Fallen player leaderboard with filters and infographics.',
+          'Browse Regular, Hardcore, and Fallen leaderboards and infographics.',
         tab: 'rankings',
       },
     ],
@@ -90,14 +90,14 @@ const HOME_GROUPS: HomeGroup[] = [
   {
     id: 'market',
     title: 'Market & Prices',
-    description: 'Regular-mode market tools for scroll prices and Hyper ETC listings.',
+    description: 'Regular-mode scroll and Hyper ETC market prices.',
     tools: [
       {
         id: 'regulars',
         title: 'SCS Market',
         scope: 'regular',
         description:
-          'Compare SCS market prices against self-generation PP cost, savings, and the expected time to farm the PP.',
+          'Compare SCS market prices with self-generation cost.',
         tab: 'regulars',
       },
       {
@@ -105,7 +105,7 @@ const HOME_GROUPS: HomeGroup[] = [
         title: 'Hyper Prices',
         scope: 'regular',
         description:
-          'Hyper 1/2/3 Perfect Pitch prices for all 40 jobs with category filters, expandable listings, and cached refresh.',
+          'Check Hyper 1/2/3 Perfect Pitch prices for all jobs.',
         tab: 'hyperPrices',
       },
     ],
