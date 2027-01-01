@@ -569,7 +569,7 @@ export function GearProgressionPanel({
           </ol>
         </div>
         <p className="gear-timeline-history-note">
-          Gollux clears are not reported by the API, so Gollux stays unconfirmed.
+          Note: Gollux clears are not reported by the API, so Gollux stays unconfirmed.
         </p>
       </section>
 
