@@ -152,13 +152,14 @@ export function GearCatalogueTab() {
         <div className="card-header">
           <div className="card-title">
             <h2>Gear Catalogue</h2>
-            <HelpHint text="Browse the gear included in the curated KuroMS progression dataset. Items are grouped by set or progression source, then by base class. Select a piece to view its stat window and toggle through Clean, Crafted, Pre-scroll, Post-scroll, and Fused prime stages. Use the main-stat selector to preview scroll rules, Superior gems, and other main-stat-dependent prime values." />
+            <HelpHint text="Browse the gear included in the curated KuroMS progression dataset. Items are grouped by boss/set source (including boss drops and crafts made from boss ETCs) or Non-boss upgrades, then by base class. Select a piece to view its stat window and toggle through Clean, Crafted, Pre-scroll, Post-scroll, and Fused prime stages. Use the main-stat selector to preview scroll rules, Superior gems, and other main-stat-dependent prime values." />
           </div>
           <span className="badge">{GEAR_CATALOGUE.entries.length} gear items</span>
         </div>
         <p className="gear-catalogue-intro">
-          Search curated gear by name, browse by set and class, then select an
-          item to inspect its stat window and stage-by-stage prime values.
+          Search curated gear by name, browse by boss/set or non-boss category and
+          class, then select an item to inspect its stat window and stage-by-stage
+          prime values.
         </p>
       </section>
 

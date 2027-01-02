@@ -4,8 +4,8 @@ Release history for KuroMS Ironman Tool. Current version: `v4.0.0`.
 
 ## v4.0.0 (2027-01-02) — Gear Catalogue
 
-- **Gear Catalogue tab:** added a top-level **Gear Catalogue** tab in both Ironman and Regular modes (plus a Home **Lookup & Rankings** link) covering every item in the curated progression gear dataset, grouped by gear set / progression source and then by base class
-- **Directory and search:** added a **Search gear by name** bar with live filtering and item counts; selecting an item opens its detail view with the bundled item icon, requirement block, class strip, and in-game-style stat window
+- **Gear Catalogue tab:** added a top-level **Gear Catalogue** tab in both Ironman and Regular modes (plus a Home **Lookup & Rankings** link) covering every item in the curated progression gear dataset; gear is grouped by boss/set source (boss drops and boss-ETC crafts together, such as Von Leon with Ifia's Earrings/Ring) or **Non-boss upgrades** (such as Ereve Brilliance, Root Abyss Master, and Pink Holy Cup), then by base class, with an **Other curated gear** group for remaining items
+- **Directory and search:** added a **Search gear by name** bar with live filtering and item counts; the directory occupies the majority of the page in a multi-column item grid while the stat panel stays a compact side panel, and selecting an item opens its detail view with the bundled item icon, requirement block, class strip, and in-game-style stat window
 - **Prime stage preview:** detail stats toggle through **Clean / Crafted / Pre-scroll / Post-scroll / Fused** with a **Preview main stat** selector, matching Gear Audit's Check Prime stage calculations; non-scrollable and non-fusible stages show `—`, and the selected stage's breakdown plus set/source, slots, fusion donor, and cleaned description are shown
 - **Focused gear stats and icons:** the catalogue shows only the six modeled gear stats (STR/DEX/INT/LUK/Watt/Matt) and bundles minimal individual item icons from KuroDB item-atlas crops for the curated gear set only
 

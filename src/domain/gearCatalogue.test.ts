@@ -34,6 +34,53 @@ describe('gear catalogue', () => {
     ).toBe(true);
   });
 
+  it('groups boss drops/ETC crafts together and keeps non-boss upgrades separate', () => {
+    const vonLeon = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Von Leon',
+    );
+    const vonLeonNames = new Set(
+      vonLeon?.classes.flatMap((classGroup) =>
+        classGroup.items.map((entry) => entry.name),
+      ),
+    );
+    expect(vonLeonNames.has("Ifia's Earrings")).toBe(true);
+    expect(vonLeonNames.has("Ifia's Ring")).toBe(true);
+    expect(vonLeonNames.has('Golden Flower Monocle')).toBe(true);
+    expect(vonLeonNames.has('Ereve Brilliance')).toBe(false);
+
+    const nonBoss = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Non-boss upgrades',
+    );
+    const nonBossNames = new Set(
+      nonBoss?.classes.flatMap((classGroup) =>
+        classGroup.items.map((entry) => entry.name),
+      ),
+    );
+    expect(nonBoss?.kind).toBe('nonBoss');
+    expect(nonBossNames.has('Ereve Brilliance')).toBe(true);
+    expect(nonBossNames.has('Root Abyss Master')).toBe(true);
+    expect(nonBossNames.has('Pink Holy Cup')).toBe(true);
+    expect(nonBossNames.has("Ifia's Earrings")).toBe(false);
+
+    const damien = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Damien',
+    );
+    expect(
+      damien?.classes
+        .flatMap((classGroup) => classGroup.items.map((entry) => entry.name))
+        .includes("Damien's Warrior Shield"),
+    ).toBe(true);
+    const other = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Other curated gear',
+    );
+    const otherNames = other?.classes.flatMap((classGroup) =>
+      classGroup.items.map((entry) => entry.name),
+    );
+    expect(otherNames).toEqual(
+      expect.arrayContaining(['Ruin Force Shield', 'Luna Crystal Key']),
+    );
+  });
+
   it('groups items by set and base class using reqJob bits', () => {
     expect(getGearCatalogueClassKeys(null)).toEqual(['common']);
     expect(getGearCatalogueClassKeys(8)).toEqual(['thief']);

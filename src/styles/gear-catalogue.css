@@ -13,7 +13,7 @@
 
 .gear-catalogue-layout {
   display: grid;
-  grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
   gap: 1rem;
   align-items: start;
 }
@@ -53,8 +53,8 @@
 
 .gear-catalogue-directory-list {
   margin-top: 0.75rem;
-  max-height: calc(100vh - 24rem);
-  min-height: 14rem;
+  max-height: calc(100vh - 22rem);
+  min-height: 16rem;
   overflow-y: auto;
   padding-right: 0.25rem;
 }
@@ -107,9 +107,9 @@
 }
 
 .gear-catalogue-item-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 0.3rem;
 }
 
 .gear-catalogue-item {
@@ -155,9 +155,9 @@
 
 .gear-catalogue-icon.is-large,
 .gear-catalogue-icon-fallback.is-large {
-  width: 72px;
-  height: 72px;
-  flex-basis: 72px;
+  width: 64px;
+  height: 64px;
+  flex-basis: 64px;
   border-radius: 12px;
   padding: 4px;
 }

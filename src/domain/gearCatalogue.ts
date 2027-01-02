@@ -118,28 +118,8 @@ const SET_LABEL_ALIASES: Record<string, string> = {
   absolab: 'absolab',
 };
 
-const NON_BOSS_SOURCE_ORDER: Record<string, number> = {
-  'Blackgate gear': 0,
-  'Chaos Horntail': 4,
-  'Von Leon': 5,
-  Cygnus: 6,
-  Arkarium: 7,
-  Gollux: 8,
-  Magnus: 9,
-  'Chaos Root Abyss': 10,
-  Lotus: 14,
-};
-
 function normalizeLabel(value: string): string {
   return value.trim().toLowerCase();
-}
-
-function slugify(value: string): string {
-  return (
-    normalizeLabel(value)
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '') || 'other'
-  );
 }
 
 function setByAlias(label: string | undefined): GearSet | null {
@@ -149,19 +129,31 @@ function setByAlias(label: string | undefined): GearSet | null {
   return GEAR_SETS.find((set) => set.id === id) ?? null;
 }
 
-function groupOrderForNonSet(
-  sourceLabel: string,
-  sourceOrder: number | null,
-): number {
-  if (sourceOrder !== null) return sourceOrder;
-  return NON_BOSS_SOURCE_ORDER[sourceLabel] ?? 99;
-}
+export type GearCatalogueGroupKind = 'set' | 'boss' | 'nonBoss' | 'other';
 
 interface ResolvedGroup {
   id: string;
   label: string;
-  kind: 'set' | 'progression';
+  kind: GearCatalogueGroupKind;
   order: number;
+}
+
+function bossGroup(boss: BossSource): ResolvedGroup {
+  const matchedSet = setByAlias(boss.name);
+  if (matchedSet) {
+    return {
+      id: `set-${matchedSet.id}`,
+      label: matchedSet.label,
+      kind: 'set',
+      order: SET_ORDER[matchedSet.id] ?? 99,
+    };
+  }
+  return {
+    id: `boss-${boss.id}`,
+    label: boss.name,
+    kind: 'boss',
+    order: boss.order,
+  };
 }
 
 function resolveGroup(item: ItemReference): ResolvedGroup {
@@ -176,33 +168,34 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
     };
   }
 
-  const bosses = BOSSES_BY_ITEM_ID.get(item.itemId) ?? [];
-  const nonBossEntries = NON_BOSS_BY_ITEM_ID.get(item.itemId) ?? [];
-  const boss = bosses[0] ?? null;
-  const nonBoss = nonBossEntries[0] ?? null;
-  const rawLabel =
-    nonBoss?.timingLabel && !/^lv\s/i.test(nonBoss.timingLabel)
-      ? nonBoss.timingLabel
-      : boss?.name ?? 'Other Progression Gear';
-  const matchedSet = setByAlias(rawLabel) ?? setByAlias(boss?.name);
-  if (matchedSet) {
+  const boss = (BOSSES_BY_ITEM_ID.get(item.itemId) ?? [])[0] ?? null;
+  if (boss) return bossGroup(boss);
+
+  const namePrefixBoss = BOSSES.find((candidate) =>
+    item.name.toLowerCase().startsWith(`${candidate.name.toLowerCase()}'s `),
+  );
+  if (namePrefixBoss) {
+    return bossGroup({
+      id: namePrefixBoss.id,
+      name: namePrefixBoss.name,
+      order: namePrefixBoss.order,
+    });
+  }
+
+  if (NON_BOSS_BY_ITEM_ID.has(item.itemId)) {
     return {
-      id: `set-${matchedSet.id}`,
-      label: matchedSet.label,
-      kind: 'set',
-      order: SET_ORDER[matchedSet.id] ?? 99,
+      id: 'non-boss-upgrades',
+      label: 'Non-boss upgrades',
+      kind: 'nonBoss',
+      order: 0,
     };
   }
-  const sourceLabel = rawLabel || 'Other Progression Gear';
-  const order = groupOrderForNonSet(
-    sourceLabel,
-    boss?.order ?? null,
-  );
+
   return {
-    id: `source-${slugify(sourceLabel)}`,
-    label: sourceLabel,
-    kind: 'progression',
-    order,
+    id: 'other-curated-gear',
+    label: 'Other curated gear',
+    kind: 'other',
+    order: 0,
   };
 }
 
@@ -218,7 +211,7 @@ export interface GearCatalogueEntry {
   classLabels: string[];
   groupId: string;
   groupLabel: string;
-  groupKind: 'set' | 'progression';
+  groupKind: GearCatalogueGroupKind;
   classKey: GearCatalogueClassKey;
   sets: Array<{ id: string; label: string }>;
   sourceLabels: string[];
@@ -240,7 +233,7 @@ export interface GearCatalogueClassGroup {
 export interface GearCatalogueGroup {
   id: string;
   label: string;
-  kind: 'set' | 'progression';
+  kind: GearCatalogueGroupKind;
   classes: GearCatalogueClassGroup[];
   itemCount: number;
 }
@@ -360,8 +353,14 @@ export function buildGearCatalogue(): GearCatalogue {
       };
     })
     .sort((a, b) => {
+      const kindOrder: Record<GearCatalogueGroupKind, number> = {
+        set: 0,
+        boss: 1,
+        nonBoss: 2,
+        other: 3,
+      };
       if (a.group.kind !== b.group.kind) {
-        return a.group.kind === 'set' ? -1 : 1;
+        return kindOrder[a.group.kind] - kindOrder[b.group.kind];
       }
       if (a.order !== b.order) return a.order - b.order;
       return a.group.label.localeCompare(b.group.label);

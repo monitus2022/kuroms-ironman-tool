@@ -85,6 +85,17 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
     'no upgrade slots',
   );
 
+  await search.fill('Ereve Brilliance');
+  await expect(page.locator('.gear-catalogue-item')).toContainText(
+    'Ereve Brilliance',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'Non-boss upgrades', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Von Leon', exact: true }),
+  ).not.toBeVisible();
+
   await search.fill('no such gear xyz');
   await expect(page.locator('.gear-catalogue-empty')).toContainText(
     'No gear matches',
