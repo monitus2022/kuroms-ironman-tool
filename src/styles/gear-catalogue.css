@@ -597,3 +597,18 @@
   border-top-color: rgba(134, 180, 232, 0.4);
   color: #eff6ff;
 }
+
+
+/* Sharp in-game-style corners for the blue stat window */
+.gear-stat-window {
+  border-radius: 0;
+}
+
+.gear-stat-window .gear-catalogue-icon.is-large,
+.gear-stat-window .gear-catalogue-icon-fallback.is-large {
+  border-radius: 0;
+}
+
+.gear-stat-window-badges .gear-mini-badge {
+  border-radius: 0;
+}

@@ -151,6 +151,11 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
     )
     .toBe(true);
 
+  await expect(
+    detail.locator('.gear-stat-window').evaluate(
+      (element) => getComputedStyle(element).borderTopLeftRadius,
+    ),
+  ).resolves.toBe('0px');
   const lukRow = detail
     .locator('.gear-stat-window-stats li')
     .filter({ hasText: 'LUK' });
