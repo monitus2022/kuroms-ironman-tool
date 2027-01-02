@@ -466,11 +466,30 @@
   white-space: nowrap;
 }
 
+.gear-prime-stages-table thead th.gear-stage-header.is-highlighted {
+  background: var(--surface-blue-wash);
+  box-shadow:
+    inset 1px 0 0 var(--scs-rank-border),
+    inset -1px 0 0 var(--scs-rank-border),
+    inset 0 -2px 0 var(--scs-rank-border);
+}
+
+.gear-prime-stages-table thead th.gear-stage-header.is-highlighted .gear-stage-header-label {
+  color: var(--scs-rank-accent);
+}
+
 .gear-stage-cell {
   min-width: 165px;
   white-space: normal;
   vertical-align: top;
   text-align: right;
+}
+
+.gear-prime-stages-table tbody td.gear-stage-cell.is-highlighted {
+  background: var(--surface-blue-wash);
+  box-shadow:
+    inset 1px 0 0 var(--scs-rank-border),
+    inset -1px 0 0 var(--scs-rank-border);
 }
 
 .gear-stage-total {

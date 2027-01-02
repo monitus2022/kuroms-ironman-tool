@@ -264,6 +264,12 @@ export function getEquipmentSlotLabel(
  * base slots (for example two Hats or four Pendants) are numbered sequentially
  * in card order, while single items keep their existing slot label.
  */
+export function isPetEquipmentItem(
+  item: Pick<CharacterInfoGearItem, 'slot'>,
+): boolean {
+  return item.slot === 'petEquip';
+}
+
 export function buildEquipmentSlotLabels(
   equipment: CharacterInfoCard['equipment'],
 ): Map<CharacterInfoGearItem, string> {
@@ -282,7 +288,16 @@ export function buildEquipmentSlotLabels(
   const labels = new Map<CharacterInfoGearItem, string>();
   for (const [base, items] of groups) {
     if (items.length > 1) {
-      items.forEach((item, index) => labels.set(item, `${base} #${index + 1}`));
+      const ordered = items.every((item) => isPetEquipmentItem(item))
+        ? [...items].sort((a, b) => {
+            const aIndex = a.slotIndex ?? Number.MAX_SAFE_INTEGER;
+            const bIndex = b.slotIndex ?? Number.MAX_SAFE_INTEGER;
+            return aIndex - bIndex;
+          })
+        : items;
+      ordered.forEach((item, index) =>
+        labels.set(item, `${base} #${index + 1}`),
+      );
     } else {
       const item = items[0];
       labels.set(item, getEquipmentSlotLabel(item.slot, item.slotIndex, item.name));

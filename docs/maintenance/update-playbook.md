@@ -72,8 +72,8 @@ For UI changes, also:
 
 ## Step 7 — PR and merge
 
-- Commit on the working branch with a focused message.
-- Open or update a PR with summary, evidence/source notes, and checks run.
+- Commit and push on `dev` with a focused message; do not use separate feature branches unless the maintainer explicitly asks.
+- Open or update the current PR from `dev` with summary, evidence/source notes, and checks run.
 - Do not merge the PR yourself.
 - If a release note section is missing or a check failed, fix it before requesting review.
 

@@ -59,6 +59,13 @@ const minimalCharacterCard = {
         lastClear: '2026-12-26',
         bestMs: 108604,
       },
+      {
+        type: 'MAGNUS_HARD',
+        clears: 2,
+        firstClear: '2026-12-19',
+        lastClear: '2026-12-26',
+        bestMs: 429228,
+      },
     ],
   },
   equipment: {
@@ -95,9 +102,59 @@ const minimalCharacterCard = {
         itemLevel: 7,
         gems: 0,
       },
+      {
+        position: -9,
+        itemId: 1099015,
+        name: 'Ruin Force Shield',
+        slot: 'shield',
+        slotIndex: null,
+        layer: 'gear',
+        group: 'gear',
+        cosmetic: false,
+        stats: { str: 160, dex: 160, int: 160, luk: 160, watk: 160, matk: 160 },
+        upgrades: 0,
+        slotsLeft: 0,
+        hammers: 0,
+        itemLevel: 10,
+        gems: 0,
+      },
     ],
-    cosmetic: [],
-    pet: [],
+    cosmetic: [
+      {
+        position: -181,
+        itemId: 1802653,
+        name: 'Luna Crystal Key',
+        slot: 'petEquip',
+        slotIndex: null,
+        layer: 'cover',
+        group: 'cosmetic',
+        cosmetic: true,
+        stats: { watk: 10, matk: 10 },
+        upgrades: 0,
+        slotsLeft: 8,
+        hammers: 0,
+        itemLevel: 1,
+        gems: 0,
+      },
+    ],
+    pet: [
+      {
+        position: -14,
+        itemId: 1802653,
+        name: 'Luna Crystal Key',
+        slot: 'petEquip',
+        slotIndex: 1,
+        layer: 'pet',
+        group: 'pet',
+        cosmetic: false,
+        stats: { str: 29, dex: 31, int: 28, luk: 20, watk: 40, matk: 35 },
+        upgrades: 3,
+        slotsLeft: 5,
+        hammers: 0,
+        itemLevel: 1,
+        gems: 0,
+      },
+    ],
   },
 };
 
@@ -537,12 +594,41 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     page.getByRole('tab', { name: 'Check Prime for each stage' }),
   ).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Equipment Stats' })).toBeVisible();
+  const suggestionCard = page.locator('.gear-suggestion-card');
+  await expect(suggestionCard).toBeVisible();
+  await expect(suggestionCard.locator('.card-header .badge')).toHaveCount(0);
+  const maxRangeSort = suggestionCard.getByRole('button', {
+    name: 'Max range gain',
+  });
+  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'true');
+  const gearPercentSort = suggestionCard.getByRole('button', {
+    name: 'Gear % of prime',
+  });
+  await gearPercentSort.click();
+  await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'true');
+  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'false');
+  const firstSuggestion = suggestionCard
+    .locator('.gear-suggestion-list li')
+    .first();
+  await expect(firstSuggestion.locator('.gear-suggestion-gap')).toContainText(
+    '% of prime',
+  );
+  await expect(
+    firstSuggestion.locator('.gear-suggestion-secondary'),
+  ).toContainText(/max range gain|raw stat gain/i);
+
   await expect(page.locator('.gear-progression-summary')).toContainText(
     'Already cleared on this character',
   );
   await expect(page.locator('.gear-timeline-card')).toContainText('Cleared');
+  await expect(
+    page
+      .locator('.gear-timeline-node')
+      .filter({ hasText: 'Gollux' })
+      .getByText('Cleared (note)'),
+  ).toBeVisible();
   await expect(page.locator('.gear-timeline-history-note')).toContainText(
-    'Gollux',
+    'Gollux clears are confirmed by Magnus clears instead',
   );
   const primePanel = page.locator('.gear-prime-panel');
   await expect(primePanel).toBeVisible();
@@ -571,6 +657,19 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     'title',
     '13 of 15 scroll slots used · 2 left',
   );
+  const keyAuditRows = page
+    .locator('.gear-audit-table tbody tr')
+    .filter({ hasText: 'Luna Crystal Key' });
+  await expect(keyAuditRows).toHaveCount(2);
+  const petAuditRow = keyAuditRows.filter({ hasText: 'Pet Equip #1' });
+  await expect(petAuditRow.locator('.gear-slot-cell')).toHaveText('Pet Equip #1');
+  await expect(petAuditRow.locator('.gear-scroll-badge')).toHaveText('3/8');
+  await expect(petAuditRow).toContainText('31');
+  await expect(petAuditRow).toContainText('48');
+  const overflowAuditRow = keyAuditRows.filter({ hasText: 'Pet Equip #2' });
+  await expect(overflowAuditRow.locator('.gear-slot-cell')).toHaveText('Pet Equip #2');
+  await expect(overflowAuditRow.locator('.gear-scroll-badge')).toHaveText('0/8');
+  await expect(overflowAuditRow).toContainText('58');
 
   const primeButton = page.locator('.gear-prime-button').first();
   await primeButton.click();
@@ -580,6 +679,17 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await page.keyboard.press('Escape');
   await expect(popover).toBeHidden();
 
+  await petAuditRow.locator('.gear-prime-button').last().click();
+  const petPopover = page.locator('.gear-breakdown-popover');
+  await expect(petPopover).toBeVisible();
+  await expect(petPopover).toContainText('Total prime');
+  await expect(petPopover).toContainText(
+    'Scroll for Pet Equip. for All Stats and Attack 100%',
+  );
+  await expect(petPopover).toContainText('58');
+  await page.keyboard.press('Escape');
+  await expect(petPopover).toBeHidden();
+
   await page.getByRole('tab', { name: 'Check Prime for each stage' }).click();
   const stagesTable = page.locator('.gear-prime-stages-table').first();
   await expect(stagesTable).toBeVisible();
@@ -588,10 +698,25 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
       stagesTable.getByRole('columnheader', { name: new RegExp(name) }),
     ).toBeVisible();
   }
+  const preScrollHeader = stagesTable.getByRole('columnheader', {
+    name: /Pre-scroll/,
+  });
+  await expect(preScrollHeader).toHaveClass(/is-highlighted/);
   const ravenStageRow = stagesTable
     .locator('tbody tr')
     .filter({ hasText: 'Raven Horn Baselard' });
   await expect(ravenStageRow.locator('td.gear-stage-cell')).toHaveCount(5);
+  const preScrollCell = ravenStageRow.locator('td.gear-stage-cell').nth(2);
+  await expect(preScrollCell).toHaveClass(/is-highlighted/);
+  await expect(ravenStageRow.locator('td.gear-stage-cell').nth(1)).not.toHaveClass(
+    /is-highlighted/,
+  );
+  const stageBackgrounds = await ravenStageRow
+    .locator('td.gear-stage-cell')
+    .evaluateAll((cells) =>
+      cells.map((cell) => getComputedStyle(cell).backgroundColor),
+    );
+  expect(stageBackgrounds[2]).not.toBe(stageBackgrounds[1]);
   await expect(ravenStageRow).toContainText('Maker crafting');
   await expect(ravenStageRow).toContainText('Leveling');
   await expect(ravenStageRow).toContainText('Scrolling');
@@ -601,6 +726,10 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     .locator('tbody tr')
     .filter({ hasText: 'Empress Thief Shield' });
   await expect(shieldStageRow.locator('td.gear-stage-cell').nth(4)).toHaveText('—');
+  const fixedShieldStageRow = stagesTable
+    .locator('tbody tr')
+    .filter({ hasText: 'Ruin Force Shield' });
+  await expect(fixedShieldStageRow.locator('td.gear-stage-cell').nth(3)).toHaveText('—');
 
   await page.getByRole('tab', { name: 'Current view' }).click();
   await expect(
@@ -618,6 +747,15 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(equipmentIncompleteRow.locator('.gear-scroll-badge')).toHaveText(
     '13/15',
   );
+  const equipmentKeyRows = page
+    .locator('.character-info-stat-table tbody tr')
+    .filter({ hasText: 'Luna Crystal Key' });
+  await expect(equipmentKeyRows).toHaveCount(2);
+  const equipmentOverflowKeyRow = equipmentKeyRows.filter({
+    hasText: 'Pet Equip #2',
+  });
+  await expect(equipmentOverflowKeyRow).toContainText('Pet Equip #2');
+  await expect(equipmentOverflowKeyRow).not.toContainText('(cosmetic)');
 });
 
 test('Cloudflare Web Analytics beacon stays disabled on localhost', async ({ page }) => {

@@ -97,6 +97,7 @@ export function buildGearPrimeStages(
   fusedPrimary: GearPrimeBreakdown | null,
   fusedAttack: GearPrimeBreakdown | null,
   fusible: boolean,
+  scrollable: boolean,
 ): GearPrimeStage[] {
   return GEAR_PRIME_STAGE_DEFINITIONS.map(({ key, label, legend }) => {
     if (key === 'fused') {
@@ -121,6 +122,16 @@ export function buildGearPrimeStages(
           fusedAttack,
           STAGE_COMPONENT_KEYS.fused,
         ),
+      };
+    }
+    if (key === 'postScroll' && !scrollable) {
+      return {
+        key,
+        label,
+        legend,
+        primaryValue: null,
+        attackValue: null,
+        components: [],
       };
     }
     return {

@@ -1,6 +1,8 @@
 import {
   buildEquipmentSlotLabels,
   getEquipmentSlotLabel,
+  hasEquipmentTableStats,
+  isPetEquipmentItem,
   type CharacterInfoCard,
 } from '../characterInfo';
 import { ITEM_BY_ID, SUPERIOR_IDS } from './data';
@@ -10,7 +12,7 @@ import {
   statColumnsFromProfile,
 } from './stats';
 import { calculateMagicianSpellPower } from '../formula';
-import { baseRange } from './rules';
+import { baseRange, scrollingSlots } from './rules';
 import { getBossClearRecords } from './bossHistory';
 import { getGearItemPrimeValues } from './prime';
 import { buildGearPrimeStages } from './primeStages';
@@ -314,6 +316,7 @@ export function auditGearItem(
             ? (primeValues?.breakdowns.fused?.[attackColumn.key] ?? null)
             : null,
           fusible,
+          scrollingSlots(item).slots > 0,
         )
       : null;
   const attackStat = stats.find((stat) => stat.key === attackColumn?.key);
@@ -369,7 +372,14 @@ export function buildGearProgressionReport(
   const nextBoss = recommendedBosses[0] ?? null;
   const timeline = buildProgressionTimeline(stage, card);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
-  const items = card.equipment.gear.map((gearItem) =>
+  const primeComparisonItems = [
+    ...card.equipment.gear,
+    ...[...card.equipment.pet, ...card.equipment.cosmetic].filter(
+      (item) =>
+        isPetEquipmentItem(item) && hasEquipmentTableStats(item.stats),
+    ),
+  ];
+  const items = primeComparisonItems.map((gearItem) =>
     auditGearItem(
       gearItem,
       profile.primary,

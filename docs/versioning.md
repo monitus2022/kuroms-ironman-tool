@@ -1,6 +1,18 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.6.2`.
+
+## v3.6.2 (2027-01-02) — Luna Crystal Key pet equipment prime
+
+- **Pet equipment in prime comparison:** stat-bearing pet equipment such as Luna Crystal Key (1802653) now appears in Character Lookup Gear Audit, remake/buy suggestions, Overall Prime %, and Compare two using the same stat columns, range/spell power gains, and Gear % calculations as regular gear; `slot: petEquip` entries are included even when KuroMS returns extra pet equips under `equipment.cosmetic`, and Equipment Stats treats them as pet equipment rather than cosmetic
+- **Luna Crystal Key data:** fixed base +10 Watt/Matt with 8 fixed upgrade slots (no Golden Hammers); its dedicated Scroll for Pet Equip. for All Stats and Attack 100% (2048018) rolls +1 to +6 separately for STR, DEX, INT, LUK, Watt, and Matt per slot, so prime uses the +6 ceiling (48 all stats and 58 Watt/Matt)
+- **Pre-scroll column highlight:** in Gear Audit's **Check Prime for each stage** view, the **Pre-scroll** column is highlighted with a distinct accent color across the header, sticky header, and stage cells
+- **Post-scroll for non-scrollable items:** items with no upgrade slots now show `—` in **Post-scroll** instead of repeating their Pre-scroll stats
+
+## v3.6.1 (2027-01-02) — Suggestion sorting options
+
+- **Remake / Buy / Fuse Suggestions:** removed the top-right upgrade count badge and added a sort toggle with **Max range gain** first/default (or Spell power gain / Raw gap fallback) and **Gear % of prime** second (lowest first; in this mode Gear % becomes the bold primary stat and gain is secondary)
+- **Gollux inferred clear:** clearing Magnus in boss history adds a **Cleared (note)** tag to Gollux in the Full Progression Path without adding explanation text; the note says Gollux clears are confirmed by Magnus clears instead
 
 ## v3.6.0 (2027-01-02) — Home page, Bossing tab, and progression polish
 

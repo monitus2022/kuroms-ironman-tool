@@ -50,6 +50,8 @@ export interface ProgressionBossClear {
   firstClear: string;
   lastClear: string;
   bestMs: number | null;
+  /** True when the clear is inferred from another boss (e.g. Gollux from Magnus). */
+  derived?: boolean;
 }
 
 export interface NextBossRecommendation {

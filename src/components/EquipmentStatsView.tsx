@@ -5,6 +5,7 @@ import {
   getEmphasizedStatKeys,
   getEquipmentStatColumns,
   hasEquipmentTableStats,
+  isPetEquipmentItem,
   type CharacterInfoCard,
 } from '../domain/characterInfo';
 import {
@@ -20,8 +21,13 @@ export function EquipmentStatsView({ card }: { card: CharacterInfoCard }) {
     [card],
   );
   const gear = card.equipment.gear;
-  const cosmetic = card.equipment.cosmetic;
-  const pet = card.equipment.pet;
+  const cosmetic = card.equipment.cosmetic.filter(
+    (item) => !isPetEquipmentItem(item),
+  );
+  const pet = [
+    ...card.equipment.pet,
+    ...card.equipment.cosmetic.filter((item) => isPetEquipmentItem(item)),
+  ];
   const gearRows: EquipmentTableRow[] = gear.map((item) => ({
     item,
     category: 'gear',

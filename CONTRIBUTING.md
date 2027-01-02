@@ -51,8 +51,8 @@ Review the diff and the preview before asking the maintainer to merge. AI assist
 
 ## Development cycle conventions
 
-1. **Start from current `dev` or a clean feature branch.** Check `git status` first.
-2. **Use one branch/PR per release or focused change.** Do not mix an urgent hotfix with a large feature unless the maintainer asks.
+1. **Start from current `dev` and push every commit to `dev`.** Do not use separate feature branches unless the maintainer explicitly asks. Check `git status` first.
+2. **Follow the current PR workflow.** Update the active `dev` → `main` PR, or open a new PR from `dev` when there is no active PR; one release/focused change per PR. Do not mix an urgent hotfix with a large feature unless the maintainer asks.
 3. **Update data/references before code when game facts change.** Keep calculations generic; avoid adding class-specific hacks in components.
 4. **Add or update tests** for calculation behavior, unknown/unsupported states, and UI copy changes. Use synthetic fixtures instead of full database extracts.
 5. **Run checks:**

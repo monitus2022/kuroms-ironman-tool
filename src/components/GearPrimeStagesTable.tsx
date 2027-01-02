@@ -79,7 +79,10 @@ function PrimeStagesHeaderRow({
       {GEAR_PRIME_STAGE_DEFINITIONS.map((stage) => (
         <th
           key={stage.key}
-          className="num gear-stage-header"
+          className={`num gear-stage-header${
+            stage.key === 'preScroll' ? ' is-highlighted' : ''
+          }`}
+          data-stage={stage.key}
           scope="col"
           title={`Cumulative prime ${primaryLabel} / ${attackLabel}`}
         >
@@ -190,7 +193,12 @@ export function GearPrimeStagesTable({
                       return (
                         <td
                           key={definition.key}
-                          className="num gear-stage-cell"
+                          className={`num gear-stage-cell${
+                            definition.key === 'preScroll'
+                              ? ' is-highlighted'
+                              : ''
+                          }`}
+                          data-stage={definition.key}
                           title={
                             stage
                               ? `${definition.label}: ${formatStageTotal(stage, primaryLabel, attackLabel)}`

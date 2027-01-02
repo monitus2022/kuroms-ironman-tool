@@ -275,6 +275,45 @@ describe('Character Lookup domain', () => {
     expect(labels.get(cosmeticPet)).toBe('Pet Equip');
   });
 
+  it('numbers pet equipment slot indices first and cosmetic overflow after', () => {
+    const makeItem = (
+      name: string,
+      slot: string,
+      slotIndex: number | null = null,
+    ) => ({
+      position: 1,
+      itemId: 1802653,
+      name,
+      slot,
+      slotIndex,
+      layer: 'pet',
+      group: 'pet',
+      cosmetic: false,
+      stats: { watk: 10, matk: 10 },
+      upgrades: 0,
+      slotsLeft: 8,
+      hammers: 0,
+      itemLevel: 1,
+      gems: 0,
+    });
+    const petKey1 = makeItem('Luna Crystal Key', 'petEquip', 1);
+    const petKey2 = makeItem('Luna Crystal Key', 'petEquip', 2);
+    const cosmeticOverflow = {
+      ...makeItem('Luna Crystal Key', 'petEquip'),
+      layer: 'cover',
+      group: 'cosmetic',
+      cosmetic: true,
+    };
+    const labels = buildEquipmentSlotLabels({
+      gear: [],
+      cosmetic: [cosmeticOverflow],
+      pet: [petKey1, petKey2],
+    } as CharacterInfoCard['equipment']);
+    expect(labels.get(petKey1)).toBe('Pet Equip #1');
+    expect(labels.get(petKey2)).toBe('Pet Equip #2');
+    expect(labels.get(cosmeticOverflow)).toBe('Pet Equip #3');
+  });
+
   it('detects unknown jobs, slots, weapons, and duplicate weapons for maintainers', () => {
     const baseCard: CharacterInfoCard = {
       id: 1,

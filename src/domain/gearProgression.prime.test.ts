@@ -88,6 +88,14 @@ describe('gear progression prime and audit', () => {
     expect(audit.primeUnknown).toBe(false);
     expect(audit.rangeGainUnfused).toBeNull();
     expect(audit.rawGapUnfused).toBe(0);
+    const postScroll = audit.primeStages?.find(
+      (stage) => stage.key === 'postScroll',
+    );
+    expect(postScroll).toMatchObject({
+      primaryValue: null,
+      attackValue: null,
+      components: [],
+    });
   });
 
   it('uses fixed 10-slot totals for no-hammer Evolution and Naricain accessories', () => {
@@ -102,6 +110,141 @@ describe('gear progression prime and audit', () => {
     const mark = getGearItemPrimeValues('1122440', 'luk');
     expect(mark?.unfused.luk).toBe(269);
     expect(mark?.unfused.watk).toBe(170);
+  });
+
+  it('adds stat-bearing Luna Crystal Key pet equipment to prime comparison with 8 fixed slots', () => {
+    const prime = getGearItemPrimeValues('1802653', 'luk');
+    expect(prime).not.toBeNull();
+    expect(prime?.fusible).toBe(false);
+    expect(prime?.unfused).toEqual({
+      str: 48,
+      dex: 48,
+      int: 48,
+      luk: 48,
+      watk: 58,
+      matk: 58,
+    });
+    expect(
+      prime?.breakdowns.unfused.watk?.components.find(
+        (component) => component.key === 'base',
+      ),
+    ).toMatchObject({ value: 10, detail: 'Fixed base 10' });
+    expect(
+      prime?.breakdowns.unfused.luk?.components.find(
+        (component) => component.key === 'scrolling',
+      ),
+    ).toEqual({
+      key: 'scrolling',
+      label: 'Scrolling',
+      value: 48,
+      detail:
+        '8 slots × +6 — Scroll for Pet Equip. for All Stats and Attack 100% (+1–6 all stats / Watt-Matt per slot; +6 max)',
+    });
+
+    const card = cardWithGear([]);
+    const petEquip = (
+      position: number,
+      slotIndex: number,
+      stats: Record<string, number>,
+    ) => ({
+      ...gearItem(1802653, 'Luna Crystal Key', 'petEquip', stats),
+      position,
+      slotIndex,
+      layer: 'pet',
+      group: 'pet',
+      upgrades: 8,
+      slotsLeft: 0,
+      hammers: 0,
+      itemLevel: 1,
+    });
+    card.equipment.pet = [
+      petEquip(-14, 1, {
+        str: 29,
+        dex: 31,
+        int: 28,
+        luk: 20,
+        watk: 40,
+        matk: 35,
+      }),
+      petEquip(-130, 2, {
+        str: 24,
+        dex: 29,
+        int: 40,
+        luk: 24,
+        watk: 33,
+        matk: 52,
+      }),
+      {
+        ...gearItem(1812009, 'Auto All Cure Potion Pouch', 'petItem', {}),
+        position: -200,
+        layer: 'pet',
+        group: 'pet',
+        upgrades: 0,
+        slotsLeft: 0,
+        hammers: 0,
+        itemLevel: 1,
+      },
+    ];
+    const cosmeticPetEquip = {
+      ...petEquip(-181, 0, { watk: 10, matk: 10 }),
+      slotIndex: null,
+      layer: 'cover',
+      group: 'cosmetic',
+      cosmetic: true,
+      upgrades: 0,
+      slotsLeft: 8,
+    };
+    card.equipment.cosmetic = [
+      {
+        ...gearItem(9000001, 'Cosmetic Ring', 'ring', { luk: 100, watk: 10 }),
+        position: -112,
+        layer: 'cover',
+        group: 'cosmetic',
+        cosmetic: true,
+      },
+      cosmeticPetEquip,
+    ];
+    const report = buildGearProgressionReport(card);
+    expect(report.items).toHaveLength(3);
+    expect(report.items.map((item) => item.slotLabel)).toEqual([
+      'Pet Equip #1',
+      'Pet Equip #2',
+      'Pet Equip #3',
+    ]);
+    const first = report.items[0];
+    expect(first).toMatchObject({
+      itemId: '1802653',
+      name: 'Luna Crystal Key',
+      recognized: true,
+      primeUnknown: false,
+      rawGapUnfused: 63,
+      rangeGainUnfused: null,
+    });
+    expect(first.stats.map((stat) => [stat.key, stat.current, stat.primeUnfused, stat.gapUnfused])).toEqual([
+      ['dex', 31, 48, 17],
+      ['luk', 20, 48, 28],
+      ['watk', 40, 58, 18],
+    ]);
+    expect(first.percentileUnfused).toBeCloseTo((81 / 144) * 100, 5);
+    const cosmeticOverflow = report.items[2];
+    expect(cosmeticOverflow).toMatchObject({
+      itemId: '1802653',
+      slot: 'petEquip',
+      slotLabel: 'Pet Equip #3',
+      recognized: true,
+      rawGapUnfused: 144,
+      percentileUnfused: 0,
+    });
+    expect(cosmeticOverflow.stats.map((stat) => [stat.key, stat.current, stat.primeUnfused])).toEqual([
+      ['dex', 0, 48],
+      ['luk', 0, 48],
+      ['watk', 10, 58],
+    ]);
+    expect(report.suggestions.map((item) => item.slotLabel)).toEqual([
+      'Pet Equip #3',
+      'Pet Equip #2',
+      'Pet Equip #1',
+    ]);
   });
 
   it('uses Athena Pierce scrolls for Von Leon/Empress weapons, kataras, and Empress shields', () => {

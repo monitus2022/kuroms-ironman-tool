@@ -48,6 +48,10 @@ This doc lists the ranges of RNG behind the key progression items, for most endg
   - Only usable on Superior Engraved Gollux Pendant
   - 100% success: +30 STR/DEX/INT/LUK, +12 Watt/Matt
   - Drops from Gollux
+- Scroll for Pet Equip. for All Stats and Attack 100% (2048018)
+  - Pet equipment only; used on Luna Crystal Key (1802653)
+  - 100% success: STR, DEX, INT, LUK, Weapon Attack, and Magic Attack `+1` to `+6` each, rolled separately (KuroDB's displayed scroll stat lists fixed `+6`, but its description and in-game behavior are `+1–6` per stat)
+  - Luna Crystal Key has fixed base `+10` Watt/Matt and `8` fixed upgrade slots, cannot be hammered, and uses this scroll for prime: all stats `8 × 6 = 48` and Watt/Matt `10 + 8 × 6 = 58`
 - Fafnir Weapon Scroll (2049543)
   - Only usable on Fafnir weapons, including kataras
   - 100% success: +20 STR/DEX/INT/LUK, +10 Watt/Matt

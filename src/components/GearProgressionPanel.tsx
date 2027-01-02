@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { CharacterInfoCard } from '../domain/characterInfo';
 import {
   buildGearProgressionReport,
@@ -183,8 +183,8 @@ export function GearProgressionPanel({
       : "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, mode-effective Maple / Monkey Warrior and Watt buffs (Ironman fixed @buffme values; Regular lookup settings), the automatic individual job weapon attack buff, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."
     : "Gain estimate could not be generated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling.";
   const primeHelpText = isMagicianBasis
-    ? "Both values are gear-based magician spell power estimates using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from the public card's base stats + displayed equipment stats and equipment Matt with active attack buffs multiplying gear Matt; other mage Matt buffs, passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current spell power divided by estimated full-prime spell power using the same values, with recognized gear stats replaced by their selected unfused/fused prime. Gear with unknown prime is left at current stats."
-    : "Both range values are gear-based estimates from the public card's base stats + displayed equipment stats, gear Watt/Matt, active Watt/job buffs, and equipped weapon multiplier only; other passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current max range divided by estimated full-prime max range using the same values, with recognized gear stats replaced by their selected unfused/fused prime and gear attack/panel Watt recomputed. Gear with unknown prime is left at current stats.";
+    ? "Both values are gear-based magician spell power estimates using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from the public card's base stats + displayed equipment stats and equipment Matt with active attack buffs multiplying gear Matt; other mage Matt buffs, passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current spell power divided by estimated full-prime spell power using the same values, with recognized gear and stat-bearing pet equipment stats replaced by their selected unfused/fused prime. Gear with unknown prime is left at current stats."
+    : "Both range values are gear-based estimates from the public card's base stats + displayed equipment stats, gear Watt/Matt, active Watt/job buffs, and equipped weapon multiplier only; other passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current max range divided by estimated full-prime max range using the same values, with recognized gear and stat-bearing pet equipment stats replaced by their selected unfused/fused prime and gear attack/panel Watt recomputed. Gear with unknown prime is left at current stats.";
   const unavailableReasonMessage =
     getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
   const recognizedCount = report.items.filter((item) => item.recognized).length;
@@ -200,6 +200,15 @@ export function GearProgressionPanel({
     [report.items, report.statColumns, fusedSelections, rangeBasis],
   );
 
+  const [suggestionSort, setSuggestionSort] = useState<'gain' | 'percentile'>(
+    'gain',
+  );
+  const suggestionGainSortLabel = usesRangeGain
+    ? isMagicianBasis
+      ? 'Spell power gain'
+      : 'Max range gain'
+    : 'Raw gap';
+
   type GearSuggestionEntry =
     | {
         kind: 'replace';
@@ -207,22 +216,27 @@ export function GearProgressionPanel({
         key: string;
         fused: boolean;
         gap: number;
+        percentile: number | null;
       }
     | {
         kind: 'fusion';
         item: AuditedGearItem;
         key: string;
         gap: number;
+        percentile: number | null;
         fusion: GearFusionSuggestion;
       };
-  const suggestions: GearSuggestionEntry[] = report.items
+  const suggestionEntries = report.items
     .flatMap((item): GearSuggestionEntry[] => {
       const key = gearItemKey(item);
       const fused = resolveFusedSelection(item, key, fusedSelections);
+      const percentile = fused
+        ? item.percentileFused
+        : item.percentileUnfused;
       const entries: GearSuggestionEntry[] = [];
       const gap = selectedUpgradeGap(item, fused, usesRangeGain);
       if (gap !== null && gap > 0) {
-        entries.push({ kind: 'replace', item, key, fused, gap });
+        entries.push({ kind: 'replace', item, key, fused, gap, percentile });
       }
       if (!fused && item.fusion) {
         const fusionGap = usesRangeGain
@@ -234,13 +248,22 @@ export function GearProgressionPanel({
             item,
             key,
             gap: fusionGap,
+            percentile,
             fusion: item.fusion,
           });
         }
       }
       return entries;
-    })
-    .sort((a, b) => b.gap - a.gap);
+    });
+  const suggestions = [...suggestionEntries].sort((a, b) => {
+    if (suggestionSort === 'percentile') {
+      if (a.percentile === null && b.percentile === null) return b.gap - a.gap;
+      if (a.percentile === null) return 1;
+      if (b.percentile === null) return -1;
+      if (a.percentile !== b.percentile) return a.percentile - b.percentile;
+    }
+    return b.gap - a.gap;
+  });
   const topSuggestions = suggestions.slice(0, 5);
 
   const evidenceNames = report.stage.evidence.map((item) => item.name);
@@ -317,9 +340,10 @@ export function GearProgressionPanel({
               <small className="stat-sub gear-next-boss-cleared">
                 Already cleared on this character:{' '}
                 {recommendedBossClears
-                  .map(
-                    (clear) =>
-                      `${clear.bossName} ×${formatNumber(clear.clears, 0)}`,
+                  .map((clear) =>
+                    clear.derived
+                      ? clear.bossName
+                      : `${clear.bossName} ×${formatNumber(clear.clears, 0)}`,
                   )
                   .join(' · ')}
               </small>
@@ -341,9 +365,28 @@ export function GearProgressionPanel({
             <h2>Remake / Buy / Fuse Suggestions</h2>
             <HelpHint text={suggestionHelpText} />
             </div>
-            <span className="badge">
-              {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
-            </span>
+            <div
+              className="gear-suggestion-sort"
+              role="group"
+              aria-label="Sort gear suggestions by"
+            >
+              <button
+                type="button"
+                className={suggestionSort === 'gain' ? 'active' : ''}
+                aria-pressed={suggestionSort === 'gain'}
+                onClick={() => setSuggestionSort('gain')}
+              >
+                {suggestionGainSortLabel}
+              </button>
+              <button
+                type="button"
+                className={suggestionSort === 'percentile' ? 'active' : ''}
+                aria-pressed={suggestionSort === 'percentile'}
+                onClick={() => setSuggestionSort('percentile')}
+              >
+                Gear % of prime
+              </button>
+            </div>
           </div>
         {topSuggestions.length === 0 ? (
           <p className="sim-placeholder">
@@ -358,10 +401,21 @@ export function GearProgressionPanel({
                   <div>
                     <strong>Fuse</strong> — {entry.item.slotLabel}: {entry.item.name}
                   </div>
-                  <span className="gear-suggestion-gap">
-                    +{formatNumber(entry.gap, 0)}{' '}
-                    {gainLabel}
-                  </span>
+                  {suggestionSort === 'percentile' &&
+                  entry.percentile !== null ? (
+                    <>
+                      <span className="gear-suggestion-gap">
+                        {formatPercent(entry.percentile, 1)} of prime
+                      </span>
+                      <span className="gear-suggestion-secondary">
+                        +{formatNumber(entry.gap, 0)} {gainLabel}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="gear-suggestion-gap">
+                      +{formatNumber(entry.gap, 0)} {gainLabel}
+                    </span>
+                  )}
                   <span className="gear-suggestion-detail">
                     Adds{' '}
                     {entry.fusion.bonuses
@@ -378,13 +432,28 @@ export function GearProgressionPanel({
                   <div>
                     <strong>{entry.item.slotLabel}</strong> — {entry.item.name}
                   </div>
-                  <span className="gear-suggestion-gap">
-                    +{formatNumber(entry.gap, 0)}{' '}
-                    {gainLabel}
-                    {entry.item.fusible
-                      ? ` · ${entry.fused ? 'fused' : 'unfused'}`
-                      : ''}
-                  </span>
+                  {suggestionSort === 'percentile' &&
+                  entry.percentile !== null ? (
+                    <>
+                      <span className="gear-suggestion-gap">
+                        {formatPercent(entry.percentile, 1)} of prime
+                      </span>
+                      <span className="gear-suggestion-secondary">
+                        +{formatNumber(entry.gap, 0)} {gainLabel}
+                        {entry.item.fusible
+                          ? ` · ${entry.fused ? 'fused' : 'unfused'}`
+                          : ''}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="gear-suggestion-gap">
+                      +{formatNumber(entry.gap, 0)}{' '}
+                      {gainLabel}
+                      {entry.item.fusible
+                        ? ` · ${entry.fused ? 'fused' : 'unfused'}`
+                        : ''}
+                    </span>
+                  )}
                 </li>
               ),
             )}
@@ -402,7 +471,7 @@ export function GearProgressionPanel({
         <div className="card-header">
           <div className="card-title">
             <h2 id="gear-timeline-title">Full Progression Path</h2>
-            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not shown in the character info page on the KuroMS website and stay unconfirmed." />
+            <HelpHint text="Shows the boss equipment progression from Blackgate gear through Damien. Pink Bean is skipped because it drops no boss equipment. Chaos Root Abyss is one grouped stage requiring all six CRA pieces. Absolab capes, shoes, and gloves count toward Lotus; hats, overalls, weapons, and shoulders count toward Damien. Non-boss progression items recommended for each stage are listed under that stage, with equipped/missing checks against the entered IGN's gear. Statuses reflect equipped boss gear only. Cleared badges are supporting confirmation from public boss history, not a progression gate; Gollux clears are not shown in the character info page on the KuroMS website, so Gollux clears are confirmed by Magnus clears instead." />
           </div>
           <span className="badge">Gear-based</span>
         </div>
@@ -447,11 +516,17 @@ export function GearProgressionPanel({
                         <span
                           key={clear.bossId}
                           className="gear-mini-badge gear-cleared-badge"
-                          title={bossClearTitle(clear)}
+                          title={
+                            clear.derived
+                              ? 'Implied by Magnus clear'
+                              : bossClearTitle(clear)
+                          }
                         >
-                          {node.kind === 'group'
-                            ? `✓ ${clear.bossName} ×${formatNumber(clear.clears, 0)}`
-                            : `Cleared ×${formatNumber(clear.clears, 0)}`}
+                          {clear.derived
+                            ? 'Cleared (note)'
+                            : node.kind === 'group'
+                              ? `✓ ${clear.bossName} ×${formatNumber(clear.clears, 0)}`
+                              : `Cleared ×${formatNumber(clear.clears, 0)}`}
                         </span>
                       ))}
                     </div>
@@ -523,7 +598,7 @@ export function GearProgressionPanel({
           </ol>
         </div>
         <p className="gear-timeline-history-note">
-          Note: Gollux clears are not shown in the character info page on the KuroMS website, so Gollux stays unconfirmed.
+          Note: Gollux clears are not shown in the character info page on the KuroMS website, so Gollux clears are confirmed by Magnus clears instead.
         </p>
       </section>
 
