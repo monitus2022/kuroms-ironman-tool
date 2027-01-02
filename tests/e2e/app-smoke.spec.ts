@@ -668,6 +668,12 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(keyAuditRows).toHaveCount(2);
   const petAuditRow = keyAuditRows.filter({ hasText: 'Pet Equip #1' });
   await expect(petAuditRow.locator('.gear-slot-cell')).toHaveText('Pet Equip #1');
+  await expect(
+    petAuditRow.getByRole('link', { name: 'Luna Crystal Key' }),
+  ).toHaveAttribute('href', '/ironman/gear-catalogue?item=1802653');
+  await expect(
+    auditCompleteRow.getByRole('link', { name: 'Raven Horn Baselard' }),
+  ).toHaveAttribute('href', '/ironman/gear-catalogue?item=1332130');
   await expect(petAuditRow.locator('.gear-scroll-badge')).toHaveText('3/8');
   await expect(petAuditRow).toContainText('31');
   await expect(petAuditRow).toContainText('48');
@@ -731,6 +737,9 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(ravenStageRow).toContainText('Leveling');
   await expect(ravenStageRow).toContainText('Scrolling');
   await expect(ravenStageRow).toContainText('Fusion donor bonus');
+  await expect(
+    ravenStageRow.getByRole('link', { name: 'Raven Horn Baselard' }),
+  ).toHaveAttribute('href', '/ironman/gear-catalogue?item=1332130');
   await expect(ravenStageRow.locator('td.gear-stage-cell').nth(4)).toContainText('LUK');
   const shieldStageRow = stagesTable
     .locator('tbody tr')
@@ -766,6 +775,18 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   });
   await expect(equipmentOverflowKeyRow).toContainText('Pet Equip #2');
   await expect(equipmentOverflowKeyRow).not.toContainText('(cosmetic)');
+  await expect(
+    equipmentCompleteRow.getByRole('link', { name: 'Raven Horn Baselard' }),
+  ).toHaveAttribute('href', '/ironman/gear-catalogue?item=1332130');
+  await equipmentCompleteRow
+    .getByRole('link', { name: 'Raven Horn Baselard' })
+    .click();
+  await expect(page).toHaveURL(
+    /\/ironman\/gear-catalogue\?item=1332130$/,
+  );
+  await expect(page.locator('.gear-stat-window-title h3')).toHaveText(
+    'Raven Horn Baselard',
+  );
 });
 
 test('Cloudflare Web Analytics beacon stays disabled on localhost', async ({ page }) => {

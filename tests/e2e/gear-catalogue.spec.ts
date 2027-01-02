@@ -5,7 +5,7 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Open Gear Catalogue' }).click();
-  await expect(page).toHaveURL(/\/ironman\/gear-catalogue$/);
+  await expect(page).toHaveURL(/\/ironman\/gear-catalogue(\?item=\d+)?$/);
   await expect(
     page.getByRole('heading', { name: 'Gear Catalogue', level: 2 }),
   ).toBeVisible();
@@ -159,4 +159,16 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   await expect(
     page.getByRole('button', { name: 'Gear Catalogue', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
+
+  await page.goto('/ironman/gear-catalogue?item=1332130');
+  await expect(detail.locator('.gear-stat-window-title h3')).toHaveText(
+    'Raven Horn Baselard',
+  );
+  await expect(page).toHaveURL(/\/ironman\/gear-catalogue\?item=1332130$/);
+  await search.fill('Fafnir Damascus');
+  await page.locator('.gear-catalogue-item').click();
+  await expect(detail.locator('.gear-stat-window-title h3')).toHaveText(
+    'Fafnir Damascus',
+  );
+  await expect(page).toHaveURL(/\/ironman\/gear-catalogue\?item=1332225$/);
 });

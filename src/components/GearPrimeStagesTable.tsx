@@ -8,6 +8,8 @@ import {
   type GearStatColumn,
 } from '../domain/gearProgression';
 import { formatNumber } from '../format';
+import type { SiteMode } from '../siteMode';
+import { GearCatalogueItemLink } from './GearCatalogueItemLink';
 import { GearScrollBadge } from './GearScrollBadge';
 import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
@@ -101,10 +103,12 @@ function PrimeStagesTableView({
   items,
   statColumns,
   showNote = true,
+  mode,
 }: {
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
   showNote?: boolean;
+  mode: SiteMode;
 }) {
   const primaryLabel =
     statColumns.find((column) => column.role === 'primary')?.label ??
@@ -165,7 +169,11 @@ function PrimeStagesTableView({
                     {item.slotLabel}
                   </th>
                   <th className="gear-item-cell" scope="row">
-                    <span>{item.name}</span>
+                    <GearCatalogueItemLink
+                      mode={mode}
+                      itemId={item.itemId}
+                      name={item.name}
+                    />
                     <GearScrollBadge item={item} />
                     {item.isSuperior && (
                       <span className="gear-mini-badge">Superior</span>
@@ -288,14 +296,16 @@ export function GearPrimeStagesTable({
   items,
   petItems,
   statColumns,
+  mode,
 }: {
   items: AuditedGearItem[];
   petItems: AuditedGearItem[];
   statColumns: GearStatColumn[];
+  mode: SiteMode;
 }) {
   return (
     <>
-      <PrimeStagesTableView items={items} statColumns={statColumns} />
+      <PrimeStagesTableView items={items} statColumns={statColumns} mode={mode} />
       {petItems.length > 0 && (
         <div className="gear-audit-pet-section">
           <div className="gear-audit-subview-header">
@@ -309,6 +319,7 @@ export function GearPrimeStagesTable({
             items={petItems}
             statColumns={statColumns}
             showNote={false}
+            mode={mode}
           />
         </div>
       )}

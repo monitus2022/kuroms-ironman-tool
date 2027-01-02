@@ -50,6 +50,14 @@ export function getRoutePath(mode: SiteMode, tab: TabKey): string | null {
   return match ? `/${mode}/${match[0]}` : null;
 }
 
+export function getGearCatalogueItemPath(
+  mode: SiteMode,
+  itemId: string,
+): string {
+  const base = getRoutePath(mode, 'gearCatalogue');
+  return `${base ?? `/${mode}/gear-catalogue`}?item=${encodeURIComponent(itemId)}`;
+}
+
 export function getDefaultRoute(mode: SiteMode): AppRoute {
   return { mode, tab: 'scs' };
 }

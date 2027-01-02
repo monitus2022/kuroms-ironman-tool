@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   GEAR_CATALOGUE,
   GEAR_CATALOGUE_CLASS_LABELS,
@@ -102,12 +102,21 @@ function componentSummary(
   return parts.length > 0 ? parts.join(' · ') : 'No additions at this stage';
 }
 
+function getInitialCatalogueItemId(): string {
+  if (typeof window === 'undefined') {
+    return GEAR_CATALOGUE.entries[0]?.itemId ?? '';
+  }
+  const requested = new URLSearchParams(window.location.search).get('item');
+  if (requested && GEAR_CATALOGUE.byId.has(requested)) return requested;
+  return GEAR_CATALOGUE.entries[0]?.itemId ?? '';
+}
+
 export function GearCatalogueTab() {
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [seriesFilter, setSeriesFilter] = useState('all');
   const [selectedItemId, setSelectedItemId] = useState(
-    GEAR_CATALOGUE.entries[0]?.itemId ?? '',
+    getInitialCatalogueItemId,
   );
   const [mainStat, setMainStat] = useState<GearPrimaryStat>('str');
   const [stage, setStage] = useState<GearPrimeStageKey>('clean');
@@ -146,6 +155,18 @@ export function GearCatalogueTab() {
     (sum, group) => sum + group.filteredCount,
     0,
   );
+  useEffect(() => {
+    if (!selectedItemId || typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('item') === selectedItemId) return;
+    url.searchParams.set('item', selectedItemId);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [selectedItemId]);
+
   const detail = getGearCatalogueDetail(selectedItemId, mainStat);
   const selectedStageDefinition = GEAR_PRIME_STAGE_DEFINITIONS.find(
     (definition) => definition.key === stage,

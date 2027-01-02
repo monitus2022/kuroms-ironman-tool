@@ -18,6 +18,7 @@ import type { SiteMode } from '../siteMode';
 import { formatNumber, formatPercent } from '../format';
 import { EquipmentStatsView } from './EquipmentStatsView';
 import { GearPrimeStagesTable } from './GearPrimeStagesTable';
+import { GearCatalogueItemLink } from './GearCatalogueItemLink';
 import { GearScrollBadge } from './GearScrollBadge';
 import { HelpHint } from './HelpHint';
 import { PrimeBreakdownButton } from './PrimeBreakdownButton';
@@ -327,6 +328,7 @@ function GearAuditItemsTable({
   usesSpellPower,
   fusedSelections,
   onToggleFused,
+  mode,
 }: {
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
@@ -336,6 +338,7 @@ function GearAuditItemsTable({
   usesSpellPower: boolean;
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string, fused: boolean) => void;
+  mode: SiteMode;
 }) {
   const gainHeaderLabel = usesSpellPower ? 'Spell power gain' : 'Range gain';
   const rows: GearAuditRow[] = items.map((item) => {
@@ -409,7 +412,11 @@ function GearAuditItemsTable({
                       {item.slotLabel}
                     </th>
                     <th className="gear-item-cell" scope="row">
-                      <span>{item.name}</span>
+                      <GearCatalogueItemLink
+                        mode={mode}
+                        itemId={item.itemId}
+                        name={item.name}
+                      />
                       <GearScrollBadge item={item} />
                       {item.isSuperior && (
                         <span className="gear-mini-badge">Superior</span>
@@ -687,9 +694,9 @@ export function GearAuditTable({
         </div>
       </div>
       {activeView === 'equipment' ? (
-        <EquipmentStatsView card={card} />
+        <EquipmentStatsView card={card} mode={mode} />
       ) : activeView === 'stages' ? (
-        <GearPrimeStagesTable items={items} petItems={petItems} statColumns={statColumns} />
+        <GearPrimeStagesTable items={items} petItems={petItems} statColumns={statColumns} mode={mode} />
       ) : (
         <>
       {!usesRangeGain && (
@@ -847,6 +854,7 @@ export function GearAuditTable({
         usesSpellPower={isMagicianBasis}
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}
+        mode={mode}
       />
       {petItems.length > 0 && (
         <div className="gear-audit-pet-section">
@@ -868,6 +876,7 @@ export function GearAuditTable({
             usesSpellPower={isMagicianBasis}
             fusedSelections={fusedSelections}
             onToggleFused={onToggleFused}
+            mode={mode}
           />
         </div>
       )}
