@@ -270,8 +270,14 @@ export function buildGearComparisonRows(
   left: GearComparisonSide,
   right: GearComparisonSide,
 ): GearComparisonRow[] {
-  const leftGroups = groupGearItems(left.report.items);
-  const rightGroups = groupGearItems(right.report.items);
+  const leftGroups = groupGearItems([
+    ...left.report.items,
+    ...left.report.petItems,
+  ]);
+  const rightGroups = groupGearItems([
+    ...right.report.items,
+    ...right.report.petItems,
+  ]);
   const baseOrder: string[] = [];
   for (const base of leftGroups.keys()) baseOrder.push(base);
   for (const base of rightGroups.keys()) {

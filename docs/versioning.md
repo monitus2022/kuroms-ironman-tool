@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.6.2`.
+Release history for KuroMS Ironman Tool. Current version: `v3.6.3`.
+
+## v3.6.3 (2027-01-02) — Separate pet equipment from gear prime and suggestions
+
+- **Separate pet equipment table:** stat-bearing pet equipment now appears in its own **Pet Equipment** table below regular gear in Gear Audit for both **Current view** and **Check Prime for each stage**; pet equipment rows no longer mix into regular gear range-gain sorting
+- **Pet equipment excluded from prime and suggestions:** pet equipment no longer counts toward **Overall Prime %**, **Gear pieces checked**, or **Remake / Buy / Fuse Suggestions**, so high-RNG pet equipment scroll potential does not crowd out actual regular gear upgrades
 
 ## v3.6.2 (2027-01-02) — Luna Crystal Key pet equipment prime
 

@@ -160,6 +160,8 @@ export interface GearProgressionReport {
   statColumns: GearStatColumn[];
   rangeWeights: GearRangeWeights | null;
   items: AuditedGearItem[];
+  /** Stat-bearing pet equipment, audited separately from regular gear. */
+  petItems: AuditedGearItem[];
   suggestions: AuditedGearItem[];
 }
 

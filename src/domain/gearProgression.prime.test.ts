@@ -141,7 +141,13 @@ describe('gear progression prime and audit', () => {
         '8 slots × +6 — Scroll for Pet Equip. for All Stats and Attack 100% (+1–6 all stats / Watt-Matt per slot; +6 max)',
     });
 
-    const card = cardWithGear([]);
+    const card = cardWithGear([
+      gearItem(1092088, 'Empress Thief Shield', 'shield', {
+        dex: 149,
+        luk: 149,
+        watk: 159,
+      }),
+    ]);
     const petEquip = (
       position: number,
       slotIndex: number,
@@ -205,13 +211,16 @@ describe('gear progression prime and audit', () => {
       cosmeticPetEquip,
     ];
     const report = buildGearProgressionReport(card);
-    expect(report.items).toHaveLength(3);
-    expect(report.items.map((item) => item.slotLabel)).toEqual([
+    expect(report.items.map((item) => item.name)).toEqual([
+      'Empress Thief Shield',
+    ]);
+    expect(report.petItems).toHaveLength(3);
+    expect(report.petItems.map((item) => item.slotLabel)).toEqual([
       'Pet Equip #1',
       'Pet Equip #2',
       'Pet Equip #3',
     ]);
-    const first = report.items[0];
+    const first = report.petItems[0];
     expect(first).toMatchObject({
       itemId: '1802653',
       name: 'Luna Crystal Key',
@@ -226,7 +235,7 @@ describe('gear progression prime and audit', () => {
       ['watk', 40, 58, 18],
     ]);
     expect(first.percentileUnfused).toBeCloseTo((81 / 144) * 100, 5);
-    const cosmeticOverflow = report.items[2];
+    const cosmeticOverflow = report.petItems[2];
     expect(cosmeticOverflow).toMatchObject({
       itemId: '1802653',
       slot: 'petEquip',
@@ -240,10 +249,8 @@ describe('gear progression prime and audit', () => {
       ['luk', 0, 48],
       ['watk', 10, 58],
     ]);
-    expect(report.suggestions.map((item) => item.slotLabel)).toEqual([
-      'Pet Equip #3',
-      'Pet Equip #2',
-      'Pet Equip #1',
+    expect(report.suggestions.map((item) => item.name)).toEqual([
+      'Empress Thief Shield',
     ]);
   });
 

@@ -9,6 +9,7 @@ import {
 } from '../domain/gearProgression';
 import { formatNumber } from '../format';
 import { GearScrollBadge } from './GearScrollBadge';
+import { HelpHint } from './HelpHint';
 import { useStickyTableHeader } from './useStickyTableHeader';
 
 function formatStageTotal(
@@ -96,12 +97,14 @@ function PrimeStagesHeaderRow({
   );
 }
 
-export function GearPrimeStagesTable({
+function PrimeStagesTableView({
   items,
   statColumns,
+  showNote = true,
 }: {
   items: AuditedGearItem[];
   statColumns: GearStatColumn[];
+  showNote?: boolean;
 }) {
   const primaryLabel =
     statColumns.find((column) => column.role === 'primary')?.label ??
@@ -132,10 +135,13 @@ export function GearPrimeStagesTable({
 
   return (
     <>
-      <p className="gear-prime-stages-note">
-        Cumulative max prime at each stage. Only main stat and attack are shown;
-        the Fused column always shows the final fused prime for fusible items.
-      </p>
+      {showNote && (
+        <p className="gear-prime-stages-note">
+          Cumulative max prime at each stage. Only main stat and attack are
+          shown; the Fused column always shows the final fused prime for fusible
+          items.
+        </p>
+      )}
       <div
         ref={wrapRef}
         className="table-wrap gear-audit-table-wrap gear-prime-stages-table-wrap"
@@ -274,6 +280,38 @@ export function GearPrimeStagesTable({
           </div>,
           document.body,
         )}
+    </>
+  );
+}
+
+export function GearPrimeStagesTable({
+  items,
+  petItems,
+  statColumns,
+}: {
+  items: AuditedGearItem[];
+  petItems: AuditedGearItem[];
+  statColumns: GearStatColumn[];
+}) {
+  return (
+    <>
+      <PrimeStagesTableView items={items} statColumns={statColumns} />
+      {petItems.length > 0 && (
+        <div className="gear-audit-pet-section">
+          <div className="gear-audit-subview-header">
+            <div className="card-title">
+              <h3>Pet Equipment</h3>
+              <HelpHint text="Stat-bearing pet equipment is shown separately from regular gear and is not included in Overall Prime % or Remake / Buy / Fuse Suggestions." />
+            </div>
+            <span className="badge">{petItems.length} pet equipment</span>
+          </div>
+          <PrimeStagesTableView
+            items={petItems}
+            statColumns={statColumns}
+            showNote={false}
+          />
+        </div>
+      )}
     </>
   );
 }

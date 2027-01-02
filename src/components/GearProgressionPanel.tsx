@@ -182,9 +182,10 @@ export function GearProgressionPanel({
       ? "Ranked by net estimated magician spell power gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) with boosted base stats, displayed equipment stats, and active lookup attack buffs multiplying equipment Matt (no weapon multiplier; other mage buffs/passives/set bonuses are not invented). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own spell power gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."
       : "Ranked by net estimated maximum range gain. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed), using the looked-up character stat/equipment basis, mode-effective Maple / Monkey Warrior and Watt buffs (Ironman fixed @buffme values; Regular lookup settings), the automatic individual job weapon attack buff, and equipped weapon multiplier (maximum range, no mastery assumption). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and includes its own range gain in the same ranking. Fusing costs/resources and donor ownership are not modeled; the player judges whether fusing is worth it. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling."
     : "Gain estimate could not be generated for this character, so suggestions are sorted by net unweighted stat change. Remake/Buy entries replace each current item with the selected unfused or fused prime (positive = upgrade; negative = loss, not listed). For each unfused fusible item, a separate Fuse entry adds only the best matching previous-set donor's fused final stats × 20% to the current item and is ranked with the other upgrades. Fusing costs/resources and donor ownership are not modeled. Suggestions always assume remaking gear on Ironman or buying a new copy on regular servers; they do not recommend rescrolling.";
+  const suggestionHelpTextWithPet = `${suggestionHelpText} Pet equipment is shown in its own Gear Audit table and is excluded from Remake / Buy / Fuse Suggestions.`;
   const primeHelpText = isMagicianBasis
-    ? "Both values are gear-based magician spell power estimates using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from the public card's base stats + displayed equipment stats and equipment Matt with active attack buffs multiplying gear Matt; other mage Matt buffs, passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current spell power divided by estimated full-prime spell power using the same values, with recognized gear and stat-bearing pet equipment stats replaced by their selected unfused/fused prime. Gear with unknown prime is left at current stats."
-    : "Both range values are gear-based estimates from the public card's base stats + displayed equipment stats, gear Watt/Matt, active Watt/job buffs, and equipped weapon multiplier only; other passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current max range divided by estimated full-prime max range using the same values, with recognized gear and stat-bearing pet equipment stats replaced by their selected unfused/fused prime and gear attack/panel Watt recomputed. Gear with unknown prime is left at current stats.";
+    ? "Both values are gear-based magician spell power estimates using S = Total INT + 5 × buffed Gear Matt + max(0, Total INT − 10,000) from the public card's base stats + displayed equipment stats and equipment Matt with active attack buffs multiplying gear Matt; other mage Matt buffs, passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current spell power divided by estimated full-prime spell power using the same values, with recognized gear stats replaced by their selected unfused/fused prime. Pet equipment and gear with unknown prime are left at current stats."
+    : "Both range values are gear-based estimates from the public card's base stats + displayed equipment stats, gear Watt/Matt, active Watt/job buffs, and equipped weapon multiplier only; other passives, set bonuses, and unlisted sources are not included. Overall Prime % = estimated current max range divided by estimated full-prime max range using the same values, with recognized gear stats replaced by their selected unfused/fused prime and gear attack/panel Watt recomputed. Pet equipment and gear with unknown prime are left at current stats.";
   const unavailableReasonMessage =
     getLookupRangeBasisUnavailableMessage(rangeBasisUnavailableReason);
   const recognizedCount = report.items.filter((item) => item.recognized).length;
@@ -363,7 +364,7 @@ export function GearProgressionPanel({
           <div className="card-header">
             <div className="card-title">
             <h2>Remake / Buy / Fuse Suggestions</h2>
-            <HelpHint text={suggestionHelpText} />
+            <HelpHint text={suggestionHelpTextWithPet} />
             </div>
             <div
               className="gear-suggestion-sort"
@@ -650,6 +651,7 @@ export function GearProgressionPanel({
 
       <GearAuditTable
         items={report.items}
+        petItems={report.petItems}
         statColumns={report.statColumns}
         fusedSelections={fusedSelections}
         onToggleFused={onToggleFused}

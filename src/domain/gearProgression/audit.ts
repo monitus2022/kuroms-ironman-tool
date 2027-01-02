@@ -372,14 +372,7 @@ export function buildGearProgressionReport(
   const nextBoss = recommendedBosses[0] ?? null;
   const timeline = buildProgressionTimeline(stage, card);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
-  const primeComparisonItems = [
-    ...card.equipment.gear,
-    ...[...card.equipment.pet, ...card.equipment.cosmetic].filter(
-      (item) =>
-        isPetEquipmentItem(item) && hasEquipmentTableStats(item.stats),
-    ),
-  ];
-  const items = primeComparisonItems.map((gearItem) =>
+  const auditItem = (gearItem: CharacterInfoCard['equipment']['gear'][number]) =>
     auditGearItem(
       gearItem,
       profile.primary,
@@ -387,8 +380,14 @@ export function buildGearProgressionReport(
         getEquipmentSlotLabel(gearItem.slot, gearItem.slotIndex, gearItem.name),
       statColumns,
       rangeWeights,
-    ),
-  );
+    );
+  const items = card.equipment.gear.map(auditItem);
+  const petItems = [...card.equipment.pet, ...card.equipment.cosmetic]
+    .filter(
+      (item) =>
+        isPetEquipmentItem(item) && hasEquipmentTableStats(item.stats),
+    )
+    .map(auditItem);
   const scoreOf = (item: AuditedGearItem) =>
     rangeWeights ? item.rangeGainUnfused : item.rawGapUnfused;
   const suggestions = [...items]
@@ -405,6 +404,7 @@ export function buildGearProgressionReport(
     statColumns,
     rangeWeights,
     items,
+    petItems,
     suggestions,
   };
 }
