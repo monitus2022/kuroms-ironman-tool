@@ -3,6 +3,7 @@ import {
   GEAR_CATALOGUE,
   GEAR_CATALOGUE_CLASS_LABELS,
   GEAR_CATALOGUE_CLASS_ORDER,
+  GEAR_CATALOGUE_SERIES_OPTIONS,
   GEAR_PRIME_STAGE_DEFINITIONS,
   getGearCatalogueDetail,
   type GearCatalogueDetail,
@@ -28,9 +29,7 @@ const JOB_CLASSES = GEAR_CATALOGUE_CLASS_ORDER.filter(
 const CATEGORY_OPTIONS = Array.from(
   new Set(GEAR_CATALOGUE.entries.map((entry) => entry.categoryLabel)),
 ).sort((a, b) => a.localeCompare(b));
-const SERIES_OPTIONS = Array.from(
-  new Set(GEAR_CATALOGUE.groups.map((group) => group.series)),
-);
+
 
 function GearCatalogueIcon({
   entry,
@@ -217,7 +216,7 @@ export function GearCatalogueTab() {
                 onChange={(event) => setSeriesFilter(event.target.value)}
               >
                 <option value="all">All boss series</option>
-                {SERIES_OPTIONS.map((series) => (
+                {GEAR_CATALOGUE_SERIES_OPTIONS.map((series) => (
                   <option key={series} value={series}>
                     {series}
                   </option>

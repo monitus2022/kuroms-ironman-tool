@@ -4,6 +4,7 @@ import {
   GEAR_STAT_LABELS,
   ITEM_BY_ID,
   ITEM_REFERENCES,
+  ITEM_STAGE_ORDER,
   NON_BOSS_PROGRESSION,
   SETS_BY_ITEM_ID,
   SUPERIOR_IDS,
@@ -462,11 +463,20 @@ export function buildGearCatalogue(): GearCatalogue {
   const groups = Array.from(groupsById.values())
     .map((group) => {
       const meta = groupMeta.get(group.id);
-      const classes = [...group.classes].sort(
-        (a, b) =>
-          GEAR_CATALOGUE_CLASS_ORDER.indexOf(a.key) -
-          GEAR_CATALOGUE_CLASS_ORDER.indexOf(b.key),
-      );
+      const classes = [...group.classes]
+        .sort(
+          (a, b) =>
+            GEAR_CATALOGUE_CLASS_ORDER.indexOf(a.key) -
+            GEAR_CATALOGUE_CLASS_ORDER.indexOf(b.key),
+        )
+        .map((classGroup) => ({
+          ...classGroup,
+          items: [...classGroup.items].sort(
+            (a, b) =>
+              a.itemId.localeCompare(b.itemId) ||
+              a.name.localeCompare(b.name),
+          ),
+        }));
       return {
         group: { ...group, classes },
         order: meta?.order ?? 99,
@@ -494,6 +504,44 @@ export function buildGearCatalogue(): GearCatalogue {
 }
 
 export const GEAR_CATALOGUE = buildGearCatalogue();
+
+function buildGearCatalogueSeriesOptions(): string[] {
+  const seriesSet = new Set(
+    GEAR_CATALOGUE.groups.map((group) => group.series),
+  );
+  const progressionOrder = new Map<string, number>();
+  const seriesKind = new Map<string, GearCatalogueGroupKind>();
+  for (const group of GEAR_CATALOGUE.groups) {
+    seriesKind.set(group.series, group.kind);
+    if (group.series === 'Non-boss') continue;
+    for (const classGroup of group.classes) {
+      for (const entry of classGroup.items) {
+        const stageOrder = ITEM_STAGE_ORDER.get(entry.itemId);
+        if (stageOrder === undefined) continue;
+        const current = progressionOrder.get(group.series);
+        if (current === undefined || stageOrder < current) {
+          progressionOrder.set(group.series, stageOrder);
+        }
+      }
+    }
+  }
+  const nonBoss = seriesSet.has('Non-boss') ? ['Non-boss'] : [];
+  const bossSeries = Array.from(seriesSet)
+    .filter((series) => series !== 'Non-boss')
+    .sort((a, b) => {
+      const aOrder = progressionOrder.get(a) ?? 999;
+      const bOrder = progressionOrder.get(b) ?? 999;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      const aKind = seriesKind.get(a) === 'set' ? 0 : 1;
+      const bKind = seriesKind.get(b) === 'set' ? 0 : 1;
+      if (aKind !== bKind) return aKind - bKind;
+      return a.localeCompare(b);
+    });
+  return [...nonBoss, ...bossSeries];
+}
+
+export const GEAR_CATALOGUE_SERIES_OPTIONS =
+  buildGearCatalogueSeriesOptions();
 
 const STAGE_COMPONENT_KEYS: Record<
   Exclude<GearPrimeStageKey, 'fused'>,

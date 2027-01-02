@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ITEM_REFERENCES } from './gearProgression/data';
 import {
   GEAR_CATALOGUE,
+  GEAR_CATALOGUE_SERIES_OPTIONS,
   GEAR_PRIME_STAGE_DEFINITIONS,
   cleanItemDescription,
   getGearCatalogueClassKeys,
@@ -106,6 +107,41 @@ describe('gear catalogue', () => {
     expect(otherNames).toEqual(
       expect.arrayContaining(['Ruin Force Shield', 'Luna Crystal Key']),
     );
+  });
+
+  it('orders boss series options with Non-boss first and bosses in progression order', () => {
+    expect(GEAR_CATALOGUE_SERIES_OPTIONS[0]).toBe('Non-boss');
+    const indexOf = (series: string) =>
+      GEAR_CATALOGUE_SERIES_OPTIONS.indexOf(series);
+    expect(indexOf('Castellan Toad')).toBeGreaterThan(0);
+    expect(indexOf('Castellan Toad')).toBeLessThan(indexOf('Chaos Zakum'));
+    expect(indexOf('Chaos Zakum')).toBeLessThan(indexOf('Von Leon'));
+    expect(indexOf('Von Leon')).toBeLessThan(indexOf('Empress'));
+    expect(indexOf('Empress')).toBeLessThan(indexOf('Tyrant'));
+    expect(indexOf('Tyrant')).toBeLessThan(indexOf('AbsoLab'));
+    expect(indexOf('AbsoLab')).toBeLessThan(indexOf('Damien'));
+  });
+
+  it('orders items consistently by slot/ID across classes inside a boss set', () => {
+    const absolabArmor = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'AbsoLab Armor',
+    );
+    expect(absolabArmor).toBeDefined();
+    for (const classGroup of absolabArmor?.classes ?? []) {
+      expect(
+        classGroup.items.map((entry) => entry.categoryLabel),
+        classGroup.key,
+      ).toEqual(['Hat', 'Top', 'Shoes', 'Gloves', 'Cape']);
+    }
+    const vonLeonArmor = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Von Leon Armor',
+    );
+    for (const classGroup of vonLeonArmor?.classes ?? []) {
+      expect(
+        classGroup.items.map((entry) => entry.categoryLabel),
+        classGroup.key,
+      ).toEqual(['Overall', 'Shoes', 'Gloves', 'Cape']);
+    }
   });
 
   it('groups items by set and base class using reqJob bits', () => {

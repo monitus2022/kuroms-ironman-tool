@@ -34,6 +34,17 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
 
   const categorySelect = page.getByLabel('Filter by item category');
   const seriesSelect = page.getByLabel('Filter by boss series');
+  const seriesOptions = await seriesSelect.locator('option').allTextContents();
+  expect(seriesOptions.slice(0, 2)).toEqual(['All boss series', 'Non-boss']);
+  expect(seriesOptions.indexOf('Chaos Zakum')).toBeLessThan(
+    seriesOptions.indexOf('Von Leon'),
+  );
+  expect(seriesOptions.indexOf('Von Leon')).toBeLessThan(
+    seriesOptions.indexOf('Empress'),
+  );
+  expect(seriesOptions.indexOf('Empress')).toBeLessThan(
+    seriesOptions.indexOf('AbsoLab'),
+  );
   await categorySelect.selectOption('Overall');
   await expect(page.locator('.gear-catalogue-item')).toHaveCount(10);
   await expect(
