@@ -12,7 +12,7 @@ import {
   statColumnsFromProfile,
 } from './stats';
 import { calculateMagicianSpellPower } from '../formula';
-import { baseRange } from './rules';
+import { baseRange, scrollingSlots } from './rules';
 import { getBossClearRecords } from './bossHistory';
 import { getGearItemPrimeValues } from './prime';
 import { buildGearPrimeStages } from './primeStages';
@@ -316,6 +316,7 @@ export function auditGearItem(
             ? (primeValues?.breakdowns.fused?.[attackColumn.key] ?? null)
             : null,
           fusible,
+          scrollingSlots(item).slots > 0,
         )
       : null;
   const attackStat = stats.find((stat) => stat.key === attackColumn?.key);

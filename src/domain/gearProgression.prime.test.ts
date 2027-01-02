@@ -88,6 +88,14 @@ describe('gear progression prime and audit', () => {
     expect(audit.primeUnknown).toBe(false);
     expect(audit.rangeGainUnfused).toBeNull();
     expect(audit.rawGapUnfused).toBe(0);
+    const postScroll = audit.primeStages?.find(
+      (stage) => stage.key === 'postScroll',
+    );
+    expect(postScroll).toMatchObject({
+      primaryValue: null,
+      attackValue: null,
+      components: [],
+    });
   });
 
   it('uses fixed 10-slot totals for no-hammer Evolution and Naricain accessories', () => {

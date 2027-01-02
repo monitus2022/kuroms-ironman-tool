@@ -102,6 +102,22 @@ const minimalCharacterCard = {
         itemLevel: 7,
         gems: 0,
       },
+      {
+        position: -9,
+        itemId: 1099015,
+        name: 'Ruin Force Shield',
+        slot: 'shield',
+        slotIndex: null,
+        layer: 'gear',
+        group: 'gear',
+        cosmetic: false,
+        stats: { str: 160, dex: 160, int: 160, luk: 160, watk: 160, matk: 160 },
+        upgrades: 0,
+        slotsLeft: 0,
+        hammers: 0,
+        itemLevel: 10,
+        gems: 0,
+      },
     ],
     cosmetic: [
       {
@@ -710,6 +726,10 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     .locator('tbody tr')
     .filter({ hasText: 'Empress Thief Shield' });
   await expect(shieldStageRow.locator('td.gear-stage-cell').nth(4)).toHaveText('—');
+  const fixedShieldStageRow = stagesTable
+    .locator('tbody tr')
+    .filter({ hasText: 'Ruin Force Shield' });
+  await expect(fixedShieldStageRow.locator('td.gear-stage-cell').nth(3)).toHaveText('—');
 
   await page.getByRole('tab', { name: 'Current view' }).click();
   await expect(
