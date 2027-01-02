@@ -4,7 +4,7 @@ Release history for KuroMS Ironman Tool. Current version: `v3.6.1`.
 
 ## v3.6.1 (2027-01-02) — Suggestion sorting options
 
-- **Remake / Buy / Fuse Suggestions:** removed the top-right upgrade count badge and added a sort toggle with **Gear % of prime** first/default (lowest first, showing each item's Gear %) and **Max range gain** second (or Spell power gain / Raw gap fallback)
+- **Remake / Buy / Fuse Suggestions:** removed the top-right upgrade count badge and added a sort toggle with **Max range gain** first/default (or Spell power gain / Raw gap fallback) and **Gear % of prime** second (lowest first; in this mode Gear % becomes the bold primary stat and gain is secondary)
 - **Gollux inferred clear:** clearing Magnus in boss history adds a **Cleared (note)** tag to Gollux in the Full Progression Path without adding explanation text
 
 ## v3.6.0 (2027-01-02) — Home page, Bossing tab, and progression polish

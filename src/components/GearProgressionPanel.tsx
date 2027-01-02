@@ -201,7 +201,7 @@ export function GearProgressionPanel({
   );
 
   const [suggestionSort, setSuggestionSort] = useState<'gain' | 'percentile'>(
-    'percentile',
+    'gain',
   );
   const suggestionGainSortLabel = usesRangeGain
     ? isMagicianBasis
@@ -372,19 +372,19 @@ export function GearProgressionPanel({
             >
               <button
                 type="button"
-                className={suggestionSort === 'percentile' ? 'active' : ''}
-                aria-pressed={suggestionSort === 'percentile'}
-                onClick={() => setSuggestionSort('percentile')}
-              >
-                Gear % of prime
-              </button>
-              <button
-                type="button"
                 className={suggestionSort === 'gain' ? 'active' : ''}
                 aria-pressed={suggestionSort === 'gain'}
                 onClick={() => setSuggestionSort('gain')}
               >
                 {suggestionGainSortLabel}
+              </button>
+              <button
+                type="button"
+                className={suggestionSort === 'percentile' ? 'active' : ''}
+                aria-pressed={suggestionSort === 'percentile'}
+                onClick={() => setSuggestionSort('percentile')}
+              >
+                Gear % of prime
               </button>
             </div>
           </div>
@@ -401,16 +401,21 @@ export function GearProgressionPanel({
                   <div>
                     <strong>Fuse</strong> — {entry.item.slotLabel}: {entry.item.name}
                   </div>
-                  <span className="gear-suggestion-gap">
-                    +{formatNumber(entry.gap, 0)}{' '}
-                    {gainLabel}
-                  </span>
                   {suggestionSort === 'percentile' &&
-                    entry.percentile !== null && (
-                      <span className="gear-suggestion-percent">
+                  entry.percentile !== null ? (
+                    <>
+                      <span className="gear-suggestion-gap">
                         {formatPercent(entry.percentile, 1)} of prime
                       </span>
-                    )}
+                      <span className="gear-suggestion-secondary">
+                        +{formatNumber(entry.gap, 0)} {gainLabel}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="gear-suggestion-gap">
+                      +{formatNumber(entry.gap, 0)} {gainLabel}
+                    </span>
+                  )}
                   <span className="gear-suggestion-detail">
                     Adds{' '}
                     {entry.fusion.bonuses
@@ -427,19 +432,28 @@ export function GearProgressionPanel({
                   <div>
                     <strong>{entry.item.slotLabel}</strong> — {entry.item.name}
                   </div>
-                  <span className="gear-suggestion-gap">
-                    +{formatNumber(entry.gap, 0)}{' '}
-                    {gainLabel}
-                    {entry.item.fusible
-                      ? ` · ${entry.fused ? 'fused' : 'unfused'}`
-                      : ''}
-                  </span>
                   {suggestionSort === 'percentile' &&
-                    entry.percentile !== null && (
-                      <span className="gear-suggestion-percent">
+                  entry.percentile !== null ? (
+                    <>
+                      <span className="gear-suggestion-gap">
                         {formatPercent(entry.percentile, 1)} of prime
                       </span>
-                    )}
+                      <span className="gear-suggestion-secondary">
+                        +{formatNumber(entry.gap, 0)} {gainLabel}
+                        {entry.item.fusible
+                          ? ` · ${entry.fused ? 'fused' : 'unfused'}`
+                          : ''}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="gear-suggestion-gap">
+                      +{formatNumber(entry.gap, 0)}{' '}
+                      {gainLabel}
+                      {entry.item.fusible
+                        ? ` · ${entry.fused ? 'fused' : 'unfused'}`
+                        : ''}
+                    </span>
+                  )}
                 </li>
               ),
             )}

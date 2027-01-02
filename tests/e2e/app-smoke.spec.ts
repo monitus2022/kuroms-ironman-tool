@@ -547,22 +547,25 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   const suggestionCard = page.locator('.gear-suggestion-card');
   await expect(suggestionCard).toBeVisible();
   await expect(suggestionCard.locator('.card-header .badge')).toHaveCount(0);
-  const gearPercentSort = suggestionCard.getByRole('button', {
-    name: 'Gear % of prime',
-  });
-  await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'true');
-  await expect(
-    suggestionCard.locator('.gear-suggestion-list li').first(),
-  ).toContainText('% of prime');
   const maxRangeSort = suggestionCard.getByRole('button', {
     name: 'Max range gain',
   });
-  await maxRangeSort.click();
   await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'true');
-  await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'false');
+  const gearPercentSort = suggestionCard.getByRole('button', {
+    name: 'Gear % of prime',
+  });
+  await gearPercentSort.click();
+  await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'true');
+  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'false');
+  const firstSuggestion = suggestionCard
+    .locator('.gear-suggestion-list li')
+    .first();
+  await expect(firstSuggestion.locator('.gear-suggestion-gap')).toContainText(
+    '% of prime',
+  );
   await expect(
-    suggestionCard.locator('.gear-suggestion-list li').first(),
-  ).not.toContainText('% of prime');
+    firstSuggestion.locator('.gear-suggestion-secondary'),
+  ).toContainText(/max range gain|raw stat gain/i);
 
   await expect(page.locator('.gear-progression-summary')).toContainText(
     'Already cleared on this character',

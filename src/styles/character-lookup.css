@@ -912,7 +912,7 @@
   color: var(--text-on-accent);
 }
 
-.gear-suggestion-percent {
+.gear-suggestion-secondary {
   display: inline-block;
   margin-left: 0.35rem;
   color: var(--muted);
