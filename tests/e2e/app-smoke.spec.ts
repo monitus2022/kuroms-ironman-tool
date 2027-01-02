@@ -682,10 +682,25 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
       stagesTable.getByRole('columnheader', { name: new RegExp(name) }),
     ).toBeVisible();
   }
+  const preScrollHeader = stagesTable.getByRole('columnheader', {
+    name: /Pre-scroll/,
+  });
+  await expect(preScrollHeader).toHaveClass(/is-highlighted/);
   const ravenStageRow = stagesTable
     .locator('tbody tr')
     .filter({ hasText: 'Raven Horn Baselard' });
   await expect(ravenStageRow.locator('td.gear-stage-cell')).toHaveCount(5);
+  const preScrollCell = ravenStageRow.locator('td.gear-stage-cell').nth(2);
+  await expect(preScrollCell).toHaveClass(/is-highlighted/);
+  await expect(ravenStageRow.locator('td.gear-stage-cell').nth(1)).not.toHaveClass(
+    /is-highlighted/,
+  );
+  const stageBackgrounds = await ravenStageRow
+    .locator('td.gear-stage-cell')
+    .evaluateAll((cells) =>
+      cells.map((cell) => getComputedStyle(cell).backgroundColor),
+    );
+  expect(stageBackgrounds[2]).not.toBe(stageBackgrounds[1]);
   await expect(ravenStageRow).toContainText('Maker crafting');
   await expect(ravenStageRow).toContainText('Leveling');
   await expect(ravenStageRow).toContainText('Scrolling');
