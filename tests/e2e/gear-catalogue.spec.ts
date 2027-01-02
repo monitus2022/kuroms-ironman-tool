@@ -232,6 +232,24 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
     page.getByRole('heading', { name: 'Von Leon Weapons', exact: true }),
   ).not.toBeVisible();
 
+  await search.fill('Beodog Figurine');
+  await expect(page.locator('.gear-catalogue-item')).toHaveCount(1);
+  await page.locator('.gear-catalogue-item').click();
+  await expect(detail.locator('.gear-catalogue-stage-buttons button')).toHaveText([
+    'Clean',
+    'Final',
+  ]);
+  await detail.getByRole('button', { name: 'Final', exact: true }).click();
+  await expect(detail.locator('.gear-catalogue-stage-note')).toContainText(
+    'Final',
+  );
+  await expect(detail.locator('.gear-catalogue-stage-note')).not.toContainText(
+    'Pre-scroll',
+  );
+  await expect(detail.locator('.gear-catalogue-stage-breakdown')).toContainText(
+    'Final breakdown',
+  );
+
   await search.fill('no such gear xyz');
   await expect(page.locator('.gear-catalogue-empty')).toContainText(
     'No gear matches',

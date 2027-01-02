@@ -208,6 +208,16 @@ export function GearCatalogueTab() {
         detail.availableStages.includes(definition.key),
       )
     : [];
+  const displayStageLabel = (stageKey: GearPrimeStageKey) => {
+    if (stageKey === 'preScroll' && detail && detail.totalSlots === 0) {
+      return 'Final';
+    }
+    return (
+      GEAR_PRIME_STAGE_DEFINITIONS.find(
+        (definition) => definition.key === stageKey,
+      )?.label ?? stageKey
+    );
+  };
   const selectedStageDefinition = GEAR_PRIME_STAGE_DEFINITIONS.find(
     (definition) => definition.key === activeStage,
   );
@@ -287,7 +297,7 @@ export function GearCatalogueTab() {
                         title={definition.legend}
                         onClick={() => setStage(definition.key)}
                       >
-                        {definition.label}
+                        {displayStageLabel(definition.key)}
                       </button>
                     ))}
                   </div>
@@ -416,7 +426,7 @@ export function GearCatalogueTab() {
 
               <p className="gear-catalogue-stage-note" role="status">
                 Showing{' '}
-                <strong>{selectedStageDefinition?.label ?? activeStage}</strong>{' '}
+                <strong>{displayStageLabel(activeStage)}</strong>{' '}
                 ({selectedStageDefinition?.legend}) for{' '}
                 <strong>{PRIMARY_STAT_LABELS[mainStat]}</strong> main stat
                 {activeStage === 'fused' && detail.donorName
@@ -427,8 +437,8 @@ export function GearCatalogueTab() {
               {selectedStage && (
                 <div className="gear-catalogue-stage-breakdown">
                   <h3>
-                    {selectedStage.label} breakdown · {detail.primaryLabel} /{' '}
-                    {detail.attackLabel}
+                    {displayStageLabel(activeStage)} breakdown ·{' '}
+                    {detail.primaryLabel} / {detail.attackLabel}
                   </h3>
                   {selectedStage.primaryValue === null ||
                   selectedStage.attackValue === null ? (

@@ -527,3 +527,73 @@
     overflow: visible;
   }
 }
+
+
+/* Blue item-tooltip-style stat window */
+.gear-stat-window {
+  border-color: #6f9dd5;
+  background: linear-gradient(180deg, #1c4078 0%, #0e2548 100%);
+  color: #f2f8ff;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 10px 24px rgba(4, 20, 45, 0.28);
+}
+
+.gear-stat-window .gear-catalogue-icon.is-large,
+.gear-stat-window .gear-catalogue-icon-fallback.is-large {
+  border-color: rgba(160, 198, 241, 0.65);
+  background: rgba(7, 23, 49, 0.62);
+}
+
+.gear-stat-window-title h3 {
+  color: #ffe08a;
+}
+
+.gear-stat-window-title p {
+  color: #b9d6ff;
+}
+
+.gear-stat-window-badges .gear-mini-badge {
+  border-color: rgba(160, 198, 241, 0.55);
+  background: rgba(255, 255, 255, 0.12);
+  color: #edf6ff;
+}
+
+.gear-stat-window-requirements,
+.gear-stat-window-footer {
+  color: #e2efff;
+}
+
+.gear-stat-window-requirements em,
+.gear-stat-window-footer em {
+  color: #a9c9f6;
+}
+
+.gear-stat-class-line span {
+  color: #8eacd2;
+}
+
+.gear-stat-class-line span.is-active {
+  color: #ffe08a;
+}
+
+.gear-stat-window-divider {
+  background: rgba(134, 180, 232, 0.35);
+}
+
+.gear-stat-window-stats li {
+  color: #d5e7ff;
+}
+
+.gear-stat-window-stats strong {
+  color: #ffffff;
+}
+
+.gear-stat-window-stat-range {
+  color: #afcdf5;
+}
+
+.gear-stat-window-description {
+  border-top-color: rgba(134, 180, 232, 0.4);
+  color: #eff6ff;
+}
