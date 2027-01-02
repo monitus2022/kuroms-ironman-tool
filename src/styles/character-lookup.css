@@ -1228,6 +1228,25 @@
   line-height: 1.35;
 }
 
+.gear-item-link {
+  color: var(--accent-dark);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
+.gear-item-link:hover {
+  color: var(--accent);
+  text-decoration-style: solid;
+}
+
+.gear-item-link:focus-visible {
+  border-radius: 3px;
+  outline: 2px solid var(--focus-ring-strong);
+  outline-offset: 2px;
+}
+
 .gear-audit-table .gear-slot-cell,
 .gear-audit-table thead th.gear-slot-header-cell {
   position: sticky;

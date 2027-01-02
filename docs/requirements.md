@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v3.6.3
+> **Version:** v4.0.0
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman and Regular players with SCS optimization, farming, boss damage tools, public character-info lookup, and a Regular-mode Hyper ETC price list. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas; persisted character state includes the selected `jobId` and Regular party buff flags `hasCallOfTheWild` / `hasEmpressPrayer`, while legacy `hasEchoOfHero` is ignored and migrated to automatic mode/job buffs).
@@ -10,8 +10,8 @@ The app is an SCS-first static webapp for KuroMS Ironman and Regular players wit
 The app uses **URL-based mode routing** with no separate home page:
 
 - **Home route:** `/` (shared home page)
-- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/bossing`, `/ironman/character-lookup`, `/ironman/rankings`, `/ironman/character`
-- **Regular routes:** `/regular/hyper-prices`, `/regular/scs-market`, `/regular/scs`, `/regular/farming`, `/regular/character-lookup`, `/regular/rankings`, `/regular/character`
+- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/bossing`, `/ironman/character-lookup`, `/ironman/gear-catalogue`, `/ironman/rankings`, `/ironman/character`
+- **Regular routes:** `/regular/hyper-prices`, `/regular/scs-market`, `/regular/scs`, `/regular/farming`, `/regular/character-lookup`, `/regular/gear-catalogue`, `/regular/rankings`, `/regular/character`
 - `/ironman` redirects to `/ironman/scs`; `/regular` redirects to `/regular/scs` (SCS Optimizer, avoiding a KuroMS Market request on every Regular landing).
 - `/` redirects to the last-used mode's default page from `localStorage` (`kuroms-tool-site-mode`, default Ironman) so returning visitors stay in the same mode.
 - Direct mode URLs override the stored preference and update it. `/` is the shared **Home** page (available as a Home nav tab in both modes) with simple descriptions and open buttons grouped by purpose (Plan & Calculate, Lookup & Rankings, Market & Prices; both-mode tools open in the current mode and Ironman/Regular-specific tools open in their mode), plus useful external links to the KuroMS website (`https://playkuro.com/`) and database (`https://playkuro.com/database/`). Mode roots (`/ironman`, `/regular`) and trailing slashes redirect to canonical default paths; the legacy `/ironman/boss` path redirects to `/ironman/bossing`. Invalid or cross-mode nested routes (e.g. `/regular/boss` or `/ironman/hyper-prices`) and unknown paths redirect to `/` home while preserving inferred mode context; there is no 404 page.
@@ -25,8 +25,9 @@ The header right side has a top-right **Ironman | Regular** mode switch, a direc
 2. **Farming Calculator**
 3. **Bossing** (Boss Calculator)
 4. **Character Lookup** (includes Gear Audit with **Current view**, **Check Prime for each stage**, and **Equipment Stats** tabs)
-5. **Ironman Ranking**
-6. **My Character**
+5. **Gear Catalogue**
+6. **Ironman Ranking**
+7. **My Character**
 
 **Regular mode — `KuroMS Regular Tool`**. Subtitle: `Track Hyper ETC prices, plan scrolls, and review your character. Everything saved locally in this browser.` Top-level tabs:
 
@@ -35,8 +36,9 @@ The header right side has a top-right **Ironman | Regular** mode switch, a direc
 3. **Hyper Prices**
 4. **Farming Calculator**
 5. **Character Lookup**
-6. **Player Ranking** (Regular mode only; Regular, Hardcore, and Fallen Lv 280+ leaderboard)
-7. **My Character**
+6. **Gear Catalogue**
+7. **Player Ranking** (Regular mode only; Regular, Hardcore, and Fallen Lv 280+ leaderboard)
+8. **My Character**
 
 The Regular-only SCS Market Comparison and Player Ranking pages are hidden in Ironman mode; **Bossing** and **Ironman Ranking** are hidden in Regular mode, and the Ironman Guide **New to Ironman?** callout is omitted from Quick Start in Regular mode (the Ironman Guide remains available from the **Guides** menu in both modes). The primary destinations sit in a horizontal top navigation bar below the header with a **Guides** hover menu before My Character (right-aligned with a blue accent). Active nav items use bold text and a colored bottom underline. Farming, Bossing, and Character Lookup remain secondary tools in Ironman mode; **SCS Optimizer is the first tab and default landing page in both modes**, so Regular mode does not call the KuroMS Market API until the user opens Hyper Prices.
 
@@ -51,6 +53,18 @@ The Regular-only SCS Market Comparison and Player Ranking pages are hidden in Ir
 - **Shown in both Ironman and Regular modes.** Optional what-if card directly below the Character card and above Damage Bonuses (badge `Optional what-if`); not required for DPM or SCS planning. Inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Job, Weapon, secondary stats, mastery, and automatic/party attack buffs; prompts when essential base range inputs are missing.
+
+### Gear Catalogue page
+- **Gear Catalogue** is a top-level tab in both Ironman and Regular modes (`/ironman/gear-catalogue` and `/regular/gear-catalogue`) and a Home **Lookup & Rankings** tool card; it is a read-only directory of every item in the curated `item-references.json` dataset with no runtime KuroDB/KuroMS API calls. Each item has a shareable deep link using the same-mode `?item=<itemId>` query parameter (for example `/ironman/gear-catalogue?item=1332130`); selecting an item updates the URL query, and opening a valid item query selects that item directly.
+- Gear Audit item names in **Current view**, **Check Prime for each stage**, and **Equipment Stats** link to the same-mode Gear Catalogue item deep link when the item exists in the curated catalogue, so users can jump from a character's audited gear to the catalogue detail stat window.
+- Items are split into three gear-source categories:
+  - **Crafted** — boss set gear crafted from boss materials, grouped by boss set (Von Leon, Empress, Tyrant, Chaos Root Abyss, AbsoLab). Progression source shows the crafting boss(es) themselves: Von Leon → `Boss: Von Leon + Pink Bean`; Empress → `Boss: Cygnus + Von Leon`; Tyrant → `Boss: Magnus + Cygnus`; CRA pieces → their CRA boss (Crimson Queen / Von Bon / Chaos Pierre / Chaos Vellum); AbsoLab cape/shoes/gloves → `Boss: Lotus + Chaos Vellum`, and weapon/overall/hat → `Boss: Lotus + Damien`.
+  - **Boss drops** — direct boss gear drops grouped by boss (for example Von Leon accessories Golden Flower Monocle / Ifia's Earrings / Ifia's Ring; Cygnus Kohinoor Ring and Empress shoulders; Tyrant belts from Magnus; CRA Fafnir Saddle and Spirits; AbsoLab shoulders from Damien; Arkarium rings, Gollux accessories, Chaos Zakum/Horntail gear). Boss drops take priority over crafted set membership, so shoulders/belts that are also listed in a set appear under their boss drop source.
+  - **Non-boss** — regional/ETC-exchanged non-boss upgrades (e.g. Ereve Brilliance, Root Abyss Master, Pink Holy Cup, emblems, badges, Android/Hearts) plus **Other curated gear** (Ruin Force Shield, Luna Crystal Key).
+  Within each boss/set or non-boss group, items are divided into separate **Weapons** (including shields), **Armor**, **Accessories**, and **Other Gear** subgroups so weapon sets stay separate from armor even within the same class (for example Von Leon Weapons vs Von Leon Armor), then by base class using the curated `reqJob` bitmask: All Classes, Warrior, Magician, Bowman, Thief, and Pirate. Items without a `reqJob` requirement appear under All Classes.
+- The directory and **Search gear by name** field occupy the majority of the page width with a multi-column item grid to show many items at once, while the item stat panel stays a compact side panel on the **left** on desktop (and appears **above** the directory on narrow screens), so a deep-linked item result is read first left-to-right / top-to-bottom. The filter row includes three dropdowns: **Gear source** (All gear / Crafted / Boss drops / Non-boss), **Item category** (options derived from curated item categories with friendly slot labels such as Weapon, Overall, Android, Android Heart, etc.), and **Boss series** (All boss series, then Non-boss as the second option, then remaining boss/set series in progression order); all filters combine with the name search and show filtered item counts with a friendly no-results message. Within each class section, items are ordered consistently by item ID/slot order across classes within the same boss/set group (not alphabetically by name). Selecting an item opens its detail panel.
+- Each item detail panel includes the bundled item icon, name, category, requirement block (REQ LEV and REQ STR/DEX/INT/LUK), class strip, and an in-game-style stat window focused on the six modeled gear stats (STR/DEX/INT/LUK/Watt/Matt; HP/MP/defense/etc. are intentionally omitted). The stage selector shows only stages the item can actually use: **Clean** always; **Crafted** only when the item has Maker crafting or Superior gem bonuses; **Pre-scroll** only when leveling or absorption bonuses exist; **Post-scroll** only when the item can be scrolled; **Fused** only when the item is fusible. When an item has 0 maximum scroll slots and Pre-scroll is available, that stage is labeled **Final** instead of Pre-scroll (e.g. Beodog Figurine, Crystal Ventus Badge). Stage values use the same cumulative max-prime logic as Gear Audit's Check Prime for each stage (for example Luna Crystal Key shows only Clean and Post-scroll), and if an item selection makes the current stage unavailable it resets to Clean. The stat window uses a dark blue in-game-tooltip-style rectangular panel with sharp corners, light text, and gold accents. The panel also has a **Preview main stat** selector (STR/DEX/INT/LUK) for main-stat-dependent scroll/gem values. The preview main stat defaults from the selected gear's class (Warrior → STR, Magician → INT, Bowman → DEX, Thief → LUK); Pirate and universal gear use the item's highest base stat among STR/DEX/INT/LUK (STR on ties), and the user can still override the dropdown manually. Inapplicable stages are hidden from the stage selector (unlike Character Lookup's fixed Check Prime stage table, which shows `—` for unavailable stages). Base roll ranges appear in parentheses where curated rolls exist; the selected stage's primary/attack breakdown, upgrade slots, set/source, Superior/Fusible status, fusion donor, and cleaned item description are shown below the stat window.
+- Item icons are bundled as minimal individual crops under `public/item-icons/{itemId}.png` from KuroDB item-atlas coordinates for the curated items only; no bulk database extracts or full atlas files are stored. Item descriptions are cleaned of KuroDB color markup; unverified set-bonus tiers and extra non-prime stats are not displayed.
 
 ### Character Lookup page
 - Dedicated **Character Lookup** tab for a read-only public KuroMS character lookup by IGN. The search box keeps a local draft input; only a successful lookup writes `characterInfo.ign` to `localStorage` (schema v18 with v17 fallback), so failed searches show an inline error without replacing the last working IGN or the previously loaded card. A saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes. Character Lookup shows Gear Progression directly, with Gear Audit providing Current view, Check Prime for each stage, and Equipment Stats tabs.

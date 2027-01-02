@@ -14,8 +14,15 @@ import {
   type EquipmentTableRow,
 } from './CharacterInfoEquipment';
 import { HelpHint } from './HelpHint';
+import type { SiteMode } from '../siteMode';
 
-export function EquipmentStatsView({ card }: { card: CharacterInfoCard }) {
+export function EquipmentStatsView({
+  card,
+  mode,
+}: {
+  card: CharacterInfoCard;
+  mode: SiteMode;
+}) {
   const slotLabels = useMemo(
     () => buildEquipmentSlotLabels(card.equipment),
     [card],
@@ -115,6 +122,7 @@ export function EquipmentStatsView({ card }: { card: CharacterInfoCard }) {
             }}
             emphasizedColumnKeys={emphasizedColumnKeys}
             slotLabels={slotLabels}
+            mode={mode}
           />
           <p className="character-info-sum-note" role="note">
             <strong>Do not enter this total as your final character stats.</strong>{' '}
@@ -140,7 +148,7 @@ export function EquipmentStatsView({ card }: { card: CharacterInfoCard }) {
           <summary>
             Cosmetic items (no stats) · {cosmeticNoStatRows.length}
           </summary>
-          <NoStatItemList items={cosmeticNoStatRows} slotLabels={slotLabels} />
+          <NoStatItemList items={cosmeticNoStatRows} slotLabels={slotLabels} mode={mode} />
         </details>
       )}
       {petNoStatRows.length > 0 && (
@@ -148,7 +156,7 @@ export function EquipmentStatsView({ card }: { card: CharacterInfoCard }) {
           <summary>
             Pet equipment (no stats) · {petNoStatRows.length}
           </summary>
-          <NoStatItemList items={petNoStatRows} slotLabels={slotLabels} />
+          <NoStatItemList items={petNoStatRows} slotLabels={slotLabels} mode={mode} />
         </details>
       )}
     </div>

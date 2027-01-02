@@ -17,6 +17,7 @@ const IRONMAN_ROUTE_TABS: Record<string, TabKey> = {
   farming: 'farming',
   bossing: 'boss',
   'character-lookup': 'characterInfo',
+  'gear-catalogue': 'gearCatalogue',
   rankings: 'rankings',
   character: 'character',
 };
@@ -32,6 +33,7 @@ const REGULAR_ROUTE_TABS: Record<string, TabKey> = {
   scs: 'scs',
   farming: 'farming',
   'character-lookup': 'characterInfo',
+  'gear-catalogue': 'gearCatalogue',
   rankings: 'rankings',
   character: 'character',
 };
@@ -46,6 +48,14 @@ export function getRoutePath(mode: SiteMode, tab: TabKey): string | null {
     ([, routeTab]) => routeTab === tab,
   );
   return match ? `/${mode}/${match[0]}` : null;
+}
+
+export function getGearCatalogueItemPath(
+  mode: SiteMode,
+  itemId: string,
+): string {
+  const base = getRoutePath(mode, 'gearCatalogue');
+  return `${base ?? `/${mode}/gear-catalogue`}?item=${encodeURIComponent(itemId)}`;
 }
 
 export function getDefaultRoute(mode: SiteMode): AppRoute {

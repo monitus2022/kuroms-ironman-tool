@@ -226,6 +226,7 @@ export type TabKey =
   | 'scs'
   | 'character'
   | 'characterInfo'
+  | 'gearCatalogue'
   | 'rankings'
   | 'regulars'
   | 'hyperPrices';

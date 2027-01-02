@@ -6,6 +6,8 @@ import {
   type CharacterInfoGearItem,
 } from '../domain/characterInfo';
 import { formatNumber } from '../format';
+import type { SiteMode } from '../siteMode';
+import { GearCatalogueItemLink } from './GearCatalogueItemLink';
 import { useStickyTableHeader } from './useStickyTableHeader';
 import { GearScrollBadge } from './GearScrollBadge';
 
@@ -53,9 +55,11 @@ function formatEquipmentTableStat(value: number | undefined): string {
 export function NoStatItemList({
   items,
   slotLabels,
+  mode,
 }: {
   items: EquipmentTableRow[];
   slotLabels: Map<CharacterInfoGearItem, string>;
+  mode: SiteMode;
 }) {
   return (
     <ul className="character-info-no-stat-list">
@@ -64,7 +68,13 @@ export function NoStatItemList({
           <span className="character-info-no-stat-slot">
             {getEquipmentRowSlotLabel(row, slotLabels)}
           </span>{' '}
-          <strong>{row.item.name}</strong>
+          <strong>
+            <GearCatalogueItemLink
+              mode={mode}
+              itemId={row.item.itemId}
+              name={row.item.name}
+            />
+          </strong>
         </li>
       ))}
     </ul>
@@ -160,6 +170,7 @@ export function EquipmentStatTable({
   characterRow,
   emphasizedColumnKeys,
   slotLabels,
+  mode,
 }: {
   rows: EquipmentTableRow[];
   columns: Array<{ key: string; label: string }>;
@@ -170,6 +181,7 @@ export function EquipmentStatTable({
   };
   emphasizedColumnKeys: string[];
   slotLabels: Map<CharacterInfoGearItem, string>;
+  mode: SiteMode;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const columnClassName = (key: string) =>
@@ -244,7 +256,11 @@ export function EquipmentStatTable({
                   {getEquipmentRowSlotLabel(row, slotLabels)}
                 </th>
                 <th className="character-info-item-cell" scope="row">
-                  <span>{row.item.name}</span>
+                  <GearCatalogueItemLink
+                    mode={mode}
+                    itemId={row.item.itemId}
+                    name={row.item.name}
+                  />
                   <GearScrollBadge item={row.item} />
                   {metaSuffix && (
                     <span className="character-info-item-meta">

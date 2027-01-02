@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   getDefaultPath,
   getDefaultRoute,
+  getGearCatalogueItemPath,
   getRoutePath,
   resolveAppLocation,
 } from './routing';
@@ -14,6 +15,9 @@ describe('app routing', () => {
     expect(getRoutePath('ironman', 'boss')).toBe('/ironman/bossing');
     expect(getRoutePath('ironman', 'characterInfo')).toBe(
       '/ironman/character-lookup',
+    );
+    expect(getRoutePath('ironman', 'gearCatalogue')).toBe(
+      '/ironman/gear-catalogue',
     );
     expect(getRoutePath('ironman', 'rankings')).toBe('/ironman/rankings');
     expect(getRoutePath('ironman', 'character')).toBe('/ironman/character');
@@ -30,9 +34,18 @@ describe('app routing', () => {
     expect(getRoutePath('regular', 'characterInfo')).toBe(
       '/regular/character-lookup',
     );
+    expect(getRoutePath('regular', 'gearCatalogue')).toBe(
+      '/regular/gear-catalogue',
+    );
     expect(getRoutePath('regular', 'rankings')).toBe('/regular/rankings');
     expect(getRoutePath('regular', 'character')).toBe('/regular/character');
     expect(getRoutePath('regular', 'boss')).toBeNull();
+    expect(getGearCatalogueItemPath('ironman', '1332130')).toBe(
+      '/ironman/gear-catalogue?item=1332130',
+    );
+    expect(getGearCatalogueItemPath('regular', '1802653')).toBe(
+      '/regular/gear-catalogue?item=1802653',
+    );
   });
 
   it('resolves the canonical Bossing path and redirects the legacy Boss URL', () => {
