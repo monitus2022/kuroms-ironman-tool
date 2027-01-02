@@ -15,6 +15,9 @@ describe('app routing', () => {
     expect(getRoutePath('ironman', 'characterInfo')).toBe(
       '/ironman/character-lookup',
     );
+    expect(getRoutePath('ironman', 'gearCatalogue')).toBe(
+      '/ironman/gear-catalogue',
+    );
     expect(getRoutePath('ironman', 'rankings')).toBe('/ironman/rankings');
     expect(getRoutePath('ironman', 'character')).toBe('/ironman/character');
     expect(getRoutePath('ironman', 'hyperPrices')).toBeNull();
@@ -29,6 +32,9 @@ describe('app routing', () => {
     expect(getRoutePath('regular', 'farming')).toBe('/regular/farming');
     expect(getRoutePath('regular', 'characterInfo')).toBe(
       '/regular/character-lookup',
+    );
+    expect(getRoutePath('regular', 'gearCatalogue')).toBe(
+      '/regular/gear-catalogue',
     );
     expect(getRoutePath('regular', 'rankings')).toBe('/regular/rankings');
     expect(getRoutePath('regular', 'character')).toBe('/regular/character');

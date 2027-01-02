@@ -17,6 +17,7 @@ const IRONMAN_ROUTE_TABS: Record<string, TabKey> = {
   farming: 'farming',
   bossing: 'boss',
   'character-lookup': 'characterInfo',
+  'gear-catalogue': 'gearCatalogue',
   rankings: 'rankings',
   character: 'character',
 };
@@ -32,6 +33,7 @@ const REGULAR_ROUTE_TABS: Record<string, TabKey> = {
   scs: 'scs',
   farming: 'farming',
   'character-lookup': 'characterInfo',
+  'gear-catalogue': 'gearCatalogue',
   rankings: 'rankings',
   character: 'character',
 };

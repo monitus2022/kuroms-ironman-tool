@@ -10,6 +10,7 @@ import { DamageBonusesPanel } from './components/DamageBonusesPanel';
 import { DpmModeBar } from './components/DpmModeBar';
 import { FarmingTab } from './components/FarmingTab';
 import { ForRegularsTab } from './components/ForRegularsTab';
+import { GearCatalogueTab } from './components/GearCatalogueTab';
 import { HyperPricesTab } from './components/HyperPricesTab';
 import { IronmanGuideDialog } from './components/IronmanGuideDialog';
 import { HomePage } from './components/HomePage';
@@ -46,7 +47,7 @@ import {
   type AppRoute,
 } from './routing';
 
-const APP_VERSION = '3.6.3';
+const APP_VERSION = '4.0.0';
 const APP_UPDATED = '2027-01-02';
 
 interface NavTabDef {
@@ -62,6 +63,7 @@ const IRONMAN_TABS: NavTabDef[] = [
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
   { key: 'boss', label: 'Bossing', navLabel: 'Bossing' },
   { key: 'characterInfo', label: 'Character Lookup' },
+  { key: 'gearCatalogue', label: 'Gear Catalogue' },
   { key: 'rankings', label: 'Ironman Ranking' },
   { key: 'character', label: 'My Character' },
 ];
@@ -73,6 +75,7 @@ const REGULAR_TABS: NavTabDef[] = [
   { key: 'hyperPrices', label: 'Hyper Prices' },
   { key: 'farming', label: 'Farming Calculator', navLabel: 'Farming' },
   { key: 'characterInfo', label: 'Character Lookup' },
+  { key: 'gearCatalogue', label: 'Gear Catalogue' },
   { key: 'rankings', label: 'Player Ranking' },
   { key: 'character', label: 'My Character' },
 ];
@@ -670,6 +673,7 @@ export default function App() {
                 onLookupRequestConsumed={() => setCharacterLookupRequest(null)}
               />
             )}
+            {tab === 'gearCatalogue' && <GearCatalogueTab />}
             {tab === 'rankings' && (
               <RankingsTab mode={mode} onLookupCharacter={openCharacterLookup} />
             )}

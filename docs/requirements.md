@@ -1,6 +1,6 @@
 # App Requirements
 
-> **Version:** v3.6.3
+> **Version:** v4.0.0
 > **Status:** Released specification
 
 The app is an SCS-first static webapp for KuroMS Ironman and Regular players with SCS optimization, farming, boss damage tools, public character-info lookup, and a Regular-mode Hyper ETC price list. All user-entered values persist automatically in browser `localStorage` (current schema: `kuroms-ironman-tool-state-v18`, with automatic migration from older saved schemas; persisted character state includes the selected `jobId` and Regular party buff flags `hasCallOfTheWild` / `hasEmpressPrayer`, while legacy `hasEchoOfHero` is ignored and migrated to automatic mode/job buffs).
@@ -10,8 +10,8 @@ The app is an SCS-first static webapp for KuroMS Ironman and Regular players wit
 The app uses **URL-based mode routing** with no separate home page:
 
 - **Home route:** `/` (shared home page)
-- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/bossing`, `/ironman/character-lookup`, `/ironman/rankings`, `/ironman/character`
-- **Regular routes:** `/regular/hyper-prices`, `/regular/scs-market`, `/regular/scs`, `/regular/farming`, `/regular/character-lookup`, `/regular/rankings`, `/regular/character`
+- **Ironman routes:** `/ironman/scs`, `/ironman/farming`, `/ironman/bossing`, `/ironman/character-lookup`, `/ironman/gear-catalogue`, `/ironman/rankings`, `/ironman/character`
+- **Regular routes:** `/regular/hyper-prices`, `/regular/scs-market`, `/regular/scs`, `/regular/farming`, `/regular/character-lookup`, `/regular/gear-catalogue`, `/regular/rankings`, `/regular/character`
 - `/ironman` redirects to `/ironman/scs`; `/regular` redirects to `/regular/scs` (SCS Optimizer, avoiding a KuroMS Market request on every Regular landing).
 - `/` redirects to the last-used mode's default page from `localStorage` (`kuroms-tool-site-mode`, default Ironman) so returning visitors stay in the same mode.
 - Direct mode URLs override the stored preference and update it. `/` is the shared **Home** page (available as a Home nav tab in both modes) with simple descriptions and open buttons grouped by purpose (Plan & Calculate, Lookup & Rankings, Market & Prices; both-mode tools open in the current mode and Ironman/Regular-specific tools open in their mode), plus useful external links to the KuroMS website (`https://playkuro.com/`) and database (`https://playkuro.com/database/`). Mode roots (`/ironman`, `/regular`) and trailing slashes redirect to canonical default paths; the legacy `/ironman/boss` path redirects to `/ironman/bossing`. Invalid or cross-mode nested routes (e.g. `/regular/boss` or `/ironman/hyper-prices`) and unknown paths redirect to `/` home while preserving inferred mode context; there is no 404 page.
@@ -25,8 +25,9 @@ The header right side has a top-right **Ironman | Regular** mode switch, a direc
 2. **Farming Calculator**
 3. **Bossing** (Boss Calculator)
 4. **Character Lookup** (includes Gear Audit with **Current view**, **Check Prime for each stage**, and **Equipment Stats** tabs)
-5. **Ironman Ranking**
-6. **My Character**
+5. **Gear Catalogue**
+6. **Ironman Ranking**
+7. **My Character**
 
 **Regular mode — `KuroMS Regular Tool`**. Subtitle: `Track Hyper ETC prices, plan scrolls, and review your character. Everything saved locally in this browser.` Top-level tabs:
 
@@ -35,8 +36,9 @@ The header right side has a top-right **Ironman | Regular** mode switch, a direc
 3. **Hyper Prices**
 4. **Farming Calculator**
 5. **Character Lookup**
-6. **Player Ranking** (Regular mode only; Regular, Hardcore, and Fallen Lv 280+ leaderboard)
-7. **My Character**
+6. **Gear Catalogue**
+7. **Player Ranking** (Regular mode only; Regular, Hardcore, and Fallen Lv 280+ leaderboard)
+8. **My Character**
 
 The Regular-only SCS Market Comparison and Player Ranking pages are hidden in Ironman mode; **Bossing** and **Ironman Ranking** are hidden in Regular mode, and the Ironman Guide **New to Ironman?** callout is omitted from Quick Start in Regular mode (the Ironman Guide remains available from the **Guides** menu in both modes). The primary destinations sit in a horizontal top navigation bar below the header with a **Guides** hover menu before My Character (right-aligned with a blue accent). Active nav items use bold text and a colored bottom underline. Farming, Bossing, and Character Lookup remain secondary tools in Ironman mode; **SCS Optimizer is the first tab and default landing page in both modes**, so Regular mode does not call the KuroMS Market API until the user opens Hyper Prices.
 
@@ -51,6 +53,13 @@ The Regular-only SCS Market Comparison and Player Ranking pages are hidden in Ir
 - **Shown in both Ironman and Regular modes.** Optional what-if card directly below the Character card and above Damage Bonuses (badge `Optional what-if`); not required for DPM or SCS planning. Inputs persistent `quickAddAttribute` (adds to selected class main stat) and `quickAddWatt` (pre-buff gear/SCS Watt; multiplied by active Watt buff multiplier before adding to final-panel Weapon attack).
 - Shows current min–max range, new min–max range, average range gain (absolute + `%`), and applied increases including the converted panel Watt amount.
 - Uses the character's current Class, Job, Weapon, secondary stats, mastery, and automatic/party attack buffs; prompts when essential base range inputs are missing.
+
+### Gear Catalogue page
+- **Gear Catalogue** is a top-level tab in both Ironman and Regular modes (`/ironman/gear-catalogue` and `/regular/gear-catalogue`) and a Home **Lookup & Rankings** tool card; it is a read-only directory of every item in the curated `item-references.json` dataset with no runtime KuroDB/KuroMS API calls.
+- Items are grouped by curated gear set / progression source (for example Von Leon, Empress, Tyrant, Chaos Root Abyss, AbsoLab, and other progression sources), then by base class using the curated `reqJob` bitmask: All Classes, Warrior, Magician, Bowman, Thief, and Pirate. Items without a `reqJob` requirement appear under All Classes.
+- The directory has a **Search gear by name** field (also matches item ID), shows filtered item counts, and displays a friendly no-results message; selecting an item opens its detail panel.
+- Each item detail panel includes the bundled item icon, name, category, requirement block (REQ LEV and REQ STR/DEX/INT/LUK), class strip, and an in-game-style stat window focused on the six modeled gear stats (STR/DEX/INT/LUK/Watt/Matt; HP/MP/defense/etc. are intentionally omitted). The stage selector toggles **Clean**, **Crafted**, **Pre-scroll**, **Post-scroll**, and **Fused** using the same cumulative max-prime logic as Gear Audit's Check Prime for each stage, with a **Preview main stat** selector (STR/DEX/INT/LUK) for main-stat-dependent scroll/gem values. Non-scrollable items show `—` in Post-scroll and non-fusible items show `—` in Fused. Base roll ranges appear in parentheses where curated rolls exist; the selected stage's primary/attack breakdown, upgrade slots, set/source, Superior/Fusible status, fusion donor, and cleaned item description are shown below the stat window.
+- Item icons are bundled as minimal individual crops under `public/item-icons/{itemId}.png` from KuroDB item-atlas coordinates for the curated items only; no bulk database extracts or full atlas files are stored. Item descriptions are cleaned of KuroDB color markup; unverified set-bonus tiers and extra non-prime stats are not displayed.
 
 ### Character Lookup page
 - Dedicated **Character Lookup** tab for a read-only public KuroMS character lookup by IGN. The search box keeps a local draft input; only a successful lookup writes `characterInfo.ign` to `localStorage` (schema v18 with v17 fallback), so failed searches show an inline error without replacing the last working IGN or the previously loaded card. A saved IGN auto-loads when the tab is opened if no fresh cached result is available, and successful lookups are cached in memory for 5 minutes. Character Lookup shows Gear Progression directly, with Gear Audit providing Current view, Check Prime for each stage, and Equipment Stats tabs.

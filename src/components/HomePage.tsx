@@ -70,6 +70,14 @@ const HOME_GROUPS: HomeGroup[] = [
         tab: 'characterInfo',
       },
       {
+        id: 'gearCatalogue',
+        title: 'Gear Catalogue',
+        scope: 'both',
+        description:
+          'Browse curated gear by set and class, with search and prime stage previews.',
+        tab: 'gearCatalogue',
+      },
+      {
         id: 'rankings-ironman',
         title: 'Ironman Ranking',
         scope: 'ironman',

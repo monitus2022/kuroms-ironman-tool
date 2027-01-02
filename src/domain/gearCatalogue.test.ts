@@ -1,0 +1,143 @@
+import { describe, expect, it } from 'vitest';
+import { ITEM_REFERENCES } from './gearProgression/data';
+import {
+  GEAR_CATALOGUE,
+  GEAR_PRIME_STAGE_DEFINITIONS,
+  cleanItemDescription,
+  getGearCatalogueClassKeys,
+  getGearCatalogueDetail,
+} from './gearCatalogue';
+
+describe('gear catalogue', () => {
+  it('includes every curated item exactly once with metadata and icons', () => {
+    expect(GEAR_CATALOGUE.entries).toHaveLength(ITEM_REFERENCES.length);
+    expect(new Set(GEAR_CATALOGUE.entries.map((entry) => entry.itemId)).size).toBe(
+      ITEM_REFERENCES.length,
+    );
+    const entryIds = new Set(GEAR_CATALOGUE.entries.map((entry) => entry.itemId));
+    for (const item of ITEM_REFERENCES) {
+      expect(entryIds.has(item.itemId)).toBe(true);
+    }
+    for (const entry of GEAR_CATALOGUE.entries) {
+      expect(entry.iconPath).toBe(`/item-icons/${entry.itemId}.png`);
+      expect(entry.groupLabel).not.toBe('');
+      expect(entry.classLabels.length).toBeGreaterThan(0);
+    }
+    expect(GEAR_CATALOGUE.groups.some((group) => group.label === 'Von Leon')).toBe(
+      true,
+    );
+    expect(
+      GEAR_CATALOGUE.groups.some((group) => group.label === 'Empress'),
+    ).toBe(true);
+    expect(
+      GEAR_CATALOGUE.groups.some((group) => group.label === 'AbsoLab'),
+    ).toBe(true);
+  });
+
+  it('groups items by set and base class using reqJob bits', () => {
+    expect(getGearCatalogueClassKeys(null)).toEqual(['common']);
+    expect(getGearCatalogueClassKeys(8)).toEqual(['thief']);
+    expect(getGearCatalogueClassKeys(1)).toEqual(['warrior']);
+
+    const empress = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Empress',
+    );
+    expect(empress).toBeDefined();
+    const thiefClass = empress?.classes.find((group) => group.key === 'thief');
+    expect(
+      thiefClass?.items.some((entry) => entry.itemId === '1052317'),
+    ).toBe(true);
+    const warriorClass = empress?.classes.find(
+      (group) => group.key === 'warrior',
+    );
+    expect(
+      warriorClass?.items.some((entry) => entry.itemId === '1052314'),
+    ).toBe(true);
+    const armor = GEAR_CATALOGUE.byId.get('1052317');
+    expect(armor).toMatchObject({
+      name: 'Raven Horn Chaser Armor',
+      groupLabel: 'Empress',
+      classKey: 'thief',
+      category: 'Longcoat',
+    });
+    expect(armor?.sets.map((set) => set.label)).toEqual(['Empress']);
+  });
+
+  it('previews prime stages per main stat and handles unavailable stages', () => {
+    const armor = getGearCatalogueDetail('1052317', 'luk');
+    expect(armor).not.toBeNull();
+    expect(armor?.statRows.find((row) => row.key === 'luk')).toMatchObject({
+      baseMin: 36,
+      baseMax: 44,
+      values: { clean: 44 },
+    });
+    expect(armor?.isFusible).toBe(true);
+    expect(armor?.donorName).toBeTruthy();
+    expect(armor?.stages.map((stage) => stage.key)).toEqual(
+      GEAR_PRIME_STAGE_DEFINITIONS.map((definition) => definition.key),
+    );
+    expect(armor?.stages.find((stage) => stage.key === 'postScroll')).toMatchObject(
+      {
+        primaryValue: expect.any(Number),
+        attackValue: expect.any(Number),
+      },
+    );
+    expect(armor?.stages.find((stage) => stage.key === 'fused')).toMatchObject({
+      primaryValue: expect.any(Number),
+      attackValue: expect.any(Number),
+    });
+
+    const fixedShield = getGearCatalogueDetail('1099015', 'str');
+    expect(fixedShield).not.toBeNull();
+    expect(fixedShield?.canScroll).toBe(false);
+    expect(
+      fixedShield?.statRows.find((row) => row.key === 'str')?.values.postScroll,
+    ).toBeNull();
+    expect(fixedShield?.stages.find((stage) => stage.key === 'postScroll')).toMatchObject(
+      {
+        primaryValue: null,
+        attackValue: null,
+        components: [],
+      },
+    );
+    expect(fixedShield?.isFusible).toBe(false);
+    expect(fixedShield?.stages.find((stage) => stage.key === 'fused')).toMatchObject({
+      primaryValue: null,
+      attackValue: null,
+    });
+  });
+
+  it('computes Luna Crystal Key stages and cleans item description markup', () => {
+    const key = getGearCatalogueDetail('1802653', 'luk');
+    expect(key).not.toBeNull();
+    expect(key?.canScroll).toBe(true);
+    expect(key?.isFusible).toBe(false);
+    expect(key?.donorName).toBeNull();
+    const luk = key?.statRows.find((row) => row.key === 'luk');
+    expect(luk).toMatchObject({
+      baseMin: 0,
+      baseMax: 0,
+      values: {
+        clean: 0,
+        postScroll: 48,
+        fused: null,
+      },
+    });
+    const watk = key?.statRows.find((row) => row.key === 'watk');
+    expect(watk).toMatchObject({
+      baseMin: 10,
+      baseMax: 10,
+      values: {
+        clean: 10,
+        postScroll: 58,
+        fused: null,
+      },
+    });
+    expect(cleanItemDescription('Equipped by#c all pets#, and#c works.#')).toBe(
+      'Equipped by all pets, and works.',
+    );
+    expect(cleanItemDescription('Boss Damage: +10% Final Damage: +5%')).toBe(
+      'Boss Damage: +10% Final Damage: +5%',
+    );
+  });
+});

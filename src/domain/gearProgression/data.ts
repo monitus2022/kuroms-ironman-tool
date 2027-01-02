@@ -38,11 +38,14 @@ export interface ItemReference {
   category: string;
   reqLevel?: number;
   reqJob?: number | null;
+  reqStats?: Partial<Record<GearPrimaryStat, number | null>> | null;
   tuc?: number;
   baseStats: Record<string, number>;
   attributeRoll?: number | null;
   attackRoll?: number | null;
   statRolls?: Partial<Record<GearStatKey, number>> | null;
+  description?: string;
+  wzSource?: string;
 }
 
 export interface GearRngPool {
