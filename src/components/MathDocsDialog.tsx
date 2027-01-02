@@ -389,7 +389,7 @@ adjusted KPM = min(adjusted DPM / mob HP, 999)`}</pre>
               gear. When the public card includes boss clear history, mapped clears add
               supporting Cleared badges and an Already cleared note for the recommended
               next boss; this is confirmation only and gear still sets the stage.
-              Gollux clears are not shown in the character info page on the KuroMS website, so Gollux stays unconfirmed.
+              Gollux clears are not shown in the character info page on the KuroMS website, so Gollux clears are confirmed by Magnus clears instead.
             </p>
             <h4 className="math-docs-subheading">Magician Spell Power</h4>
             <pre className="formula-block">{`magician spell power:

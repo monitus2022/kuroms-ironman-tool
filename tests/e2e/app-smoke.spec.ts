@@ -578,7 +578,7 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
       .getByText('Cleared (note)'),
   ).toBeVisible();
   await expect(page.locator('.gear-timeline-history-note')).toContainText(
-    'Gollux',
+    'Gollux clears are confirmed by Magnus clears instead',
   );
   const primePanel = page.locator('.gear-prime-panel');
   await expect(primePanel).toBeVisible();
