@@ -6,6 +6,7 @@ import {
   GEAR_PRIME_STAGE_DEFINITIONS,
   cleanItemDescription,
   getGearCatalogueClassKeys,
+  getGearCatalogueDefaultMainStat,
   getGearCatalogueDetail,
   getGearCatalogueDisplayCategory,
 } from './gearCatalogue';
@@ -142,6 +143,22 @@ describe('gear catalogue', () => {
         classGroup.key,
       ).toEqual(['Overall', 'Shoes', 'Gloves', 'Cape']);
     }
+  });
+
+  it('defaults preview main stat by gear class and universal stat bias', () => {
+    const defaultFor = (itemId: string) =>
+      getGearCatalogueDefaultMainStat(GEAR_CATALOGUE.byId.get(itemId)!);
+    expect(defaultFor('1052314')).toBe('str'); // Warrior
+    expect(defaultFor('1052315')).toBe('int'); // Magician
+    expect(defaultFor('1052316')).toBe('dex'); // Bowman
+    expect(defaultFor('1052317')).toBe('luk'); // Thief
+    expect(defaultFor('1052318')).toBe('str'); // Pirate, tied base stats
+    expect(defaultFor('1492812')).toBe('dex'); // Pirate gun, DEX-biased base
+    expect(defaultFor('1202237')).toBe('str'); // Universal Beodog Figurine
+    expect(defaultFor('1202240')).toBe('dex'); // Universal Billy Figurine
+    expect(defaultFor('1202239')).toBe('int'); // Universal Adler Figurine
+    expect(defaultFor('1202238')).toBe('luk'); // Universal Mansa Figurine
+    expect(defaultFor('1099015')).toBe('str'); // Universal tied stats
   });
 
   it('groups items by set and base class using reqJob bits', () => {

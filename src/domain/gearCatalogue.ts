@@ -313,6 +313,40 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
   };
 }
 
+const CLASS_DEFAULT_MAIN_STAT: Partial<
+  Record<GearCatalogueClassKey, GearPrimaryStat>
+> = {
+  warrior: 'str',
+  magician: 'int',
+  bowman: 'dex',
+  thief: 'luk',
+};
+
+export function getGearCatalogueDefaultMainStat(
+  entry: GearCatalogueEntry,
+): GearPrimaryStat {
+  const nonCommonClasses = entry.classKeys.filter((key) => key !== 'common');
+  if (nonCommonClasses.length === 1) {
+    const mapped = CLASS_DEFAULT_MAIN_STAT[nonCommonClasses[0]];
+    if (mapped) return mapped;
+  }
+  const item = ITEM_BY_ID.get(entry.itemId);
+  if (item) {
+    const keys: GearPrimaryStat[] = ['str', 'dex', 'int', 'luk'];
+    let best: GearPrimaryStat = 'str';
+    let bestValue = item.baseStats[best] ?? 0;
+    for (const key of keys.slice(1)) {
+      const value = item.baseStats[key] ?? 0;
+      if (value > bestValue) {
+        best = key;
+        bestValue = value;
+      }
+    }
+    if (bestValue > 0) return best;
+  }
+  return 'str';
+}
+
 export interface GearCatalogueEntry {
   itemId: string;
   name: string;

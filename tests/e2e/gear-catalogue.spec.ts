@@ -97,6 +97,7 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   await expect(detail.locator('.gear-stat-window-title h3')).toHaveText(
     'Raven Horn Chaser Armor',
   );
+  await expect(detail.getByLabel('Preview main stat')).toHaveValue('luk');
   await expect(detail.locator('.gear-stat-window-title p')).toContainText(
     'Empress',
   );
@@ -136,6 +137,7 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   await search.fill('Ruin Force Shield');
   await expect(page.locator('.gear-catalogue-item')).toHaveCount(1);
   await page.locator('.gear-catalogue-item').click();
+  await expect(detail.getByLabel('Preview main stat')).toHaveValue('str');
   await detail.getByRole('button', { name: 'Post-scroll', exact: true }).click();
   await expect(
     detail.locator('.gear-stat-window-stats li').first(),
@@ -172,6 +174,7 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   await expect(detail.locator('.gear-stat-window-title h3')).toHaveText(
     'Raven Horn Baselard',
   );
+  await expect(detail.getByLabel('Preview main stat')).toHaveValue('luk');
   await expect(page).toHaveURL(/\/ironman\/gear-catalogue\?item=1332130$/);
   await search.fill('Fafnir Damascus');
   await page.locator('.gear-catalogue-item').click();

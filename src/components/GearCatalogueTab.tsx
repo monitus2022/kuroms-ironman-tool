@@ -5,6 +5,7 @@ import {
   GEAR_CATALOGUE_CLASS_ORDER,
   GEAR_CATALOGUE_SERIES_OPTIONS,
   GEAR_PRIME_STAGE_DEFINITIONS,
+  getGearCatalogueDefaultMainStat,
   getGearCatalogueDetail,
   type GearCatalogueDetail,
   type GearCatalogueEntry,
@@ -118,8 +119,18 @@ export function GearCatalogueTab() {
   const [selectedItemId, setSelectedItemId] = useState(
     getInitialCatalogueItemId,
   );
-  const [mainStat, setMainStat] = useState<GearPrimaryStat>('str');
+  const [mainStat, setMainStat] = useState<GearPrimaryStat>(() => {
+    const entry = GEAR_CATALOGUE.byId.get(getInitialCatalogueItemId());
+    return entry ? getGearCatalogueDefaultMainStat(entry) : 'str';
+  });
   const [stage, setStage] = useState<GearPrimeStageKey>('clean');
+
+  useEffect(() => {
+    const entry = GEAR_CATALOGUE.byId.get(selectedItemId);
+    if (entry) {
+      setMainStat(getGearCatalogueDefaultMainStat(entry));
+    }
+  }, [selectedItemId]);
 
   const filteredGroups = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -210,7 +221,10 @@ export function GearCatalogueTab() {
               </div>
 
               <div className="gear-catalogue-detail-controls">
-                <label className="gear-catalogue-main-stat-field">
+                <label
+                  className="gear-catalogue-main-stat-field"
+                  title="Defaults to the selected gear's class; universal and Pirate gear use the highest base stat (STR on ties)."
+                >
                   <span>Preview main stat</span>
                   <select
                     value={mainStat}
