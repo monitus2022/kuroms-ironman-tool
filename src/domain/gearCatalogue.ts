@@ -638,6 +638,7 @@ export interface GearCatalogueDetail {
   attackLabel: string;
   statRows: GearCatalogueStatRow[];
   stages: GearPrimeStage[];
+  availableStages: GearPrimeStageKey[];
   canScroll: boolean;
   isFusible: boolean;
   donorName: string | null;
@@ -711,6 +712,28 @@ export function getGearCatalogueDetail(
     canScroll,
   );
 
+  const allStatKeys: GearStatKey[] = ['str', 'dex', 'int', 'luk', 'watk', 'matk'];
+  const hasUnfusedComponent = (keys: GearPrimeComponentKey[]) =>
+    allStatKeys.some((statKey) =>
+      (prime?.breakdowns.unfused[statKey]?.components ?? []).some(
+        (component) =>
+          keys.includes(component.key) && component.value > 0,
+      ),
+    );
+  const availableStages: GearPrimeStageKey[] = ['clean'];
+  if (hasUnfusedComponent(['crafting', 'superiorGems'])) {
+    availableStages.push('crafted');
+  }
+  if (hasUnfusedComponent(['leveling', 'absorption'])) {
+    availableStages.push('preScroll');
+  }
+  if (canScroll && hasUnfusedComponent(['scrolling'])) {
+    availableStages.push('postScroll');
+  }
+  if (isFusible) {
+    availableStages.push('fused');
+  }
+
   return {
     entry,
     mainStat,
@@ -720,6 +743,7 @@ export function getGearCatalogueDetail(
     attackLabel: GEAR_STAT_LABELS[attackKey],
     statRows,
     stages,
+    availableStages,
     canScroll,
     isFusible,
     donorName: prime?.donor?.name ?? null,

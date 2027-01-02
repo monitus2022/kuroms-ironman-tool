@@ -176,12 +176,49 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   await expect(page.locator('.gear-catalogue-item')).toHaveCount(1);
   await page.locator('.gear-catalogue-item').click();
   await expect(detail.getByLabel('Preview main stat')).toHaveValue('str');
-  await detail.getByRole('button', { name: 'Post-scroll', exact: true }).click();
+  await expect(detail.locator('.gear-catalogue-stage-buttons button')).toHaveText([
+    'Clean',
+  ]);
   await expect(
-    detail.locator('.gear-stat-window-stats li').first(),
-  ).toContainText('—');
+    detail.getByRole('button', { name: 'Crafted', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    detail.getByRole('button', { name: 'Pre-scroll', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    detail.getByRole('button', { name: 'Post-scroll', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    detail.getByRole('button', { name: 'Fused', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    detail.getByRole('button', { name: 'Clean', exact: true }),
+  ).toHaveAttribute('aria-pressed', 'true');
+
+  await search.fill('Luna Crystal Key');
+  await expect(page.locator('.gear-catalogue-item')).toHaveCount(1);
+  await page.locator('.gear-catalogue-item').click();
+  await expect(detail.locator('.gear-catalogue-stage-buttons button')).toHaveText([
+    'Clean',
+    'Post-scroll',
+  ]);
+  await detail
+    .getByRole('button', { name: 'Post-scroll', exact: true })
+    .click();
+  await expect(
+    detail.locator('.gear-stat-window-stats li').filter({ hasText: 'LUK' }),
+  ).toContainText('48');
+  await expect(
+    detail.getByRole('button', { name: 'Crafted', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    detail.getByRole('button', { name: 'Pre-scroll', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    detail.getByRole('button', { name: 'Fused', exact: true }),
+  ).toHaveCount(0);
   await expect(detail.locator('.gear-catalogue-stage-note')).toContainText(
-    'no upgrade slots',
+    'Post-scroll',
   );
 
   await search.fill('Ereve Brilliance');

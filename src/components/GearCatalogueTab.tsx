@@ -194,15 +194,26 @@ export function GearCatalogueTab() {
     );
   }, [selectedItemId]);
 
-  const detail = getGearCatalogueDetail(selectedItemId, mainStat);
-  const selectedStageDefinition = GEAR_PRIME_STAGE_DEFINITIONS.find(
-    (definition) => definition.key === stage,
+  const detail = useMemo(
+    () => getGearCatalogueDetail(selectedItemId, mainStat),
+    [selectedItemId, mainStat],
   );
-  const selectedStage = detail?.stages.find((entry) => entry.key === stage);
-  const selectedStageUnavailable =
-    detail !== null &&
-    ((stage === 'postScroll' && !detail.canScroll) ||
-      (stage === 'fused' && !detail.isFusible));
+  const activeStage: GearPrimeStageKey =
+    detail && !detail.availableStages.includes(stage) ? 'clean' : stage;
+  useEffect(() => {
+    if (activeStage !== stage) setStage(activeStage);
+  }, [activeStage, stage]);
+  const availableStageDefinitions = detail
+    ? GEAR_PRIME_STAGE_DEFINITIONS.filter((definition) =>
+        detail.availableStages.includes(definition.key),
+      )
+    : [];
+  const selectedStageDefinition = GEAR_PRIME_STAGE_DEFINITIONS.find(
+    (definition) => definition.key === activeStage,
+  );
+  const selectedStage = detail?.stages.find(
+    (entry) => entry.key === activeStage,
+  );
 
   return (
     <div className="gear-catalogue-page">
@@ -263,14 +274,16 @@ export function GearCatalogueTab() {
                 >
                   <span>Stage</span>
                   <div className="gear-catalogue-stage-buttons">
-                    {GEAR_PRIME_STAGE_DEFINITIONS.map((definition) => (
+                    {availableStageDefinitions.map((definition) => (
                       <button
                         key={definition.key}
                         type="button"
                         className={
-                          stage === definition.key ? 'is-selected' : undefined
+                          activeStage === definition.key
+                            ? 'is-selected'
+                            : undefined
                         }
-                        aria-pressed={stage === definition.key}
+                        aria-pressed={activeStage === definition.key}
                         title={definition.legend}
                         onClick={() => setStage(definition.key)}
                       >
@@ -351,7 +364,7 @@ export function GearCatalogueTab() {
                   aria-label="Item stats at selected prime stage"
                 >
                   {detail.statRows.map((row) => {
-                    const value = row.values[stage];
+                    const value = row.values[activeStage];
                     const range = formatBaseRollRange(
                       row.baseMin,
                       row.baseMax,
@@ -402,16 +415,13 @@ export function GearCatalogueTab() {
               </article>
 
               <p className="gear-catalogue-stage-note" role="status">
-                Showing <strong>{selectedStageDefinition?.label ?? stage}</strong>{' '}
+                Showing{' '}
+                <strong>{selectedStageDefinition?.label ?? activeStage}</strong>{' '}
                 ({selectedStageDefinition?.legend}) for{' '}
                 <strong>{PRIMARY_STAT_LABELS[mainStat]}</strong> main stat
-                {selectedStageUnavailable
-                  ? stage === 'postScroll'
-                    ? ' — this item has no upgrade slots, so Post-scroll is unavailable.'
-                    : ' — this item is not fusible, so Fused is unavailable.'
-                  : stage === 'fused' && detail.donorName
-                    ? ` — includes the fusion donor bonus from ${detail.donorName}.`
-                    : '.'}
+                {activeStage === 'fused' && detail.donorName
+                  ? ` — includes the fusion donor bonus from ${detail.donorName}.`
+                  : '.'}
               </p>
 
               {selectedStage && (

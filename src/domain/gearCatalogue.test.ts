@@ -318,6 +318,13 @@ describe('gear catalogue', () => {
     expect(armor?.stages.map((stage) => stage.key)).toEqual(
       GEAR_PRIME_STAGE_DEFINITIONS.map((definition) => definition.key),
     );
+    expect(armor?.availableStages).toEqual([
+      'clean',
+      'crafted',
+      'preScroll',
+      'postScroll',
+      'fused',
+    ]);
     expect(armor?.stages.find((stage) => stage.key === 'postScroll')).toMatchObject(
       {
         primaryValue: expect.any(Number),
@@ -331,6 +338,7 @@ describe('gear catalogue', () => {
 
     const fixedShield = getGearCatalogueDetail('1099015', 'str');
     expect(fixedShield).not.toBeNull();
+    expect(fixedShield?.availableStages).toEqual(['clean']);
     expect(fixedShield?.canScroll).toBe(false);
     expect(
       fixedShield?.statRows.find((row) => row.key === 'str')?.values.postScroll,
@@ -352,6 +360,7 @@ describe('gear catalogue', () => {
   it('computes Luna Crystal Key stages and cleans item description markup', () => {
     const key = getGearCatalogueDetail('1802653', 'luk');
     expect(key).not.toBeNull();
+    expect(key?.availableStages).toEqual(['clean', 'postScroll']);
     expect(key?.canScroll).toBe(true);
     expect(key?.isFusible).toBe(false);
     expect(key?.donorName).toBeNull();
