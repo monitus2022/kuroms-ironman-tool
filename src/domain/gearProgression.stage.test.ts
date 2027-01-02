@@ -222,6 +222,30 @@ describe('gear progression stage and timeline', () => {
     ).toBe(false);
   });
 
+  it('implies Gollux clear when Magnus is cleared and Gollux history is absent', () => {
+    const baseCard = cardWithGear([]);
+    const report = buildGearProgressionReport({
+      ...baseCard,
+      bossHistory: [
+        {
+          type: 'MAGNUS_HARD',
+          clears: 2,
+          firstClear: '2026-12-19',
+          lastClear: '2026-12-26',
+          bestMs: 429228,
+        },
+      ],
+    });
+    expect(
+      report.timeline.find((node) => node.id === 'gollux')?.bossClears,
+    ).toMatchObject([
+      {
+        bossId: 'gollux',
+        derived: true,
+      },
+    ]);
+  });
+
   it('names crafting materials in boss key-drop tooltips', () => {
     const report = buildGearProgressionReport(cardWithGear([]));
     expect(getGearItemName('4001843')).toBe('Extraordinary Energy Core (Grade S)');

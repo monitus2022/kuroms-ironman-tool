@@ -59,6 +59,13 @@ const minimalCharacterCard = {
         lastClear: '2026-12-26',
         bestMs: 108604,
       },
+      {
+        type: 'MAGNUS_HARD',
+        clears: 2,
+        firstClear: '2026-12-19',
+        lastClear: '2026-12-26',
+        bestMs: 429228,
+      },
     ],
   },
   equipment: {
@@ -540,24 +547,33 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   const suggestionCard = page.locator('.gear-suggestion-card');
   await expect(suggestionCard).toBeVisible();
   await expect(suggestionCard.locator('.card-header .badge')).toHaveCount(0);
-  const maxRangeSort = suggestionCard.getByRole('button', {
-    name: 'Max range gain',
-  });
-  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'true');
   const gearPercentSort = suggestionCard.getByRole('button', {
     name: 'Gear % of prime',
   });
-  await gearPercentSort.click();
   await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'true');
-  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'false');
   await expect(
     suggestionCard.locator('.gear-suggestion-list li').first(),
   ).toContainText('% of prime');
+  const maxRangeSort = suggestionCard.getByRole('button', {
+    name: 'Max range gain',
+  });
+  await maxRangeSort.click();
+  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'true');
+  await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'false');
+  await expect(
+    suggestionCard.locator('.gear-suggestion-list li').first(),
+  ).not.toContainText('% of prime');
 
   await expect(page.locator('.gear-progression-summary')).toContainText(
     'Already cleared on this character',
   );
   await expect(page.locator('.gear-timeline-card')).toContainText('Cleared');
+  await expect(
+    page
+      .locator('.gear-timeline-node')
+      .filter({ hasText: 'Gollux' })
+      .getByText('Cleared (note)'),
+  ).toBeVisible();
   await expect(page.locator('.gear-timeline-history-note')).toContainText(
     'Gollux',
   );

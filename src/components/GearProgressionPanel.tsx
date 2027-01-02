@@ -201,7 +201,7 @@ export function GearProgressionPanel({
   );
 
   const [suggestionSort, setSuggestionSort] = useState<'gain' | 'percentile'>(
-    'gain',
+    'percentile',
   );
   const suggestionGainSortLabel = usesRangeGain
     ? isMagicianBasis
@@ -340,9 +340,10 @@ export function GearProgressionPanel({
               <small className="stat-sub gear-next-boss-cleared">
                 Already cleared on this character:{' '}
                 {recommendedBossClears
-                  .map(
-                    (clear) =>
-                      `${clear.bossName} ×${formatNumber(clear.clears, 0)}`,
+                  .map((clear) =>
+                    clear.derived
+                      ? clear.bossName
+                      : `${clear.bossName} ×${formatNumber(clear.clears, 0)}`,
                   )
                   .join(' · ')}
               </small>
@@ -371,19 +372,19 @@ export function GearProgressionPanel({
             >
               <button
                 type="button"
-                className={suggestionSort === 'gain' ? 'active' : ''}
-                aria-pressed={suggestionSort === 'gain'}
-                onClick={() => setSuggestionSort('gain')}
-              >
-                {suggestionGainSortLabel}
-              </button>
-              <button
-                type="button"
                 className={suggestionSort === 'percentile' ? 'active' : ''}
                 aria-pressed={suggestionSort === 'percentile'}
                 onClick={() => setSuggestionSort('percentile')}
               >
                 Gear % of prime
+              </button>
+              <button
+                type="button"
+                className={suggestionSort === 'gain' ? 'active' : ''}
+                aria-pressed={suggestionSort === 'gain'}
+                onClick={() => setSuggestionSort('gain')}
+              >
+                {suggestionGainSortLabel}
               </button>
             </div>
           </div>
@@ -501,11 +502,17 @@ export function GearProgressionPanel({
                         <span
                           key={clear.bossId}
                           className="gear-mini-badge gear-cleared-badge"
-                          title={bossClearTitle(clear)}
+                          title={
+                            clear.derived
+                              ? 'Implied by Magnus clear'
+                              : bossClearTitle(clear)
+                          }
                         >
-                          {node.kind === 'group'
-                            ? `✓ ${clear.bossName} ×${formatNumber(clear.clears, 0)}`
-                            : `Cleared ×${formatNumber(clear.clears, 0)}`}
+                          {clear.derived
+                            ? 'Cleared (note)'
+                            : node.kind === 'group'
+                              ? `✓ ${clear.bossName} ×${formatNumber(clear.clears, 0)}`
+                              : `Cleared ×${formatNumber(clear.clears, 0)}`}
                         </span>
                       ))}
                     </div>

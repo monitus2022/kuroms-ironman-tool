@@ -73,5 +73,19 @@ export function getBossClearRecords(
     const existing = records.get(bossId);
     records.set(bossId, existing ? mergeClear(existing, clear) : clear);
   }
+  // Clearing Magnus requires having cleared Gollux first; the public card
+  // history omits Gollux, so mark Gollux as derived-cleared when Magnus exists.
+  if (records.has('magnus') && !records.has('gollux')) {
+    records.set('gollux', {
+      bossId: 'gollux',
+      bossName: BOSS_NAME_BY_ID.get('gollux') ?? 'Gollux',
+      apiType: 'IMPLIED_FROM_MAGNUS',
+      clears: 0,
+      firstClear: '',
+      lastClear: '',
+      bestMs: null,
+      derived: true,
+    });
+  }
   return records;
 }
