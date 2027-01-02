@@ -121,6 +121,41 @@ export function getGearCatalogueClassKeys(
   return keys.length > 0 ? keys : ['common'];
 }
 
+const ITEM_CATEGORY_LABELS_BY_PREFIX: Record<string, string> = {
+  '100': 'Hat',
+  '101': 'Face Accessory',
+  '102': 'Eye Accessory',
+  '103': 'Earrings',
+  '104': 'Top',
+  '105': 'Overall',
+  '106': 'Bottom',
+  '107': 'Shoes',
+  '108': 'Gloves',
+  '109': 'Shield',
+  '110': 'Cape',
+  '111': 'Ring',
+  '112': 'Pendant',
+  '113': 'Belt',
+  '114': 'Medal',
+  '115': 'Shoulder',
+  '116': 'Pocket Item',
+  '118': 'Badge',
+  '119': 'Emblem',
+  '120': 'Totem',
+  '166': 'Android',
+  '167': 'Android Heart',
+  '180': 'Pet Equip',
+  '191': 'Saddle / Spirit',
+  '192': 'Saddle / Spirit',
+};
+
+export function getGearCatalogueDisplayCategory(
+  itemId: string,
+  category: string,
+): string {
+  return ITEM_CATEGORY_LABELS_BY_PREFIX[itemId.slice(0, 3)] ?? category;
+}
+
 export function cleanItemDescription(description: string | undefined): string {
   return (description ?? '')
     .replace(/#[A-Za-z0-9]/g, '')
@@ -185,6 +220,7 @@ export type GearCatalogueGroupKind = 'set' | 'boss' | 'nonBoss' | 'other';
 interface ResolvedGroup {
   id: string;
   label: string;
+  series: string;
   kind: GearCatalogueGroupKind;
   order: number;
 }
@@ -195,6 +231,7 @@ function bossGroup(boss: BossSource): ResolvedGroup {
     return {
       id: `set-${matchedSet.id}`,
       label: matchedSet.label,
+      series: matchedSet.label,
       kind: 'set',
       order: SET_ORDER[matchedSet.id] ?? 99,
     };
@@ -202,6 +239,7 @@ function bossGroup(boss: BossSource): ResolvedGroup {
   return {
     id: `boss-${boss.id}`,
     label: boss.name,
+    series: boss.name,
     kind: 'boss',
     order: boss.order,
   };
@@ -216,6 +254,7 @@ function splitBossGroupByCategory(
   return {
     id: `${base.id}-${categoryGroup}`,
     label: `${base.label} ${ITEM_CATEGORY_GROUP_LABELS[categoryGroup]}`,
+    series: base.series,
     kind: base.kind,
     order: base.order * 10 + ITEM_CATEGORY_GROUP_ORDER[categoryGroup],
   };
@@ -229,6 +268,7 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
       {
         id: `set-${set.id}`,
         label: set.label,
+        series: set.label,
         kind: 'set',
         order: SET_ORDER[set.id] ?? 99,
       },
@@ -257,6 +297,7 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
     return {
       id: 'non-boss-upgrades',
       label: 'Non-boss upgrades',
+      series: 'Non-boss',
       kind: 'nonBoss',
       order: 0,
     };
@@ -265,6 +306,7 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
   return {
     id: 'other-curated-gear',
     label: 'Other curated gear',
+    series: 'Non-boss',
     kind: 'other',
     order: 0,
   };
@@ -274,6 +316,8 @@ export interface GearCatalogueEntry {
   itemId: string;
   name: string;
   category: string;
+  categoryLabel: string;
+  series: string;
   iconPath: string;
   reqLevel: number | null;
   reqJob: number | null;
@@ -304,6 +348,7 @@ export interface GearCatalogueClassGroup {
 export interface GearCatalogueGroup {
   id: string;
   label: string;
+  series: string;
   kind: GearCatalogueGroupKind;
   classes: GearCatalogueClassGroup[];
   itemCount: number;
@@ -341,6 +386,8 @@ function buildEntry(item: ItemReference): GearCatalogueEntry {
     itemId: item.itemId,
     name: item.name,
     category: item.category,
+    categoryLabel: getGearCatalogueDisplayCategory(item.itemId, item.category),
+    series: group.series,
     iconPath: `/item-icons/${item.itemId}.png`,
     reqLevel: item.reqLevel ?? null,
     reqJob: item.reqJob ?? null,
@@ -382,6 +429,7 @@ export function buildGearCatalogue(): GearCatalogue {
     const meta = groupMeta.get(entry.groupId) ?? {
       id: entry.groupId,
       label: entry.groupLabel,
+      series: entry.series,
       kind: entry.groupKind,
       order: 99,
     };
@@ -390,6 +438,7 @@ export function buildGearCatalogue(): GearCatalogue {
       group = {
         id: meta.id,
         label: meta.label,
+        series: meta.series,
         kind: meta.kind,
         classes: [],
         itemCount: 0,

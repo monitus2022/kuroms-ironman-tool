@@ -6,6 +6,7 @@ import {
   cleanItemDescription,
   getGearCatalogueClassKeys,
   getGearCatalogueDetail,
+  getGearCatalogueDisplayCategory,
 } from './gearCatalogue';
 
 describe('gear catalogue', () => {
@@ -146,10 +147,33 @@ describe('gear catalogue', () => {
     expect(armor).toMatchObject({
       name: 'Raven Horn Chaser Armor',
       groupLabel: 'Empress Armor',
+      series: 'Empress',
       classKey: 'thief',
       category: 'Longcoat',
+      categoryLabel: 'Overall',
     });
     expect(armor?.sets.map((set) => set.label)).toEqual(['Empress']);
+    expect(getGearCatalogueDisplayCategory('1052317', 'Longcoat')).toBe(
+      'Overall',
+    );
+    expect(getGearCatalogueDisplayCategory('1672007', 'Weapon')).toBe(
+      'Android Heart',
+    );
+    expect(getGearCatalogueDisplayCategory('1662064', 'Weapon')).toBe(
+      'Android',
+    );
+    expect(GEAR_CATALOGUE.byId.get('1032227')).toMatchObject({
+      series: 'Von Leon',
+      categoryLabel: 'Earrings',
+    });
+    expect(GEAR_CATALOGUE.byId.get('1352973')).toMatchObject({
+      series: 'Non-boss',
+      categoryLabel: 'Weapon',
+    });
+    expect(GEAR_CATALOGUE.byId.get('1802653')).toMatchObject({
+      series: 'Non-boss',
+      categoryLabel: 'Pet Equip',
+    });
   });
 
   it('previews prime stages per main stat and handles unavailable stages', () => {

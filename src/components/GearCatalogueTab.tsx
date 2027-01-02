@@ -25,6 +25,12 @@ const PRIMARY_STAT_LABELS: Record<GearPrimaryStat, string> = {
 const JOB_CLASSES = GEAR_CATALOGUE_CLASS_ORDER.filter(
   (key) => key !== 'common',
 );
+const CATEGORY_OPTIONS = Array.from(
+  new Set(GEAR_CATALOGUE.entries.map((entry) => entry.categoryLabel)),
+).sort((a, b) => a.localeCompare(b));
+const SERIES_OPTIONS = Array.from(
+  new Set(GEAR_CATALOGUE.groups.map((group) => group.series)),
+);
 
 function GearCatalogueIcon({
   entry,
@@ -99,6 +105,8 @@ function componentSummary(
 
 export function GearCatalogueTab() {
   const [query, setQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [seriesFilter, setSeriesFilter] = useState('all');
   const [selectedItemId, setSelectedItemId] = useState(
     GEAR_CATALOGUE.entries[0]?.itemId ?? '',
   );
@@ -114,9 +122,12 @@ export function GearCatalogueTab() {
             ...classGroup,
             items: classGroup.items.filter(
               (entry) =>
-                !needle ||
-                entry.name.toLowerCase().includes(needle) ||
-                entry.itemId.includes(needle),
+                (!needle ||
+                  entry.name.toLowerCase().includes(needle) ||
+                  entry.itemId.includes(needle)) &&
+                (categoryFilter === 'all' ||
+                  entry.categoryLabel === categoryFilter) &&
+                (seriesFilter === 'all' || entry.series === seriesFilter),
             ),
           }))
           .filter((classGroup) => classGroup.items.length > 0);
@@ -130,7 +141,7 @@ export function GearCatalogueTab() {
         };
       })
       .filter((group) => group.filteredCount > 0);
-  }, [query]);
+  }, [query, categoryFilter, seriesFilter]);
 
   const visibleCount = filteredGroups.reduce(
     (sum, group) => sum + group.filteredCount,
@@ -173,19 +184,51 @@ export function GearCatalogueTab() {
               {visibleCount} of {GEAR_CATALOGUE.entries.length} items
             </span>
           </div>
-          <label className="gear-catalogue-search-field">
-            <span>Search gear by name</span>
-            <input
-              type="search"
-              value={query}
-              placeholder="e.g. Raven Horn Baselard"
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
+          <div className="gear-catalogue-filter-row">
+            <label className="gear-catalogue-search-field">
+              <span>Search gear by name</span>
+              <input
+                type="search"
+                value={query}
+                placeholder="e.g. Raven Horn Baselard"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label className="gear-catalogue-filter-field">
+              <span>Item category</span>
+              <select
+                value={categoryFilter}
+                aria-label="Filter by item category"
+                onChange={(event) => setCategoryFilter(event.target.value)}
+              >
+                <option value="all">All categories</option>
+                {CATEGORY_OPTIONS.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="gear-catalogue-filter-field">
+              <span>Boss series</span>
+              <select
+                value={seriesFilter}
+                aria-label="Filter by boss series"
+                onChange={(event) => setSeriesFilter(event.target.value)}
+              >
+                <option value="all">All boss series</option>
+                {SERIES_OPTIONS.map((series) => (
+                  <option key={series} value={series}>
+                    {series}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <div className="gear-catalogue-directory-list">
             {filteredGroups.length === 0 ? (
               <p className="gear-catalogue-empty" role="status">
-                No gear matches “{query.trim()}”. Try another item name.
+                No gear matches the current search or filters.
               </p>
             ) : (
               filteredGroups.map((group) => (
@@ -226,7 +269,7 @@ export function GearCatalogueTab() {
                             <span className="gear-catalogue-item-main">
                               <strong>{entry.name}</strong>
                               <small>
-                                {entry.category} · Req Lv{' '}
+                                {entry.categoryLabel} · Req Lv{' '}
                                 {entry.reqLevel ?? '—'}
                               </small>
                             </span>
@@ -309,7 +352,7 @@ export function GearCatalogueTab() {
                   <div className="gear-stat-window-title">
                     <h3>{detail.entry.name}</h3>
                     <p>
-                      {detail.entry.category}
+                      {detail.entry.categoryLabel}
                       {detail.entry.sets.length > 0
                         ? ` · ${detail.entry.sets
                             .map((set) => set.label)
@@ -487,7 +530,7 @@ export function GearCatalogueTab() {
                   <dt>Item ID</dt>
                   <dd>{detail.entry.itemId}</dd>
                   <dt>Category</dt>
-                  <dd>{detail.entry.category}</dd>
+                  <dd>{detail.entry.categoryLabel}</dd>
                   <dt>Classes</dt>
                   <dd>{detail.entry.classLabels.join(' / ')}</dd>
                   <dt>Set</dt>

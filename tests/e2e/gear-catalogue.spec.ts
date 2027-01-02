@@ -32,6 +32,34 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
       .first(),
   ).toBeVisible();
 
+  const categorySelect = page.getByLabel('Filter by item category');
+  const seriesSelect = page.getByLabel('Filter by boss series');
+  await categorySelect.selectOption('Overall');
+  await expect(page.locator('.gear-catalogue-item')).toHaveCount(10);
+  await expect(
+    page.locator('.gear-catalogue-item').filter({ hasText: 'Raven Horn Chaser Armor' }),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('.gear-catalogue-item').filter({ hasText: 'Raven Horn Baselard' }),
+  ).toHaveCount(0);
+  await seriesSelect.selectOption('Von Leon');
+  await expect(page.locator('.gear-catalogue-item')).toHaveCount(5);
+  await expect(
+    page.getByRole('heading', { name: 'Von Leon Armor', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Von Leon Weapons', exact: true }),
+  ).not.toBeVisible();
+  await categorySelect.selectOption('Android Heart');
+  await seriesSelect.selectOption('Non-boss');
+  await expect(page.locator('.gear-catalogue-item')).toHaveCount(2);
+  await expect(page.locator('.gear-catalogue-item')).toContainText([
+    'Neinheart Heart',
+    'Total Control',
+  ]);
+  await categorySelect.selectOption('all');
+  await seriesSelect.selectOption('all');
+
   const search = page.getByLabel('Search gear by name');
   await search.fill('Raven Horn Chaser Armor');
   await expect(page.locator('.gear-catalogue-item')).toHaveCount(1);
