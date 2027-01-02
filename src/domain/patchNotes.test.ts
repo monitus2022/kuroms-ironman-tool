@@ -63,7 +63,7 @@ describe('patch notes parser', () => {
     const releases = parsePatchNotes(versioningMarkdown);
     expect(releases.length).toBeGreaterThan(10);
     expect(releases[0].version).toBe('v4.0.0');
-    expect(releases[0].date).toBe('2027-01-02');
+    expect(releases[0].date).toBe('2027-01-03');
     expect(releases[0].items.length).toBeGreaterThan(0);
     expect(
       releases.every((release) =>

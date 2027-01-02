@@ -2,7 +2,7 @@
 
 Release history for KuroMS Ironman Tool. Current version: `v4.0.0`.
 
-## v4.0.0 (2027-01-02) — Gear Catalogue
+## v4.0.0 (2027-01-03) — Gear Catalogue
 
 - **Gear Catalogue tab:** added a top-level **Gear Catalogue** tab in both Ironman and Regular modes (plus a Home **Lookup & Rankings** link) covering every item in the curated progression gear dataset; gear is split into **Crafted** (boss sets with progression source showing the crafting bosses), **Boss drops** (direct boss gear drops grouped by boss, including set shoulders/belts that are drops), and **Non-boss** (regional/ETC-exchanged upgrades plus Other curated gear); each group is split into **Weapons** (including shields), **Armor**, **Accessories**, and **Other Gear** subgroups so weapons and shields stay separate from armor even within the same class, then divided by base class
 - **Directory, search, and filters:** added a **Search gear by name** bar plus **Gear source** (Crafted / Boss drops / Non-boss), **Item category** (Weapon, Overall, Android Heart, etc.), and **Boss series** (Non-boss second, then boss/set series in progression order) filter dropdowns with live filtering and item counts; items within each class use a consistent slot/ID order across classes within a boss/set group, the directory occupies the majority of the page in a multi-column item grid while the stat panel stays a compact left-side panel on desktop (and above the directory on mobile so deep-linked items are read first), and selecting an item opens its detail view with the bundled item icon, requirement block, class strip, and in-game-style stat window

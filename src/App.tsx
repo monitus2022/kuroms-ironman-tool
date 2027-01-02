@@ -48,7 +48,7 @@ import {
 } from './routing';
 
 const APP_VERSION = '4.0.0';
-const APP_UPDATED = '2027-01-02';
+const APP_UPDATED = '2027-01-03';
 
 interface NavTabDef {
   key: TabKey;

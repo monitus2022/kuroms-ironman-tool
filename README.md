@@ -16,7 +16,7 @@ A fan-made SCS-first webapp for KuroMS Ironman and Regular players: plan Superio
 | **SCS Market (Regular)** | Compare SCS market prices against self-generation cost, with Spell Power labels for Magician. |
 | **My Character** | Panel stats and automatic job/mode attack buffs, Range/Power or Magician Spell Power, quick what-if calculators, and optional DPM bonuses. |
 | **Character Lookup** | Read-only IGN lookup with Gear Progression audit, remake/fuse suggestions, Magician Spell Power, and Equipment Stats. |
-| **Gear Catalogue** | Browse all curated progression gear by set/source and class, search by name, and preview Clean → Fused prime stages with item icons and an in-game-style stat window. |
+| **Gear Catalogue** | Browse curated progression gear by Crafted / Boss drops / Non-boss, set/boss, item category, and class; search/filter, deep-link items, and preview applicable Clean → Final/Fused prime stages with bundled icons and a blue sharp-cornered in-game-style stat window. |
 | **Farming Calculator** | Manual or calculated DPM with hourly yields, overkill comparison, target time, and leveling projection. |
 | **Boss Calculator (Ironman)** | Manual or calculated boss DPM with kill-time estimate and time-limit comparison. |
 | **Hyper Prices (Regular)** | Hyper 1/2/3 prices for all 40 jobs with listings, filters, and cached refresh. |
