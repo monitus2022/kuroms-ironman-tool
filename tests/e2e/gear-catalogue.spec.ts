@@ -27,7 +27,7 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   ).toBeVisible();
   await expect(
     page
-      .locator('.gear-catalogue-class-group h5')
+      .locator('.gear-catalogue-class-group h6')
       .filter({ hasText: 'All Classes' })
       .first(),
   ).toBeVisible();
@@ -40,8 +40,46 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   expect(directoryBox).not.toBeNull();
   expect(detailBox!.x).toBeLessThan(directoryBox!.x);
 
+  const sourceSelect = page.getByLabel('Filter by gear source');
   const categorySelect = page.getByLabel('Filter by item category');
   const seriesSelect = page.getByLabel('Filter by boss series');
+  expect(await sourceSelect.locator('option').allTextContents()).toEqual([
+    'All gear',
+    'Crafted',
+    'Boss drops',
+    'Non-boss',
+  ]);
+  await sourceSelect.selectOption('crafted');
+  await expect(
+    page.locator('.gear-catalogue-source-category-heading'),
+  ).toHaveText(['Crafted']);
+  await expect(
+    page.getByRole('heading', { name: 'Von Leon Armor', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Von Leon Accessories', exact: true }),
+  ).toHaveCount(0);
+  await sourceSelect.selectOption('bossDrop');
+  await expect(
+    page.locator('.gear-catalogue-source-category-heading'),
+  ).toHaveText(['Boss drops']);
+  await expect(
+    page.getByRole('heading', { name: 'Cygnus Accessories', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Magnus Accessories', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Empress Armor', exact: true }),
+  ).toHaveCount(0);
+  await sourceSelect.selectOption('nonBoss');
+  await expect(
+    page.locator('.gear-catalogue-source-category-heading'),
+  ).toHaveText(['Non-boss']);
+  await expect(
+    page.getByRole('heading', { name: 'Non-boss upgrades', exact: true }),
+  ).toBeVisible();
+  await sourceSelect.selectOption('all');
   const seriesOptions = await seriesSelect.locator('option').allTextContents();
   expect(seriesOptions.slice(0, 2)).toEqual(['All boss series', 'Non-boss']);
   expect(seriesOptions.indexOf('Chaos Zakum')).toBeLessThan(

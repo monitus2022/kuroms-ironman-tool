@@ -1,6 +1,5 @@
 import {
   BOSSES,
-  GEAR_SETS,
   GEAR_STAT_LABELS,
   ITEM_BY_ID,
   ITEM_REFERENCES,
@@ -8,7 +7,6 @@ import {
   NON_BOSS_PROGRESSION,
   SETS_BY_ITEM_ID,
   SUPERIOR_IDS,
-  type GearSet,
   type ItemReference,
   type NonBossProgressionEntry,
 } from './gearProgression/data';
@@ -194,54 +192,87 @@ const SET_ORDER: Record<string, number> = {
   absolab: 5,
 };
 
-const SET_LABEL_ALIASES: Record<string, string> = {
-  'von leon': 'von-leon',
-  empress: 'empress',
-  tyrant: 'tyrant',
-  'chaos root abyss': 'cra',
-  'chaos root abyss (cra)': 'cra',
-  cra: 'cra',
-  fafnir: 'cra',
-  absolab: 'absolab',
+export type GearCatalogueGroupKind = 'set' | 'boss' | 'nonBoss' | 'other';
+
+export type GearCatalogueSourceCategory = 'crafted' | 'bossDrop' | 'nonBoss';
+
+export const GEAR_CATALOGUE_SOURCE_CATEGORY_ORDER: GearCatalogueSourceCategory[] =
+  ['crafted', 'bossDrop', 'nonBoss'];
+
+export const GEAR_CATALOGUE_SOURCE_CATEGORY_LABELS: Record<
+  GearCatalogueSourceCategory,
+  string
+> = {
+  crafted: 'Crafted',
+  bossDrop: 'Boss drops',
+  nonBoss: 'Non-boss',
 };
 
-function normalizeLabel(value: string): string {
-  return value.trim().toLowerCase();
-}
-
-function setByAlias(label: string | undefined): GearSet | null {
-  if (!label) return null;
-  const id = SET_LABEL_ALIASES[normalizeLabel(label)];
-  if (!id) return null;
-  return GEAR_SETS.find((set) => set.id === id) ?? null;
-}
-
-export type GearCatalogueGroupKind = 'set' | 'boss' | 'nonBoss' | 'other';
+const SOURCE_CATEGORY_ORDER: Record<GearCatalogueSourceCategory, number> = {
+  crafted: 0,
+  bossDrop: 1,
+  nonBoss: 2,
+};
 
 interface ResolvedGroup {
   id: string;
   label: string;
   series: string;
   kind: GearCatalogueGroupKind;
+  sourceCategory: GearCatalogueSourceCategory;
   order: number;
 }
 
+function getBossSourcesForItem(item: ItemReference): BossSource[] {
+  const mapped = BOSSES_BY_ITEM_ID.get(item.itemId) ?? [];
+  if (mapped.length > 0) return mapped;
+  const prefixBoss = BOSSES.find((candidate) =>
+    item.name.toLowerCase().startsWith(`${candidate.name.toLowerCase()}'s `),
+  );
+  return prefixBoss
+    ? [{ id: prefixBoss.id, name: prefixBoss.name, order: prefixBoss.order }]
+    : [];
+}
+
+const CRAFTED_SET_BOSS_SOURCES: Record<
+  string,
+  (item: ItemReference) => string[]
+> = {
+  'von-leon': () => ['Von Leon', 'Pink Bean'],
+  empress: () => ['Cygnus', 'Von Leon'],
+  tyrant: () => ['Magnus', 'Cygnus'],
+  cra: (item) => {
+    if (item.category === 'Cap') return ['Crimson Queen'];
+    if (item.category === 'Coat') return ['Von Bon'];
+    if (item.category === 'Pants') return ['Chaos Pierre'];
+    if (item.category === 'Weapon') return ['Chaos Vellum'];
+    return ['Chaos Root Abyss'];
+  },
+  absolab: (item) => {
+    if (
+      item.category === 'Cape' ||
+      item.category === 'Shoes' ||
+      item.category === 'Glove'
+    ) {
+      return ['Lotus', 'Chaos Vellum'];
+    }
+    return ['Lotus', 'Damien'];
+  },
+};
+
+function getCraftedBossSources(item: ItemReference): string[] {
+  const sets = SETS_BY_ITEM_ID.get(item.itemId) ?? [];
+  if (sets.length === 0) return [];
+  return CRAFTED_SET_BOSS_SOURCES[sets[0].id]?.(item) ?? [];
+}
+
 function bossGroup(boss: BossSource): ResolvedGroup {
-  const matchedSet = setByAlias(boss.name);
-  if (matchedSet) {
-    return {
-      id: `set-${matchedSet.id}`,
-      label: matchedSet.label,
-      series: matchedSet.label,
-      kind: 'set',
-      order: SET_ORDER[matchedSet.id] ?? 99,
-    };
-  }
   return {
     id: `boss-${boss.id}`,
     label: boss.name,
     series: boss.name,
     kind: 'boss',
+    sourceCategory: 'bossDrop',
     order: boss.order,
   };
 }
@@ -257,11 +288,15 @@ function splitBossGroupByCategory(
     label: `${base.label} ${ITEM_CATEGORY_GROUP_LABELS[categoryGroup]}`,
     series: base.series,
     kind: base.kind,
+    sourceCategory: base.sourceCategory,
     order: base.order * 10 + ITEM_CATEGORY_GROUP_ORDER[categoryGroup],
   };
 }
 
 function resolveGroup(item: ItemReference): ResolvedGroup {
+  const boss = getBossSourcesForItem(item)[0] ?? null;
+  if (boss) return splitBossGroupByCategory(bossGroup(boss), item);
+
   const sets = SETS_BY_ITEM_ID.get(item.itemId) ?? [];
   if (sets.length > 0) {
     const set = sets[0];
@@ -271,25 +306,9 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
         label: set.label,
         series: set.label,
         kind: 'set',
+        sourceCategory: 'crafted',
         order: SET_ORDER[set.id] ?? 99,
       },
-      item,
-    );
-  }
-
-  const boss = (BOSSES_BY_ITEM_ID.get(item.itemId) ?? [])[0] ?? null;
-  if (boss) return splitBossGroupByCategory(bossGroup(boss), item);
-
-  const namePrefixBoss = BOSSES.find((candidate) =>
-    item.name.toLowerCase().startsWith(`${candidate.name.toLowerCase()}'s `),
-  );
-  if (namePrefixBoss) {
-    return splitBossGroupByCategory(
-      bossGroup({
-        id: namePrefixBoss.id,
-        name: namePrefixBoss.name,
-        order: namePrefixBoss.order,
-      }),
       item,
     );
   }
@@ -300,6 +319,7 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
       label: 'Non-boss upgrades',
       series: 'Non-boss',
       kind: 'nonBoss',
+      sourceCategory: 'nonBoss',
       order: 0,
     };
   }
@@ -309,7 +329,8 @@ function resolveGroup(item: ItemReference): ResolvedGroup {
     label: 'Other curated gear',
     series: 'Non-boss',
     kind: 'other',
-    order: 0,
+    sourceCategory: 'nonBoss',
+    order: 1,
   };
 }
 
@@ -353,6 +374,8 @@ export interface GearCatalogueEntry {
   category: string;
   categoryLabel: string;
   series: string;
+  sourceCategory: GearCatalogueSourceCategory;
+  sourceCategoryLabel: string;
   iconPath: string;
   reqLevel: number | null;
   reqJob: number | null;
@@ -385,6 +408,7 @@ export interface GearCatalogueGroup {
   label: string;
   series: string;
   kind: GearCatalogueGroupKind;
+  sourceCategory: GearCatalogueSourceCategory;
   classes: GearCatalogueClassGroup[];
   itemCount: number;
 }
@@ -406,15 +430,19 @@ function buildEntry(item: ItemReference): GearCatalogueEntry {
     classKeys.length === 1 ? classKeys[0] : 'common';
   const slots = scrollingSlots(item);
   const sourceLabels: string[] = [];
-  for (const boss of BOSSES_BY_ITEM_ID.get(item.itemId) ?? []) {
-    sourceLabels.push(`Boss: ${boss.name}`);
-  }
-  for (const source of NON_BOSS_PROGRESSION.filter(
-    (entry) => entry.itemId === item.itemId,
-  )) {
-    sourceLabels.push(
-      `${source.timingLabel} — ${source.obtainedBy}`,
-    );
+  if (group.sourceCategory === 'bossDrop') {
+    for (const boss of getBossSourcesForItem(item)) {
+      sourceLabels.push(`Boss: ${boss.name}`);
+    }
+  } else if (group.sourceCategory === 'crafted') {
+    const bossNames = getCraftedBossSources(item);
+    if (bossNames.length > 0) {
+      sourceLabels.push(`Boss: ${bossNames.join(' + ')}`);
+    }
+  } else {
+    for (const source of NON_BOSS_BY_ITEM_ID.get(item.itemId) ?? []) {
+      sourceLabels.push(`${source.timingLabel} — ${source.obtainedBy}`);
+    }
   }
 
   return {
@@ -423,6 +451,9 @@ function buildEntry(item: ItemReference): GearCatalogueEntry {
     category: item.category,
     categoryLabel: getGearCatalogueDisplayCategory(item.itemId, item.category),
     series: group.series,
+    sourceCategory: group.sourceCategory,
+    sourceCategoryLabel:
+      GEAR_CATALOGUE_SOURCE_CATEGORY_LABELS[group.sourceCategory],
     iconPath: `/item-icons/${item.itemId}.png`,
     reqLevel: item.reqLevel ?? null,
     reqJob: item.reqJob ?? null,
@@ -466,6 +497,7 @@ export function buildGearCatalogue(): GearCatalogue {
       label: entry.groupLabel,
       series: entry.series,
       kind: entry.groupKind,
+      sourceCategory: entry.sourceCategory,
       order: 99,
     };
     let group = groupsById.get(meta.id);
@@ -475,6 +507,7 @@ export function buildGearCatalogue(): GearCatalogue {
         label: meta.label,
         series: meta.series,
         kind: meta.kind,
+        sourceCategory: meta.sourceCategory,
         classes: [],
         itemCount: 0,
       };
@@ -517,15 +550,9 @@ export function buildGearCatalogue(): GearCatalogue {
       };
     })
     .sort((a, b) => {
-      const kindOrder: Record<GearCatalogueGroupKind, number> = {
-        set: 0,
-        boss: 1,
-        nonBoss: 2,
-        other: 3,
-      };
-      if (a.group.kind !== b.group.kind) {
-        return kindOrder[a.group.kind] - kindOrder[b.group.kind];
-      }
+      const aCategory = SOURCE_CATEGORY_ORDER[a.group.sourceCategory];
+      const bCategory = SOURCE_CATEGORY_ORDER[b.group.sourceCategory];
+      if (aCategory !== bCategory) return aCategory - bCategory;
       if (a.order !== b.order) return a.order - b.order;
       return a.group.label.localeCompare(b.group.label);
     })

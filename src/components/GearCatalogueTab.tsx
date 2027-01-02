@@ -4,6 +4,8 @@ import {
   GEAR_CATALOGUE_CLASS_LABELS,
   GEAR_CATALOGUE_CLASS_ORDER,
   GEAR_CATALOGUE_SERIES_OPTIONS,
+  GEAR_CATALOGUE_SOURCE_CATEGORY_LABELS,
+  GEAR_CATALOGUE_SOURCE_CATEGORY_ORDER,
   GEAR_PRIME_STAGE_DEFINITIONS,
   getGearCatalogueDefaultMainStat,
   getGearCatalogueDetail,
@@ -114,6 +116,7 @@ function getInitialCatalogueItemId(): string {
 
 export function GearCatalogueTab() {
   const [query, setQuery] = useState('');
+  const [sourceCategoryFilter, setSourceCategoryFilter] = useState('all');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [seriesFilter, setSeriesFilter] = useState('all');
   const [selectedItemId, setSelectedItemId] = useState(
@@ -144,6 +147,8 @@ export function GearCatalogueTab() {
                 (!needle ||
                   entry.name.toLowerCase().includes(needle) ||
                   entry.itemId.includes(needle)) &&
+                (sourceCategoryFilter === 'all' ||
+                  entry.sourceCategory === sourceCategoryFilter) &&
                 (categoryFilter === 'all' ||
                   entry.categoryLabel === categoryFilter) &&
                 (seriesFilter === 'all' || entry.series === seriesFilter),
@@ -160,8 +165,19 @@ export function GearCatalogueTab() {
         };
       })
       .filter((group) => group.filteredCount > 0);
-  }, [query, categoryFilter, seriesFilter]);
+  }, [query, sourceCategoryFilter, categoryFilter, seriesFilter]);
 
+  const filteredCategories = useMemo(
+    () =>
+      GEAR_CATALOGUE_SOURCE_CATEGORY_ORDER.map((sourceCategory) => ({
+        sourceCategory,
+        label: GEAR_CATALOGUE_SOURCE_CATEGORY_LABELS[sourceCategory],
+        groups: filteredGroups.filter(
+          (group) => group.sourceCategory === sourceCategory,
+        ),
+      })).filter((category) => category.groups.length > 0),
+    [filteredGroups],
+  );
   const visibleCount = filteredGroups.reduce(
     (sum, group) => sum + group.filteredCount,
     0,
@@ -194,14 +210,14 @@ export function GearCatalogueTab() {
         <div className="card-header">
           <div className="card-title">
             <h2>Gear Catalogue</h2>
-            <HelpHint text="Browse the gear included in the curated KuroMS progression dataset. Items are grouped by boss/set source (including boss drops and crafts made from boss ETCs) or Non-boss upgrades, then by base class. Select a piece to view its stat window and toggle through Clean, Crafted, Pre-scroll, Post-scroll, and Fused prime stages. Use the main-stat selector to preview scroll rules, Superior gems, and other main-stat-dependent prime values." />
+            <HelpHint text="Browse the gear included in the curated KuroMS progression dataset. Items are split into Crafted (boss sets crafted using boss materials), Boss drops (direct boss gear drops), and Non-boss categories, then grouped by boss/set and equipment type and divided by base class. Use the search, gear source, item category, and boss series filters to narrow the directory. Select a piece to view its stat window and toggle through Clean, Crafted, Pre-scroll, Post-scroll, and Fused prime stages. Use the main-stat selector to preview scroll rules, Superior gems, and other main-stat-dependent prime values." />
           </div>
           <span className="badge">{GEAR_CATALOGUE.entries.length} gear items</span>
         </div>
         <p className="gear-catalogue-intro">
-          Search curated gear by name, browse by boss/set or non-boss category and
-          class, then select an item to inspect its stat window and stage-by-stage
-          prime values.
+          Search curated gear by name or filter by Crafted, Boss drops, Non-boss,
+          item category, and boss series; then select an item to inspect its stat
+          window and stage-by-stage prime values.
         </p>
       </section>
 
@@ -285,6 +301,9 @@ export function GearCatalogueTab() {
                         : ''}
                     </p>
                     <div className="gear-stat-window-badges">
+                      <span className="gear-mini-badge">
+                        {detail.entry.sourceCategoryLabel}
+                      </span>
                       {detail.entry.isSuperior && (
                         <span className="gear-mini-badge">Superior</span>
                       )}
@@ -456,6 +475,8 @@ export function GearCatalogueTab() {
                   <dd>{detail.entry.itemId}</dd>
                   <dt>Category</dt>
                   <dd>{detail.entry.categoryLabel}</dd>
+                  <dt>Gear source</dt>
+                  <dd>{detail.entry.sourceCategoryLabel}</dd>
                   <dt>Classes</dt>
                   <dd>{detail.entry.classLabels.join(' / ')}</dd>
                   <dt>Set</dt>
@@ -518,6 +539,23 @@ export function GearCatalogueTab() {
               />
             </label>
             <label className="gear-catalogue-filter-field">
+              <span>Gear source</span>
+              <select
+                value={sourceCategoryFilter}
+                aria-label="Filter by gear source"
+                onChange={(event) =>
+                  setSourceCategoryFilter(event.target.value)
+                }
+              >
+                <option value="all">All gear</option>
+                {GEAR_CATALOGUE_SOURCE_CATEGORY_ORDER.map((category) => (
+                  <option key={category} value={category}>
+                    {GEAR_CATALOGUE_SOURCE_CATEGORY_LABELS[category]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="gear-catalogue-filter-field">
               <span>Item category</span>
               <select
                 value={categoryFilter}
@@ -554,52 +592,66 @@ export function GearCatalogueTab() {
                 No gear matches the current search or filters.
               </p>
             ) : (
-              filteredGroups.map((group) => (
+              filteredCategories.map((categoryBlock) => (
                 <section
-                  key={group.id}
-                  className="gear-catalogue-group"
-                  aria-labelledby={`gear-catalogue-group-${group.id}`}
+                  key={categoryBlock.sourceCategory}
+                  className="gear-catalogue-source-category"
+                  aria-labelledby={`gear-catalogue-source-${categoryBlock.sourceCategory}`}
                 >
-                  <div className="gear-catalogue-group-heading">
-                    <h4 id={`gear-catalogue-group-${group.id}`}>
-                      {group.label}
-                    </h4>
-                    <span>{group.filteredCount}</span>
-                  </div>
-                  {group.classes.map((classGroup) => (
-                    <div
-                      key={classGroup.key}
-                      className="gear-catalogue-class-group"
+                  <h4
+                    className="gear-catalogue-source-category-heading"
+                    id={`gear-catalogue-source-${categoryBlock.sourceCategory}`}
+                  >
+                    {categoryBlock.label}
+                  </h4>
+                  {categoryBlock.groups.map((group) => (
+                    <section
+                      key={group.id}
+                      className="gear-catalogue-group"
+                      aria-labelledby={`gear-catalogue-group-${group.id}`}
                     >
-                      <h5>
-                        {classGroup.label}{' '}
-                        <span>({classGroup.items.length})</span>
-                      </h5>
-                      <div className="gear-catalogue-item-list">
-                        {classGroup.items.map((entry) => (
-                          <button
-                            key={entry.itemId}
-                            type="button"
-                            className={`gear-catalogue-item${
-                              entry.itemId === selectedItemId
-                                ? ' is-selected'
-                                : ''
-                            }`}
-                            aria-pressed={entry.itemId === selectedItemId}
-                            onClick={() => setSelectedItemId(entry.itemId)}
-                          >
-                            <GearCatalogueIcon entry={entry} />
-                            <span className="gear-catalogue-item-main">
-                              <strong>{entry.name}</strong>
-                              <small>
-                                {entry.categoryLabel} · Req Lv{' '}
-                                {entry.reqLevel ?? '—'}
-                              </small>
-                            </span>
-                          </button>
-                        ))}
+                      <div className="gear-catalogue-group-heading">
+                        <h5 id={`gear-catalogue-group-${group.id}`}>
+                          {group.label}
+                        </h5>
+                        <span>{group.filteredCount}</span>
                       </div>
-                    </div>
+                      {group.classes.map((classGroup) => (
+                        <div
+                          key={classGroup.key}
+                          className="gear-catalogue-class-group"
+                        >
+                          <h6>
+                            {classGroup.label}{' '}
+                            <span>({classGroup.items.length})</span>
+                          </h6>
+                          <div className="gear-catalogue-item-list">
+                            {classGroup.items.map((entry) => (
+                              <button
+                                key={entry.itemId}
+                                type="button"
+                                className={`gear-catalogue-item${
+                                  entry.itemId === selectedItemId
+                                    ? ' is-selected'
+                                    : ''
+                                }`}
+                                aria-pressed={entry.itemId === selectedItemId}
+                                onClick={() => setSelectedItemId(entry.itemId)}
+                              >
+                                <GearCatalogueIcon entry={entry} />
+                                <span className="gear-catalogue-item-main">
+                                  <strong>{entry.name}</strong>
+                                  <small>
+                                    {entry.categoryLabel} · Req Lv{' '}
+                                    {entry.reqLevel ?? '—'}
+                                  </small>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </section>
                   ))}
                 </section>
               ))

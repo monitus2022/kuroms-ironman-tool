@@ -54,6 +54,11 @@ describe('gear catalogue', () => {
     expect(vonLeonAccessoryNames.has('Golden Flower Monocle')).toBe(true);
     expect(vonLeonAccessoryNames.has('Ereve Brilliance')).toBe(false);
 
+    expect(
+      GEAR_CATALOGUE.groups.find((group) => group.label === 'Von Leon Armor')
+        ?.sourceCategory,
+    ).toBe('crafted');
+    expect(vonLeonAccessories?.sourceCategory).toBe('bossDrop');
     const vonLeonWeapons = GEAR_CATALOGUE.groups.find(
       (group) => group.label === 'Von Leon Weapons',
     );
@@ -77,6 +82,25 @@ describe('gear catalogue', () => {
       vonLeonArmor?.classes.find((group) => group.key === 'warrior'),
     ).toBeDefined();
 
+    expect(
+      GEAR_CATALOGUE.groups.find((group) => group.label === 'Von Leon Armor')
+        ?.classes.flatMap((classGroup) =>
+          classGroup.items.map((entry) => entry.name),
+        ),
+    ).not.toContain("Ifia's Earrings");
+    expect(
+      GEAR_CATALOGUE.byId.get('1052317')?.sourceLabels,
+    ).toEqual(['Boss: Cygnus + Von Leon']);
+    expect(
+      GEAR_CATALOGUE.byId.get('1302333')?.sourceLabels,
+    ).toEqual(['Boss: Lotus + Damien']);
+    expect(
+      GEAR_CATALOGUE.byId.get('1102795')?.sourceLabels,
+    ).toEqual(['Boss: Lotus + Chaos Vellum']);
+    expect(
+      GEAR_CATALOGUE.byId.get('1003797')?.sourceLabels,
+    ).toEqual(['Boss: Crimson Queen']);
+
     const nonBoss = GEAR_CATALOGUE.groups.find(
       (group) => group.label === 'Non-boss upgrades',
     );
@@ -86,6 +110,7 @@ describe('gear catalogue', () => {
       ),
     );
     expect(nonBoss?.kind).toBe('nonBoss');
+    expect(nonBoss?.sourceCategory).toBe('nonBoss');
     expect(nonBossNames.has('Ereve Brilliance')).toBe(true);
     expect(nonBossNames.has('Root Abyss Master')).toBe(true);
     expect(nonBossNames.has('Pink Holy Cup')).toBe(true);
@@ -94,17 +119,67 @@ describe('gear catalogue', () => {
     const damien = GEAR_CATALOGUE.groups.find(
       (group) => group.label === 'Damien Weapons',
     );
+    expect(damien?.sourceCategory).toBe('bossDrop');
     expect(
       damien?.classes
         .flatMap((classGroup) => classGroup.items.map((entry) => entry.name))
         .includes("Damien's Warrior Shield"),
     ).toBe(true);
+
+    const cygnusDrops = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Cygnus Accessories',
+    );
+    const cygnusDropNames = cygnusDrops?.classes.flatMap((classGroup) =>
+      classGroup.items.map((entry) => entry.name),
+    );
+    expect(cygnusDropNames).toEqual(
+      expect.arrayContaining([
+        'Cygnus Kohinoor Ring',
+        'Lionheart Battle Shoulder',
+      ]),
+    );
+    expect(
+      GEAR_CATALOGUE.groups
+        .find((group) => group.label === 'Empress Armor')
+        ?.classes.flatMap((classGroup) =>
+          classGroup.items.map((entry) => entry.name),
+        ),
+    ).not.toContain('Lionheart Battle Shoulder');
+    expect(
+      GEAR_CATALOGUE.groups
+        .find((group) => group.label === 'Magnus Accessories')
+        ?.classes.flatMap((classGroup) =>
+          classGroup.items.map((entry) => entry.name),
+        ),
+    ).toContain('Tyrant Hyades Belt');
+    expect(
+      GEAR_CATALOGUE.groups
+        .find((group) => group.label === 'Tyrant Armor')
+        ?.classes.flatMap((classGroup) =>
+          classGroup.items.map((entry) => entry.name),
+        ),
+    ).not.toContain('Tyrant Hyades Belt');
+    expect(
+      GEAR_CATALOGUE.groups
+        .find((group) => group.label === 'Damien Accessories')
+        ?.classes.flatMap((classGroup) =>
+          classGroup.items.map((entry) => entry.name),
+        ),
+    ).toContain('AbsoLab Knight Shoulder');
+    expect(
+      GEAR_CATALOGUE.groups
+        .find((group) => group.label === 'AbsoLab Armor')
+        ?.classes.flatMap((classGroup) =>
+          classGroup.items.map((entry) => entry.name),
+        ),
+    ).not.toContain('AbsoLab Knight Shoulder');
     const other = GEAR_CATALOGUE.groups.find(
       (group) => group.label === 'Other curated gear',
     );
     const otherNames = other?.classes.flatMap((classGroup) =>
       classGroup.items.map((entry) => entry.name),
     );
+    expect(other?.sourceCategory).toBe('nonBoss');
     expect(otherNames).toEqual(
       expect.arrayContaining(['Ruin Force Shield', 'Luna Crystal Key']),
     );
@@ -201,6 +276,7 @@ describe('gear catalogue', () => {
       name: 'Raven Horn Chaser Armor',
       groupLabel: 'Empress Armor',
       series: 'Empress',
+      sourceCategory: 'crafted',
       classKey: 'thief',
       category: 'Longcoat',
       categoryLabel: 'Overall',
