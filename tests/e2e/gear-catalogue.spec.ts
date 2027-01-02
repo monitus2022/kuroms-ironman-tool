@@ -32,6 +32,14 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
       .first(),
   ).toBeVisible();
 
+  const detailCard = page.locator('.gear-catalogue-detail-card');
+  const directoryCard = page.locator('.gear-catalogue-directory-card');
+  const detailBox = await detailCard.boundingBox();
+  const directoryBox = await directoryCard.boundingBox();
+  expect(detailBox).not.toBeNull();
+  expect(directoryBox).not.toBeNull();
+  expect(detailBox!.x).toBeLessThan(directoryBox!.x);
+
   const categorySelect = page.getByLabel('Filter by item category');
   const seriesSelect = page.getByLabel('Filter by boss series');
   const seriesOptions = await seriesSelect.locator('option').allTextContents();

@@ -13,7 +13,7 @@
 
 .gear-catalogue-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
 }

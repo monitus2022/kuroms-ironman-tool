@@ -195,115 +195,6 @@ export function GearCatalogueTab() {
       </section>
 
       <div className="gear-catalogue-layout">
-        <section className="card gear-catalogue-directory-card">
-          <div className="card-header">
-            <div className="card-title">
-              <h3>Directory</h3>
-            </div>
-            <span className="badge">
-              {visibleCount} of {GEAR_CATALOGUE.entries.length} items
-            </span>
-          </div>
-          <div className="gear-catalogue-filter-row">
-            <label className="gear-catalogue-search-field">
-              <span>Search gear by name</span>
-              <input
-                type="search"
-                value={query}
-                placeholder="e.g. Raven Horn Baselard"
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </label>
-            <label className="gear-catalogue-filter-field">
-              <span>Item category</span>
-              <select
-                value={categoryFilter}
-                aria-label="Filter by item category"
-                onChange={(event) => setCategoryFilter(event.target.value)}
-              >
-                <option value="all">All categories</option>
-                {CATEGORY_OPTIONS.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="gear-catalogue-filter-field">
-              <span>Boss series</span>
-              <select
-                value={seriesFilter}
-                aria-label="Filter by boss series"
-                onChange={(event) => setSeriesFilter(event.target.value)}
-              >
-                <option value="all">All boss series</option>
-                {GEAR_CATALOGUE_SERIES_OPTIONS.map((series) => (
-                  <option key={series} value={series}>
-                    {series}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="gear-catalogue-directory-list">
-            {filteredGroups.length === 0 ? (
-              <p className="gear-catalogue-empty" role="status">
-                No gear matches the current search or filters.
-              </p>
-            ) : (
-              filteredGroups.map((group) => (
-                <section
-                  key={group.id}
-                  className="gear-catalogue-group"
-                  aria-labelledby={`gear-catalogue-group-${group.id}`}
-                >
-                  <div className="gear-catalogue-group-heading">
-                    <h4 id={`gear-catalogue-group-${group.id}`}>
-                      {group.label}
-                    </h4>
-                    <span>{group.filteredCount}</span>
-                  </div>
-                  {group.classes.map((classGroup) => (
-                    <div
-                      key={classGroup.key}
-                      className="gear-catalogue-class-group"
-                    >
-                      <h5>
-                        {classGroup.label}{' '}
-                        <span>({classGroup.items.length})</span>
-                      </h5>
-                      <div className="gear-catalogue-item-list">
-                        {classGroup.items.map((entry) => (
-                          <button
-                            key={entry.itemId}
-                            type="button"
-                            className={`gear-catalogue-item${
-                              entry.itemId === selectedItemId
-                                ? ' is-selected'
-                                : ''
-                            }`}
-                            aria-pressed={entry.itemId === selectedItemId}
-                            onClick={() => setSelectedItemId(entry.itemId)}
-                          >
-                            <GearCatalogueIcon entry={entry} />
-                            <span className="gear-catalogue-item-main">
-                              <strong>{entry.name}</strong>
-                              <small>
-                                {entry.categoryLabel} · Req Lv{' '}
-                                {entry.reqLevel ?? '—'}
-                              </small>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </section>
-              ))
-            )}
-          </div>
-        </section>
-
         <section
           className="card gear-catalogue-detail-card"
           aria-labelledby="gear-catalogue-detail-title"
@@ -593,6 +484,115 @@ export function GearCatalogueTab() {
             </p>
           )}
         </section>
+        <section className="card gear-catalogue-directory-card">
+          <div className="card-header">
+            <div className="card-title">
+              <h3>Directory</h3>
+            </div>
+            <span className="badge">
+              {visibleCount} of {GEAR_CATALOGUE.entries.length} items
+            </span>
+          </div>
+          <div className="gear-catalogue-filter-row">
+            <label className="gear-catalogue-search-field">
+              <span>Search gear by name</span>
+              <input
+                type="search"
+                value={query}
+                placeholder="e.g. Raven Horn Baselard"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label className="gear-catalogue-filter-field">
+              <span>Item category</span>
+              <select
+                value={categoryFilter}
+                aria-label="Filter by item category"
+                onChange={(event) => setCategoryFilter(event.target.value)}
+              >
+                <option value="all">All categories</option>
+                {CATEGORY_OPTIONS.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="gear-catalogue-filter-field">
+              <span>Boss series</span>
+              <select
+                value={seriesFilter}
+                aria-label="Filter by boss series"
+                onChange={(event) => setSeriesFilter(event.target.value)}
+              >
+                <option value="all">All boss series</option>
+                {GEAR_CATALOGUE_SERIES_OPTIONS.map((series) => (
+                  <option key={series} value={series}>
+                    {series}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div className="gear-catalogue-directory-list">
+            {filteredGroups.length === 0 ? (
+              <p className="gear-catalogue-empty" role="status">
+                No gear matches the current search or filters.
+              </p>
+            ) : (
+              filteredGroups.map((group) => (
+                <section
+                  key={group.id}
+                  className="gear-catalogue-group"
+                  aria-labelledby={`gear-catalogue-group-${group.id}`}
+                >
+                  <div className="gear-catalogue-group-heading">
+                    <h4 id={`gear-catalogue-group-${group.id}`}>
+                      {group.label}
+                    </h4>
+                    <span>{group.filteredCount}</span>
+                  </div>
+                  {group.classes.map((classGroup) => (
+                    <div
+                      key={classGroup.key}
+                      className="gear-catalogue-class-group"
+                    >
+                      <h5>
+                        {classGroup.label}{' '}
+                        <span>({classGroup.items.length})</span>
+                      </h5>
+                      <div className="gear-catalogue-item-list">
+                        {classGroup.items.map((entry) => (
+                          <button
+                            key={entry.itemId}
+                            type="button"
+                            className={`gear-catalogue-item${
+                              entry.itemId === selectedItemId
+                                ? ' is-selected'
+                                : ''
+                            }`}
+                            aria-pressed={entry.itemId === selectedItemId}
+                            onClick={() => setSelectedItemId(entry.itemId)}
+                          >
+                            <GearCatalogueIcon entry={entry} />
+                            <span className="gear-catalogue-item-main">
+                              <strong>{entry.name}</strong>
+                              <small>
+                                {entry.categoryLabel} · Req Lv{' '}
+                                {entry.reqLevel ?? '—'}
+                              </small>
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </section>
+              ))
+            )}
+          </div>
+        </section>
+
       </div>
     </div>
   );
