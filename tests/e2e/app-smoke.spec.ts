@@ -616,6 +616,9 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(
     firstSuggestion.locator('.gear-suggestion-secondary'),
   ).toContainText(/max range gain|raw stat gain/i);
+  await expect(suggestionCard.locator('.gear-suggestion-list')).not.toContainText(
+    'Luna Crystal Key',
+  );
 
   await expect(page.locator('.gear-progression-summary')).toContainText(
     'Already cleared on this character',
@@ -640,14 +643,16 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(page.locator('.gear-progression-summary')).not.toContainText(
     'Overall Prime %',
   );
-  await expect(page.locator('.gear-audit-table tbody tr').first()).toContainText(
+  const mainAuditTable = page.locator('.gear-audit-table').first();
+  await expect(mainAuditTable.locator('tbody tr').first()).toContainText(
     'Raven Horn Baselard',
   );
-  const auditCompleteRow = page
-    .locator('.gear-audit-table tbody tr')
+  await expect(mainAuditTable).not.toContainText('Luna Crystal Key');
+  const auditCompleteRow = mainAuditTable
+    .locator('tbody tr')
     .filter({ hasText: 'Raven Horn Baselard' });
-  const auditIncompleteRow = page
-    .locator('.gear-audit-table tbody tr')
+  const auditIncompleteRow = mainAuditTable
+    .locator('tbody tr')
     .filter({ hasText: 'Empress Thief Shield' });
   await expect(auditCompleteRow.locator('.gear-scroll-badge')).toHaveCount(0);
   await expect(auditIncompleteRow.locator('.gear-scroll-badge')).toHaveText(
@@ -658,7 +663,7 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     '13 of 15 scroll slots used · 2 left',
   );
   const keyAuditRows = page
-    .locator('.gear-audit-table tbody tr')
+    .locator('.gear-audit-pet-section .gear-audit-table tbody tr')
     .filter({ hasText: 'Luna Crystal Key' });
   await expect(keyAuditRows).toHaveCount(2);
   const petAuditRow = keyAuditRows.filter({ hasText: 'Pet Equip #1' });
@@ -693,6 +698,11 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await page.getByRole('tab', { name: 'Check Prime for each stage' }).click();
   const stagesTable = page.locator('.gear-prime-stages-table').first();
   await expect(stagesTable).toBeVisible();
+  await expect(stagesTable).not.toContainText('Luna Crystal Key');
+  const petStagesTable = page
+    .locator('.gear-audit-pet-section .gear-prime-stages-table')
+    .first();
+  await expect(petStagesTable).toContainText('Luna Crystal Key');
   for (const name of ['Clean', 'Crafted', 'Pre-scroll', 'Post-scroll', 'Fused']) {
     await expect(
       stagesTable.getByRole('columnheader', { name: new RegExp(name) }),
@@ -733,7 +743,7 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
 
   await page.getByRole('tab', { name: 'Current view' }).click();
   await expect(
-    page.locator('.gear-audit-table tbody tr').first(),
+    page.locator('.gear-audit-table').first().locator('tbody tr').first(),
   ).toContainText('Raven Horn Baselard');
   await page.getByRole('tab', { name: /Equipment Stats/ }).click();
   await expect(page.getByRole('heading', { name: 'Equipment & Item Stats' })).toBeVisible();

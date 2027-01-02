@@ -525,6 +525,12 @@
   font-weight: 700;
 }
 
+.gear-audit-pet-section {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
 .gear-audit-subview-header {
   margin-bottom: 0.5rem;
 }

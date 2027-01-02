@@ -318,8 +318,235 @@ function GearAuditHeaderRow({
   );
 }
 
+function GearAuditItemsTable({
+  items,
+  statColumns,
+  sort,
+  onSort,
+  usesRangeGain,
+  usesSpellPower,
+  fusedSelections,
+  onToggleFused,
+}: {
+  items: AuditedGearItem[];
+  statColumns: GearStatColumn[];
+  sort: GearSortState | null;
+  onSort: (key: GearSortKey) => void;
+  usesRangeGain: boolean;
+  usesSpellPower: boolean;
+  fusedSelections: Record<string, boolean>;
+  onToggleFused: (key: string, fused: boolean) => void;
+}) {
+  const gainHeaderLabel = usesSpellPower ? 'Spell power gain' : 'Range gain';
+  const rows: GearAuditRow[] = items.map((item) => {
+    const key = gearItemKey(item);
+    const selectedFused = resolveFusedSelection(item, key, fusedSelections);
+    return {
+      item,
+      key,
+      selectedFused,
+      upgradeGap: selectedUpgradeGap(item, selectedFused, usesRangeGain),
+      percentile: selectedFused
+        ? item.percentileFused
+        : item.percentileUnfused,
+    };
+  });
+  const sortedRows = sort
+    ? [...rows].sort((a, b) => compareAuditRows(a, b, sort))
+    : rows;
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const stickyScrollRef = useRef<HTMLDivElement>(null);
+  const stickySignature = [
+    statColumns.map((column) => column.key).join(','),
+    usesRangeGain ? (usesSpellPower ? 'spell-power' : 'range') : 'raw',
+    sort?.key ?? '',
+    sort?.direction ?? '',
+    sortedRows.length,
+    sortedRows
+      .map(
+        (row) =>
+          `${row.key}:${row.selectedFused ? 1 : 0}:${row.upgradeGap ?? 'x'}:${row.percentile ?? 'x'}`,
+      )
+      .join('|'),
+  ].join(';');
+  const stickyOverlay = useStickyTableHeader(
+    wrapRef,
+    '.gear-audit-table',
+    stickySignature,
+  );
+
+  useEffect(() => {
+    if (stickyScrollRef.current && stickyOverlay) {
+      stickyScrollRef.current.scrollLeft = stickyOverlay.scrollLeft;
+    }
+  }, [stickyOverlay]);
+
+  return (
+    <>
+      <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
+        <table className="gear-audit-table">
+          <thead>
+            <GearAuditHeaderRow
+              statColumns={statColumns}
+              sort={sort}
+              onSort={onSort}
+              usesRangeGain={usesRangeGain}
+              usesSpellPower={usesSpellPower}
+            />
+          </thead>
+          <tbody>
+            {sortedRows.map(({ item, key, selectedFused, upgradeGap, percentile }) => {
+              const fusion = selectedFused ? null : item.fusion;
+              const fusionGap = fusion
+                ? usesRangeGain
+                  ? fusion.rangeGain
+                  : fusion.rawGain
+                : null;
+              return (
+                <Fragment key={key}>
+                  <tr className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
+                    <th className="gear-slot-cell" scope="row">
+                      {item.slotLabel}
+                    </th>
+                    <th className="gear-item-cell" scope="row">
+                      <span>{item.name}</span>
+                      <GearScrollBadge item={item} />
+                      {item.isSuperior && (
+                        <span className="gear-mini-badge">Superior</span>
+                      )}
+                      {item.primeUnknown && (
+                        <span className="gear-mini-badge gear-unknown-badge">
+                          Prime unknown
+                        </span>
+                      )}
+                    </th>
+                    <td className="gear-fused-cell">
+                      {item.fusible ? (
+                        <label
+                          className="gear-fused-toggle"
+                          title="Toggle if this gear piece is fused from the previous set"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selectedFused}
+                            onChange={() => onToggleFused(key, !selectedFused)}
+                            aria-label={`${item.name} fused`}
+                          />
+                          <span>Fused</span>
+                        </label>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    {!item.recognized ? (
+                      <td
+                        className="gear-stat-cell gear-unknown-cell"
+                        colSpan={statColumns.length}
+                      >
+                        Not in curated gear data — prime comparison unavailable
+                      </td>
+                    ) : (
+                      statColumns.map((stat) => (
+                        <GearStatCell
+                          key={stat.key}
+                          itemName={item.name}
+                          stat={item.stats.find((entry) => entry.key === stat.key)}
+                          selectedFused={selectedFused}
+                        />
+                      ))
+                    )}
+                    <td
+                      className={`num gear-raw-gap-cell ${gapClassName(upgradeGap)}`}
+                    >
+                      {upgradeGap === null ? '—' : formatGap(upgradeGap)}
+                    </td>
+                    <td
+                      className="num gear-percentile-cell"
+                      title={`Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net ${gainHeaderLabel} for the replacement impact.`}
+                    >
+                      {percentile === null ? '—' : formatPercent(percentile, 1)}
+                    </td>
+                  </tr>
+                  {fusion && fusionGap !== null && fusionGap > 0 && (
+                    <tr className="gear-audit-fuse-row">
+                      <td className="gear-slot-cell gear-fuse-slot" aria-hidden="true" />
+                      <td
+                        className="gear-fuse-cell"
+                        colSpan={2 + statColumns.length + 2}
+                      >
+                        <div className="gear-fuse-content">
+                          <span className="gear-fuse-label">
+                            Fuse with {fusion.donor.name}
+                          </span>
+                          <span className="gear-fuse-bonus">
+                            {fusion.bonuses
+                              .map(
+                                (bonus) =>
+                                  `+${formatNumber(bonus.value, 0)} ${bonus.label}`,
+                              )
+                              .join(' / ')}
+                          </span>
+                          <span className="gear-fuse-gain">
+                            +{formatNumber(fusionGap, 0)}{' '}
+                            {usesRangeGain
+                              ? usesSpellPower
+                                ? 'est. spell power gain'
+                                : 'est. max range gain'
+                              : 'raw stat gain'}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {stickyOverlay &&
+        createPortal(
+          <div
+            className="character-info-sticky-header gear-audit-sticky-header"
+            style={{
+              left: `${stickyOverlay.left}px`,
+              width: `${stickyOverlay.width}px`,
+            }}
+          >
+            <div
+              ref={stickyScrollRef}
+              className="character-info-sticky-header-scroll"
+            >
+              <table
+                className="gear-audit-table gear-audit-sticky-table"
+                style={{ width: `${stickyOverlay.tableWidth}px` }}
+              >
+                <colgroup>
+                  {stickyOverlay.columnWidths.map((width, index) => (
+                    <col key={index} style={{ width: `${width}px` }} />
+                  ))}
+                </colgroup>
+                <thead>
+                  <GearAuditHeaderRow
+                    statColumns={statColumns}
+                    sort={sort}
+                    onSort={onSort}
+                    usesRangeGain={usesRangeGain}
+                    usesSpellPower={usesSpellPower}
+                  />
+                </thead>
+              </table>
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
 export function GearAuditTable({
   items,
+  petItems,
   statColumns,
   fusedSelections,
   onToggleFused,
@@ -335,6 +562,7 @@ export function GearAuditTable({
   rangeBasisUnavailableReason,
 }: {
   items: AuditedGearItem[];
+  petItems: AuditedGearItem[];
   statColumns: GearStatColumn[];
   fusedSelections: Record<string, boolean>;
   onToggleFused: (key: string, fused: boolean) => void;
@@ -365,7 +593,7 @@ export function GearAuditTable({
   ];
   const isMagicianBasis = rangeBasis?.kind === 'magician';
   const gainHeaderLabel = isMagicianBasis ? 'Spell power gain' : 'Range gain';
-  const auditHelpText = `Each row is one equipped gear item or stat-bearing pet equipment item (such as Luna Crystal Key), showing only ${
+  const auditHelpText = `Each row in the main table is one equipped gear item; stat-bearing pet equipment (such as Luna Crystal Key) appears in its own separate Pet Equipment table below and is excluded from Overall Prime % and Remake / Buy / Fuse Suggestions. Each row shows only ${
     isMagicianBasis
       ? 'INT and Matt'
       : "the character's primary stat, secondary stat, and Watt/Matt"
@@ -380,7 +608,6 @@ export function GearAuditTable({
     'current' | 'stages' | 'equipment'
   >('current');
   const [sort, setSort] = useState<GearSortState | null>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
 
   const handleSort = (key: GearSortKey) => {
     setSort((previous) => {
@@ -413,49 +640,6 @@ export function GearAuditTable({
         : previous,
     );
   };
-
-  const rows: GearAuditRow[] = items.map((item) => {
-    const key = gearItemKey(item);
-    const selectedFused = resolveFusedSelection(item, key, fusedSelections);
-    return {
-      item,
-      key,
-      selectedFused,
-      upgradeGap: selectedUpgradeGap(item, selectedFused, usesRangeGain),
-      percentile: selectedFused
-        ? item.percentileFused
-        : item.percentileUnfused,
-    };
-  });
-  const sortedRows = sort
-    ? [...rows].sort((a, b) => compareAuditRows(a, b, sort))
-    : rows;
-  const stickySignature = [
-    activeView,
-    statColumns.map((column) => column.key).join(','),
-    usesRangeGain ? (isMagicianBasis ? 'spell-power' : 'range') : 'raw',
-    sort?.key ?? '',
-    sort?.direction ?? '',
-    sortedRows.length,
-    sortedRows
-      .map(
-        (row) =>
-          `${row.key}:${row.selectedFused ? 1 : 0}:${row.upgradeGap ?? 'x'}:${row.percentile ?? 'x'}`,
-      )
-      .join('|'),
-  ].join(';');
-  const stickyOverlay = useStickyTableHeader(
-    wrapRef,
-    '.gear-audit-table',
-    stickySignature,
-  );
-  const stickyScrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (stickyScrollRef.current && stickyOverlay) {
-      stickyScrollRef.current.scrollLeft = stickyOverlay.scrollLeft;
-    }
-  }, [stickyOverlay]);
 
   return (
     <>
@@ -505,7 +689,7 @@ export function GearAuditTable({
       {activeView === 'equipment' ? (
         <EquipmentStatsView card={card} />
       ) : activeView === 'stages' ? (
-        <GearPrimeStagesTable items={items} statColumns={statColumns} />
+        <GearPrimeStagesTable items={items} petItems={petItems} statColumns={statColumns} />
       ) : (
         <>
       {!usesRangeGain && (
@@ -654,163 +838,39 @@ export function GearAuditTable({
         </button>
         <span className="gear-sort-hint">or click any column header</span>
       </div>
-      <div ref={wrapRef} className="table-wrap gear-audit-table-wrap">
-        <table className="gear-audit-table">
-          <thead>
-            <GearAuditHeaderRow
-              statColumns={statColumns}
-              sort={sort}
-              onSort={handleSort}
-              usesRangeGain={usesRangeGain}
-              usesSpellPower={isMagicianBasis}
-            />
-          </thead>
-          <tbody>
-            {sortedRows.map(({ item, key, selectedFused, upgradeGap, percentile }) => {
-              const fusion = selectedFused ? null : item.fusion;
-              const fusionGap = fusion
-                ? usesRangeGain
-                  ? fusion.rangeGain
-                  : fusion.rawGain
-                : null;
-              return (
-                <Fragment key={key}>
-                  <tr className={item.primeUnknown ? 'gear-row-unknown' : undefined}>
-                    <th className="gear-slot-cell" scope="row">
-                      {item.slotLabel}
-                    </th>
-                    <th className="gear-item-cell" scope="row">
-                      <span>{item.name}</span>
-                      <GearScrollBadge item={item} />
-                      {item.isSuperior && (
-                        <span className="gear-mini-badge">Superior</span>
-                      )}
-                      {item.primeUnknown && (
-                        <span className="gear-mini-badge gear-unknown-badge">
-                          Prime unknown
-                        </span>
-                      )}
-                    </th>
-                    <td className="gear-fused-cell">
-                      {item.fusible ? (
-                        <label
-                          className="gear-fused-toggle"
-                          title="Toggle if this gear piece is fused from the previous set"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedFused}
-                            onChange={() => onToggleFused(key, !selectedFused)}
-                            aria-label={`${item.name} fused`}
-                          />
-                          <span>Fused</span>
-                        </label>
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    {!item.recognized ? (
-                      <td
-                        className="gear-stat-cell gear-unknown-cell"
-                        colSpan={statColumns.length}
-                      >
-                        Not in curated gear data — prime comparison unavailable
-                      </td>
-                    ) : (
-                      statColumns.map((stat) => (
-                        <GearStatCell
-                          key={stat.key}
-                          itemName={item.name}
-                          stat={item.stats.find((entry) => entry.key === stat.key)}
-                          selectedFused={selectedFused}
-                        />
-                      ))
-                    )}
-                    <td
-                      className={`num gear-raw-gap-cell ${gapClassName(upgradeGap)}`}
-                    >
-                      {upgradeGap === null ? '—' : formatGap(upgradeGap)}
-                    </td>
-                    <td
-                      className="num gear-percentile-cell"
-                      title={`Current weighted stats normalized between the absolute base-roll minimum (0%) and the selected unfused or fused prime (100%), clamped to 0-100%. 100% means current weighted stats meet or exceed the prime target; check net ${gainHeaderLabel} for the replacement impact.`}
-                    >
-                      {percentile === null ? '—' : formatPercent(percentile, 1)}
-                    </td>
-                  </tr>
-                  {fusion && fusionGap !== null && fusionGap > 0 && (
-                    <tr className="gear-audit-fuse-row">
-                      <td className="gear-slot-cell gear-fuse-slot" aria-hidden="true" />
-                      <td
-                        className="gear-fuse-cell"
-                        colSpan={2 + statColumns.length + 2}
-                      >
-                        <div className="gear-fuse-content">
-                          <span className="gear-fuse-label">
-                            Fuse with {fusion.donor.name}
-                          </span>
-                          <span className="gear-fuse-bonus">
-                            {fusion.bonuses
-                              .map(
-                                (bonus) =>
-                                  `+${formatNumber(bonus.value, 0)} ${bonus.label}`,
-                              )
-                              .join(' / ')}
-                          </span>
-                          <span className="gear-fuse-gain">
-                            +{formatNumber(fusionGap, 0)}{' '}
-                            {usesRangeGain
-                              ? isMagicianBasis
-                                ? 'est. spell power gain'
-                                : 'est. max range gain'
-                              : 'raw stat gain'}
-                          </span>
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {activeView === 'current' && stickyOverlay &&
-        createPortal(
-          <div
-            className="character-info-sticky-header gear-audit-sticky-header"
-            style={{
-              left: `${stickyOverlay.left}px`,
-              width: `${stickyOverlay.width}px`,
-            }}
-          >
-            <div
-              ref={stickyScrollRef}
-              className="character-info-sticky-header-scroll"
-            >
-              <table
-                className="gear-audit-table gear-audit-sticky-table"
-                style={{ width: `${stickyOverlay.tableWidth}px` }}
-              >
-                <colgroup>
-                  {stickyOverlay.columnWidths.map((width, index) => (
-                    <col key={index} style={{ width: `${width}px` }} />
-                  ))}
-                </colgroup>
-                <thead>
-                  <GearAuditHeaderRow
-                    statColumns={statColumns}
-                    sort={sort}
-                    onSort={handleSort}
-                    usesRangeGain={usesRangeGain}
-                    usesSpellPower={isMagicianBasis}
-                  />
-                </thead>
-              </table>
+      <GearAuditItemsTable
+        items={items}
+        statColumns={statColumns}
+        sort={sort}
+        onSort={handleSort}
+        usesRangeGain={usesRangeGain}
+        usesSpellPower={isMagicianBasis}
+        fusedSelections={fusedSelections}
+        onToggleFused={onToggleFused}
+      />
+      {petItems.length > 0 && (
+        <div className="gear-audit-pet-section">
+          <div className="gear-audit-subview-header">
+            <div className="card-title">
+              <h3>Pet Equipment</h3>
+              <HelpHint text="Stat-bearing pet equipment (such as Luna Crystal Key) is shown separately from regular gear. Pet equipment is not included in Overall Prime % or Remake / Buy / Fuse Suggestions." />
             </div>
-          </div>,
-          document.body,
-        )}
+            <span className="badge">
+              {petItems.length} pet equipment
+            </span>
+          </div>
+          <GearAuditItemsTable
+            items={petItems}
+            statColumns={statColumns}
+            sort={sort}
+            onSort={handleSort}
+            usesRangeGain={usesRangeGain}
+            usesSpellPower={isMagicianBasis}
+            fusedSelections={fusedSelections}
+            onToggleFused={onToggleFused}
+          />
+        </div>
+      )}
         </>
       )}
     </section>
