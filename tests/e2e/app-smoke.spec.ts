@@ -537,6 +537,23 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     page.getByRole('tab', { name: 'Check Prime for each stage' }),
   ).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Equipment Stats' })).toBeVisible();
+  const suggestionCard = page.locator('.gear-suggestion-card');
+  await expect(suggestionCard).toBeVisible();
+  await expect(suggestionCard.locator('.card-header .badge')).toHaveCount(0);
+  const maxRangeSort = suggestionCard.getByRole('button', {
+    name: 'Max range gain',
+  });
+  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'true');
+  const gearPercentSort = suggestionCard.getByRole('button', {
+    name: 'Gear % of prime',
+  });
+  await gearPercentSort.click();
+  await expect(gearPercentSort).toHaveAttribute('aria-pressed', 'true');
+  await expect(maxRangeSort).toHaveAttribute('aria-pressed', 'false');
+  await expect(
+    suggestionCard.locator('.gear-suggestion-list li').first(),
+  ).toContainText('% of prime');
+
   await expect(page.locator('.gear-progression-summary')).toContainText(
     'Already cleared on this character',
   );

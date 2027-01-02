@@ -1,6 +1,10 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.6.0`.
+Release history for KuroMS Ironman Tool. Current version: `v3.6.1`.
+
+## v3.6.1 (2027-01-02) — Suggestion sorting options
+
+- **Remake / Buy / Fuse Suggestions:** removed the top-right upgrade count badge and added a sort toggle between **Max range gain** (or Spell power gain / Raw gap fallback) and **Gear % of prime** (lowest first, showing each item's Gear %)
 
 ## v3.6.0 (2027-01-02) — Home page, Bossing tab, and progression polish
 

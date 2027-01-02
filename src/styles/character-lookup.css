@@ -881,6 +881,46 @@
   gap: 0.6rem;
 }
 
+.gear-suggestion-sort {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.15rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-alt);
+}
+
+.gear-suggestion-sort button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.gear-suggestion-sort button:hover {
+  color: var(--accent-dark);
+}
+
+.gear-suggestion-sort button.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+}
+
+.gear-suggestion-percent {
+  display: inline-block;
+  margin-left: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .gear-suggestion-list {
   display: flex;
   flex-direction: column;

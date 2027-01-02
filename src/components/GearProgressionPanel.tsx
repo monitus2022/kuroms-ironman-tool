@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { CharacterInfoCard } from '../domain/characterInfo';
 import {
   buildGearProgressionReport,
@@ -200,6 +200,15 @@ export function GearProgressionPanel({
     [report.items, report.statColumns, fusedSelections, rangeBasis],
   );
 
+  const [suggestionSort, setSuggestionSort] = useState<'gain' | 'percentile'>(
+    'gain',
+  );
+  const suggestionGainSortLabel = usesRangeGain
+    ? isMagicianBasis
+      ? 'Spell power gain'
+      : 'Max range gain'
+    : 'Raw gap';
+
   type GearSuggestionEntry =
     | {
         kind: 'replace';
@@ -207,22 +216,27 @@ export function GearProgressionPanel({
         key: string;
         fused: boolean;
         gap: number;
+        percentile: number | null;
       }
     | {
         kind: 'fusion';
         item: AuditedGearItem;
         key: string;
         gap: number;
+        percentile: number | null;
         fusion: GearFusionSuggestion;
       };
-  const suggestions: GearSuggestionEntry[] = report.items
+  const suggestionEntries = report.items
     .flatMap((item): GearSuggestionEntry[] => {
       const key = gearItemKey(item);
       const fused = resolveFusedSelection(item, key, fusedSelections);
+      const percentile = fused
+        ? item.percentileFused
+        : item.percentileUnfused;
       const entries: GearSuggestionEntry[] = [];
       const gap = selectedUpgradeGap(item, fused, usesRangeGain);
       if (gap !== null && gap > 0) {
-        entries.push({ kind: 'replace', item, key, fused, gap });
+        entries.push({ kind: 'replace', item, key, fused, gap, percentile });
       }
       if (!fused && item.fusion) {
         const fusionGap = usesRangeGain
@@ -234,13 +248,22 @@ export function GearProgressionPanel({
             item,
             key,
             gap: fusionGap,
+            percentile,
             fusion: item.fusion,
           });
         }
       }
       return entries;
-    })
-    .sort((a, b) => b.gap - a.gap);
+    });
+  const suggestions = [...suggestionEntries].sort((a, b) => {
+    if (suggestionSort === 'percentile') {
+      if (a.percentile === null && b.percentile === null) return b.gap - a.gap;
+      if (a.percentile === null) return 1;
+      if (b.percentile === null) return -1;
+      if (a.percentile !== b.percentile) return a.percentile - b.percentile;
+    }
+    return b.gap - a.gap;
+  });
   const topSuggestions = suggestions.slice(0, 5);
 
   const evidenceNames = report.stage.evidence.map((item) => item.name);
@@ -341,9 +364,28 @@ export function GearProgressionPanel({
             <h2>Remake / Buy / Fuse Suggestions</h2>
             <HelpHint text={suggestionHelpText} />
             </div>
-            <span className="badge">
-              {suggestions.length} upgrade{suggestions.length === 1 ? '' : 's'}
-            </span>
+            <div
+              className="gear-suggestion-sort"
+              role="group"
+              aria-label="Sort gear suggestions by"
+            >
+              <button
+                type="button"
+                className={suggestionSort === 'gain' ? 'active' : ''}
+                aria-pressed={suggestionSort === 'gain'}
+                onClick={() => setSuggestionSort('gain')}
+              >
+                {suggestionGainSortLabel}
+              </button>
+              <button
+                type="button"
+                className={suggestionSort === 'percentile' ? 'active' : ''}
+                aria-pressed={suggestionSort === 'percentile'}
+                onClick={() => setSuggestionSort('percentile')}
+              >
+                Gear % of prime
+              </button>
+            </div>
           </div>
         {topSuggestions.length === 0 ? (
           <p className="sim-placeholder">
@@ -362,6 +404,12 @@ export function GearProgressionPanel({
                     +{formatNumber(entry.gap, 0)}{' '}
                     {gainLabel}
                   </span>
+                  {suggestionSort === 'percentile' &&
+                    entry.percentile !== null && (
+                      <span className="gear-suggestion-percent">
+                        {formatPercent(entry.percentile, 1)} of prime
+                      </span>
+                    )}
                   <span className="gear-suggestion-detail">
                     Adds{' '}
                     {entry.fusion.bonuses
@@ -385,6 +433,12 @@ export function GearProgressionPanel({
                       ? ` · ${entry.fused ? 'fused' : 'unfused'}`
                       : ''}
                   </span>
+                  {suggestionSort === 'percentile' &&
+                    entry.percentile !== null && (
+                      <span className="gear-suggestion-percent">
+                        {formatPercent(entry.percentile, 1)} of prime
+                      </span>
+                    )}
                 </li>
               ),
             )}
