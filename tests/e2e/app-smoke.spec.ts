@@ -103,7 +103,24 @@ const minimalCharacterCard = {
         gems: 0,
       },
     ],
-    cosmetic: [],
+    cosmetic: [
+      {
+        position: -181,
+        itemId: 1802653,
+        name: 'Luna Crystal Key',
+        slot: 'petEquip',
+        slotIndex: null,
+        layer: 'cover',
+        group: 'cosmetic',
+        cosmetic: true,
+        stats: { watk: 10, matk: 10 },
+        upgrades: 0,
+        slotsLeft: 8,
+        hammers: 0,
+        itemLevel: 1,
+        gems: 0,
+      },
+    ],
     pet: [
       {
         position: -14,
@@ -624,14 +641,19 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     'title',
     '13 of 15 scroll slots used · 2 left',
   );
-  const petAuditRow = page
+  const keyAuditRows = page
     .locator('.gear-audit-table tbody tr')
     .filter({ hasText: 'Luna Crystal Key' });
-  await expect(petAuditRow).toHaveCount(1);
+  await expect(keyAuditRows).toHaveCount(2);
+  const petAuditRow = keyAuditRows.filter({ hasText: 'Pet Equip #1' });
   await expect(petAuditRow.locator('.gear-slot-cell')).toHaveText('Pet Equip #1');
   await expect(petAuditRow.locator('.gear-scroll-badge')).toHaveText('3/8');
   await expect(petAuditRow).toContainText('31');
   await expect(petAuditRow).toContainText('48');
+  const overflowAuditRow = keyAuditRows.filter({ hasText: 'Pet Equip #2' });
+  await expect(overflowAuditRow.locator('.gear-slot-cell')).toHaveText('Pet Equip #2');
+  await expect(overflowAuditRow.locator('.gear-scroll-badge')).toHaveText('0/8');
+  await expect(overflowAuditRow).toContainText('58');
 
   const primeButton = page.locator('.gear-prime-button').first();
   await primeButton.click();
@@ -690,6 +712,15 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(equipmentIncompleteRow.locator('.gear-scroll-badge')).toHaveText(
     '13/15',
   );
+  const equipmentKeyRows = page
+    .locator('.character-info-stat-table tbody tr')
+    .filter({ hasText: 'Luna Crystal Key' });
+  await expect(equipmentKeyRows).toHaveCount(2);
+  const equipmentOverflowKeyRow = equipmentKeyRows.filter({
+    hasText: 'Pet Equip #2',
+  });
+  await expect(equipmentOverflowKeyRow).toContainText('Pet Equip #2');
+  await expect(equipmentOverflowKeyRow).not.toContainText('(cosmetic)');
 });
 
 test('Cloudflare Web Analytics beacon stays disabled on localhost', async ({ page }) => {

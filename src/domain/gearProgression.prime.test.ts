@@ -177,11 +177,31 @@ describe('gear progression prime and audit', () => {
         itemLevel: 1,
       },
     ];
+    const cosmeticPetEquip = {
+      ...petEquip(-181, 0, { watk: 10, matk: 10 }),
+      slotIndex: null,
+      layer: 'cover',
+      group: 'cosmetic',
+      cosmetic: true,
+      upgrades: 0,
+      slotsLeft: 8,
+    };
+    card.equipment.cosmetic = [
+      {
+        ...gearItem(9000001, 'Cosmetic Ring', 'ring', { luk: 100, watk: 10 }),
+        position: -112,
+        layer: 'cover',
+        group: 'cosmetic',
+        cosmetic: true,
+      },
+      cosmeticPetEquip,
+    ];
     const report = buildGearProgressionReport(card);
-    expect(report.items).toHaveLength(2);
+    expect(report.items).toHaveLength(3);
     expect(report.items.map((item) => item.slotLabel)).toEqual([
       'Pet Equip #1',
       'Pet Equip #2',
+      'Pet Equip #3',
     ]);
     const first = report.items[0];
     expect(first).toMatchObject({
@@ -198,7 +218,22 @@ describe('gear progression prime and audit', () => {
       ['watk', 40, 58, 18],
     ]);
     expect(first.percentileUnfused).toBeCloseTo((81 / 144) * 100, 5);
+    const cosmeticOverflow = report.items[2];
+    expect(cosmeticOverflow).toMatchObject({
+      itemId: '1802653',
+      slot: 'petEquip',
+      slotLabel: 'Pet Equip #3',
+      recognized: true,
+      rawGapUnfused: 144,
+      percentileUnfused: 0,
+    });
+    expect(cosmeticOverflow.stats.map((stat) => [stat.key, stat.current, stat.primeUnfused])).toEqual([
+      ['dex', 0, 48],
+      ['luk', 0, 48],
+      ['watk', 10, 58],
+    ]);
     expect(report.suggestions.map((item) => item.slotLabel)).toEqual([
+      'Pet Equip #3',
       'Pet Equip #2',
       'Pet Equip #1',
     ]);

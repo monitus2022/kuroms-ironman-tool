@@ -2,6 +2,7 @@ import {
   buildEquipmentSlotLabels,
   getEquipmentSlotLabel,
   hasEquipmentTableStats,
+  isPetEquipmentItem,
   type CharacterInfoCard,
 } from '../characterInfo';
 import { ITEM_BY_ID, SUPERIOR_IDS } from './data';
@@ -372,8 +373,9 @@ export function buildGearProgressionReport(
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
   const primeComparisonItems = [
     ...card.equipment.gear,
-    ...card.equipment.pet.filter((petItem) =>
-      hasEquipmentTableStats(petItem.stats),
+    ...[...card.equipment.pet, ...card.equipment.cosmetic].filter(
+      (item) =>
+        isPetEquipmentItem(item) && hasEquipmentTableStats(item.stats),
     ),
   ];
   const items = primeComparisonItems.map((gearItem) =>
