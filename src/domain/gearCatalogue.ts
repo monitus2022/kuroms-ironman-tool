@@ -81,7 +81,7 @@ const ITEM_CATEGORY_GROUP_LABELS: Record<
 export function getGearCatalogueItemCategoryGroup(
   category: string,
 ): GearCatalogueItemCategoryGroup {
-  if (category === 'Weapon') return 'weapon';
+  if (category === 'Weapon' || category === 'Shield') return 'weapon';
   if (
     category === 'Accessory' ||
     category === 'Ring' ||
@@ -96,8 +96,7 @@ export function getGearCatalogueItemCategoryGroup(
     category === 'Pants' ||
     category === 'Shoes' ||
     category === 'Glove' ||
-    category === 'Cape' ||
-    category === 'Shield'
+    category === 'Cape'
   ) {
     return 'armor';
   }

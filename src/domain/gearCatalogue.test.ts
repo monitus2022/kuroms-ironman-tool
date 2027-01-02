@@ -89,7 +89,7 @@ describe('gear catalogue', () => {
     expect(nonBossNames.has("Ifia's Earrings")).toBe(false);
 
     const damien = GEAR_CATALOGUE.groups.find(
-      (group) => group.label === 'Damien Armor',
+      (group) => group.label === 'Damien Weapons',
     );
     expect(
       damien?.classes
@@ -126,6 +126,22 @@ describe('gear catalogue', () => {
     expect(
       warriorClass?.items.some((entry) => entry.itemId === '1052314'),
     ).toBe(true);
+    const empressWeapons = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Empress Weapons',
+    );
+    const empressWeaponNames =
+      empressWeapons?.classes.flatMap((classGroup) =>
+        classGroup.items.map((entry) => entry.name),
+      ) ?? [];
+    expect(empressWeaponNames).toContain('Empress Thief Shield');
+    expect(empressWeaponNames).toContain('Lionheart Cutlass');
+    expect(empressWeaponNames).not.toContain('Raven Horn Chaser Armor');
+    const empressArmorNames =
+      empress?.classes.flatMap((classGroup) =>
+        classGroup.items.map((entry) => entry.name),
+      ) ?? [];
+    expect(empressArmorNames).not.toContain('Empress Thief Shield');
+
     const armor = GEAR_CATALOGUE.byId.get('1052317');
     expect(armor).toMatchObject({
       name: 'Raven Horn Chaser Armor',
