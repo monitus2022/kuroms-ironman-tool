@@ -52,6 +52,58 @@ export const GEAR_CATALOGUE_CLASS_LABELS: Record<GearCatalogueClassKey, string> 
   pirate: 'Pirate',
 };
 
+export type GearCatalogueItemCategoryGroup =
+  | 'weapon'
+  | 'armor'
+  | 'accessory'
+  | 'other';
+
+const ITEM_CATEGORY_GROUP_ORDER: Record<
+  GearCatalogueItemCategoryGroup,
+  number
+> = {
+  weapon: 0,
+  armor: 1,
+  accessory: 2,
+  other: 3,
+};
+
+const ITEM_CATEGORY_GROUP_LABELS: Record<
+  GearCatalogueItemCategoryGroup,
+  string
+> = {
+  weapon: 'Weapons',
+  armor: 'Armor',
+  accessory: 'Accessories',
+  other: 'Other Gear',
+};
+
+export function getGearCatalogueItemCategoryGroup(
+  category: string,
+): GearCatalogueItemCategoryGroup {
+  if (category === 'Weapon') return 'weapon';
+  if (
+    category === 'Accessory' ||
+    category === 'Ring' ||
+    category === 'PetEquip'
+  ) {
+    return 'accessory';
+  }
+  if (
+    category === 'Cap' ||
+    category === 'Coat' ||
+    category === 'Longcoat' ||
+    category === 'Pants' ||
+    category === 'Shoes' ||
+    category === 'Glove' ||
+    category === 'Cape' ||
+    category === 'Shield'
+  ) {
+    return 'armor';
+  }
+  return 'other';
+}
+
 const REQ_JOB_CLASS_BITS: Array<[number, GearCatalogueClassKey]> = [
   [1, 'warrior'],
   [2, 'magician'],
@@ -156,30 +208,50 @@ function bossGroup(boss: BossSource): ResolvedGroup {
   };
 }
 
+function splitBossGroupByCategory(
+  base: ResolvedGroup,
+  item: ItemReference,
+): ResolvedGroup {
+  if (base.kind !== 'set' && base.kind !== 'boss') return base;
+  const categoryGroup = getGearCatalogueItemCategoryGroup(item.category);
+  return {
+    id: `${base.id}-${categoryGroup}`,
+    label: `${base.label} ${ITEM_CATEGORY_GROUP_LABELS[categoryGroup]}`,
+    kind: base.kind,
+    order: base.order * 10 + ITEM_CATEGORY_GROUP_ORDER[categoryGroup],
+  };
+}
+
 function resolveGroup(item: ItemReference): ResolvedGroup {
   const sets = SETS_BY_ITEM_ID.get(item.itemId) ?? [];
   if (sets.length > 0) {
     const set = sets[0];
-    return {
-      id: `set-${set.id}`,
-      label: set.label,
-      kind: 'set',
-      order: SET_ORDER[set.id] ?? 99,
-    };
+    return splitBossGroupByCategory(
+      {
+        id: `set-${set.id}`,
+        label: set.label,
+        kind: 'set',
+        order: SET_ORDER[set.id] ?? 99,
+      },
+      item,
+    );
   }
 
   const boss = (BOSSES_BY_ITEM_ID.get(item.itemId) ?? [])[0] ?? null;
-  if (boss) return bossGroup(boss);
+  if (boss) return splitBossGroupByCategory(bossGroup(boss), item);
 
   const namePrefixBoss = BOSSES.find((candidate) =>
     item.name.toLowerCase().startsWith(`${candidate.name.toLowerCase()}'s `),
   );
   if (namePrefixBoss) {
-    return bossGroup({
-      id: namePrefixBoss.id,
-      name: namePrefixBoss.name,
-      order: namePrefixBoss.order,
-    });
+    return splitBossGroupByCategory(
+      bossGroup({
+        id: namePrefixBoss.id,
+        name: namePrefixBoss.name,
+        order: namePrefixBoss.order,
+      }),
+      item,
+    );
   }
 
   if (NON_BOSS_BY_ITEM_ID.has(item.itemId)) {

@@ -14,14 +14,23 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
   ).toHaveAttribute('aria-current', 'page');
 
   await expect(
-    page.getByRole('heading', { name: 'Von Leon', exact: true }),
+    page.getByRole('heading', { name: 'Von Leon Weapons', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Empress', exact: true }),
+    page.getByRole('heading', { name: 'Von Leon Armor', exact: true }),
   ).toBeVisible();
-  await expect(page.locator('.gear-catalogue-class-group h5').first()).toContainText(
-    'All Classes',
-  );
+  await expect(
+    page.getByRole('heading', { name: 'Von Leon Accessories', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Empress Armor', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .locator('.gear-catalogue-class-group h5')
+      .filter({ hasText: 'All Classes' })
+      .first(),
+  ).toBeVisible();
 
   const search = page.getByLabel('Search gear by name');
   await search.fill('Raven Horn Chaser Armor');
@@ -30,8 +39,11 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
     'Raven Horn Chaser Armor',
   );
   await expect(
-    page.getByRole('heading', { name: 'Empress', exact: true }),
+    page.getByRole('heading', { name: 'Empress Armor', exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Empress Weapons', exact: true }),
+  ).not.toBeVisible();
   await page.locator('.gear-catalogue-item').click();
 
   const detail = page.locator('.gear-catalogue-detail-card');
@@ -93,7 +105,7 @@ test('Gear Catalogue groups gear by set/class, searches, and previews prime stag
     page.getByRole('heading', { name: 'Non-boss upgrades', exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'Von Leon', exact: true }),
+    page.getByRole('heading', { name: 'Von Leon Weapons', exact: true }),
   ).not.toBeVisible();
 
   await search.fill('no such gear xyz');

@@ -23,30 +23,56 @@ describe('gear catalogue', () => {
       expect(entry.groupLabel).not.toBe('');
       expect(entry.classLabels.length).toBeGreaterThan(0);
     }
-    expect(GEAR_CATALOGUE.groups.some((group) => group.label === 'Von Leon')).toBe(
-      true,
-    );
     expect(
-      GEAR_CATALOGUE.groups.some((group) => group.label === 'Empress'),
+      GEAR_CATALOGUE.groups.some((group) => group.label === 'Von Leon Weapons'),
     ).toBe(true);
     expect(
-      GEAR_CATALOGUE.groups.some((group) => group.label === 'AbsoLab'),
+      GEAR_CATALOGUE.groups.some((group) => group.label === 'Von Leon Armor'),
+    ).toBe(true);
+    expect(
+      GEAR_CATALOGUE.groups.some((group) => group.label === 'Empress Armor'),
+    ).toBe(true);
+    expect(
+      GEAR_CATALOGUE.groups.some((group) => group.label === 'AbsoLab Armor'),
     ).toBe(true);
   });
 
   it('groups boss drops/ETC crafts together and keeps non-boss upgrades separate', () => {
-    const vonLeon = GEAR_CATALOGUE.groups.find(
-      (group) => group.label === 'Von Leon',
+    const vonLeonAccessories = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Von Leon Accessories',
     );
-    const vonLeonNames = new Set(
-      vonLeon?.classes.flatMap((classGroup) =>
+    const vonLeonAccessoryNames = new Set(
+      vonLeonAccessories?.classes.flatMap((classGroup) =>
         classGroup.items.map((entry) => entry.name),
       ),
     );
-    expect(vonLeonNames.has("Ifia's Earrings")).toBe(true);
-    expect(vonLeonNames.has("Ifia's Ring")).toBe(true);
-    expect(vonLeonNames.has('Golden Flower Monocle')).toBe(true);
-    expect(vonLeonNames.has('Ereve Brilliance')).toBe(false);
+    expect(vonLeonAccessoryNames.has("Ifia's Earrings")).toBe(true);
+    expect(vonLeonAccessoryNames.has("Ifia's Ring")).toBe(true);
+    expect(vonLeonAccessoryNames.has('Golden Flower Monocle')).toBe(true);
+    expect(vonLeonAccessoryNames.has('Ereve Brilliance')).toBe(false);
+
+    const vonLeonWeapons = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Von Leon Weapons',
+    );
+    const vonLeonArmor = GEAR_CATALOGUE.groups.find(
+      (group) => group.label === 'Von Leon Armor',
+    );
+    const weaponNames = vonLeonWeapons?.classes.flatMap((classGroup) =>
+      classGroup.items.map((entry) => entry.name),
+    );
+    const armorNames = vonLeonArmor?.classes.flatMap((classGroup) =>
+      classGroup.items.map((entry) => entry.name),
+    );
+    expect(weaponNames).toContain('Royal Von Leon Saber');
+    expect(weaponNames).not.toContain('Royal Von Leon Warrior Cape');
+    expect(armorNames).toContain('Royal Von Leon Warrior Cape');
+    expect(armorNames).not.toContain('Royal Von Leon Saber');
+    expect(
+      vonLeonWeapons?.classes.find((group) => group.key === 'warrior'),
+    ).toBeDefined();
+    expect(
+      vonLeonArmor?.classes.find((group) => group.key === 'warrior'),
+    ).toBeDefined();
 
     const nonBoss = GEAR_CATALOGUE.groups.find(
       (group) => group.label === 'Non-boss upgrades',
@@ -63,7 +89,7 @@ describe('gear catalogue', () => {
     expect(nonBossNames.has("Ifia's Earrings")).toBe(false);
 
     const damien = GEAR_CATALOGUE.groups.find(
-      (group) => group.label === 'Damien',
+      (group) => group.label === 'Damien Armor',
     );
     expect(
       damien?.classes
@@ -87,7 +113,7 @@ describe('gear catalogue', () => {
     expect(getGearCatalogueClassKeys(1)).toEqual(['warrior']);
 
     const empress = GEAR_CATALOGUE.groups.find(
-      (group) => group.label === 'Empress',
+      (group) => group.label === 'Empress Armor',
     );
     expect(empress).toBeDefined();
     const thiefClass = empress?.classes.find((group) => group.key === 'thief');
@@ -103,7 +129,7 @@ describe('gear catalogue', () => {
     const armor = GEAR_CATALOGUE.byId.get('1052317');
     expect(armor).toMatchObject({
       name: 'Raven Horn Chaser Armor',
-      groupLabel: 'Empress',
+      groupLabel: 'Empress Armor',
       classKey: 'thief',
       category: 'Longcoat',
     });
