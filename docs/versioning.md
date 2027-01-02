@@ -1,6 +1,11 @@
 # Versioning
 
-Release history for KuroMS Ironman Tool. Current version: `v3.6.1`.
+Release history for KuroMS Ironman Tool. Current version: `v3.6.2`.
+
+## v3.6.2 (2027-01-02) — Luna Crystal Key pet equipment prime
+
+- **Pet equipment in prime comparison:** stat-bearing pet equipment such as Luna Crystal Key (1802653) now appears in Character Lookup Gear Audit, remake/buy suggestions, Overall Prime %, and Compare two using the same stat columns, range/spell power gains, and Gear % calculations as regular gear
+- **Luna Crystal Key data:** fixed base +10 Watt/Matt with 8 fixed upgrade slots (no Golden Hammers); its dedicated Scroll for Pet Equip. for All Stats and Attack 100% (2048018) rolls +1 to +6 separately for STR, DEX, INT, LUK, Watt, and Matt per slot, so prime uses the +6 ceiling (48 all stats and 58 Watt/Matt)
 
 ## v3.6.1 (2027-01-02) — Suggestion sorting options
 

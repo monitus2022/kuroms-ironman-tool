@@ -210,6 +210,48 @@ describe('gear comparison', () => {
     ]);
   });
 
+  it('includes Luna Crystal Key pet equipment rows in gear comparison', () => {
+    const makeCard = (stats: Record<string, number>) => {
+      const card = cardWithGear([]);
+      card.equipment.pet = [
+        {
+          ...gearItem(1802653, 'Luna Crystal Key', 'petEquip', stats),
+          position: -14,
+          slotIndex: 1,
+          layer: 'pet',
+          group: 'pet',
+          upgrades: 8,
+          slotsLeft: 0,
+          hammers: 0,
+          itemLevel: 1,
+        },
+      ];
+      return card;
+    };
+    const leftReport = buildGearProgressionReport(
+      makeCard({ str: 29, dex: 31, int: 28, luk: 20, watk: 40, matk: 35 }),
+    );
+    const rightReport = buildGearProgressionReport(
+      makeCard({ str: 48, dex: 48, int: 48, luk: 48, watk: 58, matk: 58 }),
+    );
+    const rows = buildGearComparisonRows(
+      { report: leftReport, fusedSelections: {} },
+      { report: rightReport, fusedSelections: {} },
+    );
+    expect(rows.map((row) => row.slotLabel)).toEqual(['Pet Equip']);
+    expect(rows[0].sameItem).toBe(true);
+    expect(rows[0].left?.item.name).toBe('Luna Crystal Key');
+    expect(rows[0].left?.percentile).toBeCloseTo((81 / 144) * 100, 5);
+    expect(rows[0].left?.netGain).toBe(63);
+    expect(rows[0].right?.percentile).toBe(100);
+    expect(rows[0].right?.netGain).toBe(0);
+    expect(rows[0].statDiffs).toEqual([
+      { key: 'dex', label: 'DEX', left: 31, right: 48, difference: -17 },
+      { key: 'luk', label: 'LUK', left: 20, right: 48, difference: -28 },
+      { key: 'watk', label: 'Watt', left: 40, right: 58, difference: -18 },
+    ]);
+  });
+
   it('skips stat differences when item slots cannot be compared', () => {
     const leftReport = buildGearProgressionReport(
       cardWithGear([gearItem(1332130, 'Raven Horn Baselard', 'weapon', { watk: 316 })]),

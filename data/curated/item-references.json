@@ -8211,6 +8211,40 @@
       "baseStats": {
         "acc": 0,
         "avoid": 0,
+        "dex": 0,
+        "hp": 0,
+        "int": 0,
+        "jump": 0,
+        "luk": 0,
+        "matk": 10,
+        "mdef": 0,
+        "mp": 0,
+        "speed": 0,
+        "str": 0,
+        "watk": 10,
+        "wdef": 0
+      },
+      "category": "PetEquip",
+      "itemId": "1802653",
+      "name": "Luna Crystal Key",
+      "reqJob": null,
+      "reqLevel": 0,
+      "reqStats": {
+        "dex": null,
+        "int": null,
+        "luk": null,
+        "str": null
+      },
+      "tuc": 8,
+      "attributeRoll": 0,
+      "attackRoll": 0,
+      "description": "A beautiful key glowing with moonlight. Can be equipped by#c all types of Petite Luna Pets#, and#c applies the appearance of the equipped Petite Luna Pet's own pet equipment.#",
+      "wzSource": "Character.wz"
+    },
+    {
+      "baseStats": {
+        "acc": 0,
+        "avoid": 0,
         "dex": 2,
         "hp": 0,
         "int": 2,

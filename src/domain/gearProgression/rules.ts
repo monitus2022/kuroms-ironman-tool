@@ -105,6 +105,7 @@ const NO_HAMMER_ITEM_IDS = new Set([
   '1122440', // Mark of Naricain
   '1122441', // Evolution Pendant
   '1142513', // Evolution Lab Master
+  '1802653', // Luna Crystal Key (pet equip, 8 fixed slots)
 ]);
 
 interface ScrollingRule {
@@ -156,6 +157,13 @@ export function scrollingRuleForStat(
     return { perSlot: 0, label };
   };
 
+  if (item.itemId === '1802653') {
+    return allOrAttack(
+      6,
+      6,
+      'Scroll for Pet Equip. for All Stats and Attack 100% (+1–6 all stats / Watt-Matt per slot; +6 max)',
+    );
+  }
   if (item.itemId === '1122076') {
     return allOrAttack(
       20,

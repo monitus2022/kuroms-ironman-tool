@@ -104,7 +104,24 @@ const minimalCharacterCard = {
       },
     ],
     cosmetic: [],
-    pet: [],
+    pet: [
+      {
+        position: -14,
+        itemId: 1802653,
+        name: 'Luna Crystal Key',
+        slot: 'petEquip',
+        slotIndex: 1,
+        layer: 'pet',
+        group: 'pet',
+        cosmetic: false,
+        stats: { str: 29, dex: 31, int: 28, luk: 20, watk: 40, matk: 35 },
+        upgrades: 3,
+        slotsLeft: 5,
+        hammers: 0,
+        itemLevel: 1,
+        gems: 0,
+      },
+    ],
   },
 };
 
@@ -607,6 +624,14 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
     'title',
     '13 of 15 scroll slots used · 2 left',
   );
+  const petAuditRow = page
+    .locator('.gear-audit-table tbody tr')
+    .filter({ hasText: 'Luna Crystal Key' });
+  await expect(petAuditRow).toHaveCount(1);
+  await expect(petAuditRow.locator('.gear-slot-cell')).toHaveText('Pet Equip #1');
+  await expect(petAuditRow.locator('.gear-scroll-badge')).toHaveText('3/8');
+  await expect(petAuditRow).toContainText('31');
+  await expect(petAuditRow).toContainText('48');
 
   const primeButton = page.locator('.gear-prime-button').first();
   await primeButton.click();
@@ -615,6 +640,17 @@ test('Character Lookup loads mocked public card, gear audit, prime breakdown, an
   await expect(popover).toContainText('Total prime');
   await page.keyboard.press('Escape');
   await expect(popover).toBeHidden();
+
+  await petAuditRow.locator('.gear-prime-button').last().click();
+  const petPopover = page.locator('.gear-breakdown-popover');
+  await expect(petPopover).toBeVisible();
+  await expect(petPopover).toContainText('Total prime');
+  await expect(petPopover).toContainText(
+    'Scroll for Pet Equip. for All Stats and Attack 100%',
+  );
+  await expect(petPopover).toContainText('58');
+  await page.keyboard.press('Escape');
+  await expect(petPopover).toBeHidden();
 
   await page.getByRole('tab', { name: 'Check Prime for each stage' }).click();
   const stagesTable = page.locator('.gear-prime-stages-table').first();

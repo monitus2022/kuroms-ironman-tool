@@ -1,6 +1,7 @@
 import {
   buildEquipmentSlotLabels,
   getEquipmentSlotLabel,
+  hasEquipmentTableStats,
   type CharacterInfoCard,
 } from '../characterInfo';
 import { ITEM_BY_ID, SUPERIOR_IDS } from './data';
@@ -369,7 +370,13 @@ export function buildGearProgressionReport(
   const nextBoss = recommendedBosses[0] ?? null;
   const timeline = buildProgressionTimeline(stage, card);
   const slotLabels = buildEquipmentSlotLabels(card.equipment);
-  const items = card.equipment.gear.map((gearItem) =>
+  const primeComparisonItems = [
+    ...card.equipment.gear,
+    ...card.equipment.pet.filter((petItem) =>
+      hasEquipmentTableStats(petItem.stats),
+    ),
+  ];
+  const items = primeComparisonItems.map((gearItem) =>
     auditGearItem(
       gearItem,
       profile.primary,

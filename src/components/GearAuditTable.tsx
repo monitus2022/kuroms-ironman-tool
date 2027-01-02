@@ -365,7 +365,7 @@ export function GearAuditTable({
   ];
   const isMagicianBasis = rangeBasis?.kind === 'magician';
   const gainHeaderLabel = isMagicianBasis ? 'Spell power gain' : 'Range gain';
-  const auditHelpText = `Each row is one equipped gear item, showing only ${
+  const auditHelpText = `Each row is one equipped gear item or stat-bearing pet equipment item (such as Luna Crystal Key), showing only ${
     isMagicianBasis
       ? 'INT and Matt'
       : "the character's primary stat, secondary stat, and Watt/Matt"
